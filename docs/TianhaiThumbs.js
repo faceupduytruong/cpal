@@ -34,6 +34,10 @@ const folderLinks = {
     url: 'https://app.voca.study/',
     thumbnail: 'https://www.dropbox.com/scl/fi/t31bqljb2k217a8p81rhw/Voca-Vietsub.jpg?rlkey=dzliysr08nyudg0iwnyry95x0&st=il2vw16f&raw=1'
   },
+  'Video Vì Tôi Thích': {
+    url: 'https://video.vitoithich.com/',
+    thumbnail: 'https://www.dropbox.com/scl/fi/r0u2zq32xml1dvel4ruq2/Video-V-T-i-Th-ch.jpg?rlkey=7noty4ozjgeimix9k63s3rfhc&st=unphoco9&raw=1'
+  },
   'Disney Vietsub': {
     url: 'https://www.facebook.com/profile.php?id=100076216793607&sk=reels_tab',
     thumbnail: 'https://www.dropbox.com/scl/fi/rqdh5ubphgnrvoia2ng80/Disney-Vietsub.jpg?rlkey=04hsq6g2rwq9xtf4ucw6wmf5n&st=d4b45ezk&raw=1'
