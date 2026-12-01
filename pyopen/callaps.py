@@ -407,7 +407,7 @@ def run_gemini():
     return "Đã mở Google Gemini trong Edge!"
 
 @app.route('/run-grok')
-def run_karanpc():
+def run_grok():
     subprocess.Popen([
         "start",
         "msedge",
