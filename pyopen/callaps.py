@@ -110,6 +110,15 @@ def run_fileexplorer():
     ])
     return "Đã mở File Explorer!"
 
+@app.route('/run-googlephotos')
+def run_googlephotos():
+    subprocess.Popen([
+        "start",
+        "msedge",
+        "https://photos.google.com"
+    ], shell=True)
+    return "Đã mở Google Photos trong Edge!"
+
 @app.route('/run-quicklook')
 def run_quicklook():
     try:
