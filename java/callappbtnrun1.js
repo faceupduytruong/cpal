@@ -10,11 +10,6 @@ document.addEventListener("DOMContentLoaded", function() {
    Mở XZSearch
   </button>
 
-  <!-- Nút mở Baisha Search -->
-  <button class="btn-baishasearch" onclick="fetch('http://127.0.0.1:5000/run-baishasearch')">
-    Mở Baisha Search
-  </button>
-
   <!-- Nút mở Fluent Search -->
   <button class="btn-fluentsearch" onclick="fetch('http://127.0.0.1:5000/run-fluentsearch')">
     Mở Fluent Search
@@ -40,11 +35,6 @@ document.addEventListener("DOMContentLoaded", function() {
     Mở XZDesktop (小智桌面)
   </button>
   
-  <!-- Nút mở Baisha Desktop Manager (白鲨桌面整理) -->
-  <button class="btn-baisha" onclick="fetch('http://127.0.0.1:5000/run-baisha')">
-    Mở Baisha Desktop Manager (白鲨桌面整理)
-  </button>
-
   <!-- Nút mở Files (Store App)-->
   <button class="btn-files" onclick="fetch('http://127.0.0.1:5000/run-files')">
     Mở Files (Store App)
@@ -233,6 +223,11 @@ document.addEventListener("DOMContentLoaded", function() {
   <!-- Nút mở XZAiTalkApp -->
   <button class="btn-xzaitalk" onclick="fetch('http://127.0.0.1:5000/run-xzaitalk')">
     Mở XZAiTalkApp
+  </button>
+
+  <!-- Nút mở Lovable -->
+  <button class="btn-lovable" onclick="fetch('http://127.0.0.1:5000/run-lovable')">
+    Mở Lovable
   </button>
 
   <!-- Nút mở Internet Download Manager -->
