@@ -567,53 +567,77 @@ function startSpeedQuiz() {
 }
 
 // Trò chơi Hangman (Đoán chữ)
-function startHangman() {
-  const validWords = words.filter(item => item.word && item.meaning);
-  const item = validWords[Math.floor(Math.random() * validWords.length)];
-  let hidden = "_".repeat(item.word.length);
+function startHangman(item) {
+  let hiddenArr = Array(item.word.length).fill("_");
   let lives = 6;
+  const guessedLetters = new Set();
 
   const container = document.getElementById("game");
-  container.innerHTML = `<h2>Hangman</h2>
-                         <p>Nghĩa: ${item.meaning}</p>
-                         <p id="hidden">${hidden}</p>
-                         <p id="lives">Lives: ${lives}</p>
-                         <input id="letter" class="text-area2" maxlength="1">
-                         <button2 id="guess">Guess</button2>`;
+  container.innerHTML = `
+    <div class="card hangman-card">
+      <h2 class="hangman-title">Hangman</h2>
+      <p class="hangman-meaning">Nghĩa: <b>${item.meaning}</b></p>
+      <p id="hidden" class="hangman-word">${hiddenArr.join(" ")}</p>
+      <p id="lives" class="hangman-lives">Lives: ${lives}</p>
+      <div class="hangman-controls">
+        <input id="letter" class="hangman-input text-area2" maxlength="1" placeholder="Nhập 1 chữ cái..." autocomplete="off">
+        <button type="button" id="guess" class="hangman-btn">Guess</button>
+      </div>
+    </div>
+  `;
 
-  document.getElementById("guess").onclick = () => {
-    const letterInput = document.getElementById("letter");
-    const letter = letterInput.value.toLowerCase();
-    let newHidden = "";
+  const letterInput = document.getElementById("letter");
+  const guessBtn = document.getElementById("guess");
+  letterInput.focus();
+
+  function handleGuess() {
+    const raw = letterInput.value.trim().toLowerCase();
+    letterInput.value = "";
+    letterInput.focus();
+
+    if (!raw) return;
+
+    if (guessedLetters.has(raw)) {
+      alert(`⚠️ Bạn đã đoán chữ "${raw.toUpperCase()}" rồi!`);
+      return;
+    }
+    guessedLetters.add(raw);
+
     let correct = false;
-
     for (let i = 0; i < item.word.length; i++) {
-      if (item.word[i].toLowerCase() === letter) {
-        newHidden += item.word[i];
+      if (item.word[i].toLowerCase() === raw) {
+        hiddenArr[i] = item.word[i];
         correct = true;
-      } else {
-        newHidden += hidden[i];
       }
     }
 
-    hidden = newHidden;
-    document.getElementById("hidden").textContent = hidden;
+    const currentHidden = hiddenArr.join("");
+    document.getElementById("hidden").textContent = hiddenArr.join(" ");
 
     if (!correct) {
       lives--;
       document.getElementById("lives").textContent = "Lives: " + lives;
     }
 
-    if (hidden === item.word) {
+    if (currentHidden.toLowerCase() === item.word.toLowerCase()) {
       alert("✅ Bạn thắng!");
-    }
-    if (lives <= 0) {
+      guessBtn.disabled = true;
+      letterInput.disabled = true;
+    } else if (lives <= 0) {
       alert("❌ Thua! Từ đúng là: " + item.word);
+      document.getElementById("hidden").textContent = item.word.split("").join(" ");
+      guessBtn.disabled = true;
+      letterInput.disabled = true;
     }
+  }
 
-    // Xóa chữ trong ô nhập sau khi check
-    letterInput.value = "";
-  };
+  guessBtn.onclick = handleGuess;
+
+  letterInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      handleGuess();
+    }
+  });
 }
 
 // Trò chơi Sentence Builder (Xây dựng câu)
