@@ -851,3 +851,104 @@ body.dark-mode .card.notebook-card {
 }
 .ring::before { left: -3px; }
 .ring::after { right: -3px; }
+
+/* Khung bao Hangman lớn giống khung trong ảnh, ăn theo .card & dark-mode */
+.card.hangman-card {
+  width: 780px;
+  max-width: 95vw;
+  min-height: 360px;
+  margin: 24px auto;
+  padding: 36px 40px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  color: #111;
+}
+
+body.dark-mode .card.hangman-card {
+  color: #fff;
+}
+
+.hangman-title {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 700;
+}
+
+.hangman-meaning {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.4;
+}
+
+/* Các dấu gạch dưới / chữ cái đoán được cỡ lớn, giãn cách rõ */
+.hangman-word {
+  margin: 6px 0;
+  font-size: 46px;
+  font-weight: 800;
+  letter-spacing: 12px;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.hangman-lives {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+/* Cụm ô nhập chữ + nút Guess nằm ngang giống ảnh */
+.hangman-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.hangman-input {
+  width: 280px;
+  max-width: 70vw;
+  height: 54px;
+  padding: 0 18px;
+  font-size: 24px;
+  text-align: center;
+  text-transform: uppercase;
+  border-radius: 8px;
+  border: 2px solid #555;
+  background: #ffffff;
+  color: #111;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.hangman-input:focus {
+  border-color: #2e7d32;
+}
+
+.hangman-btn {
+  height: 54px;
+  padding: 0 28px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(180deg, #57b85b, #388e3c);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.hangman-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.hangman-btn:active {
+  transform: translateY(1px);
+}
