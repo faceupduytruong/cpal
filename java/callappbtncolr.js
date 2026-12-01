@@ -120,8 +120,8 @@ style.textContent = `
     border: 2px solid turquoise;
   }
 
-  /* Baisha Desktop Manager button */
-  .btn-baisha {
+  /* Google Photos button */
+  .btn-googlephotos {
     background: linear-gradient(
       to right,
       rgba(255, 215, 0, 0.7),   /* vàng (Gold) */
@@ -130,7 +130,7 @@ style.textContent = `
     border: 2px solid goldenrod;
     color: black;
   }
-  .btn-baisha:hover {
+  .btn-googlephotos:hover {
     background-color: royalblue;
     color: white;
     border: 2px solid gold;
