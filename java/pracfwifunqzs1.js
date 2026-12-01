@@ -424,25 +424,47 @@ function startFlashcards() {
   });
 }
 
-// Trò chơi Matching (Ghép đôi)
+// Trò chơi Matching (Ghép đôi) - dùng chung addPoint(questionId) trong HTML
+let matchingRound = 1;
+
 function startMatching() {
   const validWords = words.filter(item => item.word && item.meaning);
-  const shuffled = validWords.sort(() => 0.5 - Math.random()).slice(0, 6);
+  if (validWords.length === 0) return;
+
+  // Xáo trộn bằng Fisher-Yates
+  const pool = [...validWords];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const shuffled = pool.slice(0, Math.min(6, pool.length));
+  const totalPairs = shuffled.length;
+  let matchedCount = 0;
 
   const container = document.getElementById("game");
-  container.innerHTML = `<h2 style="text-align:center; font-size: 36px; color: white; text-shadow: 2px 2px 4px #000;">Matching Game</h2>`;
+  container.innerHTML = `
+    <h2 style="text-align:center; font-size: 36px; color: white; text-shadow: 2px 2px 4px #000; margin-bottom: 10px;">
+      Matching Game
+    </h2>
+    <div style="text-align:center; font-size:22px; font-weight:bold; color:#fff; text-shadow:1px 1px 3px #000; margin-bottom:10px;">
+      Vòng ${matchingRound}
+    </div>
+  `;
 
   const leftCol = shuffled
     .map(item => `<div class="match-word" data-word="${item.word}">${item.word}</div>`)
     .join("");
-    
-  const rightCol = [...shuffled]
-    .sort(() => 0.5 - Math.random())
+
+  const rightShuffled = [...shuffled];
+  for (let i = rightShuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [rightShuffled[i], rightShuffled[j]] = [rightShuffled[j], rightShuffled[i]];
+  }
+  const rightCol = rightShuffled
     .map(item => `<div class="match-meaning" data-word="${item.word}">${item.meaning}</div>`)
     .join("");
 
-  // Tạo 6 vòng tròn lò xo ở giữa
-  const ringsHTML = Array(6).fill('<div class="ring"></div>').join("");
+  const ringsHTML = Array(totalPairs).fill('<div class="ring"></div>').join("");
 
   container.innerHTML += `
     <div class="notebook-spread">
@@ -456,7 +478,7 @@ function startMatching() {
 
   document.querySelectorAll(".match-word").forEach(el => {
     el.onclick = () => {
-      // Bỏ highlight từ cũ và highlight từ mới chọn
+      if (el.style.visibility === "hidden") return;
       document.querySelectorAll(".match-word").forEach(w => w.classList.remove("selected"));
       el.classList.add("selected");
       selectedWord = el.dataset.word;
@@ -465,15 +487,31 @@ function startMatching() {
 
   document.querySelectorAll(".match-meaning").forEach(el => {
     el.onclick = () => {
-      if (!selectedWord) return; // Chưa chọn từ bên trái thì bỏ qua
+      if (el.style.visibility === "hidden" || !selectedWord) return;
 
       if (selectedWord === el.dataset.word) {
         alert("✅ Ghép đúng!");
         el.style.visibility = "hidden";
+
         const matchedWordEl = document.querySelector(`.match-word[data-word="${selectedWord}"]`);
         matchedWordEl.style.visibility = "hidden";
         matchedWordEl.classList.remove("selected");
+
+        // Cộng điểm qua hàm addPoint có sẵn trong HTML (kèm số vòng để vòng sau vẫn tính được)
+        if (typeof addPoint === "function") {
+          addPoint(`matching-r${matchingRound}-${selectedWord}`);
+        }
+
         selectedWord = null;
+        matchedCount += 1;
+
+        // Ghép xong tất cả cặp thì tự động chuyển vòng kế tiếp
+        if (matchedCount === totalPairs) {
+          matchingRound += 1;
+          setTimeout(() => {
+            startMatching();
+          }, 500);
+        }
       } else {
         alert("❌ Sai! 错误! Cuòwù!, Xo-u-ù!, thử lại!");
       }
