@@ -430,28 +430,50 @@ function startMatching() {
   const shuffled = validWords.sort(() => 0.5 - Math.random()).slice(0, 6);
 
   const container = document.getElementById("game");
-  container.innerHTML = "<h2>Matching Game</h2>";
+  container.innerHTML = `<h2 style="text-align:center; font-size: 36px; color: white; text-shadow: 2px 2px 4px #000;">Matching Game</h2>`;
 
-  const leftCol = shuffled.map(item => `<div class="match-word" data-word="${item.word}">${item.word}</div>`).join("");
-  const rightCol = shuffled.map(item => `<div class="match-meaning" data-word="${item.word}">${item.meaning}</div>`).sort(() => 0.5 - Math.random()).join("");
+  const leftCol = shuffled
+    .map(item => `<div class="match-word" data-word="${item.word}">${item.word}</div>`)
+    .join("");
+    
+  const rightCol = [...shuffled]
+    .sort(() => 0.5 - Math.random())
+    .map(item => `<div class="match-meaning" data-word="${item.word}">${item.meaning}</div>`)
+    .join("");
+
+  // Tạo 6 vòng tròn lò xo ở giữa
+  const ringsHTML = Array(6).fill('<div class="ring"></div>').join("");
 
   container.innerHTML += `
-    <div style="display:flex;gap:50px;justify-content:center;">
-      <div>${leftCol}</div>
-      <div>${rightCol}</div>
+    <div class="notebook-spread">
+      <div class="notebook-page">${leftCol}</div>
+      <div class="notebook-rings">${ringsHTML}</div>
+      <div class="notebook-page">${rightCol}</div>
     </div>
   `;
 
   let selectedWord = null;
+
   document.querySelectorAll(".match-word").forEach(el => {
-    el.onclick = () => { selectedWord = el.dataset.word; };
+    el.onclick = () => {
+      // Bỏ highlight từ cũ và highlight từ mới chọn
+      document.querySelectorAll(".match-word").forEach(w => w.classList.remove("selected"));
+      el.classList.add("selected");
+      selectedWord = el.dataset.word;
+    };
   });
+
   document.querySelectorAll(".match-meaning").forEach(el => {
     el.onclick = () => {
+      if (!selectedWord) return; // Chưa chọn từ bên trái thì bỏ qua
+
       if (selectedWord === el.dataset.word) {
         alert("✅ Ghép đúng!");
         el.style.visibility = "hidden";
-        document.querySelector(`.match-word[data-word="${selectedWord}"]`).style.visibility = "hidden";
+        const matchedWordEl = document.querySelector(`.match-word[data-word="${selectedWord}"]`);
+        matchedWordEl.style.visibility = "hidden";
+        matchedWordEl.classList.remove("selected");
+        selectedWord = null;
       } else {
         alert("❌ Sai! 错误! Cuòwù!, Xo-u-ù!, thử lại!");
       }
