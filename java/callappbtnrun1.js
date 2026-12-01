@@ -50,6 +50,11 @@ document.addEventListener("DOMContentLoaded", function() {
     Mở File Explorer
   </button>
 
+  <!-- Nút mở Google Photos -->
+  <button class="btn-googlephotos" onclick="fetch('http://127.0.0.1:5000/run-googlephotos')">
+    Mở Google Photos
+  </button>
+
   <!-- Nút mở QuickLook -->
   <button class="btn-quicklook" onclick="fetch('http://127.0.0.1:5000/run-quicklook')">
     Mở QuickLook
