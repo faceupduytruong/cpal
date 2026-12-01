@@ -566,7 +566,7 @@ function startSpeedQuiz() {
   nextQuestion();
 }
 
-// Trò chơi Hangman (Đoán chữ) - cộng điểm chung & tự động sang từ mới khi thắng
+// Trò chơi Hangman (Đoán chữ) - cộng điểm khi thắng cả từ & có nút Next khi thua
 let hangmanRound = 1;
 
 function startHangman(item) {
@@ -599,7 +599,7 @@ function startHangman(item) {
       <p class="hangman-meaning">Nghĩa: <b>${item.meaning}</b></p>
       <p id="hidden" class="hangman-word">${hiddenArr.join(" ")}</p>
       <p id="lives" class="hangman-lives">Lives: ${lives}</p>
-      <div class="hangman-controls">
+      <div class="hangman-controls" id="hangman-controls">
         <input id="letter" class="hangman-input text-area2" maxlength="1" placeholder="Nhập 1 chữ cái..." autocomplete="off">
         <button type="button" id="guess" class="hangman-btn">Guess</button>
       </div>
@@ -610,18 +610,42 @@ function startHangman(item) {
   const guessBtn = document.getElementById("guess");
   const hiddenEl = document.getElementById("hidden");
   const livesEl = document.getElementById("lives");
+  const controlsEl = document.getElementById("hangman-controls");
 
   letterInput.focus();
+
+  function goToNextWord() {
+    hangmanRound += 1;
+    startHangman();
+  }
+
+  function showNextButton() {
+    guessBtn.style.display = "none";
+    letterInput.style.display = "none";
+
+    const nextBtn = document.createElement("button");
+    nextBtn.type = "button";
+    nextBtn.id = "hangman-next";
+    nextBtn.className = "hangman-next-btn";
+    nextBtn.textContent = "Next →";
+    nextBtn.onclick = goToNextWord;
+
+    controlsEl.appendChild(nextBtn);
+    nextBtn.focus();
+  }
 
   function handleGuess() {
     const raw = letterInput.value.trim().toLowerCase();
     letterInput.value = "";
-    letterInput.focus();
 
-    if (!raw) return;
+    if (!raw) {
+      letterInput.focus();
+      return;
+    }
 
     if (guessedLetters.has(raw)) {
       alert(`⚠️ Bạn đã đoán chữ "${raw.toUpperCase()}" rồi!`);
+      letterInput.focus();
       return;
     }
     guessedLetters.add(raw);
@@ -639,30 +663,31 @@ function startHangman(item) {
     const currentHidden = hiddenArr.join("");
     hiddenEl.textContent = hiddenArr.join(" ");
 
-    if (correct) {
-      // Cộng điểm vào hệ thống điểm chung trong HTML mỗi lần đoán đúng chữ cái
-      if (typeof addPoint === "function") {
-        addPoint(`hangman-r${hangmanRound}-${targetWord}-${raw}`);
-      }
-    } else {
+    if (!correct) {
       lives--;
       livesEl.textContent = "Lives: " + lives;
     }
 
+    // Thắng khi đoán trúng toàn bộ từ -> cộng điểm chung & tự chuyển từ mới
     if (currentHidden.toLowerCase() === targetWord.toLowerCase()) {
-      alert("✅ Bạn thắng!");
       guessBtn.disabled = true;
       letterInput.disabled = true;
 
-      hangmanRound += 1;
+      if (typeof addPoint === "function") {
+        addPoint(`hangman-r${hangmanRound}-${targetWord}`);
+      }
+
+      alert("✅ Bạn thắng! (+1 điểm)");
       setTimeout(() => {
-        startHangman(); // Tự động bốc từ mới để chơi tiếp
+        goToNextWord();
       }, 600);
     } else if (lives <= 0) {
-      alert("❌ Thua! Từ đúng là: " + targetWord);
+      // Thua -> mở đáp án & hiện nút Next để chuyển sang câu đố tiếp theo
       hiddenEl.textContent = targetChars.join(" ");
-      guessBtn.disabled = true;
-      letterInput.disabled = true;
+      alert("❌ Thua! Từ đúng là: " + targetWord);
+      showNextButton();
+    } else {
+      letterInput.focus();
     }
   }
 
