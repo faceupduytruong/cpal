@@ -566,13 +566,31 @@ function startSpeedQuiz() {
   nextQuestion();
 }
 
-// Trò chơi Hangman (Đoán chữ)
+// Trò chơi Hangman (Đoán chữ) - bản hoàn chỉnh
 function startHangman(item) {
-  let hiddenArr = Array(item.word.length).fill("_");
+  const container = document.getElementById("game");
+  if (!container) {
+    console.error("Không tìm thấy phần tử #game");
+    return;
+  }
+
+  // Nếu không truyền item thì tự lấy ngẫu nhiên từ mảng words
+  if (!item) {
+    const validWords = (typeof words !== "undefined" ? words : []).filter(
+      w => w && w.word && w.meaning
+    );
+    if (validWords.length === 0) {
+      container.innerHTML = `<div class="card hangman-card"><p class="hangman-meaning">Chưa có dữ liệu từ vựng (words) để chơi Hangman.</p></div>`;
+      return;
+    }
+    item = validWords[Math.floor(Math.random() * validWords.length)];
+  }
+
+  const targetWord = String(item.word);
+  let hiddenArr = Array.from(targetWord).map(ch => (ch === " " ? " " : "_"));
   let lives = 6;
   const guessedLetters = new Set();
 
-  const container = document.getElementById("game");
   container.innerHTML = `
     <div class="card hangman-card">
       <h2 class="hangman-title">Hangman</h2>
@@ -588,6 +606,9 @@ function startHangman(item) {
 
   const letterInput = document.getElementById("letter");
   const guessBtn = document.getElementById("guess");
+  const hiddenEl = document.getElementById("hidden");
+  const livesEl = document.getElementById("lives");
+
   letterInput.focus();
 
   function handleGuess() {
@@ -604,28 +625,30 @@ function startHangman(item) {
     guessedLetters.add(raw);
 
     let correct = false;
-    for (let i = 0; i < item.word.length; i++) {
-      if (item.word[i].toLowerCase() === raw) {
-        hiddenArr[i] = item.word[i];
+    const targetChars = Array.from(targetWord);
+
+    for (let i = 0; i < targetChars.length; i++) {
+      if (targetChars[i].toLowerCase() === raw) {
+        hiddenArr[i] = targetChars[i];
         correct = true;
       }
     }
 
     const currentHidden = hiddenArr.join("");
-    document.getElementById("hidden").textContent = hiddenArr.join(" ");
+    hiddenEl.textContent = hiddenArr.join(" ");
 
     if (!correct) {
       lives--;
-      document.getElementById("lives").textContent = "Lives: " + lives;
+      livesEl.textContent = "Lives: " + lives;
     }
 
-    if (currentHidden.toLowerCase() === item.word.toLowerCase()) {
+    if (currentHidden.toLowerCase() === targetWord.toLowerCase()) {
       alert("✅ Bạn thắng!");
       guessBtn.disabled = true;
       letterInput.disabled = true;
     } else if (lives <= 0) {
-      alert("❌ Thua! Từ đúng là: " + item.word);
-      document.getElementById("hidden").textContent = item.word.split("").join(" ");
+      alert("❌ Thua! Từ đúng là: " + targetWord);
+      hiddenEl.textContent = targetChars.join(" ");
       guessBtn.disabled = true;
       letterInput.disabled = true;
     }
