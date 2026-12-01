@@ -25,6 +25,7 @@ document.addEventListener("DOMContentLoaded", function() {
     <button class="btn-files" onclick="fetch('http://127.0.0.1:5000/run-files')">Mở Files (Store App)</button>
     <button class="btn-qdir" onclick="fetch('http://127.0.0.1:5000/run-qdir')">Mở Q-Dir Portable</button>
     <button class="btn-fileexplorer" onclick="fetch('http://127.0.0.1:5000/run-fileexplorer')">Mở File Explorer</button>
+    <button class="btn-googlephotos" onclick="fetch('http://127.0.0.1:5000/run-googlephotos')">Mở Google Photos</button>
     <button class="btn-quicklook" onclick="fetch('http://127.0.0.1:5000/run-quicklook')">Mở QuickLook</button>
   `;
   
