@@ -32,14 +32,6 @@ def run_xzsearch():
     ])
     return "Đã mở XZSearch!"
 
-@app.route('/run-baishasearch')
-def run_baishasearch():
-    try:
-        subprocess.Popen([r"C:\Program Files (x86)\BaishaDesktopMgr\BaishaSearch.exe"])
-        return "Đã mở Baisha Search!"
-    except Exception as e:
-        return f"Lỗi khi mở Baisha Search: {e}"
-
 @app.route('/run-fluentsearch')
 def run_fluentsearch():
     subprocess.Popen([
@@ -51,7 +43,7 @@ def run_fluentsearch():
 @app.route('/run-everything')
 def run_everything():
     try:
-        subprocess.Popen([r"C:\Program Files (x86)\BaishaDesktopMgr\Everything.exe"])
+        subprocess.Popen([r"C:\Users\Admin\Programs\Everything 1.5.0.1424b Portable\Everything.exe"])
         return "Đã mở Everything!"
     except Exception as e:
         return f"Lỗi khi mở Everything: {e}"
@@ -81,14 +73,6 @@ def run_xzdesktop():
         return "Đã mở XZDesktop!"
     except Exception as e:
         return f"Lỗi khi mở XZDesktop: {e}"
-
-@app.route('/run-baisha')
-def run_baisha():
-    try:
-        subprocess.Popen([r"C:\Program Files (x86)\BaishaDesktopMgr\BaishaDesktopMain.exe"])
-        return "Đã mở Baisha Desktop Manager!"
-    except Exception as e:
-        return f"Lỗi khi mở Baisha Desktop Manager: {e}"
 
 @app.route('/run-notepad')
 def run_notepad():
@@ -419,6 +403,17 @@ def run_xzaitalk():
         r"C:\Program Files (x86)\XZDesktop\Tools\XZAiTalkApp\XZAiTalkApp.exe"
     ])
     return "Đã mở XZAiTalkApp!"
+
+@app.route('/run-lovable')
+def run_lovable():
+    try:
+        subprocess.Popen([
+            "explorer.exe",
+            r"shell:AppsFolder\LovableLabsInc.Lovable_fpy7cghqjq4g0!LovableDesktop"
+        ])
+        return "Đã mở Lovable!"
+    except Exception as e:
+        return f"Lỗi khi mở Lovable: {e}"
 
 @app.route('/run-idm')
 def run_idm():
