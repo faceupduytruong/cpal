@@ -566,7 +566,9 @@ function startSpeedQuiz() {
   nextQuestion();
 }
 
-// Trò chơi Hangman (Đoán chữ) - bản hoàn chỉnh
+// Trò chơi Hangman (Đoán chữ) - cộng điểm chung & tự động sang từ mới khi thắng
+let hangmanRound = 1;
+
 function startHangman(item) {
   const container = document.getElementById("game");
   if (!container) {
@@ -593,7 +595,7 @@ function startHangman(item) {
 
   container.innerHTML = `
     <div class="card hangman-card">
-      <h2 class="hangman-title">Hangman</h2>
+      <h2 class="hangman-title">Hangman (Từ #${hangmanRound})</h2>
       <p class="hangman-meaning">Nghĩa: <b>${item.meaning}</b></p>
       <p id="hidden" class="hangman-word">${hiddenArr.join(" ")}</p>
       <p id="lives" class="hangman-lives">Lives: ${lives}</p>
@@ -637,7 +639,12 @@ function startHangman(item) {
     const currentHidden = hiddenArr.join("");
     hiddenEl.textContent = hiddenArr.join(" ");
 
-    if (!correct) {
+    if (correct) {
+      // Cộng điểm vào hệ thống điểm chung trong HTML mỗi lần đoán đúng chữ cái
+      if (typeof addPoint === "function") {
+        addPoint(`hangman-r${hangmanRound}-${targetWord}-${raw}`);
+      }
+    } else {
       lives--;
       livesEl.textContent = "Lives: " + lives;
     }
@@ -646,6 +653,11 @@ function startHangman(item) {
       alert("✅ Bạn thắng!");
       guessBtn.disabled = true;
       letterInput.disabled = true;
+
+      hangmanRound += 1;
+      setTimeout(() => {
+        startHangman(); // Tự động bốc từ mới để chơi tiếp
+      }, 600);
     } else if (lives <= 0) {
       alert("❌ Thua! Từ đúng là: " + targetWord);
       hiddenEl.textContent = targetChars.join(" ");
