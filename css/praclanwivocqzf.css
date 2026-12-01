@@ -952,3 +952,22 @@ body.dark-mode .card.hangman-card {
 .hangman-btn:active {
   transform: translateY(1px);
 }
+
+.hangman-next-btn {
+  height: 54px;
+  padding: 0 28px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(180deg, #42a5f5, #1976d2);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.hangman-next-btn:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
