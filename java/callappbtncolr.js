@@ -29,8 +29,8 @@ style.textContent = `
     margin-top: 0px;
     }
 
-  /* Baisha Search button */
-  .btn-baishasearch {
+  /* Lovable button */
+  .btn-lovable {
     background: linear-gradient(
       to right,
       rgba(0, 128, 255, 0.7),   /* xanh lam sáng */
@@ -39,7 +39,7 @@ style.textContent = `
     border: 2px solid blue;
     color: black;
   }
-  .btn-baishasearch:hover {
+  .btn-lovable:hover {
     background-color: dodgerblue;
     color: white;
     border: 2px solid gold;
