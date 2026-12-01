@@ -424,14 +424,13 @@ function startFlashcards() {
   });
 }
 
-// Trò chơi Matching (Ghép đôi) - dùng chung addPoint(questionId) trong HTML
+// Trò chơi Matching (Ghép đôi) - dùng .card + body.dark-mode .card + addPoint()
 let matchingRound = 1;
 
 function startMatching() {
   const validWords = words.filter(item => item.word && item.meaning);
   if (validWords.length === 0) return;
 
-  // Xáo trộn bằng Fisher-Yates
   const pool = [...validWords];
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -443,10 +442,10 @@ function startMatching() {
 
   const container = document.getElementById("game");
   container.innerHTML = `
-    <h2 style="text-align:center; font-size: 36px; color: white; text-shadow: 2px 2px 4px #000; margin-bottom: 10px;">
+    <h2 style="text-align:center; font-size: 36px; margin-bottom: 10px;">
       Matching Game
     </h2>
-    <div style="text-align:center; font-size:22px; font-weight:bold; color:#fff; text-shadow:1px 1px 3px #000; margin-bottom:10px;">
+    <div style="text-align:center; font-size:22px; font-weight:bold; margin-bottom:10px;">
       Vòng ${matchingRound}
     </div>
   `;
@@ -468,9 +467,9 @@ function startMatching() {
 
   container.innerHTML += `
     <div class="notebook-spread">
-      <div class="notebook-page">${leftCol}</div>
+      <div class="card notebook-card">${leftCol}</div>
       <div class="notebook-rings">${ringsHTML}</div>
-      <div class="notebook-page">${rightCol}</div>
+      <div class="card notebook-card">${rightCol}</div>
     </div>
   `;
 
@@ -497,7 +496,6 @@ function startMatching() {
         matchedWordEl.style.visibility = "hidden";
         matchedWordEl.classList.remove("selected");
 
-        // Cộng điểm qua hàm addPoint có sẵn trong HTML (kèm số vòng để vòng sau vẫn tính được)
         if (typeof addPoint === "function") {
           addPoint(`matching-r${matchingRound}-${selectedWord}`);
         }
@@ -505,7 +503,6 @@ function startMatching() {
         selectedWord = null;
         matchedCount += 1;
 
-        // Ghép xong tất cả cặp thì tự động chuyển vòng kế tiếp
         if (matchedCount === totalPairs) {
           matchingRound += 1;
           setTimeout(() => {
