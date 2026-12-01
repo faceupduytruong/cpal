@@ -109,8 +109,9 @@ document.addEventListener("DOMContentLoaded", function() {
     <button class="btn-telegram" onclick="fetch('http://127.0.0.1:5000/run-telegram')">Mở Telegram</button>
     <button class="btn-copilot" onclick="fetch('http://127.0.0.1:5000/run-copilot')">Mở Copilot</button>
     <button onclick="fetch('http://127.0.0.1:5000/run-gemini')">Mở Google Gemini</button>
-    <button class="btn-lovable" onclick="fetch('http://127.0.0.1:5000/run-lovable')">Mở Lovable</button>
+    <button onclick="fetch('http://127.0.0.1:5000/run-grok')">Mở Grok X</button>
     <button class="btn-xzaitalk" onclick="fetch('http://127.0.0.1:5000/run-xzaitalk')">Mở XZAiTalkApp</button>
+    <button class="btn-lovable" onclick="fetch('http://127.0.0.1:5000/run-lovable')">Mở Lovable</button>
   `;
 
   // Nhóm Portable
