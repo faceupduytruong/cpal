@@ -406,6 +406,15 @@ def run_gemini():
     ], shell=True)
     return "Đã mở Google Gemini trong Edge!"
 
+@app.route('/run-grok')
+def run_karanpc():
+    subprocess.Popen([
+        "start",
+        "msedge",
+        "https://x.com/i/grok"
+    ], shell=True)
+    return "Đã mở Grok X trong Edge!"
+
 @app.route('/run-xzaitalk')
 def run_xzaitalk():
     subprocess.Popen([
