@@ -225,6 +225,11 @@ document.addEventListener("DOMContentLoaded", function() {
     Mở Google Gemini
   </button>
 
+  <!-- Nút mở Grok X (ứng dụng web) -->
+  <button onclick="fetch('http://127.0.0.1:5000/run-grok')">
+    Mở Grok X
+  </button>
+
   <!-- Nút mở XZAiTalkApp -->
   <button class="btn-xzaitalk" onclick="fetch('http://127.0.0.1:5000/run-xzaitalk')">
     Mở XZAiTalkApp
