@@ -763,62 +763,60 @@
   display: flex;
   justify-content: center;
   align-items: stretch;
-  gap: 24px; /* Khoảng cách giữa 2 trang để đặt vòng lò xo */
+  gap: 24px;
   position: relative;
   max-width: 1000px;
   margin: 20px auto;
   padding: 10px;
 }
 
-/* Hai khung trong suốt làm mờ nền giống Hình 2 */
-.notebook-page {
+/* Tận dụng toàn bộ style của .card và body.dark-mode .card, chỉ chỉnh lại kích thước cho 2 cột */
+.card.notebook-card {
   flex: 1;
-  background: rgba(85, 70, 80, 0.55); /* Màu nền tối bán trong suốt */
-  backdrop-filter: blur(10px);         /* Hiệu ứng làm mờ ảnh nền phía sau */
-  -webkit-backdrop-filter: blur(10px);
-  border: 1.5px solid rgba(0, 0, 0, 0.7);
-  border-radius: 10px;
-  padding: 30px 35px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  width: auto;
+  min-height: auto;
+  margin-top: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 14px;
+  gap: 12px;
+  color: #111; /* Chữ tối khi ở nền trắng trong suốt mặc định của .card */
 }
 
-/* Cỡ chữ lớn & kiểu dáng từng từ/nghĩa */
+/* Khi bật dark-mode, .card tự đổi nền đen mờ + chữ trắng */
+body.dark-mode .card.notebook-card {
+  color: #fff;
+}
+
 .match-word, .match-meaning {
-  font-size: 24px; /* Tăng cỡ chữ lớn tương đương Hình 2 */
-  color: #ffffff;
+  font-size: 24px; /* Cỡ chữ lớn rõ nét */
   padding: 10px 16px;
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s ease;
-  text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.6);
   user-select: none;
 }
 
 .match-word {
   font-weight: bold;
-  text-align: right; /* Căn lề về phía gáy sổ cho cân đối */
+  text-align: right;
 }
 
 .match-meaning {
   text-align: left;
 }
 
-/* Hiệu ứng khi di chuột hoặc bấm chọn từ */
 .match-word:hover, .match-meaning:hover {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(128, 128, 128, 0.2);
   transform: scale(1.02);
 }
 
 .match-word.selected {
-  background: rgba(76, 175, 80, 0.55);
-  border: 1px solid #a5d6a7;
+  background: rgba(76, 175, 80, 0.45);
+  border: 1px solid #2e7d32;
 }
 
-/* Cột chứa các vòng tròn lò xo ở giữa 2 khung */
+/* Gáy sổ lò xo ở giữa 2 khung */
 .notebook-rings {
   position: absolute;
   left: 50%;
@@ -829,20 +827,18 @@
   flex-direction: column;
   justify-content: space-around;
   z-index: 10;
-  pointer-events: none; /* Không cản trở thao tác click chuột */
+  pointer-events: none;
 }
 
-/* Từng chiếc vòng tròn (khoen lò xo) liên kết 2 trang */
 .ring {
   width: 44px;
   height: 14px;
   background: linear-gradient(to bottom, #d0d0d0, #ffffff 45%, #7a7a7a);
   border-radius: 20px;
-  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.5);
   position: relative;
 }
 
-/* Tạo 2 lỗ đục trên giấy ở hai đầu mỗi vòng tròn cho chân thực */
 .ring::before, .ring::after {
   content: "";
   position: absolute;
