@@ -596,6 +596,28 @@ style.textContent = `
     color: purple;              /* chữ tím để nổi bật */
   }
 
+  /* Gemini button */
+  .btn-gemini {
+    background-color: rgba(216, 191, 216, 0.7); /* tím nhạt (thistle) */
+    border: 2px solid #FFC0CB; /* vàng ửng hồng (pinkish gold) */
+    color: black;
+  }
+  .btn-gemini:hover {
+    background-color: gold;     /* khi hover nền vàng đậm */
+    color: purple;              /* chữ tím để nổi bật */
+  }
+
+  /* Grok button */
+  .btn-grok {
+    background-color: rgba(216, 191, 216, 0.7); /* tím nhạt (thistle) */
+    border: 2px solid #FFC0CB; /* vàng ửng hồng (pinkish gold) */
+    color: black;
+  }
+  .btn-grok:hover {
+    background-color: gold;     /* khi hover nền vàng đậm */
+    color: purple;              /* chữ tím để nổi bật */
+  }
+
   /* Xzaitalk button */
   .btn-xzaitalk {
     background-color: rgba(0, 228, 128, 0.6); /* xanh teal nhạt */
