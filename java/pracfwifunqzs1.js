@@ -815,8 +815,27 @@ function startSentenceBuilder() {
   });
 }
 
-// Trò chơi Memory Cards (Lật thẻ) - giao diện thẻ xanh lá chữ to, tính điểm chung & sang vòng tiếp
+// Trò chơi Memory Cards (Lật thẻ) - tự động kéo xuống để hiện đầy đủ trò chơi
 let memoryRound = 1;
+
+function revealFullMemoryGame(boardEl) {
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      // Cuộn mượt để phần cuối bảng thẻ nằm gọn trong khung nhìn
+      if (boardEl) {
+        boardEl.scrollIntoView({ behavior: "smooth", block: "end" });
+      }
+      // Dự phòng nếu trang hoặc khung chứa có thanh cuộn riêng
+      const scrollingEl = document.scrollingElement || document.documentElement;
+      if (scrollingEl.scrollHeight > window.innerHeight) {
+        window.scrollTo({
+          top: scrollingEl.scrollHeight,
+          behavior: "smooth"
+        });
+      }
+    }, 80);
+  });
+}
 
 function startMemoryCards() {
   const container = document.getElementById("game");
@@ -831,7 +850,6 @@ function startMemoryCards() {
     return;
   }
 
-  // Xáo trộn bằng Fisher-Yates và lấy tối đa 4 cặp (8 thẻ) cho mỗi lượt
   const pool = [...validWords];
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -850,14 +868,18 @@ function startMemoryCards() {
   }
 
   container.innerHTML = `
-    <h2 style="text-align:center; font-size:36px; margin-bottom:6px;">Memory Cards</h2>
-    <p style="text-align:center; font-size:22px; font-weight:bold; margin:0 0 12px 0;">
-      Lượt #${memoryRound} — Ghép cặp từ & nghĩa
-    </p>
-    <div id="memory-board" class="memory-board"></div>
+    <div class="memory-wrapper">
+      <h2 style="text-align:center; font-size:36px; margin-bottom:6px;">Memory Cards</h2>
+      <p style="text-align:center; font-size:22px; font-weight:bold; margin:0 0 12px 0;">
+        Lượt #${memoryRound} — Ghép cặp từ & nghĩa
+      </p>
+      <div id="memory-board" class="memory-board"></div>
+    </div>
   `;
 
   const board = document.getElementById("memory-board");
+  revealFullMemoryGame(board);
+
   let flipped = [];
   let lockBoard = false;
   let matchedPairsCount = 0;
