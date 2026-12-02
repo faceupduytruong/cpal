@@ -630,10 +630,38 @@ function startSpeedQuiz() {
 }
 
 // ==================== 2. HANGMAN (ĐOÁN CHỮ) ====================
-// Trò chơi Hangman (Đoán chữ) - cộng điểm khi thắng cả từ & có nút Next khi thua
 let hangmanRound = 1;
 
-function startHangman(item) {  
+function speakHangmanAnswer(item, fallbackText) {
+  const textToSpeak = (item && item.example) ? item.example : fallbackText;
+  if (!textToSpeak) return false;
+
+  if (typeof speakResult === "function" && item) {
+    speakResult(item);
+    return true;
+  }
+
+  if (typeof speakText === "function") {
+    speakText(textToSpeak, "en");
+    return true;
+  }
+
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(textToSpeak);
+    const voices = speechSynthesis.getVoices();
+    const enVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+    utter.lang = enVoice ? enVoice.lang : "en-US";
+    if (enVoice) utter.voice = enVoice;
+    utter.rate = 0.95;
+    speechSynthesis.speak(utter);
+    return true;
+  }
+
+  return false;
+}
+
+function startHangman(item) {
   const container = document.getElementById("game");
   if (!container) return;
 
@@ -655,7 +683,7 @@ function startHangman(item) {
 
   container.innerHTML = `
     <div class="card hangman-card">
-      <h2 class="hangman-title">Hangman (Letter #${hangmanRound})</h2>
+      <h2 class="hangman-title">Hangman (Từ #${hangmanRound})</h2>
       <p class="hangman-meaning">Nghĩa: <b>${item.meaning}</b></p>
       <p id="hidden" class="hangman-word">${hiddenArr.join(" ")}</p>
       <p id="lives" class="hangman-lives">Lives: ${lives}</p>
@@ -666,7 +694,9 @@ function startHangman(item) {
     </div>
   `;
 
-  scrollGameIntoFullView(container.querySelector(".hangman-card"));
+  if (typeof scrollGameIntoFullView === "function") {
+    scrollGameIntoFullView(container.querySelector(".hangman-card"));
+  }
 
   const letterInput = document.getElementById("letter");
   const guessBtn = document.getElementById("guess");
@@ -738,10 +768,32 @@ function startHangman(item) {
         addPoint(`hangman-r${hangmanRound}-${targetWord}`);
       }
 
-      alert("✅ Bạn thắng! (+1 điểm)");
+      const answerLine = item.example ? item.example : targetWord;
+      const translationLine = item.translation
+        ? `${item.meaning} — Dịch: ${item.translation}`
+        : item.meaning;
+
+      if (typeof currentItem !== "undefined") {
+        currentItem = { ...item, resultType: "correct" };
+      }
+
+      if (typeof showAlert === "function") {
+        showAlert(`
+          <div style="text-align:center;">
+            <p style="margin:5px 0;color:lime;font-size:1.8em;">✅ Bạn thắng! (+1 điểm)</p>
+            <p style="margin:8px 0;font-size:1.5em;">Đáp án: <b style="color:cyan;">${answerLine}</b></p>
+            <p style="margin:5px 0;font-size:1.3em;">Nghĩa / Dịch: <b>${translationLine}</b></p>
+          </div>
+        `);
+      } else {
+        alert(`✅ Bạn thắng! (+1 điểm)\nĐáp án: ${answerLine}\nNghĩa / Dịch: ${translationLine}`);
+      }
+
+      speakHangmanAnswer(item, targetWord);
+
       setTimeout(() => {
         goToNextWord();
-      }, 600);
+      }, 1500);
     } else if (lives <= 0) {
       hiddenEl.textContent = targetChars.join(" ");
       alert("❌ Thua! Từ đúng là: " + targetWord);
