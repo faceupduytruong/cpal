@@ -1070,11 +1070,16 @@ body.dark-mode .card.hangman-card {
 }
 
 /* ĐỊNH NGHĨA CHO TRÒ CHƠI SENTENCE BULDER (XÂY DỰNG CÂU) */
+.sb-wrapper {
+  width: 100%;
+  padding-bottom: 48px;
+}
+
 .card.sb-card {
   width: 820px;
   max-width: 95vw;
   min-height: 340px;
-  margin: 22px auto;
+  margin: 22px auto 32px auto;
   padding: 32px 36px;
   border-radius: 14px;
   display: flex;
@@ -1148,7 +1153,6 @@ body.dark-mode .sb-blank {
   margin-top: 6px;
 }
 
-/* Nút lựa chọn xanh lá gradient chữ trắng to rõ */
 .sb-option-btn {
   padding: 14px 24px;
   font-size: 24px;
@@ -1166,10 +1170,6 @@ body.dark-mode .sb-blank {
 .sb-option-btn:hover:not(:disabled) {
   transform: translateY(-3px) scale(1.02);
   filter: brightness(1.06);
-}
-
-.sb-option-btn:active:not(:disabled) {
-  transform: translateY(0);
 }
 
 .sb-footer {
