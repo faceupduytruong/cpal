@@ -700,51 +700,89 @@ function startHangman(item) {
   });
 }
 
-// Trò chơi Sentence Builder (Xây dựng câu)
+// Trò chơi Sentence Builder (Xây dựng câu) - chữ to, khung thẻ kính mờ & gợi ý thú vị
 function startSentenceBuilder() {
-  const validWords = words.filter(item => item.word && item.example && item.meaning);
+  const validWords = (typeof words !== "undefined" ? words : []).filter(
+    item => item && item.word && item.example && item.meaning
+  );
+
   if (validWords.length === 0) {
     alert("⚠️ Không có đủ dữ liệu hợp lệ trong file JSON!");
     return;
   }
-  
+
   const item = validWords[Math.floor(Math.random() * validWords.length)];
-  
-  // Tạo câu có chỗ trống
-  const sentenceWithBlank = item.example.replace(item.word, "_____");
+
+  // Tạo câu có chỗ trống (thay đúng từ cần điền nếu khớp, hoặc thay thế phân biệt hoa thường)
+  const escapedWord = String(item.word).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const regex = new RegExp(escapedWord, "i");
+  const sentenceWithBlank = regex.test(item.example)
+    ? item.example.replace(regex, `<span id="sb-blank" class="sb-blank">_____</span>`)
+    : `${item.example} — <span id="sb-blank" class="sb-blank">_____</span>`;
 
   const container = document.getElementById("game");
   container.innerHTML = `
-    <h2>Sentence Builder</h2>
-    <p id="sentence" style="font-size:1.5em;margin-bottom:15px;">${sentenceWithBlank}</p>
-    <div id="options"></div>
-    <div style="margin-top: 10px; display: flex; align-items: center; gap: 15px;">
-      <p style="margin: 0;"><i>Nghĩa câu: ${item.translation || "(chưa có dịch)"}</i></p>
-      <button1 id="next-btn" onclick="startSentenceBuilder()">Next ➡️</button1>
+    <div class="card sb-card">
+      <h2 class="sb-title">Sentence Builder</h2>
+      <p id="sentence" class="sb-sentence">${sentenceWithBlank}</p>
+      <div id="sb-hint-box" class="sb-hint-box"></div>
+      <div id="options" class="sb-options"></div>
+      <div class="sb-footer">
+        <p class="sb-translation">Nghĩa câu: <b>${item.translation || "(chưa có dịch)"}</b></p>
+        <div class="sb-actions">
+          <button type="button" id="sb-hint-btn" class="sb-hint-btn">💡 Gợi ý</button>
+          <button type="button" id="next-btn" class="sb-next-btn" onclick="startSentenceBuilder()">Next ➡️</button>
+        </div>
+      </div>
     </div>
   `;
 
+  // Nút gợi ý: hiển thị chữ cái đầu + độ dài từ + nghĩa từ
+  const hintBtn = document.getElementById("sb-hint-btn");
+  const hintBox = document.getElementById("sb-hint-box");
+  let hintUsed = false;
+
+  hintBtn.onclick = () => {
+    if (hintUsed) return;
+    hintUsed = true;
+    const firstChar = String(item.word).charAt(0).toUpperCase();
+    const len = String(item.word).length;
+    hintBox.innerHTML = `Gợi ý: Nghĩa từ là "<b>${item.meaning}</b>" • Bắt đầu bằng chữ <b>"${firstChar}"</b> (${len} ký tự)`;
+    hintBox.style.display = "block";
+    hintBtn.disabled = true;
+    hintBtn.style.opacity = "0.65";
+  };
+
   const optionsDiv = document.getElementById("options");
 
-  // Tạo danh sách lựa chọn (1 đúng + vài sai)
-  const wrongOptions = validWords
-    .filter(w => w.word !== item.word)
-    .sort(() => 0.5 - Math.random())
-    .slice(0, 3)
-    .map(w => w.word);
+  // Tạo danh sách lựa chọn (1 đúng + tối đa 3 sai)
+  const wrongPool = validWords.filter(w => w.word !== item.word);
+  for (let i = wrongPool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [wrongPool[i], wrongPool[j]] = [wrongPool[j], wrongPool[i]];
+  }
+  const wrongOptions = wrongPool.slice(0, 3).map(w => w.word);
 
-  const options = [item.word, ...wrongOptions].sort(() => 0.5 - Math.random());
+  const options = [item.word, ...wrongOptions];
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [options[i], options[j]] = [options[j], options[i]];
+  }
 
-  options.forEach(opt => {
-    const btn = document.createElement("button2");
-    btn.textContent = opt;
-    btn.style.margin = "5px";
+  options.forEach((opt, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "sb-option-btn";
+    btn.textContent = `${idx + 1}. ${opt}`;
     btn.onclick = () => {
       const sentenceEl = document.getElementById("sentence");
-      
+
       if (opt === item.word) {
         // ✅ Khi chọn đúng: Điền từ vào câu và hiện AlertBox chi tiết
-        sentenceEl.textContent = item.example;
+        sentenceEl.innerHTML = item.example.replace(
+          regex,
+          `<span class="sb-blank filled">${item.word}</span>`
+        );
 
         const content = `
           <div style="text-align:center;">
@@ -762,11 +800,12 @@ function startSentenceBuilder() {
           </div>
         `;
         showAlert(content);
-        addPoint(item.word); // 👉 cộng điểm ngay khi đúng
+        if (typeof addPoint === "function") {
+          addPoint(item.word);
+        }
 
         currentItem = { ...item, resultType: "correct" };
 
-        // Phát âm chuẩn và tự động chuyển câu mới khi đọc xong
         if (typeof speakResult === "function") {
           speakResult(item);
         } else {
@@ -778,7 +817,6 @@ function startSentenceBuilder() {
           };
           speechSynthesis.speak(utter);
         }
-
       } else {
         // ❌ Khi chọn sai: Hiển thị AlertBox báo sai và thông tin chi tiết của từ bị bấm nhầm
         const wrongItem = validWords.find(w => w.word === opt);
@@ -798,7 +836,6 @@ function startSentenceBuilder() {
         `;
         showAlert(content);
 
-        // Phát âm từ tiếng Trung mà người chơi vừa chọn nhầm
         if (typeof speakText === "function") {
           speakText(opt);
         } else {
@@ -806,8 +843,7 @@ function startSentenceBuilder() {
           const utter = new SpeechSynthesisUtterance(opt);
           speechSynthesis.speak(utter);
         }
-        
-        // Lưu trạng thái để nút "Nói lại" đọc đúng từ sai đó
+
         currentItem = { ...item, resultType: "wrong", wrongChoice: opt };
       }
     };
