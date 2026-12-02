@@ -1129,12 +1129,12 @@ function startMemoryCards() {
   }
 }
 
-// Trò chơi Listening Quiz (Nghe và đoán)
+// Trò chơi Listening Quiz (Nghe và đoán - 2 bước: Nghĩa tiếng Việt -> Từ nghe được)
 function speakListeningWord(word, rate = 1) {
   if (!word) return;
 
   if (typeof speakText === "function" && rate === 1) {
-    speakText(word, "zh-CN");
+    speakText(word, "en");
     return;
   }
 
@@ -1142,9 +1142,9 @@ function speakListeningWord(word, rate = 1) {
     speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(word);
     const voices = speechSynthesis.getVoices();
-    const zhVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("zh"));
-    utter.lang = zhVoice ? zhVoice.lang : "zh-CN";
-    if (zhVoice) utter.voice = zhVoice;
+    const enVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+    utter.lang = enVoice ? enVoice.lang : "en-US";
+    if (enVoice) utter.voice = enVoice;
     utter.rate = rate;
     speechSynthesis.speak(utter);
   }
@@ -1169,8 +1169,14 @@ function startListeningQuiz() {
       <div class="lq-controls">
         <button type="button" id="play" class="lq-play-btn">🔊 Play Word</button>
         <button type="button" id="play-slow" class="lq-slow-btn">🐢 Nghe chậm</button>
+      </div>
+      <div class="lq-controls">
         <input id="ans" class="lq-input text-area2" placeholder="Nhập nghĩa tiếng Việt" autocomplete="off">
         <button type="button" id="check" class="lq-check-btn">Check</button>
+      </div>
+      <div class="lq-controls">
+        <input id="eng-ans" class="lq-input text-area2" placeholder="Nhập từ tiếng Anh nghe được" autocomplete="off" disabled>
+        <button type="button" id="check-eng" class="lq-check-btn" disabled>Check</button>
       </div>
       <div id="lq-hint-box" class="lq-hint-box"></div>
       <p id="result" class="lq-result"></p>
@@ -1189,46 +1195,58 @@ function startListeningQuiz() {
   const slowBtn = document.getElementById("play-slow");
   const ansInput = document.getElementById("ans");
   const checkBtn = document.getElementById("check");
+  const engInput = document.getElementById("eng-ans");
+  const checkEngBtn = document.getElementById("check-eng");
   const hintBtn = document.getElementById("lq-hint-btn");
   const hintBox = document.getElementById("lq-hint-box");
   const nextBtn = document.getElementById("lq-next-btn");
   const resultEl = document.getElementById("result");
+
+  let meaningPassed = false;
 
   ansInput.focus();
   speakListeningWord(item.word, 1);
 
   playBtn.onclick = () => {
     speakListeningWord(item.word, 1);
-    ansInput.focus();
+    (meaningPassed ? engInput : ansInput).focus();
   };
 
   slowBtn.onclick = () => {
     speakListeningWord(item.word, 0.65);
-    ansInput.focus();
+    (meaningPassed ? engInput : ansInput).focus();
   };
 
   let hintStep = 0;
   hintBtn.onclick = () => {
     hintStep += 1;
-    const meaningStr = String(item.meaning);
-    if (hintStep === 1) {
-      hintBox.innerHTML = `Gợi ý 1: Nghĩa gồm <b>${meaningStr.length}</b> ký tự • Chữ cái đầu: <b>"${meaningStr.charAt(0)}"</b>`;
+    if (!meaningPassed) {
+      const meaningStr = String(item.meaning);
+      if (hintStep === 1) {
+        hintBox.innerHTML = `Gợi ý nghĩa: <b>${meaningStr.length}</b> ký tự • Chữ cái đầu: <b>"${meaningStr.charAt(0)}"</b>`;
+      } else {
+        const revealCount = Math.max(1, Math.ceil(meaningStr.length / 2));
+        hintBox.innerHTML = `Gợi ý nghĩa: Bắt đầu bằng "<b>${meaningStr.slice(0, revealCount)}...</b>"`;
+        hintBtn.disabled = true;
+        hintBtn.style.opacity = "0.65";
+      }
     } else {
-      const revealCount = Math.max(1, Math.ceil(meaningStr.length / 2));
-      const preview = meaningStr.slice(0, revealCount) + "...";
-      hintBox.innerHTML = `Gợi ý 2: Bắt đầu bằng "<b>${preview}</b>"`;
+      const wordStr = String(item.word);
+      hintBox.innerHTML = `Gợi ý từ tiếng Anh: <b>${wordStr.length}</b> chữ cái • Bắt đầu bằng chữ "<b>${wordStr.charAt(0)}</b>"`;
       hintBtn.disabled = true;
       hintBtn.style.opacity = "0.65";
     }
     hintBox.style.display = "block";
-    ansInput.focus();
+    (meaningPassed ? engInput : ansInput).focus();
   };
 
   nextBtn.onclick = () => {
     startListeningQuiz();
   };
 
-  function handleCheck() {
+  function handleCheckMeaning() {
+    if (meaningPassed) return;
+
     const ans = ansInput.value.trim().toLowerCase();
     const expected = String(item.meaning).trim().toLowerCase();
 
@@ -1239,26 +1257,80 @@ function startListeningQuiz() {
     }
 
     if (ans === expected) {
-      resultEl.innerHTML = `<span style="color:#2e7d32;">✅ Chính xác! Từ: <b>${item.word}</b> — Nghĩa: <b>${item.meaning}</b></span>`;
-      if (typeof addPoint === "function") {
-        addPoint(item.word);
-      }
-      alert("✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!\nTừ: " + item.word + "\nNghĩa: " + item.meaning);
-      setTimeout(() => {
-        startListeningQuiz();
-      }, 600);
+      meaningPassed = true;
+      ansInput.disabled = true;
+      checkBtn.disabled = true;
+      ansInput.classList.add("passed");
+      checkBtn.classList.add("passed");
+
+      engInput.disabled = false;
+      checkEngBtn.disabled = false;
+      hintBtn.disabled = false;
+      hintBtn.style.opacity = "1";
+      hintStep = 0;
+
+      resultEl.innerHTML = `<span style="color:#2e7d32;">✅ Nghĩa đúng! Bây giờ hãy nhập từ tiếng Anh nghe được rồi bấm Check!</span>`;
+      speakListeningWord(item.word, 1);
+      engInput.focus();
     } else {
-      resultEl.innerHTML = `<span style="color:#d32f2f;">❌ Sai! Thử lại hoặc bấm Gợi ý / Next nhé!</span>`;
-      alert("❌ Sai! 错误! Cuòwù!, Xo-u-ù!.\nTừ: " + item.word + "\nĐáp án đúng: " + item.meaning);
+      resultEl.innerHTML = `<span style="color:#d32f2f;">❌ Nghĩa chưa đúng! Thử lại hoặc bấm Gợi ý nhé!</span>`;
+      alert("❌ Sai! 错误! Cuòwù!, Xo-u-ù!.\nĐáp án nghĩa đúng: " + item.meaning);
       ansInput.focus();
     }
   }
 
-  checkBtn.onclick = handleCheck;
+  function handleCheckEnglish() {
+    if (!meaningPassed) {
+      resultEl.innerHTML = `<span style="color:#ffb74d;">⚠️ Bạn cần check đúng nghĩa tiếng Việt trước đã!</span>`;
+      ansInput.focus();
+      return;
+    }
+
+    const engAns = engInput.value.trim().toLowerCase();
+    const expectedWord = String(item.word).trim().toLowerCase();
+
+    if (!engAns) {
+      resultEl.innerHTML = `<span style="color:#ffb74d;">⚠️ Hãy nhập từ tiếng Anh nghe được trước khi bấm Check!</span>`;
+      engInput.focus();
+      return;
+    }
+
+    if (engAns === expectedWord) {
+      engInput.disabled = true;
+      checkEngBtn.disabled = true;
+      engInput.classList.add("passed");
+      checkEngBtn.classList.add("passed");
+
+      resultEl.innerHTML = `<span style="color:#2e7d32;">✅ Chính xác hoàn toàn! Từ: <b>${item.word}</b> — Nghĩa: <b>${item.meaning}</b></span>`;
+
+      if (typeof addPoint === "function") {
+        addPoint(item.word);
+      }
+
+      alert("✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!\nTừ: " + item.word + "\nNghĩa: " + item.meaning);
+
+      setTimeout(() => {
+        startListeningQuiz();
+      }, 650);
+    } else {
+      resultEl.innerHTML = `<span style="color:#d32f2f;">❌ Từ tiếng Anh chưa đúng! Nghe lại và thử lại nhé!</span>`;
+      speakListeningWord(item.word, 0.8);
+      engInput.focus();
+    }
+  }
+
+  checkBtn.onclick = handleCheckMeaning;
+  checkEngBtn.onclick = handleCheckEnglish;
 
   ansInput.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
-      handleCheck();
+      handleCheckMeaning();
+    }
+  });
+
+  engInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      handleCheckEnglish();
     }
   });
 }
