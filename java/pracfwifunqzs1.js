@@ -135,6 +135,64 @@ function repeatUtter() {
   }
 }
 
+// ================================================
+// D. MỞ RỘNG TẦM NHÌN VÀ PHÁT ÂM CHO MEMORY CARDS
+// ================================================
+// Tự động mở rộng tầm nhìn & kéo xuống tuốt phía dưới để trò chơi hiện ra đầy đủ
+function scrollGameIntoFullView(targetEl) {
+  const triggerScroll = () => {
+    if (targetEl) {
+      targetEl.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+
+    const scrollingEl = document.scrollingElement || document.documentElement;
+    window.scrollTo({
+      top: Math.max(scrollingEl.scrollHeight, document.body.scrollHeight),
+      behavior: "smooth"
+    });
+
+    // Nếu #game hoặc phần tử cha có thanh cuộn riêng thì cuộn xuống đáy luôn
+    const gameEl = document.getElementById("game");
+    if (gameEl && gameEl.scrollHeight > gameEl.clientHeight) {
+      gameEl.scrollTop = gameEl.scrollHeight;
+    }
+
+    let parent = targetEl ? targetEl.parentElement : null;
+    while (parent && parent !== document.body && parent !== document.documentElement) {
+      if (parent.scrollHeight > parent.clientHeight) {
+        parent.scrollTop = parent.scrollHeight;
+      }
+      parent = parent.parentElement;
+    }
+  };
+
+  requestAnimationFrame(() => {
+    setTimeout(triggerScroll, 60);
+    setTimeout(triggerScroll, 240);
+  });
+}
+
+// Hàm phát âm tiếng Anh cho Memory Cards
+function speakEnglishWord(word) {
+  if (!word) return;
+
+  if (typeof speakText === "function") {
+    speakText(word, "en");
+    return;
+  }
+
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(word);
+    const voices = speechSynthesis.getVoices();
+    const enVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+    utter.lang = enVoice ? enVoice.lang : "en-US";
+    if (enVoice) utter.voice = enVoice;
+    utter.rate = 0.95;
+    speechSynthesis.speak(utter);
+  }
+}
+
 // =======================================
 // 1. TRÒ CHƠI 1: QUIZ (NGHĨA TIẾNG VIỆT)
 // =======================================
@@ -424,11 +482,14 @@ function startFlashcards() {
   });
 }
 
+// ==================== 1. MATCHING GAME (GHÉP ĐÔI) ====================
 // Trò chơi Matching (Ghép đôi) - dùng .card + body.dark-mode .card + addPoint()
 let matchingRound = 1;
 
 function startMatching() {
-  const validWords = words.filter(item => item.word && item.meaning);
+  const validWords = (typeof words !== "undefined" ? words : []).filter(
+    item => item && item.word && item.meaning
+  );
   if (validWords.length === 0) return;
 
   const pool = [...validWords];
@@ -472,6 +533,8 @@ function startMatching() {
       <div class="card notebook-card">${rightCol}</div>
     </div>
   `;
+
+  scrollGameIntoFullView(container.querySelector(".notebook-spread"));
 
   let selectedWord = null;
 
@@ -566,17 +629,14 @@ function startSpeedQuiz() {
   nextQuestion();
 }
 
+// ==================== 2. HANGMAN (ĐOÁN CHỮ) ====================
 // Trò chơi Hangman (Đoán chữ) - cộng điểm khi thắng cả từ & có nút Next khi thua
 let hangmanRound = 1;
 
 function startHangman(item) {
   const container = document.getElementById("game");
-  if (!container) {
-    console.error("Không tìm thấy phần tử #game");
-    return;
-  }
+  if (!container) return;
 
-  // Nếu không truyền item thì tự lấy ngẫu nhiên từ mảng words
   if (!item) {
     const validWords = (typeof words !== "undefined" ? words : []).filter(
       w => w && w.word && w.meaning
@@ -595,7 +655,7 @@ function startHangman(item) {
 
   container.innerHTML = `
     <div class="card hangman-card">
-      <h2 class="hangman-title">Hangman (Letter #${hangmanRound})</h2>
+      <h2 class="hangman-title">Hangman (Từ #${hangmanRound})</h2>
       <p class="hangman-meaning">Nghĩa: <b>${item.meaning}</b></p>
       <p id="hidden" class="hangman-word">${hiddenArr.join(" ")}</p>
       <p id="lives" class="hangman-lives">Lives: ${lives}</p>
@@ -605,6 +665,8 @@ function startHangman(item) {
       </div>
     </div>
   `;
+
+  scrollGameIntoFullView(container.querySelector(".hangman-card"));
 
   const letterInput = document.getElementById("letter");
   const guessBtn = document.getElementById("guess");
@@ -668,7 +730,6 @@ function startHangman(item) {
       livesEl.textContent = "Lives: " + lives;
     }
 
-    // Thắng khi đoán trúng toàn bộ từ -> cộng điểm chung & tự chuyển từ mới
     if (currentHidden.toLowerCase() === targetWord.toLowerCase()) {
       guessBtn.disabled = true;
       letterInput.disabled = true;
@@ -682,7 +743,6 @@ function startHangman(item) {
         goToNextWord();
       }, 600);
     } else if (lives <= 0) {
-      // Thua -> mở đáp án & hiện nút Next để chuyển sang câu đố tiếp theo
       hiddenEl.textContent = targetChars.join(" ");
       alert("❌ Thua! Từ đúng là: " + targetWord);
       showNextButton();
@@ -733,6 +793,7 @@ function scrollSentenceBuilderIntoView(targetEl) {
   });
 }
 
+// ==================== 4. SENTENCE BUILDER (XÂY DỰNG CÂU) ====================
 // Trò chơi Sentence Builder (Xây dựng câu)
 function startSentenceBuilder() {
   const validWords = (typeof words !== "undefined" ? words : []).filter(
@@ -771,7 +832,7 @@ function startSentenceBuilder() {
     </div>
   `;
 
-  scrollSentenceBuilderIntoView(container.querySelector(".sb-card"));
+  scrollGameIntoFullView(container.querySelector(".sb-card"));
 
   const hintBtn = document.getElementById("sb-hint-btn");
   const hintBox = document.getElementById("sb-hint-box");
@@ -885,45 +946,9 @@ function startSentenceBuilder() {
   });
 }
 
+// ==================== 3. MEMORY CARDS (LẬT THẺ) ====================
 // Trò chơi Memory Cards (Lật thẻ) - tự động kéo xuống để hiện đầy đủ trò chơi và phát âm tiếng Anh khi ghép đúng cặp
 let memoryRound = 1;
-
-function speakEnglishWord(word) {
-  if (!word) return;
-
-  if (typeof speakText === "function") {
-    speakText(word, "en");
-    return;
-  }
-
-  if ("speechSynthesis" in window) {
-    speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(word);
-    const voices = speechSynthesis.getVoices();
-    const enVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"));
-    utter.lang = enVoice ? enVoice.lang : "en-US";
-    if (enVoice) utter.voice = enVoice;
-    utter.rate = 0.95;
-    speechSynthesis.speak(utter);
-  }
-}
-
-function revealFullMemoryGame(boardEl) {
-  requestAnimationFrame(() => {
-    setTimeout(() => {
-      if (boardEl) {
-        boardEl.scrollIntoView({ behavior: "smooth", block: "end" });
-      }
-      const scrollingEl = document.scrollingElement || document.documentElement;
-      if (scrollingEl.scrollHeight > window.innerHeight) {
-        window.scrollTo({
-          top: scrollingEl.scrollHeight,
-          behavior: "smooth"
-        });
-      }
-    }, 80);
-  });
-}
 
 function startMemoryCards() {
   const container = document.getElementById("game");
@@ -966,7 +991,7 @@ function startMemoryCards() {
   `;
 
   const board = document.getElementById("memory-board");
-  revealFullMemoryGame(board);
+  scrollGameIntoFullView(board);
 
   let flipped = [];
   let lockBoard = false;
@@ -979,7 +1004,7 @@ function startMemoryCards() {
     card.textContent = "?";
     card.dataset.pair = p.pair;
     card.dataset.text = p.text;
-    card.dataset.word = p.pair; // Luôn giữ từ tiếng Anh của cặp
+    card.dataset.word = p.pair;
     card.onclick = () => flipCard(card);
     board.appendChild(card);
   });
@@ -997,8 +1022,7 @@ function startMemoryCards() {
       const [first, second] = flipped;
 
       if (first.dataset.pair === second.dataset.pair) {
-        const matchedEnglishWord = first.dataset.word;
-        speakEnglishWord(matchedEnglishWord);
+        speakEnglishWord(first.dataset.word);
 
         setTimeout(() => {
           first.classList.remove("flipped");
