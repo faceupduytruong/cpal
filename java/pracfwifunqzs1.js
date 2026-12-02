@@ -595,7 +595,7 @@ function startHangman(item) {
 
   container.innerHTML = `
     <div class="card hangman-card">
-      <h2 class="hangman-title">Hangman (Từ #${hangmanRound})</h2>
+      <h2 class="hangman-title">Hangman (Letter #${hangmanRound})</h2>
       <p class="hangman-meaning">Nghĩa: <b>${item.meaning}</b></p>
       <p id="hidden" class="hangman-word">${hiddenArr.join(" ")}</p>
       <p id="lives" class="hangman-lives">Lives: ${lives}</p>
