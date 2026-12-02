@@ -1070,6 +1070,20 @@ body.dark-mode .card.hangman-card {
 }
 
 /* ĐỊNH NGHĨA CHO TRÒ CHƠI SENTENCE BULDER (XÂY DỰNG CÂU) */
+html, body {
+  min-height: 100%;
+  height: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+
+#game {
+  overflow: visible;
+  min-height: auto;
+  padding-bottom: 120px;
+}
+
 .sb-wrapper {
   width: 100%;
   padding-bottom: 48px;
