@@ -770,7 +770,7 @@ html, body {
 #game {
   overflow: visible;
   min-height: auto;
-  padding-bottom: 20px; /* Tạo khoảng trống phía dưới để kéo xuống hết trò chơi */
+  padding-bottom: 10px; /* Tạo khoảng trống phía dưới để kéo xuống hết trò chơi */
 }
 
 /* ==================== MATCHING GAME (GHÉP ĐÔI SỔ LÒ XO) ==================== */
