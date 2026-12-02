@@ -815,38 +815,116 @@ function startSentenceBuilder() {
   });
 }
 
-// Trò chơi Memory Cards (Lật thẻ)
-function startMemoryCards() {
-  const validWords = words.filter(item => item.word && item.meaning).slice(0, 4);
-  const pairs = validWords.flatMap(item => [
-    {text: item.word, pair: item.word},
-    {text: item.meaning, pair: item.word}
-  ]).sort(() => 0.5 - Math.random());
+// Trò chơi Memory Cards (Lật thẻ) - giao diện thẻ xanh lá chữ to, tính điểm chung & sang vòng tiếp
+let memoryRound = 1;
 
+function startMemoryCards() {
   const container = document.getElementById("game");
-  container.innerHTML = "<h2>Memory Cards</h2>";
-  pairs.forEach((p, i) => {
-    const card = document.createElement("button2");
+  if (!container) return;
+
+  const validWords = (typeof words !== "undefined" ? words : []).filter(
+    item => item && item.word && item.meaning
+  );
+
+  if (validWords.length === 0) {
+    container.innerHTML = `<p style="text-align:center; font-size:24px;">Chưa có từ vựng để chơi Memory Cards.</p>`;
+    return;
+  }
+
+  // Xáo trộn bằng Fisher-Yates và lấy tối đa 4 cặp (8 thẻ) cho mỗi lượt
+  const pool = [...validWords];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const selectedPairs = pool.slice(0, Math.min(4, pool.length));
+
+  const cardsData = selectedPairs.flatMap(item => [
+    { text: item.word, pair: item.word, type: "word" },
+    { text: item.meaning, pair: item.word, type: "meaning" }
+  ]);
+
+  for (let i = cardsData.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cardsData[i], cardsData[j]] = [cardsData[j], cardsData[i]];
+  }
+
+  container.innerHTML = `
+    <h2 style="text-align:center; font-size:36px; margin-bottom:6px;">Memory Cards</h2>
+    <p style="text-align:center; font-size:22px; font-weight:bold; margin:0 0 12px 0;">
+      Lượt #${memoryRound} — Ghép cặp từ & nghĩa
+    </p>
+    <div id="memory-board" class="memory-board"></div>
+  `;
+
+  const board = document.getElementById("memory-board");
+  let flipped = [];
+  let lockBoard = false;
+  let matchedPairsCount = 0;
+
+  cardsData.forEach(p => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "memory-card face-down";
     card.textContent = "?";
     card.dataset.pair = p.pair;
     card.dataset.text = p.text;
     card.onclick = () => flipCard(card);
-    container.appendChild(card);
+    board.appendChild(card);
   });
 
-  let flipped = [];
   function flipCard(card) {
+    if (lockBoard || card.disabled || card.classList.contains("flipped")) return;
+
     card.textContent = card.dataset.text;
+    card.classList.remove("face-down");
+    card.classList.add("flipped");
     flipped.push(card);
+
     if (flipped.length === 2) {
-      if (flipped[0].dataset.pair === flipped[1].dataset.pair) {
-        alert("✅ Khớp!");
-        flipped.forEach(c => c.disabled = true);
+      lockBoard = true;
+      const [first, second] = flipped;
+
+      if (first.dataset.pair === second.dataset.pair) {
+        setTimeout(() => {
+          first.classList.remove("flipped");
+          second.classList.remove("flipped");
+          first.classList.add("matched");
+          second.classList.add("matched");
+          first.disabled = true;
+          second.disabled = true;
+
+          if (typeof addPoint === "function") {
+            addPoint(`memory-r${memoryRound}-${first.dataset.pair}`);
+          }
+
+          matchedPairsCount += 1;
+          flipped = [];
+          lockBoard = false;
+
+          if (matchedPairsCount === selectedPairs.length) {
+            memoryRound += 1;
+            setTimeout(() => {
+              startMemoryCards();
+            }, 650);
+          }
+        }, 250);
       } else {
-        alert("❌ Sai! 错误! Cuòwù!, Xo-u-ù!!");
-        flipped.forEach(c => c.textContent = "?");
+        first.classList.add("wrong-shake");
+        second.classList.add("wrong-shake");
+
+        setTimeout(() => {
+          first.textContent = "?";
+          second.textContent = "?";
+          first.classList.remove("flipped", "wrong-shake");
+          second.classList.remove("flipped", "wrong-shake");
+          first.classList.add("face-down");
+          second.classList.add("face-down");
+
+          flipped = [];
+          lockBoard = false;
+        }, 700);
       }
-      flipped = [];
     }
   }
 }
