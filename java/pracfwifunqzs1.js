@@ -815,17 +815,35 @@ function startSentenceBuilder() {
   });
 }
 
-// Trò chơi Memory Cards (Lật thẻ) - tự động kéo xuống để hiện đầy đủ trò chơi
+// Trò chơi Memory Cards (Lật thẻ) - tự động kéo xuống để hiện đầy đủ trò chơi và phát âm tiếng Anh khi ghép đúng cặp
 let memoryRound = 1;
+
+function speakEnglishWord(word) {
+  if (!word) return;
+
+  if (typeof speakText === "function") {
+    speakText(word, "en");
+    return;
+  }
+
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(word);
+    const voices = speechSynthesis.getVoices();
+    const enVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+    utter.lang = enVoice ? enVoice.lang : "en-US";
+    if (enVoice) utter.voice = enVoice;
+    utter.rate = 0.95;
+    speechSynthesis.speak(utter);
+  }
+}
 
 function revealFullMemoryGame(boardEl) {
   requestAnimationFrame(() => {
     setTimeout(() => {
-      // Cuộn mượt để phần cuối bảng thẻ nằm gọn trong khung nhìn
       if (boardEl) {
         boardEl.scrollIntoView({ behavior: "smooth", block: "end" });
       }
-      // Dự phòng nếu trang hoặc khung chứa có thanh cuộn riêng
       const scrollingEl = document.scrollingElement || document.documentElement;
       if (scrollingEl.scrollHeight > window.innerHeight) {
         window.scrollTo({
@@ -891,6 +909,7 @@ function startMemoryCards() {
     card.textContent = "?";
     card.dataset.pair = p.pair;
     card.dataset.text = p.text;
+    card.dataset.word = p.pair; // Luôn giữ từ tiếng Anh của cặp
     card.onclick = () => flipCard(card);
     board.appendChild(card);
   });
@@ -908,6 +927,9 @@ function startMemoryCards() {
       const [first, second] = flipped;
 
       if (first.dataset.pair === second.dataset.pair) {
+        const matchedEnglishWord = first.dataset.word;
+        speakEnglishWord(matchedEnglishWord);
+
         setTimeout(() => {
           first.classList.remove("flipped");
           second.classList.remove("flipped");
@@ -928,7 +950,7 @@ function startMemoryCards() {
             memoryRound += 1;
             setTimeout(() => {
               startMemoryCards();
-            }, 650);
+            }, 900);
           }
         }, 250);
       } else {
