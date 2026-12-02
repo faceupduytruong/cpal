@@ -683,7 +683,7 @@ function startHangman(item) {
 
   container.innerHTML = `
     <div class="card hangman-card">
-      <h2 class="hangman-title">Hangman (Từ #${hangmanRound})</h2>
+      <h2 class="hangman-title">Hangman (Letter #${hangmanRound})</h2>
       <p class="hangman-meaning">Nghĩa: <b>${item.meaning}</b></p>
       <p id="hidden" class="hangman-word">${hiddenArr.join(" ")}</p>
       <p id="lives" class="hangman-lives">Lives: ${lives}</p>
@@ -780,11 +780,13 @@ function startHangman(item) {
       if (typeof showAlert === "function") {
         showAlert(`
           <div style="text-align:center;">
-            <p style="margin:5px 0;color:lime;font-size:1.8em;">✅ Bạn thắng! (+1 điểm)</p>
-            <p style="margin:8px 0;font-size:1.5em;">Từ (word): <b style="color:cyan;">${wordText}</b></p>
-            <p style="margin:6px 0;font-size:1.35em;">Nghĩa (meaning): <b>${meaningText}</b></p>
-            <p style="margin:8px 0;font-size:1.35em;">Câu ví dụ (example): <b>${exampleText}</b></p>
-            <p style="margin:6px 0;font-size:1.3em;">Dịch câu ví dụ (exampleTranslation): <b>${exampleTranslationText}</b></p>
+            <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Bạn thắng! (+1 điểm)</p>
+            <p style="margin:8px 0;font-size:3em;">Từ (word): <b style="color:cyan;">${wordText}</b></p>
+            <p style="font-size:2em;color:cyan;"><b style="color:cyan;">(${item.pronounce || "chưa có pronounce"})</b></p>
+            <p style="margin:6px 0;;">Nghĩa (meaning): <b>${meaningText}</b></p>
+            <p style="margin:8px 0;font-size:3em;">Câu ví dụ (example): <b>${exampleText}</b></p>
+            <p style="font-size:2em;color:cyan;"><b style="color:cyan;">(${item.examplePronounce || "chưa có pronounce"})</b></p>
+            <p style="margin:6px 0;">Dịch câu ví dụ (exampleTranslation): <b>${exampleTranslationText}</b></p>
           </div>
         `);
       } else {
