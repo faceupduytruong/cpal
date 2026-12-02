@@ -503,11 +503,11 @@ function startMatching() {
 
   const container = document.getElementById("game");
   container.innerHTML = `
+    <div style="text-align:center; font-size:22px; font-weight:bold; margin-bottom:10px;">
+      Vòng ${matchingRound}
     <h2 style="text-align:center; font-size: 36px; margin-bottom: 10px;">
       Matching Game
     </h2>
-    <div style="text-align:center; font-size:22px; font-weight:bold; margin-bottom:10px;">
-      Vòng ${matchingRound}
     </div>
   `;
 
