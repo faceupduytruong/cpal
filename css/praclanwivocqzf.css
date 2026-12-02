@@ -1343,3 +1343,17 @@ body.dark-mode .card.lq-card {
     font-size: 21px;
   }
 }
+
+.lq-input:disabled,
+.lq-check-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+}
+
+.lq-input.passed,
+.lq-check-btn.passed {
+  border-color: #2e7d32;
+  background: rgba(165, 214, 167, 0.92);
+}
