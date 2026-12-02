@@ -701,6 +701,39 @@ function startHangman(item) {
 }
 
 // Trò chơi Sentence Builder (Xây dựng câu) - chữ to, khung thẻ kính mờ & gợi ý thú vị
+function scrollSentenceBuilderIntoView(targetEl) {
+  const triggerScroll = () => {
+    if (targetEl) {
+      targetEl.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+
+    const scrollingEl = document.scrollingElement || document.documentElement;
+    window.scrollTo({
+      top: Math.max(scrollingEl.scrollHeight, document.body.scrollHeight),
+      behavior: "smooth"
+    });
+
+    const gameEl = document.getElementById("game");
+    if (gameEl && gameEl.scrollHeight > gameEl.clientHeight) {
+      gameEl.scrollTop = gameEl.scrollHeight;
+    }
+
+    let parent = targetEl ? targetEl.parentElement : null;
+    while (parent && parent !== document.body && parent !== document.documentElement) {
+      if (parent.scrollHeight > parent.clientHeight) {
+        parent.scrollTop = parent.scrollHeight;
+      }
+      parent = parent.parentElement;
+    }
+  };
+
+  requestAnimationFrame(() => {
+    setTimeout(triggerScroll, 60);
+    setTimeout(triggerScroll, 240);
+  });
+}
+
+// Trò chơi Sentence Builder (Xây dựng câu)
 function startSentenceBuilder() {
   const validWords = (typeof words !== "undefined" ? words : []).filter(
     item => item && item.word && item.example && item.meaning
@@ -713,7 +746,6 @@ function startSentenceBuilder() {
 
   const item = validWords[Math.floor(Math.random() * validWords.length)];
 
-  // Tạo câu có chỗ trống (thay đúng từ cần điền nếu khớp, hoặc thay thế phân biệt hoa thường)
   const escapedWord = String(item.word).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const regex = new RegExp(escapedWord, "i");
   const sentenceWithBlank = regex.test(item.example)
@@ -722,22 +754,25 @@ function startSentenceBuilder() {
 
   const container = document.getElementById("game");
   container.innerHTML = `
-    <div class="card sb-card">
-      <h2 class="sb-title">Sentence Builder</h2>
-      <p id="sentence" class="sb-sentence">${sentenceWithBlank}</p>
-      <div id="sb-hint-box" class="sb-hint-box"></div>
-      <div id="options" class="sb-options"></div>
-      <div class="sb-footer">
-        <p class="sb-translation">Nghĩa câu: <b>${item.translation || "(chưa có dịch)"}</b></p>
-        <div class="sb-actions">
-          <button type="button" id="sb-hint-btn" class="sb-hint-btn">💡 Gợi ý</button>
-          <button type="button" id="next-btn" class="sb-next-btn" onclick="startSentenceBuilder()">Next ➡️</button>
+    <div class="sb-wrapper">
+      <div class="card sb-card">
+        <h2 class="sb-title">Sentence Builder</h2>
+        <p id="sentence" class="sb-sentence">${sentenceWithBlank}</p>
+        <div id="sb-hint-box" class="sb-hint-box"></div>
+        <div id="options" class="sb-options"></div>
+        <div class="sb-footer">
+          <p class="sb-translation">Nghĩa câu: <b>${item.translation || "(chưa có dịch)"}</b></p>
+          <div class="sb-actions">
+            <button type="button" id="sb-hint-btn" class="sb-hint-btn">💡 Gợi ý</button>
+            <button type="button" id="next-btn" class="sb-next-btn" onclick="startSentenceBuilder()">Next ➡️</button>
+          </div>
         </div>
       </div>
     </div>
   `;
 
-  // Nút gợi ý: hiển thị chữ cái đầu + độ dài từ + nghĩa từ
+  scrollSentenceBuilderIntoView(container.querySelector(".sb-card"));
+
   const hintBtn = document.getElementById("sb-hint-btn");
   const hintBox = document.getElementById("sb-hint-box");
   let hintUsed = false;
@@ -755,7 +790,6 @@ function startSentenceBuilder() {
 
   const optionsDiv = document.getElementById("options");
 
-  // Tạo danh sách lựa chọn (1 đúng + tối đa 3 sai)
   const wrongPool = validWords.filter(w => w.word !== item.word);
   for (let i = wrongPool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -778,7 +812,6 @@ function startSentenceBuilder() {
       const sentenceEl = document.getElementById("sentence");
 
       if (opt === item.word) {
-        // ✅ Khi chọn đúng: Điền từ vào câu và hiện AlertBox chi tiết
         sentenceEl.innerHTML = item.example.replace(
           regex,
           `<span class="sb-blank filled">${item.word}</span>`
@@ -799,12 +832,12 @@ function startSentenceBuilder() {
             <p style="margin:5px 0;">Dịch câu ví dụ: ${item.translation || "(chưa có dịch)"}</p>
           </div>
         `;
-        showAlert(content);
-        if (typeof addPoint === "function") {
-          addPoint(item.word);
-        }
+        if (typeof showAlert === "function") showAlert(content);
+        if (typeof addPoint === "function") addPoint(item.word);
 
-        currentItem = { ...item, resultType: "correct" };
+        if (typeof currentItem !== "undefined") {
+          currentItem = { ...item, resultType: "correct" };
+        }
 
         if (typeof speakResult === "function") {
           speakResult(item);
@@ -818,7 +851,6 @@ function startSentenceBuilder() {
           speechSynthesis.speak(utter);
         }
       } else {
-        // ❌ Khi chọn sai: Hiển thị AlertBox báo sai và thông tin chi tiết của từ bị bấm nhầm
         const wrongItem = validWords.find(w => w.word === opt);
         const wrongMeaning = wrongItem ? wrongItem.meaning : "(không có nghĩa trong dữ liệu)";
         const wrongPronounce = wrongItem && wrongItem.pronounce ? wrongItem.pronounce : "chưa có pronounce";
@@ -834,7 +866,7 @@ function startSentenceBuilder() {
             <p style="margin:5px 0;font-size:1.2em;color:orange;">(Hãy thử chọn lại đáp án khác nhé!)</p>
           </div>
         `;
-        showAlert(content);
+        if (typeof showAlert === "function") showAlert(content);
 
         if (typeof speakText === "function") {
           speakText(opt);
@@ -844,7 +876,9 @@ function startSentenceBuilder() {
           speechSynthesis.speak(utter);
         }
 
-        currentItem = { ...item, resultType: "wrong", wrongChoice: opt };
+        if (typeof currentItem !== "undefined") {
+          currentItem = { ...item, resultType: "wrong", wrongChoice: opt };
+        }
       }
     };
     optionsDiv.appendChild(btn);
