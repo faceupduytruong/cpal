@@ -497,7 +497,7 @@ function startMatching() {
     const j = Math.floor(Math.random() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
-  const shuffled = pool.slice(0, Math.min(8, pool.length));
+  const shuffled = pool.slice(0, Math.min(10, pool.length));
   const totalPairs = shuffled.length;
   let matchedCount = 0;
 
@@ -633,7 +633,7 @@ function startSpeedQuiz() {
 // Trò chơi Hangman (Đoán chữ) - cộng điểm khi thắng cả từ & có nút Next khi thua
 let hangmanRound = 1;
 
-function startHangman(item) {
+function startHangman(item) {  
   const container = document.getElementById("game");
   if (!container) return;
 
