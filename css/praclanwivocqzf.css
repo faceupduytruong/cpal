@@ -758,8 +758,22 @@
     font-size: 20px;
   }
 
-/* PHẦN ĐỊNH NGHĨA CHO TRÒ CHƠI MATCHING GAME (GHÉP ĐÔI)*/
-/* Khung bao tổng thể của 2 trang sổ */
+/* Mở rộng tự nhiên & cho phép cuộn hết nội dung khi trò chơi lấn xuống dưới */
+html, body {
+  min-height: 100%;
+  height: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+
+#game {
+  overflow: visible;
+  min-height: auto;
+  padding-bottom: 120px; /* Tạo khoảng trống phía dưới để kéo xuống hết trò chơi */
+}
+
+/* ==================== MATCHING GAME (GHÉP ĐÔI SỔ LÒ XO) ==================== */
 .notebook-spread {
   display: flex;
   justify-content: center;
@@ -771,7 +785,6 @@
   padding: 10px;
 }
 
-/* Tận dụng toàn bộ style của .card và body.dark-mode .card, chỉ chỉnh lại kích thước cho 2 cột */
 .card.notebook-card {
   flex: 1;
   width: auto;
@@ -781,16 +794,15 @@
   flex-direction: column;
   justify-content: center;
   gap: 12px;
-  color: #111; /* Chữ tối khi ở nền trắng trong suốt mặc định của .card */
+  color: #111;
 }
 
-/* Khi bật dark-mode, .card tự đổi nền đen mờ + chữ trắng */
 body.dark-mode .card.notebook-card {
   color: #fff;
 }
 
 .match-word, .match-meaning {
-  font-size: 24px; /* Cỡ chữ lớn rõ nét */
+  font-size: 24px;
   padding: 10px 16px;
   border-radius: 8px;
   cursor: pointer;
@@ -817,7 +829,6 @@ body.dark-mode .card.notebook-card {
   border: 1px solid #2e7d32;
 }
 
-/* Gáy sổ lò xo ở giữa 2 khung */
 .notebook-rings {
   position: absolute;
   left: 50%;
@@ -853,8 +864,7 @@ body.dark-mode .card.notebook-card {
 .ring::before { left: -3px; }
 .ring::after { right: -3px; }
 
-/* PHẦN ĐỊNH NGHĨA CHO TRÒ CHƠI HANGMAN (ĐOÁN TỪ)*/
-/* Khung bao Hangman lớn giống khung trong ảnh, ăn theo .card & dark-mode */
+/* ==================== HANGMAN (ĐOÁN CHỮ) ==================== */
 .card.hangman-card {
   width: 780px;
   max-width: 95vw;
@@ -886,11 +896,10 @@ body.dark-mode .card.hangman-card {
   line-height: 1.4;
 }
 
-/* Các dấu gạch dưới / chữ cái đoán được cỡ lớn, giãn cách rõ */
 .hangman-word {
   margin: 6px 0;
   font-size: 46px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 12px;
   line-height: 1.3;
   word-break: break-word;
@@ -902,7 +911,6 @@ body.dark-mode .card.hangman-card {
   font-weight: 600;
 }
 
-/* Cụm ô nhập chữ + nút Guess nằm ngang giống ảnh */
 .hangman-controls {
   display: flex;
   align-items: center;
@@ -932,36 +940,13 @@ body.dark-mode .card.hangman-card {
   border-color: #2e7d32;
 }
 
-.hangman-btn {
-  height: 54px;
-  padding: 0 28px;
-  font-size: 24px;
-  font-weight: 700;
-  color: #fff;
-  background: linear-gradient(180deg, #57b85b, #388e3c);
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
-  transition: transform 0.15s ease, filter 0.15s ease;
-}
-
-.hangman-btn:hover {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
-}
-
-.hangman-btn:active {
-  transform: translateY(1px);
-}
-
+.hangman-btn,
 .hangman-next-btn {
   height: 54px;
   padding: 0 28px;
   font-size: 24px;
   font-weight: 700;
   color: #fff;
-  background: linear-gradient(180deg, #42a5f5, #1976d2);
   border: none;
   border-radius: 8px;
   cursor: pointer;
@@ -969,22 +954,24 @@ body.dark-mode .card.hangman-card {
   transition: transform 0.15s ease, filter 0.15s ease;
 }
 
+.hangman-btn {
+  background: linear-gradient(180deg, #57b85b, #388e3c);
+}
+
+.hangman-next-btn {
+  background: linear-gradient(180deg, #42a5f5, #1976d2);
+}
+
+.hangman-btn:hover,
 .hangman-next-btn:hover {
   filter: brightness(1.07);
   transform: translateY(-1px);
 }
 
-/*PHẦN ĐỊNH NGHĨA CHO TRÒ CHƠI MEMORY CARDS (LẬT THẺ) */
-/* Đảm bảo #game không bị cắt mất nội dung khi lấn xuống dưới */
-#game {
-  overflow: visible;
-  min-height: auto;
-  padding-bottom: 36px;
-}
-
+/* ==================== MEMORY CARDS (LẬT THẺ) ==================== */
 .memory-wrapper {
   width: 100%;
-  padding-bottom: 24px;
+  padding-bottom: 40px;
 }
 
 .memory-board {
@@ -1003,7 +990,7 @@ body.dark-mode .card.hangman-card {
   border: 2px solid rgba(255, 255, 255, 0.35);
   background: linear-gradient(135deg, #c8e6c9 0%, #66bb6a 45%, #2e7d32 100%);
   color: #ffffff;
-  font-size: 26px; /* Cỡ chữ to rõ tương đương ảnh mẫu */
+  font-size: 26px;
   font-weight: 700;
   line-height: 1.25;
   text-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
@@ -1025,20 +1012,17 @@ body.dark-mode .card.hangman-card {
   filter: brightness(1.05);
 }
 
-/* Mặt úp (?) nổi bật hơn */
 .memory-card.face-down {
   font-size: 40px;
   background: linear-gradient(135deg, #a5d6a7 0%, #43a047 55%, #1b5e20 100%);
 }
 
-/* Thẻ đang mở */
 .memory-card.flipped {
   background: linear-gradient(135deg, #81c784 0%, #388e3c 60%, #1b5e20 100%);
   border-color: #ffffff;
   transform: scale(1.02);
 }
 
-/* Thẻ đã ghép khớp thành công */
 .memory-card.matched {
   background: linear-gradient(135deg, #69f0ae 0%, #00c853 100%);
   border-color: #e8f5e9;
@@ -1046,7 +1030,6 @@ body.dark-mode .card.hangman-card {
   cursor: default;
 }
 
-/* Thẻ ghép sai rung nhẹ báo hiệu */
 .memory-card.wrong-shake {
   animation: cardShake 0.35s ease;
   background: linear-gradient(135deg, #ef9a9a 0%, #e53935 100%);
@@ -1069,21 +1052,7 @@ body.dark-mode .card.hangman-card {
   }
 }
 
-/* ĐỊNH NGHĨA CHO TRÒ CHƠI SENTENCE BULDER (XÂY DỰNG CÂU) */
-html, body {
-  min-height: 100%;
-  height: auto;
-  overflow-x: hidden;
-  overflow-y: auto;
-  scroll-behavior: smooth;
-}
-
-#game {
-  overflow: visible;
-  min-height: auto;
-  padding-bottom: 120px;
-}
-
+/* ==================== SENTENCE BUILDER (XÂY DỰNG CÂU) ==================== */
 .sb-wrapper {
   width: 100%;
   padding-bottom: 48px;
