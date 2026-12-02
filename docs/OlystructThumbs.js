@@ -10,12 +10,12 @@ const customThumbnails = {
 
 // Danh sách thư mục và số lượng ảnh trong mỗi thư mục
 const folders = {
-'Bê tông cốt thép': ['Tính cốt thép As cho dầm.webp', 'Tính nhanh nội lực của dầm nhiều nhịp liên tục theo tiêu chuẩn Mỹ ACI 318.webp', 'Vẽ biểu đồ bao mô ment của dầm nhiều nhịp liên tục.webp'],
-'Cơ học kết cấu': ['Nội lực hệ khung 3 khớp.webp'],
-'Cơ học đất': ['Tính các đại lượng vật lý của một mẫu đất ngoài hiện trường.webp', 'Tính lún của nền đất dưới đáy móng.webp', 'Vẽ biểu đồ ứng suất nén của đất và móng.webp', 'Đánh giá trạng thái lớp đất đó.webp'],
-'Cơ lý thuyết': ['Tính toán mômen lực dựa vào phương trình cân bằng.webp'],
-'SAP2000': ['Kiến thức tổng quát về kết cấu.webp', 'Mô hình 3D khung không gian bằng SAP2000.webp', 'Vẽ biểu đồ nội lực dầm siêu tĩnh có khớp ở giữa bằng SAP2000.webp', 'Vẽ biểu đồ nội lực dầm siêu tĩnh có kể TLBT bằng SAP2000.webp', 'Vẽ biểu đồ nội lực dầm siêu tĩnh không kể TLBT bằng SAP2000.webp'],
-'Sức bền vật liệu': ['Biểu đồ momen uốn có tiếp tuyến nằm ngang.webp', 'Dầm có thể tích nhỏ nhất.webp'],
+  'Bê tông cốt thép': ['Tính cốt thép As cho dầm.webp', 'Tính nhanh nội lực của dầm nhiều nhịp liên tục theo tiêu chuẩn Mỹ ACI 318.webp', 'Vẽ biểu đồ bao mô ment của dầm nhiều nhịp liên tục.webp'],
+  'Cơ học kết cấu': ['Nội lực hệ khung 3 khớp.webp'],
+  'Cơ học đất': ['Tính các đại lượng vật lý của một mẫu đất ngoài hiện trường.webp', 'Tính lún của nền đất dưới đáy móng.webp', 'Vẽ biểu đồ ứng suất nén của đất và móng.webp', 'Đánh giá trạng thái lớp đất đó.webp'],
+  'Cơ lý thuyết': ['Tính toán mômen lực dựa vào phương trình cân bằng.webp'],
+  'SAP2000': ['Các lệnh tắt chính trong ETABS.png', 'Các lệnh tắt chính trong SAP2000.png', 'Kiến thức tổng quát về kết cấu.webp', 'Mô hình 3D khung không gian bằng SAP2000.webp', 'Vẽ BĐNL dầm siêu tĩnh có khớp ở giữa bằng SAP2000.webp', 'Vẽ BĐNL dầm siêu tĩnh có kể TLBT bằng SAP2000.webp', 'Vẽ BĐNL dầm siêu tĩnh không kể TLBT bằng SAP2000.webp', 'Xuất kết quả phân tích trong SAP2000.png'],
+  'Sức bền vật liệu': ['Biểu đồ momen uốn có tiếp tuyến nằm ngang.webp', 'Dầm có thể tích nhỏ nhất.webp'],
   // thêm các mục khác nếu cần
 };
 
