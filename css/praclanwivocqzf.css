@@ -1207,3 +1207,139 @@ body.dark-mode .sb-blank {
     font-size: 20px;
   }
 }
+
+/* ==================== LISTENING QUIZ (NGHE VÀ ĐOÁN) ==================== */
+.card.lq-card {
+  width: 820px;
+  max-width: 95vw;
+  min-height: 330px;
+  margin: 22px auto 32px auto;
+  padding: 34px 38px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  color: #111;
+}
+
+body.dark-mode .card.lq-card {
+  color: #fff;
+}
+
+.lq-title {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 800;
+}
+
+.lq-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.lq-play-btn,
+.lq-slow-btn,
+.lq-check-btn,
+.lq-hint-btn,
+.lq-next-btn {
+  height: 56px;
+  padding: 0 24px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  cursor: pointer;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.lq-play-btn,
+.lq-check-btn {
+  background: linear-gradient(135deg, #a5d6a7 0%, #43a047 55%, #1b5e20 100%);
+}
+
+.lq-slow-btn {
+  background: linear-gradient(180deg, #42a5f5, #1976d2);
+}
+
+.lq-hint-btn {
+  background: linear-gradient(180deg, #ffa726, #ef6c00);
+}
+
+.lq-next-btn {
+  background: linear-gradient(180deg, #78909c, #455a64);
+}
+
+.lq-play-btn:hover,
+.lq-slow-btn:hover,
+.lq-check-btn:hover,
+.lq-hint-btn:hover,
+.lq-next-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.07);
+}
+
+.lq-input {
+  width: 340px;
+  max-width: 85vw;
+  height: 56px;
+  padding: 0 18px;
+  font-size: 24px;
+  font-weight: 600;
+  border-radius: 10px;
+  border: 2px solid #555;
+  background: rgba(255, 255, 255, 0.92);
+  color: #111;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.lq-input:focus {
+  border-color: #2e7d32;
+}
+
+.lq-hint-box {
+  font-size: 22px;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: rgba(255, 193, 7, 0.22);
+  border: 1px solid rgba(255, 160, 0, 0.65);
+  text-align: center;
+  display: none;
+}
+
+.lq-result {
+  margin: 0;
+  min-height: 34px;
+  font-size: 26px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.4;
+}
+
+@media (max-width: 640px) {
+  .lq-title {
+    font-size: 30px;
+  }
+  .lq-play-btn,
+  .lq-slow-btn,
+  .lq-check-btn,
+  .lq-hint-btn,
+  .lq-next-btn,
+  .lq-input {
+    font-size: 20px;
+    height: 50px;
+  }
+  .lq-result {
+    font-size: 21px;
+  }
+}
