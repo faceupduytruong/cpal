@@ -768,10 +768,10 @@ function startHangman(item) {
         addPoint(`hangman-r${hangmanRound}-${targetWord}`);
       }
 
-      const answerLine = item.example ? item.example : targetWord;
-      const translationLine = item.translation
-        ? `${item.meaning} — Dịch: ${item.translation}`
-        : item.meaning;
+      const wordText = item.word || "";
+      const meaningText = item.meaning || "(chưa có nghĩa)";
+      const exampleText = item.example || "(chưa có câu ví dụ)";
+      const exampleTranslationText = item.exampleTranslation || item.translation || "(chưa có dịch câu ví dụ)";
 
       if (typeof currentItem !== "undefined") {
         currentItem = { ...item, resultType: "correct" };
@@ -781,12 +781,20 @@ function startHangman(item) {
         showAlert(`
           <div style="text-align:center;">
             <p style="margin:5px 0;color:lime;font-size:1.8em;">✅ Bạn thắng! (+1 điểm)</p>
-            <p style="margin:8px 0;font-size:1.5em;">Đáp án: <b style="color:cyan;">${answerLine}</b></p>
-            <p style="margin:5px 0;font-size:1.3em;">Nghĩa / Dịch: <b>${translationLine}</b></p>
+            <p style="margin:8px 0;font-size:1.5em;">Từ (word): <b style="color:cyan;">${wordText}</b></p>
+            <p style="margin:6px 0;font-size:1.35em;">Nghĩa (meaning): <b>${meaningText}</b></p>
+            <p style="margin:8px 0;font-size:1.35em;">Câu ví dụ (example): <b>${exampleText}</b></p>
+            <p style="margin:6px 0;font-size:1.3em;">Dịch câu ví dụ (exampleTranslation): <b>${exampleTranslationText}</b></p>
           </div>
         `);
       } else {
-        alert(`✅ Bạn thắng! (+1 điểm)\nĐáp án: ${answerLine}\nNghĩa / Dịch: ${translationLine}`);
+        alert(
+          `✅ Bạn thắng! (+1 điểm)\n` +
+          `Từ (word): ${wordText}\n` +
+          `Nghĩa (meaning): ${meaningText}\n` +
+          `Câu ví dụ (example): ${exampleText}\n` +
+          `Dịch câu ví dụ (exampleTranslation): ${exampleTranslationText}`
+        );
       }
 
       speakHangmanAnswer(item, targetWord);
