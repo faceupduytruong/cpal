@@ -62,7 +62,7 @@ container.innerHTML = `
       </div>
 
       <div class="image-box">
-       <div onclick="openRightHalfPopup('https://www.vietcons.edu.vn/kien-thuc', 'SmartApp Popup', window.innerWidth, 745)">
+       <div onclick="openRightHalfPopup('https://vietcons.org/cong-cu', 'SmartApp Popup', window.innerWidth, 745)">
        <img src="https://www.dropbox.com/scl/fi/m4dm3y1uw3injebjgt8v1/Vietcons.webp?rlkey=q2hubl80wm7xo4vrawldbk2b4&st=nta1ufcp&raw=1" alt="Ảnh 1">
 </div>
         <div class="caption">Vietcons</div>
