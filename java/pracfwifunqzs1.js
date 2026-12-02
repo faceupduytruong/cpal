@@ -781,7 +781,7 @@ function startHangman(item) {
         showAlert(`
           <div style="text-align:center;">
             <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Bạn thắng! (+1 điểm)</p>
-            <p style="margin:8px 0;">Từ: <b style="color:cyan;font-size:3em;">${wordText}</b></p>
+            <p style="margin:8px 0;">Từ: <b style="color:orange;font-size:3em;">${wordText}</b></p>
             <p style="font-size:2em;color:cyan;"><b style="color:cyan;">(${item.pronounce || "chưa có pronounce"})</b></p>
             <p style="margin:6px 0;;">Nghĩa: <b>${meaningText}</b></p>
             <p style="margin:8px 0;">Câu ví dụ: <b style="font-size:3em;">${exampleText}</b></p>
