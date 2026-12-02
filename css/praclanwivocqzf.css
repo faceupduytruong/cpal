@@ -975,12 +975,24 @@ body.dark-mode .card.hangman-card {
 }
 
 /*PHẦN ĐỊNH NGHĨA CHO TRÒ CHƠI MEMORY CARDS (LẬT THẺ) */
+/* Đảm bảo #game không bị cắt mất nội dung khi lấn xuống dưới */
+#game {
+  overflow: visible;
+  min-height: auto;
+  padding-bottom: 36px;
+}
+
+.memory-wrapper {
+  width: 100%;
+  padding-bottom: 24px;
+}
+
 .memory-board {
   display: grid;
   grid-template-columns: repeat(4, minmax(130px, 1fr));
   gap: 18px;
   max-width: 960px;
-  margin: 22px auto;
+  margin: 18px auto 12px auto;
   padding: 10px;
 }
 
