@@ -1035,7 +1035,7 @@ function startMemoryCards() {
     const j = Math.floor(Math.random() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
-  const selectedPairs = pool.slice(0, Math.min(4, pool.length));
+  const selectedPairs = pool.slice(0, Math.min(10, pool.length));
 
   const cardsData = selectedPairs.flatMap(item => [
     { text: item.word, pair: item.word, type: "word" },
@@ -1051,7 +1051,7 @@ function startMemoryCards() {
     <div class="memory-wrapper">
       <div class="card mc-card">
         <h2 class="mc-title">Memory Cards</h2>
-        <p class="mc-subtitle">Lượt #${memoryRound} — Ghép cặp từ & nghĩa</p>
+        <p class="mc-subtitle">Lượt #${memoryRound} — Ghép ${selectedPairs.length} cặp từ & nghĩa</p>
         <div id="memory-board" class="memory-board"></div>
       </div>
     </div>
