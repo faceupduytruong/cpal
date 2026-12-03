@@ -2069,3 +2069,176 @@ body.dark-mode .card.mc2-card {
     padding: 12px 18px;
   }
 }
+
+/* ==================== SPELLING BEE (ĐÁNH VẦN) ==================== */
+.sb-bee-wrapper {
+  width: 100%;
+  padding-bottom: 48px;
+}
+
+.card.sb-bee-card {
+  width: 840px;
+  max-width: 95vw;
+  min-height: 360px;
+  margin: 22px auto 32px auto;
+  padding: 32px 36px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  color: #111111;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+body.dark-mode .card.sb-bee-card {
+  background: rgba(20, 24, 30, 0.58);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+}
+
+.sb-bee-title {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 800;
+}
+
+.sb-bee-badge {
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 19px;
+  font-weight: 700;
+  background: rgba(76, 175, 80, 0.22);
+  border: 1px solid rgba(76, 175, 80, 0.6);
+}
+
+.sb-bee-prompt {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.sb-bee-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.sb-bee-input {
+  width: 340px;
+  max-width: 85vw;
+  height: 56px;
+  padding: 0 18px;
+  font-size: 24px;
+  font-weight: 600;
+  border-radius: 10px;
+  border: 2px solid #555;
+  background: rgba(255, 255, 255, 0.92);
+  color: #111;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.sb-bee-input:focus {
+  border-color: #2e7d32;
+}
+
+.sb-bee-play-btn,
+.sb-bee-slow-btn,
+.sb-bee-check-btn,
+.sb-bee-hint-btn,
+.sb-bee-next-btn {
+  height: 56px;
+  padding: 0 22px;
+  font-size: 23px;
+  font-weight: 700;
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  cursor: pointer;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.sb-bee-play-btn,
+.sb-bee-check-btn {
+  background: linear-gradient(135deg, #a5d6a7 0%, #43a047 55%, #1b5e20 100%);
+}
+
+.sb-bee-slow-btn {
+  background: linear-gradient(180deg, #26a69a, #00796b);
+}
+
+.sb-bee-hint-btn {
+  background: linear-gradient(180deg, #ffa726, #ef6c00);
+}
+
+.sb-bee-next-btn {
+  background: linear-gradient(180deg, #42a5f5, #1976d2);
+}
+
+.sb-bee-play-btn:hover,
+.sb-bee-slow-btn:hover,
+.sb-bee-check-btn:hover,
+.sb-bee-hint-btn:hover,
+.sb-bee-next-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.07);
+}
+
+.sb-bee-hint-box {
+  font-size: 21px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: rgba(255, 193, 7, 0.22);
+  border: 1px solid rgba(255, 160, 0, 0.65);
+  text-align: center;
+  display: none;
+}
+
+.sb-bee-result {
+  margin: 0;
+  min-height: 36px;
+  font-size: 25px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .card.sb-bee-card {
+    padding: 22px 16px;
+  }
+  .sb-bee-title {
+    font-size: 30px;
+  }
+  .sb-bee-prompt {
+    font-size: 20px;
+  }
+  .sb-bee-input,
+  .sb-bee-play-btn,
+  .sb-bee-slow-btn,
+  .sb-bee-check-btn,
+  .sb-bee-hint-btn,
+  .sb-bee-next-btn {
+    font-size: 19px;
+    height: 48px;
+  }
+  .sb-bee-result {
+    font-size: 20px;
+  }
+}
