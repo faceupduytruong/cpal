@@ -1435,7 +1435,10 @@ function startCategorySort() {
 // 12. TRÒ CHƠI 12: SYNONYM CHALLENGE (TỪ ĐỒNG NGHĨA)
 // ===================================================
 function startSynonymChallenge() {
-  const validWords = words.filter(item => item.word && item.synonym && item.meaning);
+  const validWords = (typeof words !== "undefined" ? words : []).filter(
+    item => item && item.word && item.synonym && item.meaning
+  );
+
   if (validWords.length < 4) {
     alert("⚠️ Cần ít nhất 4 từ có synonym để chơi!");
     return;
@@ -1443,34 +1446,93 @@ function startSynonymChallenge() {
 
   const item = validWords[Math.floor(Math.random() * validWords.length)];
 
-  const wrongOptions = validWords
-    .filter(w => w.word !== item.word && w.word !== item.synonym)
-    .sort(() => 0.5 - Math.random())
-    .slice(0, 3)
-    .map(w => w.word);
+  const wrongPool = validWords
+    .map(w => w.word)
+    .filter(w => w !== item.word && w !== item.synonym);
 
-  const options = [item.synonym, ...wrongOptions].sort(() => 0.5 - Math.random());
+  const uniqueWrong = [...new Set(wrongPool)];
+  for (let i = uniqueWrong.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [uniqueWrong[i], uniqueWrong[j]] = [uniqueWrong[j], uniqueWrong[i]];
+  }
+  const wrongOptions = uniqueWrong.slice(0, 3);
+
+  const options = [item.synonym, ...wrongOptions];
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [options[i], options[j]] = [options[j], options[i]];
+  }
 
   const container = document.getElementById("game");
   container.innerHTML = `
-    <h2>Synonym Challenge</h2>
-    <p>Chọn từ đồng nghĩa với: <b>${item.word}</b></p>
-    <div id="options"></div>
-    <div style="margin-top: 10px; display: flex; align-items: center; gap: 15px;">
-      <p style="margin: 0;"><i>Nghĩa: ${item.meaning}</i></p>
-      <button1 id="next-btn" onclick="startSynonymChallenge()">Next ➡️</button1>
+    <div class="sc-wrapper">
+      <div class="card sc-card">
+        <h2 class="sc-title">Synonym Challenge</h2>
+        <p class="sc-prompt">
+          Chọn từ đồng nghĩa với: <span class="sc-target-word">${item.word}</span>
+        </p>
+        <div id="sc-hint-box" class="sc-hint-box"></div>
+        <div id="options" class="sc-options"></div>
+        <div class="sc-footer">
+          <p class="sc-meaning">Nghĩa: <b>${item.meaning}</b></p>
+          <div class="sc-actions">
+            <button type="button" id="sc-speak-btn" class="sc-speak-btn">🔊 Đọc từ</button>
+            <button type="button" id="sc-hint-btn" class="sc-hint-btn">💡 Gợi ý</button>
+            <button type="button" id="next-btn" class="sc-next-btn" onclick="startSynonymChallenge()">Next ➡️</button>
+          </div>
+        </div>
+      </div>
     </div>
   `;
 
+  if (typeof scrollGameIntoFullView === "function") {
+    scrollGameIntoFullView(container.querySelector(".sc-card"));
+  }
+
+  const speakBtn = document.getElementById("sc-speak-btn");
+  speakBtn.onclick = () => {
+    if (typeof speakText === "function") {
+      speakText(item.word);
+    } else if ("speechSynthesis" in window) {
+      speechSynthesis.cancel();
+      speechSynthesis.speak(new SpeechSynthesisUtterance(item.word));
+    }
+  };
+
+  const hintBtn = document.getElementById("sc-hint-btn");
+  const hintBox = document.getElementById("sc-hint-box");
+  let hintStep = 0;
+
+  hintBtn.onclick = () => {
+    hintStep += 1;
+    const synStr = String(item.synonym);
+    const synMeaningText = item.synonymMeaning || item.meaning;
+    if (hintStep === 1) {
+      hintBox.innerHTML = `Gợi ý 1: Nghĩa của từ đồng nghĩa gần với "<b>${synMeaningText}</b>"`;
+    } else {
+      hintBox.innerHTML = `Gợi ý 2: Bắt đầu bằng chữ "<b>${synStr.charAt(0)}</b>" (${synStr.length} ký tự)`;
+      hintBtn.disabled = true;
+      hintBtn.style.opacity = "0.65";
+    }
+    hintBox.style.display = "block";
+  };
+
   const optionsDiv = document.getElementById("options");
-  options.forEach(opt => {
-    const btn = document.createElement("button2");
-    btn.textContent = opt;
-    btn.style.margin = "5px";
+  options.forEach((opt, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "sc-option-btn";
+    btn.textContent = `${idx + 1}. ${opt}`;
+
     btn.onclick = () => {
       if (opt === item.synonym) {
-        // ✅ Đúng
-        currentItem = { ...item, resultType: "correct" };
+        btn.classList.add("correct");
+        optionsDiv.querySelectorAll("button").forEach(b => (b.disabled = true));
+
+        if (typeof currentItem !== "undefined") {
+          currentItem = { ...item, resultType: "correct" };
+        }
+
         const content = `
           <div style="text-align:center;">
             <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!</p>
@@ -1487,37 +1549,39 @@ function startSynonymChallenge() {
             </p>
             <p style="margin:5px 0;">Nghĩa từ đồng nghĩa: ${item.synonymMeaning || "(chưa có nghĩa)"}</p>
             <p style="margin:5px 0;">
-              Câu ví dụ: <b style="font-size:3em;">${item.example}</b><br>
+              Câu ví dụ: <b style="font-size:3em;">${item.example || ""}</b><br>
               <b style="font-size:2em;color:cyan;">(${item.examplePronounce || "chưa có pronounce"})</b>
             </p>
             <p style="margin:5px 0;">Dịch câu ví dụ: ${item.translation || "(chưa có dịch)"}</p>
           </div>
         `;
-        showAlert(content);
-        addPoint(item.word);
+        if (typeof showAlert === "function") showAlert(content);
+        if (typeof addPoint === "function") addPoint(item.word);
 
-        // Phát âm hàng đợi, sau khi đọc xong câu cuối thì tự động chuyển sang câu mới
-        speechSynthesis.cancel();
-        const textsToSpeak = [item.word, item.synonym, item.example];
-        
-        let index = 0;
-        function playNextSpeech() {
-          if (index < textsToSpeak.length) {
-            const utter = new SpeechSynthesisUtterance(textsToSpeak[index]);
-            utter.onend = () => {
-              index++;
-              playNextSpeech();
-            };
-            speechSynthesis.speak(utter);
-          } else {
-            // Đã đọc xong tất cả -> Tự động chuyển câu mới
-            startSynonymChallenge();
+        if ("speechSynthesis" in window) {
+          speechSynthesis.cancel();
+          const textsToSpeak = [item.word, item.synonym, item.example].filter(Boolean);
+
+          let index = 0;
+          function playNextSpeech() {
+            if (index < textsToSpeak.length) {
+              const utter = new SpeechSynthesisUtterance(textsToSpeak[index]);
+              utter.onend = () => {
+                index++;
+                playNextSpeech();
+              };
+              speechSynthesis.speak(utter);
+            } else {
+              startSynonymChallenge();
+            }
           }
+          playNextSpeech();
+        } else {
+          setTimeout(() => startSynonymChallenge(), 900);
         }
-        playNextSpeech();
-
       } else {
-        // ❌ Sai! 错误! Cuòwù!, Xo-u-ù! (Hiển thị chi tiết giống Antonym Battle)
+        btn.classList.add("wrong");
+
         const wrongItem = validWords.find(w => w.word === opt);
         const meaning = wrongItem ? wrongItem.meaning : "(không có nghĩa trong dữ liệu)";
         const pronounce = wrongItem && wrongItem.pronounce ? wrongItem.pronounce : "chưa có pronounce";
@@ -1525,12 +1589,14 @@ function startSynonymChallenge() {
         const examplePronounce = wrongItem && wrongItem.examplePronounce ? wrongItem.examplePronounce : "chưa có pronounce";
         const translation = wrongItem && wrongItem.translation ? wrongItem.translation : "(chưa có dịch)";
 
-        currentItem = { 
-          ...item, 
-          resultType: "wrong", 
-          wrongChoice: opt, 
-          wrongExample: example 
-        };
+        if (typeof currentItem !== "undefined") {
+          currentItem = {
+            ...item,
+            resultType: "wrong",
+            wrongChoice: opt,
+            wrongExample: example
+          };
+        }
 
         const content = `
           <div style="text-align:center;">
@@ -1548,8 +1614,10 @@ function startSynonymChallenge() {
             <p style="margin:5px 0;color:gray;font-size:1.7em;color:orange;">(Hãy thử chọn lại đáp án khác nhé!)</p>
           </div>
         `;
-        showAlert(content);
-        speakQueue([opt, example]);
+        if (typeof showAlert === "function") showAlert(content);
+        if (typeof speakQueue === "function") {
+          speakQueue([opt, example].filter(Boolean));
+        }
       }
     };
     optionsDiv.appendChild(btn);
