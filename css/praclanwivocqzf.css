@@ -1012,7 +1012,7 @@ body.dark-mode .card.mc-card {
 
 .memory-board {
   display: grid;
-  grid-template-columns: repeat(4, minmax(130px, 1fr));
+  grid-template-columns: repeat(6, minmax(130px, 1fr));
   gap: 16px;
   max-width: 920px;
   margin: 14px auto 8px auto;
