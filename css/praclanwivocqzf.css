@@ -975,7 +975,7 @@ body.dark-mode .card.hangman-card {
 }
 
 .card.mc-card {
-  width: 980px;
+  width: 1280px;
   max-width: 95vw;
   margin: 22px auto 32px auto;
   padding: 28px 32px;
@@ -1014,7 +1014,7 @@ body.dark-mode .card.mc-card {
   display: grid;
   grid-template-columns: repeat(6, minmax(130px, 1fr));
   gap: 16px;
-  max-width: 920px;
+  max-width: 1200px;
   margin: 14px auto 8px auto;
   padding: 10px;
 }
