@@ -1365,92 +1365,216 @@ function startListeningQuiz() {
 // ================================================
 // 11. TRÒ CHƠI 11: CATEGORY SORT (PHÂN LOẠI TỪ)
 // ================================================
-function startCategorySort() {
-  const validWords = words.filter(item => item.word && item.type && item.meaning);
-  const selected = validWords.sort(() => 0.5 - Math.random()).slice(0, 6);
+function normalizeCategoryType(rawType) {
+  const t = String(rawType || "").trim().toLowerCase();
+  if (t === "noun" || t === "n" || t === "danh từ") return "noun";
+  if (t === "verb" || t === "v" || t === "động từ") return "verb";
+  if (t === "adj" || t === "adjective" || t === "a" || t === "tính từ") return "adj";
+  return "";
+}
 
-  let wrongCount = 0; // đếm số lần sai
+function speakCategoryWord(word) {
+  if (!word) return;
+  if (typeof speakText === "function") {
+    speakText(word, "zh-CN");
+  } else if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(word);
+    utter.lang = "zh-CN";
+    speechSynthesis.speak(utter);
+  }
+}
+
+function startCategorySort() {
+  const rawWords = typeof words !== "undefined" ? words : [];
+  const validWords = rawWords.filter(
+    item => item && item.word && item.type && item.meaning && normalizeCategoryType(item.type)
+  );
+
+  if (validWords.length === 0) {
+    alert("⚠️ Không có đủ dữ liệu từ vựng (word, type, meaning) để chơi Category Sort!");
+    return;
+  }
+
+  const pool = [...validWords];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const selected = pool.slice(0, Math.min(6, pool.length));
+
+  let wrongCount = 0;
+  let selectedChipData = null;
 
   const container = document.getElementById("game");
   container.innerHTML = `
-    <h2>Category Sort</h2>
-    <p>Kéo thả từ vào đúng nhóm (Noun, Verb, Adjective)</p>
-    <div style="display:flex;gap:20px;justify-content:center;">
-      <div id="wordList" style="border:1px solid #ccc;padding:10px;width:200px;">
-        <h3>Từ vựng</h3>
+    <div class="cs-wrapper">
+      <div class="card cs-card">
+        <div class="cs-header">
+          <h2 class="cs-title">Category Sort</h2>
+          <span id="cs-wrong-count" class="cs-status">Sai: 0/18</span>
+        </div>
+        <p class="cs-guide">
+          Kéo thả (hoặc bấm chọn từ rồi bấm vào nhóm) đúng loại từ: <b>Noun</b>, <b>Verb</b>, <b>Adjective</b>
+        </p>
+        <div class="cs-board">
+          <div class="cs-column">
+            <h3 class="cs-col-title">Từ vựng</h3>
+            <div id="wordList" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+          <div class="cs-column">
+            <h3 class="cs-col-title">Noun</h3>
+            <div id="nounBox" class="dropBox"></div>
+          </div>
+          <div class="cs-column">
+            <h3 class="cs-col-title">Verb</h3>
+            <div id="verbBox" class="dropBox"></div>
+          </div>
+          <div class="cs-column">
+            <h3 class="cs-col-title">Adjective</h3>
+            <div id="adjBox" class="dropBox"></div>
+          </div>
+        </div>
+        <div class="cs-footer">
+          <span class="cs-status">Mẹo: Bấm 🔊 để nghe phát âm từ trước khi xếp nhóm</span>
+          <button type="button" id="cs-next-btn" class="cs-next-btn">Next ➡️</button>
+        </div>
       </div>
-      <div id="nounBox" class="dropBox"><h3>Noun</h3></div>
-      <div id="verbBox" class="dropBox"><h3>Verb</h3></div>
-      <div id="adjBox" class="dropBox"><h3>Adjective</h3></div>
     </div>
   `;
 
-  // Style cho dropBox
-  document.querySelectorAll(".dropBox").forEach(box => {
-    box.style.border = "2px dashed #666";
-    box.style.padding = "10px";
-    box.style.width = "200px";
-    box.style.minHeight = "150px";
-  });
+  if (typeof scrollGameIntoFullView === "function") {
+    scrollGameIntoFullView(container.querySelector(".cs-card"));
+  }
 
-  // Thêm từ vào danh sách
+  document.getElementById("cs-next-btn").onclick = () => {
+    startCategorySort();
+  };
+
+  const wordListEl = document.getElementById("wordList");
+  const wrongCounterEl = document.getElementById("cs-wrong-count");
+
+  function clearChipSelection() {
+    selectedChipData = null;
+    wordListEl.querySelectorAll(".cs-word-chip").forEach(c => c.classList.remove("selected"));
+  }
+
   selected.forEach(item => {
-    const wordEl = document.createElement("div");
-    wordEl.textContent = item.word;
-    wordEl.draggable = true;
-    wordEl.style.border = "1px solid #333";
-    wordEl.style.margin = "5px";
-    wordEl.style.padding = "5px";
-    wordEl.dataset.type = item.type.toLowerCase();
-    wordEl.dataset.meaning = item.meaning;
-
-    wordEl.ondragstart = e => {
-      e.dataTransfer.setData("text/plain", JSON.stringify({
-        word: item.word,
-        type: item.type.toLowerCase(),
-        meaning: item.meaning
-      }));
+    const normalizedType = normalizeCategoryType(item.type);
+    const chipPayload = {
+      word: item.word,
+      type: normalizedType,
+      meaning: item.meaning
     };
 
-    document.getElementById("wordList").appendChild(wordEl);
+    const wordEl = document.createElement("div");
+    wordEl.className = "cs-word-chip";
+    wordEl.draggable = true;
+
+    const labelSpan = document.createElement("span");
+    labelSpan.textContent = item.word;
+
+    const speakBtn = document.createElement("button");
+    speakBtn.type = "button";
+    speakBtn.className = "cs-mini-speak";
+    speakBtn.textContent = "🔊";
+    speakBtn.title = "Nghe phát âm";
+    speakBtn.onclick = (e) => {
+      e.stopPropagation();
+      speakCategoryWord(item.word);
+    };
+
+    wordEl.appendChild(labelSpan);
+    wordEl.appendChild(speakBtn);
+
+    wordEl.ondragstart = e => {
+      selectedChipData = chipPayload;
+      e.dataTransfer.setData("text/plain", JSON.stringify(chipPayload));
+    };
+
+    wordEl.onclick = () => {
+      const isAlreadySelected = wordEl.classList.contains("selected");
+      clearChipSelection();
+      if (!isAlreadySelected) {
+        wordEl.classList.add("selected");
+        selectedChipData = chipPayload;
+      }
+    };
+
+    wordListEl.appendChild(wordEl);
   });
 
-  // Hàm xử lý drop
-  function setupDrop(boxId, type) {
-    const box = document.getElementById(boxId);
-    box.ondragover = e => e.preventDefault();
-    box.ondrop = e => {
-      e.preventDefault();
-      const data = JSON.parse(e.dataTransfer.getData("text/plain"));
+  function evaluateDrop(data, box, targetType) {
+    if (!data || !data.word) return;
 
-      // Luôn thêm từ vào box
-      const el = document.createElement("div");
-      el.textContent = `${data.word} → ${data.meaning}`;
-      box.appendChild(el);
+    const el = document.createElement("div");
+    el.className = "cs-dropped-item";
+    el.textContent = `${data.word} → ${data.meaning}`;
+    box.appendChild(el);
+    clearChipSelection();
 
-      if (data.type === type) {
-        el.style.color = "green";
-        alert("✅ Đúng! " + data.word + " là từ duy nhất cần tìm kiếm");
+    if (data.type === targetType) {
+      el.style.color = "#2e7d32";
+      if (typeof addPoint === "function") {
+        addPoint(data.word);
+      }
+      alert("✅ Đúng! " + data.word + " là từ duy nhất cần tìm kiếm");
 
-        // Phát âm từ đúng
+      if ("speechSynthesis" in window) {
+        speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(data.word);
         utter.lang = "zh-CN";
-        speechSynthesis.speak(utter);
-
-        // Sau khi phát âm xong thì mở câu tiếp theo
         utter.onend = () => {
           startCategorySort();
         };
+        speechSynthesis.speak(utter);
       } else {
-        el.style.color = "red";
-        wrongCount++;
-        alert("❌ Sai! 错误! Cuòwù!, Xo-u-ù!! " + data.word + " (" + data.meaning + ") không phải là từ duy nhất cần tìm trong danh sách");
+        setTimeout(() => startCategorySort(), 800);
+      }
+    } else {
+      el.style.color = "#d32f2f";
+      wrongCount++;
+      wrongCounterEl.textContent = `Sai: ${wrongCount}/18`;
+      alert("❌ Sai! 错误! Cuòwù!, Xo-u-ù!! " + data.word + " (" + data.meaning + ") không phải là từ duy nhất cần tìm trong danh sách");
 
-        // Nếu sai 18 lần thì tự động chuyển sang câu tiếp theo
-        if (wrongCount >= 18) {
-          alert("⚠️ Bạn đã sai 18 lần, chuyển sang câu tiếp theo!");
-          startCategorySort();
+      if (wrongCount >= 18) {
+        alert("⚠️ Bạn đã sai 18 lần, chuyển sang câu tiếp theo!");
+        startCategorySort();
+      }
+    }
+  }
+
+  function setupDrop(boxId, type) {
+    const box = document.getElementById(boxId);
+
+    box.ondragover = e => {
+      e.preventDefault();
+      box.classList.add("drag-over");
+    };
+
+    box.ondragleave = () => {
+      box.classList.remove("drag-over");
+    };
+
+    box.ondrop = e => {
+      e.preventDefault();
+      box.classList.remove("drag-over");
+      let data = null;
+      const rawText = e.dataTransfer.getData("text/plain");
+      if (rawText) {
+        try {
+          data = JSON.parse(rawText);
+        } catch (_) {
+          data = null;
         }
+      }
+      if (!data) data = selectedChipData;
+      evaluateDrop(data, box, type);
+    };
+
+    box.onclick = () => {
+      if (selectedChipData) {
+        evaluateDrop(selectedChipData, box, type);
       }
     };
   }
