@@ -681,7 +681,7 @@ function startHangman(item) {
       w => w && w.word && w.meaning
     );
     if (validWords.length === 0) {
-      container.innerHTML = `<div class="card hangman-card"><p class="hangman-meaning">Chưa có dữ liệu từ vựng (words) để chơi Hangman.</p></div>`;
+      container.innerHTML = `<div class="card hangman-card"><p class="hangman-meaning">Chưa có dữ liệu  (words) để chơi Hangman.</p></div>`;
       return;
     }
     item = validWords[Math.floor(Math.random() * validWords.length)];
@@ -1431,7 +1431,7 @@ function startCategorySort() {
         </p>
         <div class="cs-board">
           <div class="cs-column">
-            <h3 class="cs-col-title">Từ vựng</h3>
+            <h3 class="cs-col-title">Letter</h3>
             <div id="wordList" style="display:flex;flex-direction:column;gap:8px;"></div>
           </div>
           <div class="cs-column">
