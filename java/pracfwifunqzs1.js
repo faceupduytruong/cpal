@@ -1363,7 +1363,7 @@ function startListeningQuiz() {
 }
 
 // ================================================
-// 11. TRÒ CHƠI 11: CATEGORY SORT (PHÂN LOẠI TỪ)
+// 11. TRÒ CHƠI 11: CATERGORY SORT (PHÂN LOẠI TỪ)
 // ================================================
 function normalizeCategoryType(rawType) {
   const t = String(rawType || "").trim().toLowerCase();
@@ -1396,15 +1396,27 @@ function startCategorySort() {
     return;
   }
 
-  const pool = [...validWords];
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  const selected = pool.slice(0, Math.min(6, pool.length));
+  const targetTotal = 20;
+  const batchSize = 4;
 
+  // Tạo danh sách 20 từ (lặp lại pool nếu kho từ có ít hơn 20 từ)
+  const gameDeck = [];
+  while (gameDeck.length < targetTotal) {
+    const shuffledPool = [...validWords];
+    for (let i = shuffledPool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffledPool[i], shuffledPool[j]] = [shuffledPool[j], shuffledPool[i]];
+    }
+    for (const w of shuffledPool) {
+      if (gameDeck.length >= targetTotal) break;
+      gameDeck.push(w);
+    }
+  }
+
+  let completedCount = 0;
+  let batchStartIndex = 0;
   let wrongCount = 0;
-  let selectedChipData = null;
+  let selectedChipObj = null;
 
   const container = document.getElementById("game");
   container.innerHTML = `
@@ -1412,7 +1424,7 @@ function startCategorySort() {
       <div class="card cs-card">
         <div class="cs-header">
           <h2 class="cs-title">Category Sort</h2>
-          <span id="cs-wrong-count" class="cs-status">Sai: 0/18</span>
+          <span id="cs-progress" class="cs-status">Đã hoàn thành: 0/${targetTotal} từ • Sai: 0</span>
         </div>
         <p class="cs-guide">
           Kéo thả (hoặc bấm chọn từ rồi bấm vào nhóm) đúng loại từ: <b>Noun</b>, <b>Verb</b>, <b>Adjective</b>
@@ -1436,7 +1448,7 @@ function startCategorySort() {
           </div>
         </div>
         <div class="cs-footer">
-          <span class="cs-status">Mẹo: Bấm 🔊 để nghe phát âm từ trước khi xếp nhóm</span>
+          <span class="cs-status">Hoàn thành đủ ${targetTotal} từ để nhận +1 điểm tổng</span>
           <button type="button" id="cs-next-btn" class="cs-next-btn">Next ➡️</button>
         </div>
       </div>
@@ -1452,95 +1464,116 @@ function startCategorySort() {
   };
 
   const wordListEl = document.getElementById("wordList");
-  const wrongCounterEl = document.getElementById("cs-wrong-count");
+  const progressEl = document.getElementById("cs-progress");
+
+  function updateStatus() {
+    progressEl.textContent = `Đã hoàn thành: ${completedCount}/${targetTotal} từ • Sai: ${wrongCount}`;
+  }
 
   function clearChipSelection() {
-    selectedChipData = null;
+    selectedChipObj = null;
     wordListEl.querySelectorAll(".cs-word-chip").forEach(c => c.classList.remove("selected"));
   }
 
-  selected.forEach(item => {
-    const normalizedType = normalizeCategoryType(item.type);
-    const chipPayload = {
-      word: item.word,
-      type: normalizedType,
-      meaning: item.meaning
-    };
+  function renderCurrentBatch() {
+    wordListEl.innerHTML = "";
+    selectedChipObj = null;
 
-    const wordEl = document.createElement("div");
-    wordEl.className = "cs-word-chip";
-    wordEl.draggable = true;
+    if (completedCount >= targetTotal) return;
 
-    const labelSpan = document.createElement("span");
-    labelSpan.textContent = item.word;
+    const currentBatch = gameDeck.slice(batchStartIndex, batchStartIndex + batchSize);
 
-    const speakBtn = document.createElement("button");
-    speakBtn.type = "button";
-    speakBtn.className = "cs-mini-speak";
-    speakBtn.textContent = "🔊";
-    speakBtn.title = "Nghe phát âm";
-    speakBtn.onclick = (e) => {
-      e.stopPropagation();
-      speakCategoryWord(item.word);
-    };
+    currentBatch.forEach(item => {
+      const normalizedType = normalizeCategoryType(item.type);
+      const chipPayload = {
+        word: item.word,
+        type: normalizedType,
+        meaning: item.meaning
+      };
 
-    wordEl.appendChild(labelSpan);
-    wordEl.appendChild(speakBtn);
+      const wordEl = document.createElement("div");
+      wordEl.className = "cs-word-chip";
+      wordEl.draggable = true;
 
-    wordEl.ondragstart = e => {
-      selectedChipData = chipPayload;
-      e.dataTransfer.setData("text/plain", JSON.stringify(chipPayload));
-    };
+      const labelSpan = document.createElement("span");
+      labelSpan.textContent = item.word;
 
-    wordEl.onclick = () => {
-      const isAlreadySelected = wordEl.classList.contains("selected");
-      clearChipSelection();
-      if (!isAlreadySelected) {
-        wordEl.classList.add("selected");
-        selectedChipData = chipPayload;
-      }
-    };
+      const speakBtn = document.createElement("button");
+      speakBtn.type = "button";
+      speakBtn.className = "cs-mini-speak";
+      speakBtn.textContent = "🔊";
+      speakBtn.title = "Nghe phát âm";
+      speakBtn.onclick = (e) => {
+        e.stopPropagation();
+        speakCategoryWord(item.word);
+      };
 
-    wordListEl.appendChild(wordEl);
-  });
+      wordEl.appendChild(labelSpan);
+      wordEl.appendChild(speakBtn);
 
-  function evaluateDrop(data, box, targetType) {
+      const chipEntry = { payload: chipPayload, element: wordEl };
+
+      wordEl.ondragstart = e => {
+        selectedChipObj = chipEntry;
+        e.dataTransfer.setData("text/plain", JSON.stringify(chipPayload));
+      };
+
+      wordEl.onclick = () => {
+        const isAlreadySelected = wordEl.classList.contains("selected");
+        clearChipSelection();
+        if (!isAlreadySelected) {
+          wordEl.classList.add("selected");
+          selectedChipObj = chipEntry;
+        }
+      };
+
+      wordListEl.appendChild(wordEl);
+    });
+  }
+
+  function evaluateDrop(data, box, targetType, matchedEntry) {
     if (!data || !data.word) return;
 
-    const el = document.createElement("div");
-    el.className = "cs-dropped-item";
-    el.textContent = `${data.word} → ${data.meaning}`;
-    box.appendChild(el);
-    clearChipSelection();
-
     if (data.type === targetType) {
+      const el = document.createElement("div");
+      el.className = "cs-dropped-item";
       el.style.color = "#2e7d32";
-      if (typeof addPoint === "function") {
-        addPoint(data.word);
-      }
-      alert("✅ Đúng! " + data.word + " là từ duy nhất cần tìm kiếm");
+      el.textContent = `${data.word} → ${data.meaning}`;
+      box.appendChild(el);
 
-      if ("speechSynthesis" in window) {
-        speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(data.word);
-        utter.lang = "zh-CN";
-        utter.onend = () => {
+      if (matchedEntry && matchedEntry.element && matchedEntry.element.parentNode) {
+        matchedEntry.element.remove();
+      }
+      clearChipSelection();
+
+      completedCount++;
+      updateStatus();
+
+      alert("✅ Đúng! " + data.word + " là từ duy nhất cần tìm kiếm");
+      speakCategoryWord(data.word);
+
+      if (completedCount >= targetTotal) {
+        if (typeof addPoint === "function") {
+          addPoint(`category-sort-completed-${Date.now()}`);
+        }
+        setTimeout(() => {
+          alert(`🎉 Chúc mừng! Bạn đã hoàn thành đủ ${targetTotal}/${targetTotal} từ của Category Sort và được cộng +1 điểm vào điểm tổng!`);
           startCategorySort();
-        };
-        speechSynthesis.speak(utter);
-      } else {
-        setTimeout(() => startCategorySort(), 800);
+        }, 450);
+        return;
+      }
+
+      // Khi hết 4 từ của đợt hiện tại thì tự động nạp 4 từ tiếp theo, giữ nguyên các từ đã đúng ở 3 cột
+      if (wordListEl.children.length === 0) {
+        batchStartIndex += batchSize;
+        renderCurrentBatch();
       }
     } else {
-      el.style.color = "#d32f2f";
       wrongCount++;
-      wrongCounterEl.textContent = `Sai: ${wrongCount}/18`;
-      alert("❌ Sai! 错误! Cuòwù!, Xo-u-ù!! " + data.word + " (" + data.meaning + ") không phải là từ duy nhất cần tìm trong danh sách");
+      updateStatus();
+      clearChipSelection();
 
-      if (wrongCount >= 18) {
-        alert("⚠️ Bạn đã sai 18 lần, chuyển sang câu tiếp theo!");
-        startCategorySort();
-      }
+      alert("❌ Sai! 错误! Cuòwù!, Xo-u-ù!! " + data.word + " (" + data.meaning + ") không phải là từ duy nhất cần tìm trong danh sách");
     }
   }
 
@@ -1559,6 +1592,7 @@ function startCategorySort() {
     box.ondrop = e => {
       e.preventDefault();
       box.classList.remove("drag-over");
+
       let data = null;
       const rawText = e.dataTransfer.getData("text/plain");
       if (rawText) {
@@ -1568,13 +1602,22 @@ function startCategorySort() {
           data = null;
         }
       }
-      if (!data) data = selectedChipData;
-      evaluateDrop(data, box, type);
+
+      let matchedEntry = null;
+      if (selectedChipObj && selectedChipObj.payload && data && selectedChipObj.payload.word === data.word) {
+        matchedEntry = selectedChipObj;
+      }
+      if (!data && selectedChipObj) {
+        data = selectedChipObj.payload;
+        matchedEntry = selectedChipObj;
+      }
+
+      evaluateDrop(data, box, type, matchedEntry);
     };
 
     box.onclick = () => {
-      if (selectedChipData) {
-        evaluateDrop(selectedChipData, box, type);
+      if (selectedChipObj && selectedChipObj.payload) {
+        evaluateDrop(selectedChipObj.payload, box, type, selectedChipObj);
       }
     };
   }
@@ -1582,6 +1625,8 @@ function startCategorySort() {
   setupDrop("nounBox", "noun");
   setupDrop("verbBox", "verb");
   setupDrop("adjBox", "adj");
+
+  renderCurrentBatch();
 }
 
 // ===================================================
