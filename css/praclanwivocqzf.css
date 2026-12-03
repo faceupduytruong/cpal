@@ -1693,3 +1693,171 @@ body.dark-mode .card.sc-card {
     padding: 12px 18px;
   }
 }
+
+/* ==================== QUICK TRANSLATION RACE (ĐUA DỊCH NHANH) ==================== */
+.qtr-wrapper {
+  width: 100%;
+  padding-bottom: 48px;
+}
+
+.card.qtr-card {
+  width: 820px;
+  max-width: 95vw;
+  min-height: 350px;
+  margin: 22px auto 32px auto;
+  padding: 32px 36px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  color: #111;
+}
+
+body.dark-mode .card.qtr-card {
+  color: #fff;
+}
+
+.qtr-title {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 800;
+}
+
+.qtr-top-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.qtr-timer {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(66, 165, 245, 0.25);
+  border: 1.5px solid rgba(66, 165, 245, 0.7);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.qtr-timer.urgent {
+  background: rgba(239, 83, 80, 0.28);
+  border-color: #e53935;
+  color: #ff5252;
+  animation: qtrPulse 0.6s infinite alternate;
+}
+
+@keyframes qtrPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
+.qtr-word-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.qtr-word {
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.qtr-type {
+  font-size: 24px;
+  font-style: italic;
+  opacity: 0.9;
+}
+
+.qtr-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.qtr-input {
+  width: 340px;
+  max-width: 85vw;
+  height: 56px;
+  padding: 0 18px;
+  font-size: 24px;
+  font-weight: 600;
+  border-radius: 10px;
+  border: 2px solid #555;
+  background: rgba(255, 255, 255, 0.92);
+  color: #111;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.qtr-input:focus {
+  border-color: #2e7d32;
+}
+
+.qtr-check-btn,
+.qtr-speak-btn,
+.qtr-restart-btn {
+  height: 56px;
+  padding: 0 24px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  cursor: pointer;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.qtr-check-btn {
+  background: linear-gradient(135deg, #a5d6a7 0%, #43a047 55%, #1b5e20 100%);
+}
+
+.qtr-speak-btn {
+  background: linear-gradient(180deg, #26a69a, #00796b);
+}
+
+.qtr-restart-btn {
+  background: linear-gradient(180deg, #42a5f5, #1976d2);
+}
+
+.qtr-check-btn:hover,
+.qtr-speak-btn:hover,
+.qtr-restart-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.07);
+}
+
+.qtr-summary {
+  text-align: center;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .qtr-title {
+    font-size: 30px;
+  }
+  .qtr-word {
+    font-size: 32px;
+  }
+  .qtr-input,
+  .qtr-check-btn,
+  .qtr-speak-btn,
+  .qtr-restart-btn {
+    font-size: 20px;
+    height: 50px;
+  }
+}
