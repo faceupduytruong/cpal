@@ -292,7 +292,9 @@ function startQuiz() {
   });
 }
 
-// Trò chơi Quiz Multiple Choice (Trắc nghiệm)
+// =================================================
+// 2. TRÒ CHƠI 2: MULTIPLE CHOICE (TRẮC NGHIỆM)
+// =================================================
 function startQuizMultipleChoice() {
   const validWords = words.filter(item => item.word && item.meaning);
   const shuffled = validWords.sort(() => 0.5 - Math.random());
@@ -383,7 +385,9 @@ function startQuizMultipleChoice() {
   });
 }
 
-// Trò chơi Quiz Fill Blank (Điền chỗ trống)
+// =================================================
+// 3. TRÒ CHƠI 3: QUIZ FILL BLANK (ĐIỀN CHỖ TRỐNG)
+// =================================================
 function startQuizFillBlank() {
   const validWords = words.filter(item => item.word && item.example);
   const shuffled = validWords.sort(() => 0.5 - Math.random());
@@ -446,7 +450,9 @@ function startQuizFillBlank() {
   });
 }
 
-// Trò chơi Flashcards (Flashcards)
+// ====================================
+// 4. TRÒ CHƠI 4: FLASHCARDS (THẺ TỪ)
+// ====================================
 function startFlashcards() {
   const validWords = words.filter(item => item.word && item.meaning);
   const shuffled = validWords.sort(() => 0.5 - Math.random());
@@ -482,8 +488,9 @@ function startFlashcards() {
   });
 }
 
-// ==================== 1. MATCHING GAME (GHÉP ĐÔI) ====================
-// Trò chơi Matching (Ghép đôi) - dùng .card + body.dark-mode .card + addPoint()
+// =========================================
+// 5. TRÒ CHƠI 5: MATCHING GAME (GHÉP ĐÔI)
+// =========================================
 let matchingRound = 1;
 
 function startMatching() {
@@ -579,7 +586,9 @@ function startMatching() {
   });
 }
 
-// Trò chơi Speed Quiz (Đua thời gia)
+// ===========================================
+// 6. TRÒ CHƠI 6: SPEED QUIZ (ĐUA THỜI GIAN)
+// ===========================================
 function startSpeedQuiz() {
   const validWords = words.filter(item => item.word && item.meaning);
   let score = 0, index = 0, timer;
@@ -629,7 +638,9 @@ function startSpeedQuiz() {
   nextQuestion();
 }
 
-// ==================== 2. HANGMAN (ĐOÁN CHỮ) ====================
+// ===================================
+// 7. TRÒ CHƠI 7: HANGMAN (ĐOÁN CHỮ)
+// ===================================
 let hangmanRound = 1;
 
 function speakHangmanAnswer(item, fallbackText) {
@@ -822,7 +833,9 @@ function startHangman(item) {
   });
 }
 
-// Trò chơi Sentence Builder (Xây dựng câu) - chữ to, khung thẻ kính mờ & gợi ý thú vị
+// =================================================
+// 8. TRÒ CHƠI 8: SENTENCE BUILDER (XÂY DỰNG CÂU)
+// =================================================
 function scrollSentenceBuilderIntoView(targetEl) {
   const triggerScroll = () => {
     if (targetEl) {
@@ -855,8 +868,7 @@ function scrollSentenceBuilderIntoView(targetEl) {
   });
 }
 
-// ==================== 4. SENTENCE BUILDER (XÂY DỰNG CÂU) ====================
-// Trò chơi Sentence Builder (Xây dựng câu)
+// Trò chơi Sentence Builder (Xây dựng câu) - chữ to, khung thẻ kính mờ & gợi ý thú vị
 function startSentenceBuilder() {
   const validWords = (typeof words !== "undefined" ? words : []).filter(
     item => item && item.word && item.example && item.meaning
@@ -1008,7 +1020,9 @@ function startSentenceBuilder() {
   });
 }
 
-// ==================== 3. MEMORY CARDS (LẬT THẺ) ====================
+// ======================================
+// 9. TRÒ CHƠI 9: MEMORY CARDS (LẬT THẺ)
+// ======================================
 let memoryRound = 1;
 
 function startMemoryCards() {
@@ -1140,7 +1154,9 @@ function startMemoryCards() {
   }
 }
 
-// Trò chơi Listening Quiz (Nghe và đoán - 2 bước: Nghĩa tiếng Việt -> Từ nghe được)
+// ================================================
+// 10. TRÒ CHƠI 10: LISTENING QUIZ (NGHE VÀ ĐOÁN)
+// ================================================
 function speakListeningWord(word, rate = 1) {
   if (!word) return;
 
@@ -1346,7 +1362,9 @@ function startListeningQuiz() {
   });
 }
 
-// Trò chơi Category Sort (Phân loại từ)
+// ================================================
+// 11. TRÒ CHƠI 11: CATEGORY SORT (PHÂN LOẠI TỪ)
+// ================================================
 function startCategorySort() {
   const validWords = words.filter(item => item.word && item.type && item.meaning);
   const selected = validWords.sort(() => 0.5 - Math.random()).slice(0, 6);
@@ -1635,7 +1653,9 @@ function startSynonymChallenge() {
   });
 }
 
-// Trò chơi Word Scramble (Xếp chữ)
+// ================================================
+// 13. TRÒ CHƠI 13: WORD SCRAMBLE (XẾP CHỮ)
+// ================================================
 function startWordScramble() {
   const item = words[Math.floor(Math.random() * words.length)];
   const scrambled = item.word.split("").sort(() => 0.5 - Math.random()).join("");
@@ -1654,56 +1674,185 @@ function startWordScramble() {
   };
 }
 
-// Trò chơi Spelling Bee (Đánh vần)
+// =========================================
+// 14. TRÒ CHƠI 14: SPELLING BEE (ĐÁNH VẦN)
+// =========================================
+function speakSpellingBeeWord(word, rate = 1) {
+  if (!word) return;
+
+  if (typeof speakText === "function" && rate === 1) {
+    speakText(word, "zh-CN");
+    return;
+  }
+
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(word);
+    const voices = speechSynthesis.getVoices();
+    const zhVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("zh"));
+    utter.lang = zhVoice ? zhVoice.lang : "zh-CN";
+    if (zhVoice) utter.voice = zhVoice;
+    utter.rate = rate;
+    speechSynthesis.speak(utter);
+  }
+}
+
 function startSpellingBee() {
-  const validWords = words.filter(item => item.word && item.meaning);
+  const validWords = (typeof words !== "undefined" ? words : []).filter(
+    item => item && item.word && item.meaning
+  );
+
+  if (validWords.length === 0) {
+    alert("⚠️ Không có đủ dữ liệu từ vựng trong file JSON!");
+    return;
+  }
+
   const item = validWords[Math.floor(Math.random() * validWords.length)];
 
-  // Quyết định hỏi tiếng Trung hay tiếng Việt
-  const askEnglish = Math.random() < 0.5; // 50% hỏi tiếng Trung, 50% hỏi tiếng Việt
+  // Quyết định hỏi từ tiếng Trung hay nghĩa tiếng Việt
+  const askEnglish = Math.random() < 0.5;
 
   const container = document.getElementById("game");
   container.innerHTML = `
-    <h2>Spelling Bee</h2>
-    <p>${askEnglish ? "Nghe phát âm và gõ lại chính xác từ tiếng Trung" : "Gõ lại chính xác nghĩa tiếng Việt"}</p>
-    <button2 id="play">🔊 Nghe từ</button2>
-    <input id="ans" class="text-area2" placeholder="${askEnglish ? "Nhập từ tiếng Trung" : "Nhập nghĩa tiếng Việt"}">
-    <button2 id="check">Check</button2>
-    <p id="result"></p>
+    <div class="sb-bee-wrapper">
+      <div class="card sb-bee-card">
+        <h2 class="sb-bee-title">Spelling Bee</h2>
+        <span class="sb-bee-badge">${askEnglish ? "Nghe & Gõ từ" : "Nghe & Gõ nghĩa"}</span>
+        <p class="sb-bee-prompt">
+          ${askEnglish
+            ? "Nghe phát âm và gõ lại chính xác từ tiếng Trung"
+            : "Nghe từ và gõ lại chính xác nghĩa tiếng Việt"}
+        </p>
+
+        <div class="sb-bee-controls">
+          <button type="button" id="play" class="sb-bee-play-btn">🔊 Nghe từ</button>
+          <button type="button" id="play-slow" class="sb-bee-slow-btn">🐢 Nghe chậm</button>
+        </div>
+
+        <div class="sb-bee-controls">
+          <input
+            id="ans"
+            class="sb-bee-input text-area2"
+            placeholder="${askEnglish ? "Nhập từ tiếng Trung" : "Nhập nghĩa tiếng Việt"}"
+            autocomplete="off"
+          >
+          <button type="button" id="check" class="sb-bee-check-btn">Check</button>
+        </div>
+
+        <div id="sb-bee-hint-box" class="sb-bee-hint-box"></div>
+        <p id="result" class="sb-bee-result"></p>
+
+        <div class="sb-bee-controls">
+          <button type="button" id="sb-bee-hint-btn" class="sb-bee-hint-btn">💡 Gợi ý</button>
+          <button type="button" id="sb-bee-next-btn" class="sb-bee-next-btn">Next ➡️</button>
+        </div>
+      </div>
+    </div>
   `;
 
-  // Phát âm từ (luôn phát âm tiếng Trung)
-  document.getElementById("play").onclick = () => {
-    const utter = new SpeechSynthesisUtterance(item.word);
-    utter.lang = "zh-CN";
-    speechSynthesis.speak(utter);
+  if (typeof scrollGameIntoFullView === "function") {
+    scrollGameIntoFullView(container.querySelector(".sb-bee-card"));
+  }
+
+  const playBtn = document.getElementById("play");
+  const slowBtn = document.getElementById("play-slow");
+  const ansInput = document.getElementById("ans");
+  const checkBtn = document.getElementById("check");
+  const hintBtn = document.getElementById("sb-bee-hint-btn");
+  const hintBox = document.getElementById("sb-bee-hint-box");
+  const nextBtn = document.getElementById("sb-bee-next-btn");
+  const result = document.getElementById("result");
+
+  ansInput.focus();
+  speakSpellingBeeWord(item.word, 1);
+
+  playBtn.onclick = () => {
+    speakSpellingBeeWord(item.word, 1);
+    ansInput.focus();
   };
 
-  // Kiểm tra kết quả
-  document.getElementById("check").onclick = () => {
-    const ans = document.getElementById("ans").value.trim();
-    const result = document.getElementById("result");
+  slowBtn.onclick = () => {
+    speakSpellingBeeWord(item.word, 0.65);
+    ansInput.focus();
+  };
 
+  let hintStep = 0;
+  hintBtn.onclick = () => {
+    hintStep += 1;
     if (askEnglish) {
-      // Người chơi phải gõ lại từ tiếng Trung
-      if (ans.toLowerCase() === item.word.toLowerCase()) {
-        result.textContent = "✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè! Từ: " + item.word + " → Nghĩa: " + item.meaning;
-        result.style.color = "green";
+      const wordStr = String(item.word);
+      if (hintStep === 1) {
+        hintBox.innerHTML = `Gợi ý 1: Từ gồm <b>${wordStr.length}</b> ký tự • Nghĩa là "<b>${item.meaning}</b>"`;
       } else {
-        result.textContent = "❌ Sai! 错误! Cuòwù!, Xo-u-ù!. Đáp án đúng: " + item.word + " → Nghĩa: " + item.meaning;
-        result.style.color = "red";
+        hintBox.innerHTML = `Gợi ý 2: Chữ cái đầu là "<b>${wordStr.charAt(0)}</b>" • ${item.pronounce ? `Phiên âm: <b>${item.pronounce}</b>` : `Độ dài: <b>${wordStr.length}</b>`}`;
+        hintBtn.disabled = true;
+        hintBtn.style.opacity = "0.65";
       }
     } else {
-      // Người chơi phải gõ lại nghĩa tiếng Việt
-      if (ans === item.meaning) {
-        result.textContent = "✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè! Nghĩa: " + item.meaning + " ← Từ: " + item.word;
-        result.style.color = "green";
+      const meaningStr = String(item.meaning);
+      if (hintStep === 1) {
+        hintBox.innerHTML = `Gợi ý 1: Nghĩa gồm <b>${meaningStr.length}</b> ký tự • Chữ cái đầu: "<b>${meaningStr.charAt(0)}</b>"`;
       } else {
-        result.textContent = "❌ Sai! 错误! Cuòwù!, Xo-u-ù!. Đáp án đúng: " + item.meaning + " ← Từ: " + item.word;
-        result.style.color = "red";
+        const revealCount = Math.max(1, Math.ceil(meaningStr.length / 2));
+        hintBox.innerHTML = `Gợi ý 2: Bắt đầu bằng "<b>${meaningStr.slice(0, revealCount)}...</b>"`;
+        hintBtn.disabled = true;
+        hintBtn.style.opacity = "0.65";
       }
     }
+    hintBox.style.display = "block";
+    ansInput.focus();
   };
+
+  nextBtn.onclick = () => {
+    startSpellingBee();
+  };
+
+  function handleCheck() {
+    const ans = ansInput.value.trim();
+
+    if (!ans) {
+      result.textContent = "⚠️ Hãy nhập đáp án trước khi bấm Check nhé!";
+      result.style.color = "#ffa726";
+      ansInput.focus();
+      return;
+    }
+
+    if (askEnglish) {
+      if (ans.toLowerCase() === String(item.word).trim().toLowerCase()) {
+        result.textContent = `✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè! Từ: ${item.word} → Nghĩa: ${item.meaning}`;
+        result.style.color = "#2e7d32";
+        if (typeof addPoint === "function") {
+          addPoint(item.word);
+        }
+        speakSpellingBeeWord(item.word, 1);
+      } else {
+        result.textContent = `❌ Sai! 错误! Cuòwù!, Xo-u-ù!. Đáp án đúng: ${item.word} → Nghĩa: ${item.meaning}`;
+        result.style.color = "#d32f2f";
+        ansInput.focus();
+      }
+    } else {
+      if (ans.toLowerCase() === String(item.meaning).trim().toLowerCase()) {
+        result.textContent = `✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè! Nghĩa: ${item.meaning} ← Từ: ${item.word}`;
+        result.style.color = "#2e7d32";
+        if (typeof addPoint === "function") {
+          addPoint(item.word);
+        }
+        speakSpellingBeeWord(item.word, 1);
+      } else {
+        result.textContent = `❌ Sai! 错误! Cuòwù!, Xo-u-ù!. Đáp án đúng: ${item.meaning} ← Từ: ${item.word}`;
+        result.style.color = "#d32f2f";
+        ansInput.focus();
+      }
+    }
+  }
+
+  checkBtn.onclick = handleCheck;
+
+  ansInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      handleCheck();
+    }
+  });
 }
 
 // ================================================
@@ -1900,7 +2049,9 @@ function startAntonymBattle() {
   });
 }
 
-// Trò chơi Quick Translation Race (Đua dịch nhanh)
+// =========================================================
+// 16. TRÒ CHƠI 16: QUICK TRANSLATION RACE (ĐUA DỊCH NHANH)
+// =========================================================
 let qtrActiveInterval = null;
 
 function startQuickTranslationRace() {
@@ -2071,7 +2222,9 @@ function startQuickTranslationRace() {
   nextQuestion();
 }
 
-// Trò chơi Quiz Multiple Choice 2 (Trắc nghiệm 2)
+// ========================================================
+// 17. TRÒ CHƠI 17: QUIZ MULTIPLE CHOICE 2 (TRẮC NGHIỆM 2)
+// ========================================================
 function startQuizMultipleChoice2() {
   const validWords = (typeof words !== "undefined" ? words : []).filter(
     item => item && item.word && item.meaning
