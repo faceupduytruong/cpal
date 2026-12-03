@@ -1410,7 +1410,7 @@ body.dark-mode .card.lq-card {
 }
 
 .card.ab-card {
-  width: 820px;
+  width: 1080px;
   max-width: 95vw;
   min-height: 350px;
   margin: 22px auto 32px auto;
@@ -1578,7 +1578,7 @@ body.dark-mode .card.ab-card {
 }
 
 .card.sc-card {
-  width: 820px;
+  width: 1080px;
   max-width: 95vw;
   min-height: 350px;
   margin: 22px auto 32px auto;
