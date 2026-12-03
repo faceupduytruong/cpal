@@ -1009,7 +1009,6 @@ function startSentenceBuilder() {
 }
 
 // ==================== 3. MEMORY CARDS (LẬT THẺ) ====================
-// Trò chơi Memory Cards (Lật thẻ) - tự động kéo xuống để hiện đầy đủ trò chơi và phát âm tiếng Anh khi ghép đúng cặp
 let memoryRound = 1;
 
 function startMemoryCards() {
@@ -1021,7 +1020,13 @@ function startMemoryCards() {
   );
 
   if (validWords.length === 0) {
-    container.innerHTML = `<p style="text-align:center; font-size:24px;">Chưa có từ vựng để chơi Memory Cards.</p>`;
+    container.innerHTML = `
+      <div class="memory-wrapper">
+        <div class="card mc-card">
+          <p class="mc-subtitle">Chưa có từ vựng để chơi Memory Cards.</p>
+        </div>
+      </div>
+    `;
     return;
   }
 
@@ -1044,16 +1049,20 @@ function startMemoryCards() {
 
   container.innerHTML = `
     <div class="memory-wrapper">
-      <h2 style="text-align:center; font-size:36px; margin-bottom:6px;">Memory Cards</h2>
-      <p style="text-align:center; font-size:22px; font-weight:bold; margin:0 0 12px 0;">
-        Lượt #${memoryRound} — Ghép cặp từ & nghĩa
-      </p>
-      <div id="memory-board" class="memory-board"></div>
+      <div class="card mc-card">
+        <h2 class="mc-title">Memory Cards</h2>
+        <p class="mc-subtitle">Lượt #${memoryRound} — Ghép cặp từ & nghĩa</p>
+        <div id="memory-board" class="memory-board"></div>
+      </div>
     </div>
   `;
 
+  const mcCard = container.querySelector(".mc-card");
   const board = document.getElementById("memory-board");
-  scrollGameIntoFullView(board);
+
+  if (typeof scrollGameIntoFullView === "function") {
+    scrollGameIntoFullView(mcCard);
+  }
 
   let flipped = [];
   let lockBoard = false;
@@ -1084,7 +1093,9 @@ function startMemoryCards() {
       const [first, second] = flipped;
 
       if (first.dataset.pair === second.dataset.pair) {
-        speakEnglishWord(first.dataset.word);
+        if (typeof speakEnglishWord === "function") {
+          speakEnglishWord(first.dataset.word);
+        }
 
         setTimeout(() => {
           first.classList.remove("flipped");
