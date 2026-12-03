@@ -1863,141 +1863,164 @@ body.dark-mode .card.qtr-card {
 }
 
 /* ==================== MULTIPLE CHOICE QUIZ (TRẮC NGHIỆM) ==================== */
-// Trò chơi Quiz Multiple Choice 2 (Trắc nghiệm 2)
-function startQuizMultipleChoice2() {
-  const validWords = (typeof words !== "undefined" ? words : []).filter(
-    item => item && item.word && item.meaning
-  );
+.mc2-wrapper {
+  width: 100%;
+  padding-bottom: 48px;
+}
 
-  if (validWords.length < 4) {
-    alert("⚠️ Cần ít nhất 4 từ trong file JSON để chơi!");
-    return;
+.card.mc2-card {
+  width: 820px;
+  max-width: 95vw;
+  min-height: 350px;
+  margin: 22px auto 32px auto;
+  padding: 32px 36px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  color: #111;
+}
+
+body.dark-mode .card.mc2-card {
+  color: #fff;
+}
+
+.mc2-title {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 800;
+}
+
+.mc2-mode-badge {
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 19px;
+  font-weight: 700;
+  background: rgba(66, 165, 245, 0.22);
+  border: 1px solid rgba(66, 165, 245, 0.6);
+}
+
+.mc2-prompt {
+  margin: 0;
+  font-size: 26px;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.mc2-question-text {
+  display: inline-block;
+  padding: 4px 16px;
+  margin: 4px 6px;
+  font-size: 38px;
+  font-weight: 790;
+  border-radius: 10px;
+  background: rgba(76, 175, 80, 0.22);
+  border: 1.5px solid rgba(76, 175, 80, 0.55);
+}
+
+.mc2-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.mc2-option-btn {
+  padding: 14px 24px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, #a5d6a7 0%, #43a047 55%, #1b5e20 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  cursor: pointer;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.mc2-option-btn:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.02);
+  filter: brightness(1.06);
+}
+
+.mc2-option-btn.correct {
+  background: linear-gradient(135deg, #69f0ae 0%, #00c853 100%);
+}
+
+.mc2-option-btn.wrong {
+  background: linear-gradient(135deg, #ef9a9a 0%, #e53935 100%);
+}
+
+.mc2-hint-box {
+  font-size: 21px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: rgba(255, 193, 7, 0.22);
+  border: 1px solid rgba(255, 160, 0, 0.65);
+  text-align: center;
+  display: none;
+}
+
+.mc2-footer {
+  width: 100%;
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.mc2-speak-btn,
+.mc2-hint-btn,
+.mc2-next-btn {
+  padding: 11px 18px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.mc2-speak-btn {
+  background: linear-gradient(180deg, #26a69a, #00796b);
+}
+
+.mc2-hint-btn {
+  background: linear-gradient(180deg, #ffa726, #ef6c00);
+}
+
+.mc2-next-btn {
+  background: linear-gradient(180deg, #42a5f5, #1976d2);
+}
+
+.mc2-speak-btn:hover,
+.mc2-hint-btn:hover,
+.mc2-next-btn:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+  .mc2-title {
+    font-size: 30px;
   }
-
-  const item = validWords[Math.floor(Math.random() * validWords.length)];
-  const askEnglish = Math.random() < 0.5;
-
-  let questionText, correctAnswer, wrongPool;
-
-  if (askEnglish) {
-    questionText = item.word;
-    correctAnswer = item.meaning;
-    wrongPool = validWords
-      .map(w => w.meaning)
-      .filter(m => m !== item.meaning);
-  } else {
-    questionText = item.meaning;
-    correctAnswer = item.word;
-    wrongPool = validWords
-      .map(w => w.word)
-      .filter(w => w !== item.word);
+  .mc2-prompt {
+    font-size: 20px;
   }
-
-  const uniqueWrong = [...new Set(wrongPool)];
-  for (let i = uniqueWrong.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [uniqueWrong[i], uniqueWrong[j]] = [uniqueWrong[j], uniqueWrong[i]];
+  .mc2-question-text {
+    font-size: 28px;
   }
-  const wrongOptions = uniqueWrong.slice(0, 3);
-
-  const options = [correctAnswer, ...wrongOptions];
-  for (let i = options.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [options[i], options[j]] = [options[j], options[i]];
+  .mc2-option-btn {
+    font-size: 20px;
+    padding: 12px 18px;
   }
-
-  const container = document.getElementById("game");
-  container.innerHTML = `
-    <div class="mc2-wrapper">
-      <div class="card mc2-card">
-        <h2 class="mc2-title">Multiple Choice Quiz</h2>
-        <span class="mc2-mode-badge">${askEnglish ? "Từ → Nghĩa" : "Nghĩa → Từ"}</span>
-        <p class="mc2-prompt">
-          Chọn đáp án đúng cho: <span class="mc2-question-text">${questionText}</span>
-        </p>
-        <div id="mc2-hint-box" class="mc2-hint-box"></div>
-        <div id="options" class="mc2-options"></div>
-        <div class="mc2-footer">
-          <button type="button" id="mc2-speak-btn" class="mc2-speak-btn">🔊 Đọc từ</button>
-          <button type="button" id="mc2-hint-btn" class="mc2-hint-btn">💡 Gợi ý</button>
-          <button type="button" id="mc2-next-btn" class="mc2-next-btn">Next ➡️</button>
-        </div>
-      </div>
-    </div>
-  `;
-
-  if (typeof scrollGameIntoFullView === "function") {
-    scrollGameIntoFullView(container.querySelector(".mc2-card"));
-  }
-
-  const speakBtn = document.getElementById("mc2-speak-btn");
-  speakBtn.onclick = () => {
-    if (typeof speakText === "function") {
-      speakText(item.word, "zh-CN");
-    } else if ("speechSynthesis" in window) {
-      speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(item.word);
-      utter.lang = "zh-CN";
-      speechSynthesis.speak(utter);
-    }
-  };
-
-  const hintBtn = document.getElementById("mc2-hint-btn");
-  const hintBox = document.getElementById("mc2-hint-box");
-  let hintUsed = false;
-
-  hintBtn.onclick = () => {
-    if (hintUsed) return;
-    hintUsed = true;
-    const ansStr = String(correctAnswer);
-    hintBox.innerHTML = `Gợi ý: Đáp án có <b>${ansStr.length}</b> ký tự • Bắt đầu bằng "<b>${ansStr.charAt(0)}</b>"`;
-    hintBox.style.display = "block";
-    hintBtn.disabled = true;
-    hintBtn.style.opacity = "0.65";
-  };
-
-  document.getElementById("mc2-next-btn").onclick = () => {
-    startQuizMultipleChoice2();
-  };
-
-  const optionsDiv = document.getElementById("options");
-  options.forEach((opt, idx) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "mc2-option-btn";
-    btn.textContent = `${idx + 1}. ${opt}`;
-
-    btn.onclick = () => {
-      const isCorrect = opt === correctAnswer;
-
-      if (isCorrect) {
-        btn.classList.add("correct");
-        optionsDiv.querySelectorAll("button").forEach(b => (b.disabled = true));
-        alert("✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!\nCâu hỏi: " + questionText + "\nĐáp án: " + correctAnswer);
-        if (typeof addPoint === "function") {
-          addPoint(item.word);
-        }
-      } else {
-        btn.classList.add("wrong");
-        alert("❌ Sai! 错误! Cuòwù!, Xo-u-ù!!\nCâu hỏi: " + questionText + "\nĐáp án đúng: " + correctAnswer);
-      }
-
-      const wordToSpeak = item.word;
-      if (wordToSpeak && "speechSynthesis" in window) {
-        speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(wordToSpeak);
-        utter.lang = "zh-CN";
-        utter.onend = () => {
-          if (isCorrect) {
-            startQuizMultipleChoice2();
-          }
-        };
-        speechSynthesis.speak(utter);
-      } else if (isCorrect) {
-        startQuizMultipleChoice2();
-      }
-    };
-
-    optionsDiv.appendChild(btn);
-  });
 }
