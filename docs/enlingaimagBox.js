@@ -116,8 +116,8 @@ container.innerHTML = `
     <div class="image-row glass-bg">
     <h2 class="row-title">Match Images</h2>
      <div class="image-box">
-       <div onclick="openRightHalfPopup('https://e.gamevui.vn/web/2014/09/pikachu/', 'SmartApp Popup', window.innerWidth*2+45, 745)">
-       <img src="https://st.gamevui.vn/images/image/2024/09/05/pikachu-300.jpg" alt="Ảnh 1">
+       <div onclick="openRightHalfPopup('https://e.gamevui.vn/web/2026/09/pikachu/?gid=9805&token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyaWQiOiIxMDc0MDA3IiwidXNlcm5hbWUiOiIwOTc4ODE2ODYzIiwiZ2FtZXVybCI6Imh0dHBzOi8vZS5nYW1ldnVpLnZuL3dlYi8yMDI2LzA5L3Bpa2FjaHUvIiwicmV0dXJudXJsIjoiaHR0cHM6Ly9nYW1ldnVpLnZuL3Bpa2FjaHUvZ2FtZSIsImdpZCI6Ijk4MDUiLCJyYXRlZGFnZXMiOiIwIiwiZXhwIjoxNzk2MzUwMDk4LCJpYXQiOjE3OTYzMTQwOTh9.Bd7xJbJ52ov2GIXa8nmLrLBB0qF6EXaHlj3dJZwL9OY', 'SmartApp Popup', window.innerWidth*2+45, 745)">
+       <img src="https://st.gamevui.vn/images/image/2026/07/27/pikachu-512.png" alt="Ảnh 1">
 </div>
         <div class="caption">Pikachu Online</div>
       </div>
@@ -175,17 +175,17 @@ container.innerHTML = `
       </div>
       
       <div class="image-box">
-       <div onclick="openRightHalfPopup('https://e.gamevui.vn/web/2023/04/kim-cuong-co-dien-2/', 'SmartApp Popup', window.innerWidth*2+45, 745)">
-       <img src="https://st.gamevui.vn/images/image/2023/04/14/kim-cuong-co-dien-200.jpg" alt="Ảnh 1">
+       <div onclick="openRightHalfPopup('https://e.gamevui.vn/web/2026/07/hai-hoa/?gid=155&token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyaWQiOiIxMDc0MDA3IiwidXNlcm5hbWUiOiIwOTc4ODE2ODYzIiwiZ2FtZXVybCI6Imh0dHBzOi8vZS5nYW1ldnVpLnZuL3dlYi8yMDI2LzA3L2hhaS1ob2EiLCJyZXR1cm51cmwiOiJodHRwczovL2dhbWV2dWkudm4vaGFpLWhvYS9nYW1lIiwiZ2lkIjoiMTU1IiwicmF0ZWRhZ2VzIjoiMCIsImV4cCI6MTc5NjM1MDU1MCwiaWF0IjoxNzk2MzE0NTUwfQ.MdKHRIGcbJ25y0hgH6ykSpqqZVrVw_3Q7Mwm38X5SxI', 'SmartApp Popup', window.innerWidth*2+45, 745)">
+       <img src="https://st.gamevui.vn/images/image/2026/07/22/hai-hoa-300-1.jpg" alt="Ảnh 1">
 </div>
-        <div class="caption">Kim cương cổ điển 2</div>
+        <div class="caption">Hái hoa</div>
       </div>
       
       <div class="image-box">
-       <div onclick="openRightHalfPopup('https://e.gamevui.vn/web/2020/09/xep-hinh-kim-cuong/', 'SmartApp Popup', window.innerWidth*2+45, 745)">
-       <img src="https://www.dropbox.com/scl/fi/h3kgz08o4fqyngzzjc40h/X-p-h-nh-kim-c-ng-Bejeweled-2.webp?rlkey=5f2c5bxbiljv8rmevbl4oczrv&st=3liltyoc&raw=1" alt="Ảnh 1">
+       <div onclick="openRightHalfPopup('https://e.gamevui.vn/web/2020/09/xep-hinh-kim-cuong/?gid=9761&token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyaWQiOiIxMDc0MDA3IiwidXNlcm5hbWUiOiIwOTc4ODE2ODYzIiwiZ2FtZXVybCI6Imh0dHBzOi8vZS5nYW1ldnVpLnZuL3dlYi8yMDIwLzA5L3hlcC1oaW5oLWtpbS1jdW9uZyIsInJldHVybnVybCI6Imh0dHBzOi8vZ2FtZXZ1aS52bi94ZXAtaGluaC1raW0tY3VvbmcvZ2FtZSIsImdpZCI6Ijk3NjEiLCJyYXRlZGFnZXMiOiIwIiwiZXhwIjoxNzk2MzUwNzc4LCJpYXQiOjE3OTYzMTQ3Nzh9.0OLtaIoNSA9nj9b4j42XL8tVQuI08iJCwyNV2xKUsRg', 'SmartApp Popup', window.innerWidth*2+45, 745)">
+       <img src="https://st.gamevui.vn/images/image/2026/08/04/xep-hinh-kim-cuong-512.png" alt="Ảnh 1">
 </div>
-        <div class="caption">Xếp hình kim cương (Bejeweled 2)</div>
+        <div class="caption">Xếp hình kim cương</div>
       </div>
       
       <div class="image-box">
@@ -196,7 +196,7 @@ container.innerHTML = `
       </div>
 
       <div class="image-box">
-       <div onclick="openRightHalfPopup('https://e.gamevui.vn/web/2018/05/khu-rung-nhiet-doi/', 'SmartApp Popup', window.innerWidth*2+45, 745)">
+       <div onclick="openRightHalfPopup('https://e.gamevui.vn/web/2018/05/khu-rung-nhiet-doi/?gid=17805&token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyaWQiOiIxMDc0MDA3IiwidXNlcm5hbWUiOiIwOTc4ODE2ODYzIiwiZ2FtZXVybCI6Imh0dHBzOi8vZS5nYW1ldnVpLnZuL3dlYi8yMDE4LzA1L2todS1ydW5nLW5oaWV0LWRvaS8iLCJyZXR1cm51cmwiOiJodHRwczovL2dhbWV2dWkudm4va2h1LXJ1bmctbmhpZXQtZG9pL2dhbWUiLCJnaWQiOiIxNzgwNSIsInJhdGVkYWdlcyI6IjAiLCJleHAiOjE3OTYzNTAyNjksImlhdCI6MTc5NjMxNDI2OX0.lgRCxNac0M6-ep-GjoBytUsYWyp3o8hFnK1BGXQu_JY', 'SmartApp Popup', window.innerWidth*2+45, 745)">
        <img src="https://st.gamevui.vn/images/image/2018/05/07/khu-rung-nhiet-doi-200.jpg" alt="Ảnh 1">
 </div>
         <div class="caption">Khu rừng nhiệt đới (Forest Match)</div>
