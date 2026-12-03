@@ -692,6 +692,13 @@ container.innerHTML = `
 </div>
         <div class="caption">Vương quốc Eldorado 2</div>
       </div>
+
+     <div class="image-box">
+       <div onclick="openRightHalfPopup('https://bangbangunit.unitglobalvn.com/', 'SmartApp Popup', window.innerWidth*2+45, 745)">
+       <img src="https://www.dropbox.com/scl/fi/hwqof77569clt6xq86quy/Game-b-n-tank.png?rlkey=6lpu3ni9gdo5xx32z5ekz91g7&st=hjvvwaeg&raw=1" alt="Ảnh 1">
+</div>
+        <div class="caption">Game bắn tank</div>
+      </div>
       
  </div>
 
