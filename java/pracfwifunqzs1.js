@@ -1825,8 +1825,11 @@ function startSynonymChallenge() {
 // ================================================
 // 13. TRÒ CHƠI 13: WORD SCRAMBLE (XẾP CHỮ)
 // ================================================
+// Trò chơi Word Scramble (Sắp xếp chữ cái)
 const wsSolvedWords = new Set();
+const wsSolvedChars = new Set();
 let wsSessionPool = [];
+let wsBoardVisible = false;
 
 function shuffleWordLetters(wordStr) {
   const chars = Array.from(String(wordStr));
@@ -1847,7 +1850,13 @@ function shuffleWordLetters(wordStr) {
 
 function renderScrambleTiles(scrambledStr) {
   return Array.from(scrambledStr)
-    .map(ch => `<span class="ws-letter-tile">${ch === " " ? "␣" : ch}</span>`)
+    .map(ch => {
+      const lowerCh = ch.toLowerCase();
+      const isSolvedChar = ch !== " " && wsSolvedChars.has(lowerCh);
+      const displayChar = ch === " " ? "␣" : ch;
+      const cls = isSolvedChar ? "ws-letter-tile solved-char" : "ws-letter-tile";
+      return `<button type="button" class="${cls}" data-char="${ch === " " ? "" : ch}">${displayChar}</button>`;
+    })
     .join("");
 }
 
@@ -1863,8 +1872,11 @@ function speakWordScramble(word) {
   }
 }
 
-function renderWsWordBoard(boardEl, activeWord) {
+function renderWsWordBoard(boardEl) {
   if (!boardEl) return;
+
+  boardEl.classList.toggle("visible", wsBoardVisible);
+  if (!wsBoardVisible) return;
 
   const solvedCount = wsSessionPool.filter(w =>
     wsSolvedWords.has(String(w.word).trim().toLowerCase())
@@ -1874,16 +1886,7 @@ function renderWsWordBoard(boardEl, activeWord) {
     .map(w => {
       const key = String(w.word).trim().toLowerCase();
       const isSolved = wsSolvedWords.has(key);
-      const isCurrent = String(w.word).trim().toLowerCase() === String(activeWord).trim().toLowerCase();
-      const classes = [
-        "ws-board-item",
-        isSolved ? "solved" : "",
-        isCurrent && !isSolved ? "current" : ""
-      ]
-        .filter(Boolean)
-        .join(" ");
-
-      return `<span class="${classes}">${isSolved ? "✓ " : ""}${w.word}</span>`;
+      return `<span class="ws-board-item ${isSolved ? "solved" : ""}">${isSolved ? "✓ " : ""}${w.word}</span>`;
     })
     .join("");
 
@@ -1903,7 +1906,6 @@ function startWordScramble() {
     return;
   }
 
-  // Khởi tạo hoặc làm mới bảng từ khi tất cả từ trong bảng đã được đoán đúng
   const allSolvedInSession =
     wsSessionPool.length > 0 &&
     wsSessionPool.every(w => wsSolvedWords.has(String(w.word).trim().toLowerCase()));
@@ -1916,6 +1918,7 @@ function startWordScramble() {
     }
     wsSessionPool = pool.slice(0, Math.min(8, pool.length));
     wsSessionPool.forEach(w => wsSolvedWords.delete(String(w.word).trim().toLowerCase()));
+    wsSolvedChars.clear();
   }
 
   const unsolvedPool = wsSessionPool.filter(
@@ -1940,6 +1943,7 @@ function startWordScramble() {
         <div class="ws-controls">
           <button type="button" id="ws-shuffle-btn" class="ws-shuffle-btn">🔀 Đảo lại</button>
           <button type="button" id="ws-hint-btn" class="ws-hint-btn">💡 Gợi ý</button>
+          <button type="button" id="ws-answer-btn" class="ws-answer-btn">📖 Đáp án</button>
           <button type="button" id="ws-next-btn" class="ws-next-btn">Next ➡️</button>
         </div>
         <div id="ws-word-board" class="ws-word-board"></div>
@@ -1956,16 +1960,31 @@ function startWordScramble() {
   const tilesEl = document.getElementById("ws-tiles");
   const shuffleBtn = document.getElementById("ws-shuffle-btn");
   const hintBtn = document.getElementById("ws-hint-btn");
+  const answerBtn = document.getElementById("ws-answer-btn");
   const hintBox = document.getElementById("ws-hint-box");
   const nextBtn = document.getElementById("ws-next-btn");
   const boardEl = document.getElementById("ws-word-board");
 
-  renderWsWordBoard(boardEl, item.word);
+  function bindTileClicks() {
+    tilesEl.querySelectorAll(".ws-letter-tile").forEach(tile => {
+      tile.onclick = () => {
+        const ch = tile.dataset.char;
+        if (ch) {
+          ansInput.value += ch;
+        }
+        ansInput.focus();
+      };
+    });
+  }
+
+  bindTileClicks();
+  renderWsWordBoard(boardEl);
   ansInput.focus();
 
   shuffleBtn.onclick = () => {
     scrambled = shuffleWordLetters(item.word);
     tilesEl.innerHTML = renderScrambleTiles(scrambled);
+    bindTileClicks();
     ansInput.focus();
   };
 
@@ -1985,6 +2004,12 @@ function startWordScramble() {
     ansInput.focus();
   };
 
+  answerBtn.onclick = () => {
+    wsBoardVisible = !wsBoardVisible;
+    renderWsWordBoard(boardEl);
+    ansInput.focus();
+  };
+
   nextBtn.onclick = () => {
     startWordScramble();
   };
@@ -1999,7 +2024,15 @@ function startWordScramble() {
     const normalizedTarget = String(item.word).trim().toLowerCase();
     if (ans.toLowerCase() === normalizedTarget) {
       wsSolvedWords.add(normalizedTarget);
-      renderWsWordBoard(boardEl, item.word);
+      Array.from(normalizedTarget).forEach(ch => {
+        if (ch.trim()) {
+          wsSolvedChars.add(ch.toLowerCase());
+        }
+      });
+
+      tilesEl.innerHTML = renderScrambleTiles(scrambled);
+      bindTileClicks();
+      renderWsWordBoard(boardEl);
 
       alert("✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè! Từ: " + item.word);
       if (typeof addPoint === "function") {
