@@ -1358,7 +1358,7 @@ body.dark-mode .card.lq-card {
   background: rgba(165, 214, 167, 0.92);
 }
 
-/* ==================== ANTONYM BATTLE (ĐOÁN TỪ ĐỒNG NGHĨA) ==================== */
+/* ==================== ANTONYM BATTLE (ĐOÁN TỪ TRÁI NGHĨA) ==================== */
 .ab-wrapper {
   width: 100%;
   padding-bottom: 48px;
@@ -1521,6 +1521,174 @@ body.dark-mode .card.ab-card {
     font-size: 30px;
   }
   .ab-option-btn {
+    font-size: 20px;
+    padding: 12px 18px;
+  }
+}
+
+/* ==================== SYNONYM CHALLENGE (ĐOÁN TỪ ĐỒNG NGHĨA) ==================== */
+.sc-wrapper {
+  width: 100%;
+  padding-bottom: 48px;
+}
+
+.card.sc-card {
+  width: 820px;
+  max-width: 95vw;
+  min-height: 350px;
+  margin: 22px auto 32px auto;
+  padding: 32px 36px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  color: #111;
+}
+
+body.dark-mode .card.sc-card {
+  color: #fff;
+}
+
+.sc-title {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 800;
+}
+
+.sc-prompt {
+  margin: 0;
+  font-size: 26px;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.sc-target-word {
+  display: inline-block;
+  padding: 4px 16px;
+  margin: 0 6px;
+  font-size: 40px;
+  font-weight: 800;
+  border-radius: 10px;
+  background: rgba(76, 175, 80, 0.22);
+  border: 1.5px solid rgba(76, 175, 80, 0.55);
+}
+
+.sc-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.sc-option-btn {
+  padding: 14px 24px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, #a5d6a7 0%, #43a047 55%, #1b5e20 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  cursor: pointer;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.sc-option-btn:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.02);
+  filter: brightness(1.06);
+}
+
+.sc-option-btn.correct {
+  background: linear-gradient(135deg, #69f0ae 0%, #00c853 100%);
+}
+
+.sc-option-btn.wrong {
+  background: linear-gradient(135deg, #ef9a9a 0%, #e53935 100%);
+}
+
+.sc-hint-box {
+  font-size: 21px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: rgba(255, 193, 7, 0.22);
+  border: 1px solid rgba(255, 160, 0, 0.65);
+  text-align: center;
+  display: none;
+}
+
+.sc-footer {
+  width: 100%;
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.sc-meaning {
+  margin: 0;
+  font-size: 24px;
+  font-style: italic;
+}
+
+.sc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.sc-speak-btn,
+.sc-hint-btn,
+.sc-next-btn {
+  padding: 11px 18px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.sc-speak-btn {
+  background: linear-gradient(180deg, #26a69a, #00796b);
+}
+
+.sc-hint-btn {
+  background: linear-gradient(180deg, #ffa726, #ef6c00);
+}
+
+.sc-next-btn {
+  background: linear-gradient(180deg, #42a5f5, #1976d2);
+}
+
+.sc-speak-btn:hover,
+.sc-hint-btn:hover,
+.sc-next-btn:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+  .sc-title {
+    font-size: 30px;
+  }
+  .sc-prompt,
+  .sc-meaning {
+    font-size: 20px;
+  }
+  .sc-target-word {
+    font-size: 30px;
+  }
+  .sc-option-btn {
     font-size: 20px;
     padding: 12px 18px;
   }
