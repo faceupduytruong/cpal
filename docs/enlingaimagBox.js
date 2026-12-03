@@ -591,7 +591,7 @@ container.innerHTML = `
     <div class="image-row glass-bg">
     <h2 class="row-title">Battle Game</h2>
       <div class="image-box">
-       <div onclick="openRightHalfPopup('https://e.gamevui.vn/web/2023/06/tran-chien-co-vua/', 'SmartApp Popup', window.innerWidth*2+45, 745)">
+       <div onclick="openRightHalfPopup('https://e.gamevui.vn/web/2023/06/tran-chien-co-vua/?gid=22314&token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyaWQiOiIxMDc0MDA3IiwidXNlcm5hbWUiOiIwOTc4ODE2ODYzIiwiZ2FtZXVybCI6Imh0dHBzOi8vZS5nYW1ldnVpLnZuL3dlYi8yMDIzLzA2L3RyYW4tY2hpZW4tY28tdnVhIiwicmV0dXJudXJsIjoiaHR0cHM6Ly9nYW1ldnVpLnZuL3RyYW4tY2hpZW4tY28tdnVhL2dhbWUiLCJnaWQiOiIyMjMxNCIsInJhdGVkYWdlcyI6IjAiLCJleHAiOjE3OTYzNDk3NzksImlhdCI6MTc5NjMxMzc3OX0.5-RxZQRfxsS5JSplyTTyrAcQ_uXh6koNEh0jAafTW_g', 'SmartApp Popup', window.innerWidth*2+45, 745)">
        <img src="https://st.gamevui.vn/images/image/2023/06/20/tran-chien-co-vua-200.jpg" alt="Ảnh 1">
 </div>
         <div class="caption">Trận chiến Cờ vua</div>
@@ -599,7 +599,7 @@ container.innerHTML = `
     
       <div class="image-box">
        <div onclick="openRightHalfPopup('https://e.gamevui.vn/web/2017/12/than-sam-thor-diet-boss/?gid=17092&token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyaWQiOiIxMDc0MDA3IiwidXNlcm5hbWUiOiIwOTc4ODE2ODYzIiwiZ2FtZXVybCI6Imh0dHBzOi8vZS5nYW1ldnVpLnZuL3dlYi8yMDE3LzEyL3RoYW4tc2FtLXRob3ItZGlldC1ib3NzIiwicmV0dXJudXJsIjoiaHR0cHM6Ly9nYW1ldnVpLnZuL3RoYW4tc2FtLXRob3ItZGlldC1ib3NzL2dhbWUiLCJnaWQiOiIxNzA5MiIsInJhdGVkYWdlcyI6IjAiLCJleHAiOjE3OTYzNDgwNjksImlhdCI6MTc5NjMxMjA2OX0.lvMN33yGxvEw_XVCbQx9Vy78xLOAG6CScgyfXfr0EL8', 'SmartApp Popup', window.innerWidth*2+45, 745)">
-       <img src="https://st.gamevui.vn/images/image/2017/12/16/than-sam-thor-105.jpg" alt="Ảnh 1">
+       <img src="https://st.gamevui.vn/images/image/2026/08/08/than-sam-thor-512-size-136x136-znd.png" alt="Ảnh 1">
 </div>
         <div class="caption">Thần sấm Thor diệt Boss (Thor Boss Battles)</div>
       </div>
@@ -619,8 +619,8 @@ container.innerHTML = `
       </div>
 
       <div class="image-box">
-       <div onclick="openRightHalfPopup('https://e.gamevui.vn/web/2019/07/ben-10-giai-cuu-the-gioi/', 'SmartApp Popup', window.innerWidth*2+45, 745)">
-       <img src="https://st.gamevui.vn/images/image/2019/07/12/ben10-giai-cuu-the-gioi-200.jpg" alt="Ảnh 1">
+       <div onclick="openRightHalfPopup('https://e.gamevui.vn/web/2026/10/ben-10-giai-cuu-the-gioi/?gid=20109&token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyaWQiOiIxMDc0MDA3IiwidXNlcm5hbWUiOiIwOTc4ODE2ODYzIiwiZ2FtZXVybCI6Imh0dHBzOi8vZS5nYW1ldnVpLnZuL3dlYi8yMDI2LzEwL2Jlbi0xMC1naWFpLWN1dS10aGUtZ2lvaSIsInJldHVybnVybCI6Imh0dHBzOi8vZ2FtZXZ1aS52bi9iZW4tMTAtZ2lhaS1jdXUtdGhlLWdpb2kvZ2FtZSIsImdpZCI6IjIwMTA5IiwicmF0ZWRhZ2VzIjoiMCIsImV4cCI6MTc5NjM0OTA5MiwiaWF0IjoxNzk2MzEzMDkyfQ.fVw2flKUZcXfHhjIv4gEQu0uddWbr7xqEUiWBVLsK6M', 'SmartApp Popup', window.innerWidth*2+45, 745)">
+       <img src="https://st.gamevui.vn/images/image/2026/08/01/ben10-giai-cuu-the-gioi-512-size-136x136-znd.png" alt="Ảnh 1">
 </div>
         <div class="caption">Ben 10 Giải cứu thế giới</div>
       </div>
@@ -633,8 +633,8 @@ container.innerHTML = `
       </div>
 
       <div class="image-box">
-       <div onclick="openRightHalfPopup('https://e.gamevui.vn/web/2017/11/lap-rap-robot-chien-dau/', 'SmartApp Popup', window.innerWidth*2+45, 745)">
-       <img src="https://st.gamevui.vn/images/image/2019/03/20/lap-rap-robot-chien-dau-200.jpg" alt="Ảnh 1">
+       <div onclick="openRightHalfPopup('https://e.gamevui.vn/web/2017/11/lap-rap-robot-chien-dau/?gid=16965&token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyaWQiOiIxMDc0MDA3IiwidXNlcm5hbWUiOiIwOTc4ODE2ODYzIiwiZ2FtZXVybCI6Imh0dHBzOi8vZS5nYW1ldnVpLnZuL3dlYi8yMDE3LzExL2xhcC1yYXAtcm9ib3QtY2hpZW4tZGF1IiwicmV0dXJudXJsIjoiaHR0cHM6Ly9nYW1ldnVpLnZuL2xhcC1yYXAtcm9ib3QtY2hpZW4tZGF1L2dhbWUiLCJnaWQiOiIxNjk2NSIsInJhdGVkYWdlcyI6IjAiLCJleHAiOjE3OTYzNDk0ODMsImlhdCI6MTc5NjMxMzQ4M30.JWn2TCbSh0ilnAE3LXH9Q1_JJ2ahqpqLPUiBV70Pqi4', 'SmartApp Popup', window.innerWidth*2+45, 745)">
+       <img src="https://st.gamevui.vn/images/image/2026/07/30/lap-rap-robot-chien-dau-512.png" alt="Ảnh 1">
 </div>
         <div class="caption">Lắp ráp Robot chiến đấu (Epic Robo Fight)</div>
       </div>
