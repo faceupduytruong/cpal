@@ -2310,8 +2310,8 @@ body.dark-mode .card.ws-card {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 30px;
-  font-weight: 800;
+  font-size: 50px;
+  font-weight: 790;
   color: #ffffff;
   background: linear-gradient(135deg, #81c784 0%, #388e3c 60%, #1b5e20 100%);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
