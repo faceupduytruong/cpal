@@ -1825,6 +1825,9 @@ function startSynonymChallenge() {
 // ================================================
 // 13. TRÒ CHƠI 13: WORD SCRAMBLE (XẾP CHỮ)
 // ================================================
+const wsSolvedWords = new Set();
+let wsSessionPool = [];
+
 function shuffleWordLetters(wordStr) {
   const chars = Array.from(String(wordStr));
   if (chars.length <= 1) return chars.join("");
@@ -1860,6 +1863,36 @@ function speakWordScramble(word) {
   }
 }
 
+function renderWsWordBoard(boardEl, activeWord) {
+  if (!boardEl) return;
+
+  const solvedCount = wsSessionPool.filter(w =>
+    wsSolvedWords.has(String(w.word).trim().toLowerCase())
+  ).length;
+
+  const itemsHtml = wsSessionPool
+    .map(w => {
+      const key = String(w.word).trim().toLowerCase();
+      const isSolved = wsSolvedWords.has(key);
+      const isCurrent = String(w.word).trim().toLowerCase() === String(activeWord).trim().toLowerCase();
+      const classes = [
+        "ws-board-item",
+        isSolved ? "solved" : "",
+        isCurrent && !isSolved ? "current" : ""
+      ]
+        .filter(Boolean)
+        .join(" ");
+
+      return `<span class="${classes}">${isSolved ? "✓ " : ""}${w.word}</span>`;
+    })
+    .join("");
+
+  boardEl.innerHTML = `
+    <p class="ws-board-label">Bảng từ trong lượt (Đã đoán đúng: ${solvedCount}/${wsSessionPool.length})</p>
+    <div class="ws-board-list">${itemsHtml}</div>
+  `;
+}
+
 function startWordScramble() {
   const validWords = (typeof words !== "undefined" ? words : []).filter(
     item => item && item.word
@@ -1870,7 +1903,26 @@ function startWordScramble() {
     return;
   }
 
-  const item = validWords[Math.floor(Math.random() * validWords.length)];
+  // Khởi tạo hoặc làm mới bảng từ khi tất cả từ trong bảng đã được đoán đúng
+  const allSolvedInSession =
+    wsSessionPool.length > 0 &&
+    wsSessionPool.every(w => wsSolvedWords.has(String(w.word).trim().toLowerCase()));
+
+  if (wsSessionPool.length === 0 || allSolvedInSession) {
+    const pool = [...validWords];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    wsSessionPool = pool.slice(0, Math.min(8, pool.length));
+    wsSessionPool.forEach(w => wsSolvedWords.delete(String(w.word).trim().toLowerCase()));
+  }
+
+  const unsolvedPool = wsSessionPool.filter(
+    w => !wsSolvedWords.has(String(w.word).trim().toLowerCase())
+  );
+  const candidates = unsolvedPool.length > 0 ? unsolvedPool : wsSessionPool;
+  const item = candidates[Math.floor(Math.random() * candidates.length)];
   let scrambled = shuffleWordLetters(item.word);
 
   const container = document.getElementById("game");
@@ -1890,6 +1942,7 @@ function startWordScramble() {
           <button type="button" id="ws-hint-btn" class="ws-hint-btn">💡 Gợi ý</button>
           <button type="button" id="ws-next-btn" class="ws-next-btn">Next ➡️</button>
         </div>
+        <div id="ws-word-board" class="ws-word-board"></div>
       </div>
     </div>
   `;
@@ -1905,7 +1958,9 @@ function startWordScramble() {
   const hintBtn = document.getElementById("ws-hint-btn");
   const hintBox = document.getElementById("ws-hint-box");
   const nextBtn = document.getElementById("ws-next-btn");
+  const boardEl = document.getElementById("ws-word-board");
 
+  renderWsWordBoard(boardEl, item.word);
   ansInput.focus();
 
   shuffleBtn.onclick = () => {
@@ -1941,7 +1996,11 @@ function startWordScramble() {
       return;
     }
 
-    if (ans.toLowerCase() === String(item.word).trim().toLowerCase()) {
+    const normalizedTarget = String(item.word).trim().toLowerCase();
+    if (ans.toLowerCase() === normalizedTarget) {
+      wsSolvedWords.add(normalizedTarget);
+      renderWsWordBoard(boardEl, item.word);
+
       alert("✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè! Từ: " + item.word);
       if (typeof addPoint === "function") {
         addPoint(item.word);
