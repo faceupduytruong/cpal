@@ -969,17 +969,54 @@ body.dark-mode .card.hangman-card {
 }
 
 /* ==================== MEMORY CARDS (LẬT THẺ) ==================== */
+/* ==================== MEMORY CARDS (LẬT THẺ) ==================== */
 .memory-wrapper {
   width: 100%;
-  padding-bottom: 40px;
+  padding-bottom: 48px;
+}
+
+.card.mc-card {
+  width: 980px;
+  max-width: 95vw;
+  margin: 22px auto 32px auto;
+  padding: 28px 32px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  color: #111111;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+body.dark-mode .card.mc-card {
+  background: rgba(20, 24, 30, 0.58);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+}
+
+.mc-title {
+  text-align: center;
+  font-size: 36px;
+  font-weight: 800;
+  margin: 0 0 6px 0;
+}
+
+.mc-subtitle {
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 14px 0;
 }
 
 .memory-board {
   display: grid;
   grid-template-columns: repeat(4, minmax(130px, 1fr));
   gap: 18px;
-  max-width: 960px;
-  margin: 18px auto 12px auto;
+  max-width: 920px;
+  margin: 14px auto 8px auto;
   padding: 10px;
 }
 
@@ -1042,6 +1079,15 @@ body.dark-mode .card.hangman-card {
 }
 
 @media (max-width: 640px) {
+  .card.mc-card {
+    padding: 18px 14px;
+  }
+  .mc-title {
+    font-size: 28px;
+  }
+  .mc-subtitle {
+    font-size: 18px;
+  }
   .memory-board {
     grid-template-columns: repeat(2, minmax(120px, 1fr));
     gap: 12px;
