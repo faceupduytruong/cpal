@@ -2250,7 +2250,7 @@ body.dark-mode .card.sb-bee-card {
 }
 
 .card.ws-card {
-  width: 840px;
+  width: 860px;
   max-width: 95vw;
   min-height: 360px;
   margin: 22px auto 32px auto;
@@ -2310,8 +2310,8 @@ body.dark-mode .card.ws-card {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 50px;
-  font-weight: 790;
+  font-size: 30px;
+  font-weight: 800;
   color: #ffffff;
   background: linear-gradient(135deg, #81c784 0%, #388e3c 60%, #1b5e20 100%);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
@@ -2398,6 +2398,65 @@ body.dark-mode .card.ws-card {
   display: none;
 }
 
+/* Bảng danh sách từ hiện tại */
+.ws-word-board {
+  width: 100%;
+  margin-top: 6px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+body.dark-mode .ws-word-board {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.ws-board-label {
+  margin: 0 0 10px 0;
+  font-size: 19px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.ws-board-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.ws-board-item {
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 20px;
+  font-weight: 700;
+  background: rgba(76, 175, 80, 0.25);
+  border: 1.5px solid rgba(76, 175, 80, 0.55);
+  transition: background 0.25s ease, color 0.25s ease, opacity 0.25s ease;
+}
+
+.ws-board-item.current {
+  outline: 2px solid #2e7d32;
+}
+
+/* Từ đã đoán đúng -> chuyển sang màu xám */
+.ws-board-item.solved {
+  background: #b0bec5;
+  border-color: #90a4ae;
+  color: #455a64;
+  text-decoration: line-through;
+  opacity: 0.72;
+}
+
+body.dark-mode .ws-board-item.solved {
+  background: #455a64;
+  border-color: #546e7a;
+  color: #cfd8dc;
+  opacity: 0.68;
+}
+
 @media (max-width: 640px) {
   .card.ws-card {
     padding: 22px 16px;
@@ -2420,6 +2479,9 @@ body.dark-mode .card.ws-card {
   .ws-next-btn {
     font-size: 19px;
     height: 48px;
+  }
+  .ws-board-item {
+    font-size: 17px;
   }
 }
 
