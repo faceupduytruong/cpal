@@ -2466,7 +2466,7 @@ body.dark-mode .ws-word-board {
   font-size: 19px;
   font-weight: 700;
   color: #ffffff;
-  background: linear-gradient(135deg, #1a8d11 10%, #8ddf1a 100%)  
+  background: linear-gradient(135deg, #1a8d11 10%, #8ddf1a 100%);
   /* background: linear-gradient(135deg, #66bb6a 0%, #2e7d32 100%);*/
   border: 1.5px solid rgba(255, 255, 255, 0.3);
 }
