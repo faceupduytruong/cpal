@@ -1656,22 +1656,144 @@ function startSynonymChallenge() {
 // ================================================
 // 13. TRÒ CHƠI 13: WORD SCRAMBLE (XẾP CHỮ)
 // ================================================
+function shuffleWordLetters(wordStr) {
+  const chars = Array.from(String(wordStr));
+  if (chars.length <= 1) return chars.join("");
+
+  let result = chars.join("");
+  let attempts = 0;
+  while (result.toLowerCase() === String(wordStr).toLowerCase() && attempts < 10) {
+    for (let i = chars.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+    result = chars.join("");
+    attempts++;
+  }
+  return result;
+}
+
+function renderScrambleTiles(scrambledStr) {
+  return Array.from(scrambledStr)
+    .map(ch => `<span class="ws-letter-tile">${ch === " " ? "␣" : ch}</span>`)
+    .join("");
+}
+
+function speakWordScramble(word) {
+  if (!word) return;
+  if (typeof speakText === "function") {
+    speakText(word, "zh-CN");
+  } else if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(word);
+    utter.lang = "zh-CN";
+    speechSynthesis.speak(utter);
+  }
+}
+
 function startWordScramble() {
-  const item = words[Math.floor(Math.random() * words.length)];
-  const scrambled = item.word.split("").sort(() => 0.5 - Math.random()).join("");
+  const validWords = (typeof words !== "undefined" ? words : []).filter(
+    item => item && item.word
+  );
+
+  if (validWords.length === 0) {
+    alert("⚠️ Không có dữ liệu từ vựng trong file JSON!");
+    return;
+  }
+
+  const item = validWords[Math.floor(Math.random() * validWords.length)];
+  let scrambled = shuffleWordLetters(item.word);
 
   const container = document.getElementById("game");
-  container.innerHTML = `<h2>Word Scramble</h2><p>${scrambled}</p><input id="ans" class="text-area2"><button2 id="check">Check</button2>`;
+  container.innerHTML = `
+    <div class="ws-wrapper">
+      <div class="card ws-card">
+        <h2 class="ws-title">Word Scramble</h2>
+        ${item.meaning ? `<p class="ws-meaning">Nghĩa gợi ý: <b>${item.meaning}</b> (${Array.from(String(item.word)).length} ký tự)</p>` : ""}
+        <div id="ws-tiles" class="ws-scrambled-box">${renderScrambleTiles(scrambled)}</div>
+        <div id="ws-hint-box" class="ws-hint-box"></div>
+        <div class="ws-controls">
+          <input id="ans" class="ws-input text-area2" placeholder="Nhập từ đúng..." autocomplete="off">
+          <button type="button" id="check" class="ws-check-btn">Check</button>
+        </div>
+        <div class="ws-controls">
+          <button type="button" id="ws-shuffle-btn" class="ws-shuffle-btn">🔀 Đảo lại</button>
+          <button type="button" id="ws-hint-btn" class="ws-hint-btn">💡 Gợi ý</button>
+          <button type="button" id="ws-next-btn" class="ws-next-btn">Next ➡️</button>
+        </div>
+      </div>
+    </div>
+  `;
 
-  document.getElementById("check").onclick = () => {
-    const ans = document.getElementById("ans").value.trim();
-    if (ans.toLowerCase() === item.word.toLowerCase()) {
+  if (typeof scrollGameIntoFullView === "function") {
+    scrollGameIntoFullView(container.querySelector(".ws-card"));
+  }
+
+  const ansInput = document.getElementById("ans");
+  const checkBtn = document.getElementById("check");
+  const tilesEl = document.getElementById("ws-tiles");
+  const shuffleBtn = document.getElementById("ws-shuffle-btn");
+  const hintBtn = document.getElementById("ws-hint-btn");
+  const hintBox = document.getElementById("ws-hint-box");
+  const nextBtn = document.getElementById("ws-next-btn");
+
+  ansInput.focus();
+
+  shuffleBtn.onclick = () => {
+    scrambled = shuffleWordLetters(item.word);
+    tilesEl.innerHTML = renderScrambleTiles(scrambled);
+    ansInput.focus();
+  };
+
+  let hintStep = 0;
+  hintBtn.onclick = () => {
+    hintStep += 1;
+    const chars = Array.from(String(item.word));
+    if (hintStep === 1) {
+      hintBox.innerHTML = `Gợi ý 1: Bắt đầu bằng chữ "<b>${chars[0]}</b>"`;
+    } else {
+      const revealCount = Math.max(1, Math.ceil(chars.length / 2));
+      hintBox.innerHTML = `Gợi ý 2: Bắt đầu bằng "<b>${chars.slice(0, revealCount).join("")}...</b>"`;
+      hintBtn.disabled = true;
+      hintBtn.style.opacity = "0.65";
+    }
+    hintBox.style.display = "block";
+    ansInput.focus();
+  };
+
+  nextBtn.onclick = () => {
+    startWordScramble();
+  };
+
+  function handleCheck() {
+    const ans = ansInput.value.trim();
+    if (!ans) {
+      ansInput.focus();
+      return;
+    }
+
+    if (ans.toLowerCase() === String(item.word).trim().toLowerCase()) {
       alert("✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè! Từ: " + item.word);
-      addPoint(item.word); // 👉 cộng điểm ngay khi đúng, dùng từ tiếng Trung làm ID
+      if (typeof addPoint === "function") {
+        addPoint(item.word);
+      }
+      speakWordScramble(item.word);
+      setTimeout(() => {
+        startWordScramble();
+      }, 700);
     } else {
       alert("❌ Sai! 错误! Cuòwù!, Xo-u-ù!. Đáp án: " + item.word);
+      ansInput.focus();
     }
-  };
+  }
+
+  checkBtn.onclick = handleCheck;
+
+  ansInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      handleCheck();
+    }
+  });
 }
 
 // =========================================
