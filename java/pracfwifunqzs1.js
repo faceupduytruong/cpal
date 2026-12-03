@@ -1890,66 +1890,171 @@ function startAntonymBattle() {
 }
 
 // Trò chơi Quick Translation Race (Đua dịch nhanh)
+let qtrActiveInterval = null;
+
 function startQuickTranslationRace() {
-  const validWords = words.filter(item => item.word && item.meaning);
+  const validWords = (typeof words !== "undefined" ? words : []).filter(
+    item => item && item.word && item.meaning
+  );
+
   if (validWords.length === 0) {
     alert("⚠️ Không có dữ liệu hợp lệ trong file JSON!");
     return;
   }
 
+  if (qtrActiveInterval) {
+    clearInterval(qtrActiveInterval);
+    qtrActiveInterval = null;
+  }
+
+  const totalQuestions = 10;
+  const roundSeconds = 20;
   let score = 0;
   let index = 0;
-  let timer;
-  let timeLeft = 5;
 
   const container = document.getElementById("game");
   container.innerHTML = `
-    <h2>Quick Translation Race</h2>
-    <div id="quizArea"></div>
-    <p id="progress"></p>
+    <div class="qtr-wrapper">
+      <div class="card qtr-card">
+        <h2 class="qtr-title">Quick Translation Race</h2>
+        <div class="qtr-top-bar">
+          <span id="progress">Câu 1/${totalQuestions} • Điểm: 0</span>
+          <span id="timer" class="qtr-timer">⏳ ${roundSeconds}s</span>
+        </div>
+        <div id="quizArea" style="width:100%;"></div>
+      </div>
+    </div>
   `;
 
+  if (typeof scrollGameIntoFullView === "function") {
+    scrollGameIntoFullView(container.querySelector(".qtr-card"));
+  }
+
+  function clearRaceTimer() {
+    if (qtrActiveInterval) {
+      clearInterval(qtrActiveInterval);
+      qtrActiveInterval = null;
+    }
+  }
+
+  function finishRace() {
+    clearRaceTimer();
+    const quizArea = document.getElementById("quizArea");
+    const progressEl = document.getElementById("progress");
+    if (progressEl) {
+      progressEl.textContent = `Hoàn thành ${totalQuestions}/${totalQuestions} câu`;
+    }
+
+    const rankText =
+      score >= 8
+        ? "🏆 Tốc độ siêu nhanh! Xuất sắc!"
+        : score >= 5
+        ? "👍 Khá tốt! Luyện thêm vài lượt nữa nhé!"
+        : "💪 Cố gắng lên! Thử lại để phá kỷ lục nào!";
+
+    quizArea.innerHTML = `
+      <div class="qtr-summary">
+        <p style="margin:6px 0; color:#2e7d32;">🏁 Kết thúc cuộc đua!</p>
+        <p style="margin:6px 0;">Điểm số của bạn: <b>${score}/${totalQuestions}</b></p>
+        <p style="margin:10px 0 18px 0; font-size:23px;">${rankText}</p>
+        <button type="button" id="qtr-restart" class="qtr-restart-btn">🔄 Đua lại từ đầu</button>
+      </div>
+    `;
+
+    document.getElementById("qtr-restart").onclick = () => {
+      startQuickTranslationRace();
+    };
+
+    alert("🏁 Kết thúc cuộc đua!\nĐiểm số của bạn: " + score + "/" + totalQuestions);
+  }
+
   function nextQuestion() {
-    if (index >= 10) {
-      alert("🏁 Kết thúc cuộc đua!\nĐiểm số của bạn: " + score + "/10");
+    clearRaceTimer();
+
+    if (index >= totalQuestions) {
+      finishRace();
       return;
     }
 
     const item = validWords[Math.floor(Math.random() * validWords.length)];
     const quizArea = document.getElementById("quizArea");
-    quizArea.innerHTML = `
-      <p><b>${item.word}</b> (${item.type || ""})</p>
-      <input type="text" id="answer" class="text-area2" placeholder="Nghĩa tiếng Việt">
-      <button2 id="checkBtn">Check</button2>
-      <p id="timer">⏳ 20</p>
-    `;
-    document.getElementById("progress").textContent = `Câu ${index+1}/10`;
+    const progressEl = document.getElementById("progress");
+    const timerEl = document.getElementById("timer");
 
-    timeLeft = 5;
-    timer = setInterval(() => {
+    progressEl.textContent = `Câu ${index + 1}/${totalQuestions} • Điểm: ${score}`;
+
+    quizArea.innerHTML = `
+      <div class="qtr-word-box">
+        <span class="qtr-word">${item.word}</span>
+        ${item.type ? `<span class="qtr-type">(${item.type})</span>` : ""}
+        <button type="button" id="qtr-speak" class="qtr-speak-btn">🔊 Đọc</button>
+      </div>
+      <div class="qtr-controls" style="margin-top:16px;">
+        <input type="text" id="answer" class="qtr-input text-area2" placeholder="Nhập nghĩa tiếng Việt" autocomplete="off">
+        <button type="button" id="checkBtn" class="qtr-check-btn">Check</button>
+      </div>
+    `;
+
+    const answerInput = document.getElementById("answer");
+    const checkBtn = document.getElementById("checkBtn");
+    const speakBtn = document.getElementById("qtr-speak");
+
+    answerInput.focus();
+
+    speakBtn.onclick = () => {
+      if (typeof speakText === "function") {
+        speakText(item.word);
+      } else if ("speechSynthesis" in window) {
+        speechSynthesis.cancel();
+        speechSynthesis.speak(new SpeechSynthesisUtterance(item.word));
+      }
+      answerInput.focus();
+    };
+
+    let timeLeft = roundSeconds;
+    timerEl.textContent = `⏳ ${timeLeft}s`;
+    timerEl.classList.remove("urgent");
+
+    qtrActiveInterval = setInterval(() => {
       timeLeft--;
-      document.getElementById("timer").textContent = "⏳ " + timeLeft;
+      timerEl.textContent = `⏳ ${timeLeft}s`;
+      if (timeLeft <= 3) {
+        timerEl.classList.add("urgent");
+      }
+
       if (timeLeft <= 0) {
-        clearInterval(timer);
+        clearRaceTimer();
         alert("❌ Hết giờ! Đáp án: " + item.meaning);
         index++;
         nextQuestion();
       }
     }, 1000);
 
-    document.getElementById("checkBtn").onclick = () => {
-      clearInterval(timer);
-      const ans = document.getElementById("answer").value.trim();
-      if (ans === item.meaning) {
+    function submitAnswer() {
+      clearRaceTimer();
+      const ans = answerInput.value.trim();
+
+      if (ans.toLowerCase() === String(item.meaning).trim().toLowerCase()) {
         score++;
         alert("✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!\nTừ: " + item.word + "\nNghĩa: " + item.meaning);
-        addPoint(item.word); // 👉 cộng điểm ngay khi đúng, dùng từ tiếng Trung làm ID
+        if (typeof addPoint === "function") {
+          addPoint(item.word);
+        }
       } else {
         alert("❌ Sai! 错误! Cuòwù!, Xo-u-ù!!\nTừ: " + item.word + "\nĐáp án đúng: " + item.meaning);
       }
+
       index++;
       nextQuestion();
-    };
+    }
+
+    checkBtn.onclick = submitAnswer;
+
+    answerInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        submitAnswer();
+      }
+    });
   }
 
   nextQuestion();
