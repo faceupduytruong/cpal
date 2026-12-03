@@ -1861,3 +1861,143 @@ body.dark-mode .card.qtr-card {
     height: 50px;
   }
 }
+
+/* ==================== MULTIPLE CHOICE QUIZ (TRẮC NGHIỆM) ==================== */
+// Trò chơi Quiz Multiple Choice 2 (Trắc nghiệm 2)
+function startQuizMultipleChoice2() {
+  const validWords = (typeof words !== "undefined" ? words : []).filter(
+    item => item && item.word && item.meaning
+  );
+
+  if (validWords.length < 4) {
+    alert("⚠️ Cần ít nhất 4 từ trong file JSON để chơi!");
+    return;
+  }
+
+  const item = validWords[Math.floor(Math.random() * validWords.length)];
+  const askEnglish = Math.random() < 0.5;
+
+  let questionText, correctAnswer, wrongPool;
+
+  if (askEnglish) {
+    questionText = item.word;
+    correctAnswer = item.meaning;
+    wrongPool = validWords
+      .map(w => w.meaning)
+      .filter(m => m !== item.meaning);
+  } else {
+    questionText = item.meaning;
+    correctAnswer = item.word;
+    wrongPool = validWords
+      .map(w => w.word)
+      .filter(w => w !== item.word);
+  }
+
+  const uniqueWrong = [...new Set(wrongPool)];
+  for (let i = uniqueWrong.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [uniqueWrong[i], uniqueWrong[j]] = [uniqueWrong[j], uniqueWrong[i]];
+  }
+  const wrongOptions = uniqueWrong.slice(0, 3);
+
+  const options = [correctAnswer, ...wrongOptions];
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [options[i], options[j]] = [options[j], options[i]];
+  }
+
+  const container = document.getElementById("game");
+  container.innerHTML = `
+    <div class="mc2-wrapper">
+      <div class="card mc2-card">
+        <h2 class="mc2-title">Multiple Choice Quiz</h2>
+        <span class="mc2-mode-badge">${askEnglish ? "Từ → Nghĩa" : "Nghĩa → Từ"}</span>
+        <p class="mc2-prompt">
+          Chọn đáp án đúng cho: <span class="mc2-question-text">${questionText}</span>
+        </p>
+        <div id="mc2-hint-box" class="mc2-hint-box"></div>
+        <div id="options" class="mc2-options"></div>
+        <div class="mc2-footer">
+          <button type="button" id="mc2-speak-btn" class="mc2-speak-btn">🔊 Đọc từ</button>
+          <button type="button" id="mc2-hint-btn" class="mc2-hint-btn">💡 Gợi ý</button>
+          <button type="button" id="mc2-next-btn" class="mc2-next-btn">Next ➡️</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  if (typeof scrollGameIntoFullView === "function") {
+    scrollGameIntoFullView(container.querySelector(".mc2-card"));
+  }
+
+  const speakBtn = document.getElementById("mc2-speak-btn");
+  speakBtn.onclick = () => {
+    if (typeof speakText === "function") {
+      speakText(item.word, "zh-CN");
+    } else if ("speechSynthesis" in window) {
+      speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(item.word);
+      utter.lang = "zh-CN";
+      speechSynthesis.speak(utter);
+    }
+  };
+
+  const hintBtn = document.getElementById("mc2-hint-btn");
+  const hintBox = document.getElementById("mc2-hint-box");
+  let hintUsed = false;
+
+  hintBtn.onclick = () => {
+    if (hintUsed) return;
+    hintUsed = true;
+    const ansStr = String(correctAnswer);
+    hintBox.innerHTML = `Gợi ý: Đáp án có <b>${ansStr.length}</b> ký tự • Bắt đầu bằng "<b>${ansStr.charAt(0)}</b>"`;
+    hintBox.style.display = "block";
+    hintBtn.disabled = true;
+    hintBtn.style.opacity = "0.65";
+  };
+
+  document.getElementById("mc2-next-btn").onclick = () => {
+    startQuizMultipleChoice2();
+  };
+
+  const optionsDiv = document.getElementById("options");
+  options.forEach((opt, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "mc2-option-btn";
+    btn.textContent = `${idx + 1}. ${opt}`;
+
+    btn.onclick = () => {
+      const isCorrect = opt === correctAnswer;
+
+      if (isCorrect) {
+        btn.classList.add("correct");
+        optionsDiv.querySelectorAll("button").forEach(b => (b.disabled = true));
+        alert("✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!\nCâu hỏi: " + questionText + "\nĐáp án: " + correctAnswer);
+        if (typeof addPoint === "function") {
+          addPoint(item.word);
+        }
+      } else {
+        btn.classList.add("wrong");
+        alert("❌ Sai! 错误! Cuòwù!, Xo-u-ù!!\nCâu hỏi: " + questionText + "\nĐáp án đúng: " + correctAnswer);
+      }
+
+      const wordToSpeak = item.word;
+      if (wordToSpeak && "speechSynthesis" in window) {
+        speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(wordToSpeak);
+        utter.lang = "zh-CN";
+        utter.onend = () => {
+          if (isCorrect) {
+            startQuizMultipleChoice2();
+          }
+        };
+        speechSynthesis.speak(utter);
+      } else if (isCorrect) {
+        startQuizMultipleChoice2();
+      }
+    };
+
+    optionsDiv.appendChild(btn);
+  });
+}
