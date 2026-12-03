@@ -589,52 +589,178 @@ function startMatching() {
 // ===========================================
 // 6. TRÒ CHƠI 6: SPEED QUIZ (ĐUA THỜI GIAN)
 // ===========================================
+let sqActiveInterval = null;
+
+function speakSpeedQuizWord(word) {
+  if (!word) return;
+  if (typeof speakText === "function") {
+    speakText(word, "zh-CN");
+  } else if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(word);
+    utter.lang = "zh-CN";
+    speechSynthesis.speak(utter);
+  }
+}
+
 function startSpeedQuiz() {
-  const validWords = words.filter(item => item.word && item.meaning);
-  let score = 0, index = 0, timer;
+  const validWords = (typeof words !== "undefined" ? words : []).filter(
+    item => item && item.word && item.meaning
+  );
+
+  if (validWords.length === 0) {
+    alert("⚠️ Không có dữ liệu từ vựng hợp lệ trong file JSON!");
+    return;
+  }
+
+  if (sqActiveInterval) {
+    clearInterval(sqActiveInterval);
+    sqActiveInterval = null;
+  }
+
+  const totalQuestions = 5;
+  const roundSeconds = 20;
+  let score = 0;
+  let index = 0;
 
   const container = document.getElementById("game");
-  container.innerHTML = "<h2>Speed Quiz</h2><div id='quizArea'></div>";
+  container.innerHTML = `
+    <div class="sq-wrapper">
+      <div class="card sq-card">
+        <h2 class="sq-title">Speed Quiz</h2>
+        <div class="sq-top-bar">
+          <span id="sq-progress">Câu 1/${totalQuestions} • Điểm: 0</span>
+          <span id="timer" class="sq-timer">⏳ ${roundSeconds}s</span>
+        </div>
+        <div id="quizArea" style="width:100%;"></div>
+      </div>
+    </div>
+  `;
+
+  if (typeof scrollGameIntoFullView === "function") {
+    scrollGameIntoFullView(container.querySelector(".sq-card"));
+  }
+
+  function clearSpeedTimer() {
+    if (sqActiveInterval) {
+      clearInterval(sqActiveInterval);
+      sqActiveInterval = null;
+    }
+  }
+
+  function finishSpeedQuiz() {
+    clearSpeedTimer();
+    const quizArea = document.getElementById("quizArea");
+    const progressEl = document.getElementById("sq-progress");
+    if (progressEl) {
+      progressEl.textContent = `Hoàn thành ${totalQuestions}/${totalQuestions} câu`;
+    }
+
+    const rankText =
+      score === totalQuestions
+        ? "🏆 Tuyệt đối! Phản xạ cực nhanh!"
+        : score >= 3
+        ? "👍 Làm tốt lắm! Thử chinh phục điểm tối đa nhé!"
+        : "💪 Cố gắng thêm nhé! Bấm chơi lại để thử thách bản thân!";
+
+    quizArea.innerHTML = `
+      <div class="sq-summary">
+        <p style="margin:6px 0; color:#2e7d32;">🏁 Kết thúc!</p>
+        <p style="margin:6px 0;">Điểm số: <b>${score}/${totalQuestions}</b></p>
+        <p style="margin:10px 0 18px 0; font-size:23px;">${rankText}</p>
+        <button type="button" id="sq-restart" class="sq-restart-btn">🔄 Chơi lại</button>
+      </div>
+    `;
+
+    document.getElementById("sq-restart").onclick = () => {
+      startSpeedQuiz();
+    };
+
+    alert("Kết thúc! Điểm số: " + score);
+  }
 
   function nextQuestion() {
-    if (index >= 5) {
-      alert("Kết thúc! Điểm số: " + score);
+    clearSpeedTimer();
+
+    if (index >= totalQuestions) {
+      finishSpeedQuiz();
       return;
     }
+
     const item = validWords[Math.floor(Math.random() * validWords.length)];
     const quizArea = document.getElementById("quizArea");
+    const progressEl = document.getElementById("sq-progress");
+    const timerEl = document.getElementById("timer");
+
+    progressEl.textContent = `Câu ${index + 1}/${totalQuestions} • Điểm: ${score}`;
+
     quizArea.innerHTML = `
-      <p><b>${item.word}</b> (${item.type || ""})</p>
-      <input type="text" id="answer" class="text-area2">
-      <button2 id="checkBtn">Check</button2>
-      <p id="timer">20</p>
+      <div class="sq-word-box">
+        <span class="sq-word">${item.word}</span>
+        ${item.type ? `<span class="sq-type">(${item.type})</span>` : ""}
+        <button type="button" id="sq-speak" class="sq-speak-btn">🔊 Đọc</button>
+      </div>
+      <div class="sq-controls">
+        <input type="text" id="answer" class="sq-input text-area2" placeholder="Nhập nghĩa tiếng Việt" autocomplete="off">
+        <button type="button" id="checkBtn" class="sq-check-btn">Check</button>
+      </div>
     `;
-    let timeLeft = 20;
-    timer = setInterval(() => {
+
+    const answerInput = document.getElementById("answer");
+    const checkBtn = document.getElementById("checkBtn");
+    const speakBtn = document.getElementById("sq-speak");
+
+    answerInput.focus();
+
+    speakBtn.onclick = () => {
+      speakSpeedQuizWord(item.word);
+      answerInput.focus();
+    };
+
+    let timeLeft = roundSeconds;
+    timerEl.textContent = `⏳ ${timeLeft}s`;
+    timerEl.classList.remove("urgent");
+
+    sqActiveInterval = setInterval(() => {
       timeLeft--;
-      document.getElementById("timer").textContent = timeLeft;
+      timerEl.textContent = `⏳ ${timeLeft}s`;
+      if (timeLeft <= 5) {
+        timerEl.classList.add("urgent");
+      }
+
       if (timeLeft <= 0) {
-        clearInterval(timer);
+        clearSpeedTimer();
         alert("❌ Hết giờ! Đáp án: " + item.meaning);
         index++;
         nextQuestion();
       }
     }, 1000);
 
-    document.getElementById("checkBtn").onclick = () => {
-      clearInterval(timer);
-      const ans = document.getElementById("answer").value.trim();
-      if (ans === item.meaning) {
+    function submitAnswer() {
+      clearSpeedTimer();
+      const ans = answerInput.value.trim();
+      if (ans.toLowerCase() === String(item.meaning).trim().toLowerCase()) {
         score++;
         alert("✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!");
-        addPoint(item.word); // 👉 cộng điểm ngay khi đúng, dùng từ tiếng Trung làm ID
+        if (typeof addPoint === "function") {
+          addPoint(item.word); // 👉 cộng điểm ngay khi đúng, dùng từ tiếng Trung làm ID
+        }
       } else {
         alert("❌ Sai! 错误! Cuòwù!, Xo-u-ù!. Đáp án: " + item.meaning);
       }
       index++;
       nextQuestion();
-    };
+    }
+
+    checkBtn.onclick = submitAnswer;
+
+    answerInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        submitAnswer();
+      }
+    });
   }
+
   nextQuestion();
 }
 
