@@ -1631,7 +1631,10 @@ function startSpellingBee() {
 // 15. TRÒ CHƠI 15: ANTONYM BATTLE (TỪ TRÁI NGHĨA)
 // ================================================
 function startAntonymBattle() {
-  const validWords = words.filter(item => item.word && item.meaning && item.antonym && item.antonymMeaning);
+  const validWords = (typeof words !== "undefined" ? words : []).filter(
+    item => item && item.word && item.meaning && item.antonym && item.antonymMeaning
+  );
+
   if (validWords.length === 0) {
     alert("⚠️ Không có dữ liệu từ trái nghĩa trong file JSON!");
     return;
@@ -1639,34 +1642,92 @@ function startAntonymBattle() {
 
   const item = validWords[Math.floor(Math.random() * validWords.length)];
 
-  const wrongOptions = validWords
-    .filter(w => w.word !== item.antonym)
-    .sort(() => 0.5 - Math.random())
-    .slice(0, 3)
-    .map(w => w.word);
+  // Lấy tối đa 3 đáp án sai khác từ gốc và khác đáp án trái nghĩa đúng
+  const wrongPool = validWords
+    .map(w => w.word)
+    .filter(w => w !== item.antonym && w !== item.word);
 
-  const options = [item.antonym, ...wrongOptions].sort(() => 0.5 - Math.random());
+  const uniqueWrong = [...new Set(wrongPool)];
+  for (let i = uniqueWrong.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [uniqueWrong[i], uniqueWrong[j]] = [uniqueWrong[j], uniqueWrong[i]];
+  }
+  const wrongOptions = uniqueWrong.slice(0, 3);
+
+  const options = [item.antonym, ...wrongOptions];
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [options[i], options[j]] = [options[j], options[i]];
+  }
 
   const container = document.getElementById("game");
   container.innerHTML = `
-    <h2>Antonym Battle</h2>
-    <p>Chọn từ trái nghĩa với: <b>${item.word}</b></p>
-    <div id="options"></div>
-    <div style="margin-top: 10px; display: flex; align-items: center; gap: 15px;">
-      <p style="margin: 0;"><i>Nghĩa: ${item.meaning}</i></p>
-      <button1 id="next-btn" onclick="startAntonymBattle()">Next ➡️</button1>
+    <div class="ab-wrapper">
+      <div class="card ab-card">
+        <h2 class="ab-title">Antonym Battle</h2>
+        <p class="ab-prompt">
+          Chọn từ trái nghĩa với: <span class="ab-target-word">${item.word}</span>
+        </p>
+        <div id="ab-hint-box" class="ab-hint-box"></div>
+        <div id="options" class="ab-options"></div>
+        <div class="ab-footer">
+          <p class="ab-meaning">Nghĩa: <b>${item.meaning}</b></p>
+          <div class="ab-actions">
+            <button type="button" id="ab-speak-btn" class="ab-speak-btn">🔊 Đọc từ</button>
+            <button type="button" id="ab-hint-btn" class="ab-hint-btn">💡 Gợi ý</button>
+            <button type="button" id="next-btn" class="ab-next-btn" onclick="startAntonymBattle()">Next ➡️</button>
+          </div>
+        </div>
+      </div>
     </div>
   `;
 
+  if (typeof scrollGameIntoFullView === "function") {
+    scrollGameIntoFullView(container.querySelector(".ab-card"));
+  }
+
+  const speakBtn = document.getElementById("ab-speak-btn");
+  speakBtn.onclick = () => {
+    if (typeof speakText === "function") {
+      speakText(item.word);
+    } else if ("speechSynthesis" in window) {
+      speechSynthesis.cancel();
+      speechSynthesis.speak(new SpeechSynthesisUtterance(item.word));
+    }
+  };
+
+  const hintBtn = document.getElementById("ab-hint-btn");
+  const hintBox = document.getElementById("ab-hint-box");
+  let hintStep = 0;
+
+  hintBtn.onclick = () => {
+    hintStep += 1;
+    const antStr = String(item.antonym);
+    if (hintStep === 1) {
+      hintBox.innerHTML = `Gợi ý 1: Nghĩa của từ trái nghĩa là "<b>${item.antonymMeaning}</b>"`;
+    } else {
+      hintBox.innerHTML = `Gợi ý 2: Nghĩa "<b>${item.antonymMeaning}</b>" • Bắt đầu bằng chữ "<b>${antStr.charAt(0)}</b>" (${antStr.length} ký tự)`;
+      hintBtn.disabled = true;
+      hintBtn.style.opacity = "0.65";
+    }
+    hintBox.style.display = "block";
+  };
+
   const optionsDiv = document.getElementById("options");
-  options.forEach(opt => {
-    const btn = document.createElement("button2");
-    btn.textContent = opt;
-    btn.style.margin = "5px";
+  options.forEach((opt, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ab-option-btn";
+    btn.textContent = `${idx + 1}. ${opt}`;
+
     btn.onclick = () => {
       if (opt === item.antonym) {
-        // ✅ Đúng
-        currentItem = { ...item, resultType: "antonym_correct" };
+        btn.classList.add("correct");
+        optionsDiv.querySelectorAll("button").forEach(b => (b.disabled = true));
+
+        if (typeof currentItem !== "undefined") {
+          currentItem = { ...item, resultType: "antonym_correct" };
+        }
         const antonymExample = item.example || item.antonymExample || "";
 
         const content = `
@@ -1691,31 +1752,33 @@ function startAntonymBattle() {
             <p style="margin:5px 0;">Dịch câu ví dụ: ${item.translation || item.antonymTranslation || "(chưa có dịch)"}</p>
           </div>
         `;
-        showAlert(content);
-        addPoint(item.word);
+        if (typeof showAlert === "function") showAlert(content);
+        if (typeof addPoint === "function") addPoint(item.word);
 
-        // Phát âm hàng đợi, sau khi đọc xong tất cả thì tự động chuyển sang câu mới
-        speechSynthesis.cancel();
-        const textsToSpeak = [item.word, item.antonym, antonymExample];
-        
-        let index = 0;
-        function playNextSpeech() {
-          if (index < textsToSpeak.length) {
-            const utter = new SpeechSynthesisUtterance(textsToSpeak[index]);
-            utter.onend = () => {
-              index++;
-              playNextSpeech();
-            };
-            speechSynthesis.speak(utter);
-          } else {
-            // Đã đọc xong -> Tự động chuyển sang câu tiếp theo
-            startAntonymBattle();
+        if ("speechSynthesis" in window) {
+          speechSynthesis.cancel();
+          const textsToSpeak = [item.word, item.antonym, antonymExample].filter(Boolean);
+
+          let index = 0;
+          function playNextSpeech() {
+            if (index < textsToSpeak.length) {
+              const utter = new SpeechSynthesisUtterance(textsToSpeak[index]);
+              utter.onend = () => {
+                index++;
+                playNextSpeech();
+              };
+              speechSynthesis.speak(utter);
+            } else {
+              startAntonymBattle();
+            }
           }
+          playNextSpeech();
+        } else {
+          setTimeout(() => startAntonymBattle(), 900);
         }
-        playNextSpeech();
-
       } else {
-        // ❌ Sai! 错误! Cuòwù!, Xo-u-ù!
+        btn.classList.add("wrong");
+
         const wrongItem = validWords.find(w => w.word === opt);
         const meaning = wrongItem ? wrongItem.meaning : "(không có nghĩa trong dữ liệu)";
         const pronounce = wrongItem && wrongItem.pronounce ? wrongItem.pronounce : "chưa có pronounce";
@@ -1723,12 +1786,14 @@ function startAntonymBattle() {
         const examplePronounce = wrongItem && wrongItem.examplePronounce ? wrongItem.examplePronounce : "chưa có pronounce";
         const translation = wrongItem && wrongItem.translation ? wrongItem.translation : "(chưa có dịch)";
 
-        currentItem = { 
-          ...item, 
-          resultType: "antonym_wrong", 
-          wrongChoice: opt, 
-          wrongExample: example 
-        };
+        if (typeof currentItem !== "undefined") {
+          currentItem = {
+            ...item,
+            resultType: "antonym_wrong",
+            wrongChoice: opt,
+            wrongExample: example
+          };
+        }
 
         const content = `
           <div style="text-align:center;">
@@ -1743,11 +1808,13 @@ function startAntonymBattle() {
               <b style="font-size:2em;color:cyan;">(${examplePronounce})</b>
             </p>
             <p style="margin:5px 0;">Dịch câu ví dụ: ${translation}</p>
-            <p style="margin:5px 0;color:gray;font-size:1.7em;color:orange;">(Hãy thử chọn lại đáp án khác nhé!)</p>
+            <p style="margin:5px 0;font-size:1.7em;color:orange;">(Hãy thử chọn lại đáp án khác nhé!)</p>
           </div>
         `;
-        showAlert(content);
-        speakQueue([opt, example]);
+        if (typeof showAlert === "function") showAlert(content);
+        if (typeof speakQueue === "function") {
+          speakQueue([opt, example].filter(Boolean));
+        }
       }
     };
     optionsDiv.appendChild(btn);
