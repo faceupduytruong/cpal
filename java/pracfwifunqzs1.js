@@ -1035,7 +1035,7 @@ function startMemoryCards() {
     const j = Math.floor(Math.random() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
-  const selectedPairs = pool.slice(0, Math.min(10, pool.length));
+  const selectedPairs = pool.slice(0, Math.min(6, pool.length));
 
   const cardsData = selectedPairs.flatMap(item => [
     { text: item.word, pair: item.word, type: "word" },
