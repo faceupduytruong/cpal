@@ -897,8 +897,8 @@ body.dark-mode .card.hangman-card {
 }
 
 .hangman-word {
-  margin: 6px 0;
-  font-size: 46px;
+  margin: 8px 0;
+  font-size: 56px;
   font-weight: 700;
   letter-spacing: 12px;
   line-height: 1.3;
