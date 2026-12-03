@@ -2062,87 +2062,139 @@ function startQuickTranslationRace() {
 
 // Trò chơi Quiz Multiple Choice 2 (Trắc nghiệm 2)
 function startQuizMultipleChoice2() {
-  const validWords = words.filter(item => item.word && item.meaning);
+  const validWords = (typeof words !== "undefined" ? words : []).filter(
+    item => item && item.word && item.meaning
+  );
+
   if (validWords.length < 4) {
     alert("⚠️ Cần ít nhất 4 từ trong file JSON để chơi!");
     return;
   }
 
-  // Chọn ngẫu nhiên một từ làm câu hỏi
   const item = validWords[Math.floor(Math.random() * validWords.length)];
+  const askEnglish = Math.random() < 0.5;
 
-  // Quyết định hiển thị tiếng Trung hay tiếng Việt
-  const askEnglish = Math.random() < 0.5; // 50% hỏi tiếng Trung, 50% hỏi tiếng Việt
-
-  let questionText, correctAnswer, wrongOptions;
+  let questionText, correctAnswer, wrongPool;
 
   if (askEnglish) {
-    // Hiển thị từ tiếng Trung, đáp án là nghĩa tiếng Việt
     questionText = item.word;
     correctAnswer = item.meaning;
-    wrongOptions = validWords
-      .filter(w => w.meaning !== item.meaning)
-      .sort(() => 0.5 - Math.random())
-      .slice(0, 3)
-      .map(w => w.meaning);
+    wrongPool = validWords
+      .map(w => w.meaning)
+      .filter(m => m !== item.meaning);
   } else {
-    // Hiển thị nghĩa tiếng Việt, đáp án là từ tiếng Trung
     questionText = item.meaning;
     correctAnswer = item.word;
-    wrongOptions = validWords
-      .filter(w => w.word !== item.word)
-      .sort(() => 0.5 - Math.random())
-      .slice(0, 3)
-      .map(w => w.word);
+    wrongPool = validWords
+      .map(w => w.word)
+      .filter(w => w !== item.word);
   }
 
-  // Ghép đáp án đúng + sai rồi xáo trộn
-  const options = [correctAnswer, ...wrongOptions].sort(() => 0.5 - Math.random());
+  const uniqueWrong = [...new Set(wrongPool)];
+  for (let i = uniqueWrong.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [uniqueWrong[i], uniqueWrong[j]] = [uniqueWrong[j], uniqueWrong[i]];
+  }
+  const wrongOptions = uniqueWrong.slice(0, 3);
 
-  // Hiển thị giao diện
+  const options = [correctAnswer, ...wrongOptions];
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [options[i], options[j]] = [options[j], options[i]];
+  }
+
   const container = document.getElementById("game");
-  container.innerHTML = `<h2>Multiple Choice Quiz</h2>
-                         <p>Chọn đáp án đúng cho: <b>${questionText}</b></p>
-                         <div id="options"></div>`;
+  container.innerHTML = `
+    <div class="mc2-wrapper">
+      <div class="card mc2-card">
+        <h2 class="mc2-title">Multiple Choice Quiz</h2>
+        <span class="mc2-mode-badge">${askEnglish ? "Từ → Nghĩa" : "Nghĩa → Từ"}</span>
+        <p class="mc2-prompt">
+          Chọn đáp án đúng cho: <span class="mc2-question-text">${questionText}</span>
+        </p>
+        <div id="mc2-hint-box" class="mc2-hint-box"></div>
+        <div id="options" class="mc2-options"></div>
+        <div class="mc2-footer">
+          <button type="button" id="mc2-speak-btn" class="mc2-speak-btn">🔊 Đọc từ</button>
+          <button type="button" id="mc2-hint-btn" class="mc2-hint-btn">💡 Gợi ý</button>
+          <button type="button" id="mc2-next-btn" class="mc2-next-btn">Next ➡️</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  if (typeof scrollGameIntoFullView === "function") {
+    scrollGameIntoFullView(container.querySelector(".mc2-card"));
+  }
+
+  const speakBtn = document.getElementById("mc2-speak-btn");
+  speakBtn.onclick = () => {
+    if (typeof speakText === "function") {
+      speakText(item.word, "zh-CN");
+    } else if ("speechSynthesis" in window) {
+      speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(item.word);
+      utter.lang = "zh-CN";
+      speechSynthesis.speak(utter);
+    }
+  };
+
+  const hintBtn = document.getElementById("mc2-hint-btn");
+  const hintBox = document.getElementById("mc2-hint-box");
+  let hintUsed = false;
+
+  hintBtn.onclick = () => {
+    if (hintUsed) return;
+    hintUsed = true;
+    const ansStr = String(correctAnswer);
+    hintBox.innerHTML = `Gợi ý: Đáp án có <b>${ansStr.length}</b> ký tự • Bắt đầu bằng "<b>${ansStr.charAt(0)}</b>"`;
+    hintBox.style.display = "block";
+    hintBtn.disabled = true;
+    hintBtn.style.opacity = "0.65";
+  };
+
+  document.getElementById("mc2-next-btn").onclick = () => {
+    startQuizMultipleChoice2();
+  };
 
   const optionsDiv = document.getElementById("options");
-  options.forEach(opt => {
-    const btn = document.createElement("button2");
-    btn.textContent = opt;
-    btn.style.margin = "5px";
+  options.forEach((opt, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "mc2-option-btn";
+    btn.textContent = `${idx + 1}. ${opt}`;
+
     btn.onclick = () => {
-      if (opt === correctAnswer) {
+      const isCorrect = opt === correctAnswer;
+
+      if (isCorrect) {
+        btn.classList.add("correct");
+        optionsDiv.querySelectorAll("button").forEach(b => (b.disabled = true));
         alert("✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!\nCâu hỏi: " + questionText + "\nĐáp án: " + correctAnswer);
-        addPoint(item.word); // 👉 cộng điểm ngay khi đúng, dùng từ tiếng Trung làm ID
+        if (typeof addPoint === "function") {
+          addPoint(item.word);
+        }
       } else {
+        btn.classList.add("wrong");
         alert("❌ Sai! 错误! Cuòwù!, Xo-u-ù!!\nCâu hỏi: " + questionText + "\nĐáp án đúng: " + correctAnswer);
       }
 
-      // Phát âm tiếng Trung nếu có
-      let speakText = null;
-      if (askEnglish) {
-        speakText = item.word; // câu hỏi là tiếng Trung
-      } else {
-        speakText = item.word; // đáp án là tiếng Trung
-      }
-      if (speakText) {
-        const utter = new SpeechSynthesisUtterance(speakText);
+      const wordToSpeak = item.word;
+      if (wordToSpeak && "speechSynthesis" in window) {
+        speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(wordToSpeak);
         utter.lang = "zh-CN";
-        speechSynthesis.speak(utter);
-
-        // Sau khi phát âm xong, nếu trả lời đúng thì hiện câu hỏi mới
         utter.onend = () => {
-          if (opt === correctAnswer) {
+          if (isCorrect) {
             startQuizMultipleChoice2();
           }
         };
-      } else {
-        // Nếu không có phát âm, vẫn hiện câu hỏi mới nếu đúng
-        if (opt === correctAnswer) {
-          startQuizMultipleChoice2();
-        }
+        speechSynthesis.speak(utter);
+      } else if (isCorrect) {
+        startQuizMultipleChoice2();
       }
     };
+
     optionsDiv.appendChild(btn);
   });
 }
