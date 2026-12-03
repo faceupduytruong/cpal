@@ -598,7 +598,7 @@ container.innerHTML = `
       </div>
     
       <div class="image-box">
-       <div onclick="openRightHalfPopup('https://e.gamevui.vn/web/2017/12/than-sam-thor-diet-boss/', 'SmartApp Popup', window.innerWidth*2+45, 745)">
+       <div onclick="openRightHalfPopup('https://e.gamevui.vn/web/2017/12/than-sam-thor-diet-boss/?gid=17092&token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJ1c2VyaWQiOiIxMDc0MDA3IiwidXNlcm5hbWUiOiIwOTc4ODE2ODYzIiwiZ2FtZXVybCI6Imh0dHBzOi8vZS5nYW1ldnVpLnZuL3dlYi8yMDE3LzEyL3RoYW4tc2FtLXRob3ItZGlldC1ib3NzIiwicmV0dXJudXJsIjoiaHR0cHM6Ly9nYW1ldnVpLnZuL3RoYW4tc2FtLXRob3ItZGlldC1ib3NzL2dhbWUiLCJnaWQiOiIxNzA5MiIsInJhdGVkYWdlcyI6IjAiLCJleHAiOjE3OTYzNDgwNjksImlhdCI6MTc5NjMxMjA2OX0.lvMN33yGxvEw_XVCbQx9Vy78xLOAG6CScgyfXfr0EL8', 'SmartApp Popup', window.innerWidth*2+45, 745)">
        <img src="https://st.gamevui.vn/images/image/2017/12/16/than-sam-thor-105.jpg" alt="Ảnh 1">
 </div>
         <div class="caption">Thần sấm Thor diệt Boss (Thor Boss Battles)</div>
