@@ -896,10 +896,28 @@ body.dark-mode .mc-quiz-card {
 }
 
 /* ==================== TRÒ CHƠI 3: QUIZ FILL BLANK (KIỂU HÌNH 1) ==================== */
+.fb-quiz-grid {
+  width: 100%;
+  max-width: 1280px;
+  margin: 12px auto 32px auto;
+  padding: 8px 14px 28px 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(320px, 1fr)); /* Chia 2 cột giống hình 1 */
+  gap: 20px; /* Tạo khoảng cách giữa các thẻ */
+  scroll-margin-top: 20px;
+}
+
 .fb-quiz-card {
+  border-radius: 14px;
+  padding: 22px 24px;
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  color: #111111;
   text-align: center;
   scroll-margin-top: 20px;
-  padding: 18px 16px;
   transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
@@ -910,17 +928,15 @@ body.dark-mode .fb-quiz-card {
   color: #ffffff;
 }
 
-/* Đảm bảo ô input và placeholder luôn rõ nét */
+/* Định dạng ô input giống Hình 1 + giữ lại hiệu ứng chuyển động */
 .fb-quiz-card input,
 .fb-quiz-card input[type="text"],
 .fb-quiz-card .quiz-input {
-  flex: 1;
-  min-width: 0;
   background: rgba(255, 255, 255, 0.92);
   color: #111827;
   border: 1px solid rgba(255, 255, 255, 0.85);
   border-radius: 8px;
-  /*padding: 9px 14px;*/
+  padding: 9px 14px;
   font-size: 1.2rem;
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.25s ease, background 0.25s ease, color 0.25s ease;
