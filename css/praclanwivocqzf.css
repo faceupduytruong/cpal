@@ -751,9 +751,9 @@
   }
 
 .quiz-input {
-  height: 33px;
+  height: 39px;
   font-size: 20px;
-  flex: 1;
+  /*flex: 1;*/
   min-width: 0;
   /*padding: 9px 14px;*/
   border-radius: 8px;
@@ -762,7 +762,7 @@
   color: #111827;
   /*font-size: 0.95rem;*/
   outline: none;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  /*box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);*/
   transition: border-color 0.2s ease, box-shadow 0.25s ease;
 }
 
@@ -790,7 +790,7 @@ html, body {
   display: grid;
   grid-template-columns: repeat(2, minmax(320px, 1fr));
   gap: 20px;
-  scroll-margin-top: 14px;
+  scroll-margin-top: 20px;
 }
 
 .vn-meaning-card {
@@ -803,6 +803,7 @@ html, body {
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
   color: #111111;
   text-align: center;
+  scroll-margin-top: 20px;
   transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
@@ -811,6 +812,41 @@ body.dark-mode .vn-meaning-card {
   border-color: rgba(255, 255, 255, 0.18);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
   color: #ffffff;
+}
+
+/* Đảm bảo ô input và placeholder "Nghĩa tiếng Việt ?" luôn rõ nét */
+.vn-meaning-card input,
+.vn-meaning-card input[type="text"],
+.vn-meaning-card .quiz-input {
+  background: rgba(255, 255, 255, 0.92);
+  color: #111827;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.vn-meaning-card input::placeholder,
+.vn-meaning-card input[type="text"]::placeholder,
+.vn-meaning-card .quiz-input::placeholder {
+  color: #6b7280;
+  opacity: 1;
+}
+
+body.dark-mode .vn-meaning-card input,
+body.dark-mode .vn-meaning-card input[type="text"],
+body.dark-mode .vn-meaning-card .quiz-input {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+body.dark-mode .vn-meaning-card input::placeholder,
+body.dark-mode .vn-meaning-card input[type="text"]::placeholder,
+body.dark-mode .vn-meaning-card .quiz-input::placeholder {
+  color: rgba(255, 255, 255, 0.72);
+  opacity: 1;
 }
 
 @media (max-width: 768px) {
@@ -933,7 +969,7 @@ body.dark-mode .fb-quiz-card .sentence {
   color: #111827;
   /*font-size: 0.95rem;*/
   outline: none;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  /*box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);*/
   transition: border-color 0.2s ease, box-shadow 0.25s ease;
 }
 
