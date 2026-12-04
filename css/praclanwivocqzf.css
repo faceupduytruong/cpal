@@ -943,7 +943,7 @@ body.dark-mode .card.notebook-card {
 
 /* ==================== HANGMAN (ĐOÁN CHỮ) ==================== */
 .card.hangman-card {
-  width: 1280px;
+  width: 1080px;
   max-width: 95vw;
   min-height: 360px;
   margin: 24px auto;
