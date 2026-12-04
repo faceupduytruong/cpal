@@ -195,9 +195,9 @@ function speakEnglishWord(word) {
   speechSynthesis.speak(utter);
 }
 
-// ================================================
+// ====================================================
 // 1. TRÒ CHƠI NGHĨA TIẾNG VIỆT (TỰ CUỘN LÊN THẺ CARD)
-// ================================================
+// ====================================================
 function scrollToVnMeaningView(targetEl) {
   const el = targetEl || document.getElementById("game");
   if (!el) return;
@@ -385,19 +385,56 @@ document.addEventListener("DOMContentLoaded", () => {
 // =================================================
 // 2. TRÒ CHƠI 2: MULTIPLE CHOICE (TRẮC NGHIỆM)
 // =================================================
+function scrollToMcQuizView(targetEl) {
+  const el = targetEl || document.getElementById("game");
+  if (!el) return;
+
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      const rect = el.getBoundingClientRect();
+      const targetTop = Math.max(0, window.scrollY + rect.top - 14);
+      window.scrollTo({
+        top: targetTop,
+        behavior: "smooth"
+      });
+    }, 60);
+  });
+}
+
+function getMcWordsSource() {
+  if (typeof words !== "undefined" && Array.isArray(words) && words.length > 0) {
+    return words;
+  }
+  if (typeof window !== "undefined" && Array.isArray(window.words) && window.words.length > 0) {
+    return window.words;
+  }
+  return [];
+}
+
 function startQuizMultipleChoice() {
-  const validWords = words.filter(item => item.word && item.meaning);
-  const shuffled = validWords.sort(() => 0.5 - Math.random());
-  const selected = shuffled.slice(0, 10); // 10 câu trắc nghiệm
+  const allWords = getMcWordsSource();
+  const validWords = allWords.filter(item => item && item.word && item.meaning);
+
+  if (validWords.length === 0) {
+    alert("⚠️ Chưa có từ vựng trong file JSON hoặc biến words đang rỗng!");
+    return;
+  }
+
+  const shuffled = [...validWords].sort(() => 0.5 - Math.random());
+  const selected = shuffled.slice(0, Math.min(10, shuffled.length)); // 10 câu trắc nghiệm
 
   const container = document.getElementById("game");
+  if (!container) return;
+
   container.innerHTML = "";
+  const grid = document.createElement("div");
+  grid.className = "mc-quiz-grid";
 
   selected.forEach(item => {
     const card = document.createElement("div");
-    card.className = "card";
+    card.className = "card mc-quiz-card";
 
-    // tạo 3 nghĩa sai ngẫu nhiên
+    // Tạo tối đa 3 nghĩa sai ngẫu nhiên
     const wrongOptions = validWords
       .filter(w => w.meaning !== item.meaning)
       .sort(() => 0.5 - Math.random())
@@ -407,9 +444,11 @@ function startQuizMultipleChoice() {
     const options = [item.meaning, ...wrongOptions].sort(() => 0.5 - Math.random());
 
     card.innerHTML = `
-      <p><b>${item.word}</b> (${item.type || ""})</p>
-      <p><i>${item.example || ""}</i></p>
-      ${options.map(opt => `<button2 class="option">${opt}</button2>`).join("")}
+      <p style="margin:0 0 8px 0;font-size:24px;"><b>${item.word}</b> (${item.type || ""})</p>
+      <p style="margin:0 0 14px 0;"><i>${item.example || ""}</i></p>
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+        ${options.map(opt => `<button2 class="option">${opt}</button2>`).join("")}
+      </div>
     `;
 
     card.querySelectorAll(".option").forEach(btn => {
@@ -431,18 +470,23 @@ function startQuizMultipleChoice() {
               <p style="margin:5px 0;">Dịch câu ví dụ: ${item.translation || "(chưa có dịch)"}</p>
             </div>
           `;
-          showAlert(content);
-          addPoint(item.word);
+          if (typeof showAlert === "function") {
+            showAlert(content);
+          }
+          if (typeof addPoint === "function") {
+            addPoint(item.word);
+          }
 
           // Phát âm chuẩn (word + example qua hàng đợi)
-          speakResult(item);
+          if (typeof speakResult === "function") {
+            speakResult(item);
+          } else if (typeof speakQueue === "function") {
+            speakQueue([item.word, item.example || ""]);
+          }
           currentItem = { ...item, resultType: "correct" };
-
         } else {
           // ❌ Nếu sai: Hiển thị AlertBox báo sai kèm theo Từ tiếng Trung và Phiên âm của nghĩa vừa chọn
-          const wrongMeaning = btn.textContent; // Nghĩa tiếng Việt mà người chơi vừa click nhầm
-          
-          // Tìm item trong danh sách có nghĩa trùng với nghĩa người chơi chọn để lấy Từ tiếng Trung và Phiên âm
+          const wrongMeaning = btn.textContent;
           const wrongItem = validWords.find(w => w.meaning === wrongMeaning);
           const wrongWord = wrongItem ? wrongItem.word : "";
           const wrongPronounce = wrongItem && wrongItem.pronounce ? wrongItem.pronounce : "chưa có pronounce";
@@ -457,22 +501,27 @@ function startQuizMultipleChoice() {
                 Từ tương ứng: <b style="font-size:3em;">${wrongWord}</b>
                 <b style="font-size:2em;color:cyan;">(${wrongPronounce})</b>
               </p>
-              <p style="margin:5px 0;color:gray;font-size:1.7em;color:orange;">(Hãy thử chọn lại đáp án khác nhé!)</p>
+              <p style="margin:5px 0;font-size:1.7em;color:orange;">(Hãy thử chọn lại đáp án khác nhé!)</p>
             </div>
           `;
-          showAlert(content);
+          if (typeof showAlert === "function") {
+            showAlert(content);
+          }
 
-          // Phát âm từ tiếng Trung mà người chơi vừa chọn nhầm
-          speakText(wrongWord);
-          
-          // Lưu trạng thái để nút "Nói lại" có thể phát âm lại đúng từ này
+          if (typeof speakText === "function") {
+            speakText(wrongWord);
+          }
+
           currentItem = { ...item, resultType: "wrong", wrongChoice: wrongWord };
         }
       };
     });
 
-    container.appendChild(card);
+    grid.appendChild(card);
   });
+
+  container.appendChild(grid);
+  scrollToMcQuizView(grid);
 }
 
 // =================================================
