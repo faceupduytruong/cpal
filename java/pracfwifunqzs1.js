@@ -2161,6 +2161,25 @@ function renderWsWordBoard(boardEl) {
   `;
 }
 
+function scrollWordScrambleIntoView(targetEl) {
+  const el = targetEl || document.getElementById("game");
+  if (!el) return;
+
+  const runScroll = () => {
+    if (typeof scrollGameIntoFullView === "function") {
+      scrollGameIntoFullView(el);
+    }
+    const rect = el.getBoundingClientRect();
+    const targetY = Math.max(0, rect.top + window.scrollY - 20);
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+  };
+
+  requestAnimationFrame(() => {
+    setTimeout(runScroll, 50);
+    setTimeout(runScroll, 220);
+  });
+}
+
 function startWordScramble() {
   const validWords = (typeof words !== "undefined" ? words : []).filter(
     item => item && item.word
@@ -2194,6 +2213,9 @@ function startWordScramble() {
   let scrambled = shuffleWordLetters(item.word);
 
   const container = document.getElementById("game");
+  container.style.setProperty("padding-top", "20px", "important");
+  container.style.boxSizing = "border-box";
+
   container.innerHTML = `
     <div class="ws-wrapper">
       <div class="card ws-card">
@@ -2216,9 +2238,7 @@ function startWordScramble() {
     </div>
   `;
 
-  if (typeof scrollGameIntoFullView === "function") {
-    scrollGameIntoFullView(container.querySelector(".ws-card"));
-  }
+  scrollWordScrambleIntoView(container.querySelector(".ws-card"));
 
   const ansInput = document.getElementById("ans");
   const checkBtn = document.getElementById("check");
@@ -2237,20 +2257,20 @@ function startWordScramble() {
         if (ch) {
           ansInput.value += ch;
         }
-        ansInput.focus();
+        ansInput.focus({ preventScroll: true });
       };
     });
   }
 
   bindTileClicks();
   renderWsWordBoard(boardEl);
-  ansInput.focus();
+  ansInput.focus({ preventScroll: true });
 
   shuffleBtn.onclick = () => {
     scrambled = shuffleWordLetters(item.word);
     tilesEl.innerHTML = renderScrambleTiles(scrambled);
     bindTileClicks();
-    ansInput.focus();
+    ansInput.focus({ preventScroll: true });
   };
 
   let hintStep = 0;
@@ -2266,13 +2286,13 @@ function startWordScramble() {
       hintBtn.style.opacity = "0.65";
     }
     hintBox.style.display = "block";
-    ansInput.focus();
+    ansInput.focus({ preventScroll: true });
   };
 
   answerBtn.onclick = () => {
     wsBoardVisible = !wsBoardVisible;
     renderWsWordBoard(boardEl);
-    ansInput.focus();
+    ansInput.focus({ preventScroll: true });
   };
 
   nextBtn.onclick = () => {
@@ -2282,7 +2302,7 @@ function startWordScramble() {
   function handleCheck() {
     const ans = ansInput.value.trim();
     if (!ans) {
-      ansInput.focus();
+      ansInput.focus({ preventScroll: true });
       return;
     }
 
@@ -2309,7 +2329,7 @@ function startWordScramble() {
       }, 700);
     } else {
       alert("❌ Sai! 错误! Cuòwù!, Xo-u-ù!. Đáp án: " + item.word);
-      ansInput.focus();
+      ansInput.focus({ preventScroll: true });
     }
   }
 
@@ -2345,6 +2365,25 @@ function speakSpellingBeeWord(word, rate = 1) {
   }
 }
 
+function scrollSpellingBeeIntoView(targetEl) {
+  const el = targetEl || document.getElementById("game");
+  if (!el) return;
+
+  const runScroll = () => {
+    if (typeof scrollGameIntoFullView === "function") {
+      scrollGameIntoFullView(el);
+    }
+    const rect = el.getBoundingClientRect();
+    const targetY = Math.max(0, rect.top + window.scrollY - 20);
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+  };
+
+  requestAnimationFrame(() => {
+    setTimeout(runScroll, 50);
+    setTimeout(runScroll, 220);
+  });
+}
+
 function startSpellingBee() {
   const validWords = (typeof words !== "undefined" ? words : []).filter(
     item => item && item.word && item.meaning
@@ -2361,6 +2400,9 @@ function startSpellingBee() {
   const askEnglish = Math.random() < 0.5;
 
   const container = document.getElementById("game");
+  container.style.setProperty("padding-top", "20px", "important");
+  container.style.boxSizing = "border-box";
+
   container.innerHTML = `
     <div class="sb-bee-wrapper">
       <div class="card sb-bee-card">
@@ -2398,9 +2440,7 @@ function startSpellingBee() {
     </div>
   `;
 
-  if (typeof scrollGameIntoFullView === "function") {
-    scrollGameIntoFullView(container.querySelector(".sb-bee-card"));
-  }
+  scrollSpellingBeeIntoView(container.querySelector(".sb-bee-card"));
 
   const playBtn = document.getElementById("play");
   const slowBtn = document.getElementById("play-slow");
@@ -2411,17 +2451,17 @@ function startSpellingBee() {
   const nextBtn = document.getElementById("sb-bee-next-btn");
   const result = document.getElementById("result");
 
-  ansInput.focus();
+  ansInput.focus({ preventScroll: true });
   speakSpellingBeeWord(item.word, 1);
 
   playBtn.onclick = () => {
     speakSpellingBeeWord(item.word, 1);
-    ansInput.focus();
+    ansInput.focus({ preventScroll: true });
   };
 
   slowBtn.onclick = () => {
     speakSpellingBeeWord(item.word, 0.65);
-    ansInput.focus();
+    ansInput.focus({ preventScroll: true });
   };
 
   let hintStep = 0;
@@ -2448,7 +2488,7 @@ function startSpellingBee() {
       }
     }
     hintBox.style.display = "block";
-    ansInput.focus();
+    ansInput.focus({ preventScroll: true });
   };
 
   nextBtn.onclick = () => {
@@ -2461,7 +2501,7 @@ function startSpellingBee() {
     if (!ans) {
       result.textContent = "⚠️ Hãy nhập đáp án trước khi bấm Check nhé!";
       result.style.color = "#ffa726";
-      ansInput.focus();
+      ansInput.focus({ preventScroll: true });
       return;
     }
 
@@ -2476,7 +2516,7 @@ function startSpellingBee() {
       } else {
         result.textContent = `❌ Sai! 错误! Cuòwù!, Xo-u-ù!. Đáp án đúng: ${item.word} → Nghĩa: ${item.meaning}`;
         result.style.color = "#d32f2f";
-        ansInput.focus();
+        ansInput.focus({ preventScroll: true });
       }
     } else {
       if (ans.toLowerCase() === String(item.meaning).trim().toLowerCase()) {
@@ -2489,7 +2529,7 @@ function startSpellingBee() {
       } else {
         result.textContent = `❌ Sai! 错误! Cuòwù!, Xo-u-ù!. Đáp án đúng: ${item.meaning} ← Từ: ${item.word}`;
         result.style.color = "#d32f2f";
-        ansInput.focus();
+        ansInput.focus({ preventScroll: true });
       }
     }
   }
@@ -2722,6 +2762,25 @@ function startAntonymBattle() {
 // =========================================================
 let qtrActiveInterval = null;
 
+function scrollQuickTranslationRaceIntoView(targetEl) {
+  const el = targetEl || document.getElementById("game");
+  if (!el) return;
+
+  const runScroll = () => {
+    if (typeof scrollGameIntoFullView === "function") {
+      scrollGameIntoFullView(el);
+    }
+    const rect = el.getBoundingClientRect();
+    const targetY = Math.max(0, rect.top + window.scrollY - 20);
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+  };
+
+  requestAnimationFrame(() => {
+    setTimeout(runScroll, 50);
+    setTimeout(runScroll, 220);
+  });
+}
+
 function startQuickTranslationRace() {
   const validWords = (typeof words !== "undefined" ? words : []).filter(
     item => item && item.word && item.meaning
@@ -2743,6 +2802,9 @@ function startQuickTranslationRace() {
   let index = 0;
 
   const container = document.getElementById("game");
+  container.style.setProperty("padding-top", "20px", "important");
+  container.style.boxSizing = "border-box";
+
   container.innerHTML = `
     <div class="qtr-wrapper">
       <div class="card qtr-card">
@@ -2756,9 +2818,7 @@ function startQuickTranslationRace() {
     </div>
   `;
 
-  if (typeof scrollGameIntoFullView === "function") {
-    scrollGameIntoFullView(container.querySelector(".qtr-card"));
-  }
+  scrollQuickTranslationRaceIntoView(container.querySelector(".qtr-card"));
 
   function clearRaceTimer() {
     if (qtrActiveInterval) {
@@ -2829,7 +2889,7 @@ function startQuickTranslationRace() {
     const checkBtn = document.getElementById("checkBtn");
     const speakBtn = document.getElementById("qtr-speak");
 
-    answerInput.focus();
+    answerInput.focus({ preventScroll: true });
 
     speakBtn.onclick = () => {
       if (typeof speakText === "function") {
@@ -2838,7 +2898,7 @@ function startQuickTranslationRace() {
         speechSynthesis.cancel();
         speechSynthesis.speak(new SpeechSynthesisUtterance(item.word));
       }
-      answerInput.focus();
+      answerInput.focus({ preventScroll: true });
     };
 
     let timeLeft = roundSeconds;
