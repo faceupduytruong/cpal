@@ -896,38 +896,11 @@ body.dark-mode .mc-quiz-card {
 }
 
 /* ==================== TRÒ CHƠI 3: QUIZ FILL BLANK (KIỂU HÌNH 1) ==================== */
-#game,
-.fb-quiz-grid,
 .fb-quiz-card {
-  scroll-margin-top: 20px;
-}
-
-.fb-quiz-grid {
-  width: 100%;
-  max-width: 1280px;
-  margin: 12px auto 32px auto;
-  padding: 8px 14px 28px 14px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(320px, 1fr));
-  gap: 20px;
-}
-
-.fb-quiz-card {
-  border-radius: 14px;
-  padding: 22px 24px;
-  background: rgba(255, 255, 255, 0.28);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1.5px solid rgba(255, 255, 255, 0.45);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
-  color: #1f2937;
   text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  transition: transform 0.2s ease, box-shadow 0.25s ease, background 0.25s ease, color 0.25s ease;
+  scroll-margin-top: 20px;
+  padding: 18px 16px;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
 body.dark-mode .fb-quiz-card {
@@ -937,47 +910,32 @@ body.dark-mode .fb-quiz-card {
   color: #ffffff;
 }
 
-.fb-quiz-card .sentence {
-  margin: 0;
-  font-size: 1.55rem;
-  font-style: italic;
-  line-height: 1.5;
-  color: #000000;
-  font-weight: bold;
-}
-
-body.dark-mode .fb-quiz-card .sentence {
-  color: #ffffff;
-}
-
-.fb-quiz-controls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  max-width: 340px;
-}
-
+/* Đảm bảo ô input và placeholder luôn rõ nét */
+.fb-quiz-card input,
+.fb-quiz-card input[type="text"],
 .fb-quiz-card .quiz-input {
   flex: 1;
   min-width: 0;
-  /*padding: 9px 14px;*/
-  border-radius: 8px;
-  border: 1px solid #e5e7eb;
   background: rgba(255, 255, 255, 0.92);
   color: #111827;
-  /*font-size: 0.95rem;*/
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 8px;
+  /*padding: 9px 14px;*/
+  font-size: 1.2rem;
   outline: none;
-  /*box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);*/
-  transition: border-color 0.2s ease, box-shadow 0.25s ease;
+  transition: border-color 0.2s ease, box-shadow 0.25s ease, background 0.25s ease, color 0.25s ease;
 }
 
+.fb-quiz-card input::placeholder,
+.fb-quiz-card input[type="text"]::placeholder,
 .fb-quiz-card .quiz-input::placeholder {
-  color: #d1d5db;
+  color: #6b7280;
+  opacity: 1;
 }
 
-/* Quầng sáng cam/vàng ấm giống thẻ đầu tiên ở Hình 1 */
+/* Quầng sáng cam/vàng ấm khi focus hoặc có .glow-warm */
+.fb-quiz-card input:focus,
+.fb-quiz-card input[type="text"]:focus,
 .fb-quiz-card .quiz-input:focus,
 .fb-quiz-card .quiz-input.glow-warm {
   border-color: #fbbf24;
@@ -986,14 +944,30 @@ body.dark-mode .fb-quiz-card .sentence {
     0 0 28px 8px rgba(249, 115, 22, 0.35);
 }
 
+body.dark-mode .fb-quiz-card input,
+body.dark-mode .fb-quiz-card input[type="text"],
 body.dark-mode .fb-quiz-card .quiz-input {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.16);
   color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.28);
 }
 
+body.dark-mode .fb-quiz-card input::placeholder,
+body.dark-mode .fb-quiz-card input[type="text"]::placeholder,
 body.dark-mode .fb-quiz-card .quiz-input::placeholder {
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.72);
+  opacity: 1;
+}
+
+/* Giữ quầng sáng nổi bật kể cả trong dark-mode */
+body.dark-mode .fb-quiz-card input:focus,
+body.dark-mode .fb-quiz-card input[type="text"]:focus,
+body.dark-mode .fb-quiz-card .quiz-input:focus,
+body.dark-mode .fb-quiz-card .quiz-input.glow-warm {
+  border-color: #fbbf24;
+  box-shadow:
+    0 0 14px 4px rgba(251, 191, 36, 0.65),
+    0 0 28px 8px rgba(249, 115, 22, 0.35);
 }
 
 @media (max-width: 768px) {
