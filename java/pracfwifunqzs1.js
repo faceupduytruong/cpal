@@ -196,7 +196,7 @@ function speakEnglishWord(word) {
 }
 
 // ================================================
-// E. TRÒ CHƠI NGHĨA TIẾNG VIỆT (TỰ CUỘN LÊN THẺ CARD)
+// 1. TRÒ CHƠI NGHĨA TIẾNG VIỆT (TỰ CUỘN LÊN THẺ CARD)
 // ================================================
 function scrollToVnMeaningView(targetEl) {
   const el = targetEl || document.getElementById("game");
@@ -241,7 +241,7 @@ function startVietnameseMeaning() {
     const j = Math.floor(Math.random() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
-  const selectedWords = pool.slice(0, Math.min(6, pool.length));
+  const selectedWords = pool.slice(0, Math.min(100, pool.length));
 
   container.innerHTML = "";
   const grid = document.createElement("div");
