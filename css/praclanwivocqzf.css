@@ -809,6 +809,45 @@ body.dark-mode .vn-meaning-card {
   }
 }
 
+/* ==================== TRÒ CHƠI 2: MULTIPLE CHOICE ==================== */
+.mc-quiz-grid {
+  width: 100%;
+  max-width: 1280px;
+  margin: 12px auto 32px auto;
+  padding: 8px 14px 28px 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(320px, 1fr));
+  gap: 20px;
+  scroll-margin-top: 14px;
+}
+
+.mc-quiz-card {
+  border-radius: 14px;
+  padding: 22px 24px;
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  color: #111111;
+  text-align: center;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+body.dark-mode .mc-quiz-card {
+  background: rgba(20, 24, 30, 0.58);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+}
+
+@media (max-width: 768px) {
+  .mc-quiz-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
 /* ==================== MATCHING GAME (GHÉP ĐÔI SỔ LÒ XO) ==================== */
 .notebook-spread {
   display: flex;
