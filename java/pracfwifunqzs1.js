@@ -481,12 +481,24 @@ function startQuizFillBlank() {
 // 4. TRÒ CHƠI 4: FLASHCARDS (THẺ TỪ)
 // ====================================
 function startFlashcards() {
-  const validWords = words.filter(item => item.word && item.meaning);
-  const shuffled = validWords.sort(() => 0.5 - Math.random());
+  if (!Array.isArray(words) || words.length === 0) {
+    alert("⚠️ Bạn chưa nhập file JSON!");
+    return;
+  }
+
+  const validWords = words.filter(item => item && item.word && item.meaning);
+  if (validWords.length === 0) {
+    alert("⚠️ Không có dữ liệu hợp lệ trong file JSON!");
+    return;
+  }
+
+  const shuffled = [...validWords].sort(() => Math.random() - 0.5);
   const selected = shuffled.slice(0, 10);
 
   const container = document.getElementById("game");
   container.innerHTML = "";
+  container.style.setProperty("padding-top", "20px", "important");
+  container.style.boxSizing = "border-box";
 
   selected.forEach(item => {
     const card = document.createElement("div");
@@ -504,7 +516,8 @@ function startFlashcards() {
       hidden.style.display = hidden.style.display === "none" ? "block" : "none";
 
       // Phát âm từ (tiếng Trung)
-      if (item.word) {
+      if (item.word && "speechSynthesis" in window) {
+        speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(item.word);
         utter.lang = "zh-CN"; // phát âm tiếng Trung
         speechSynthesis.speak(utter);
@@ -513,6 +526,11 @@ function startFlashcards() {
 
     container.appendChild(card);
   });
+
+  // Cuộn lên đầu vùng #game (đã có padding-top: 20px nên thụt xuống đúng 20px)
+  const rect = container.getBoundingClientRect();
+  const targetY = rect.top + window.scrollY;
+  window.scrollTo({ top: targetY, behavior: "smooth" });
 }
 
 // =========================================
