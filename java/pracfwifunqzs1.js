@@ -150,6 +150,7 @@ function startVietnameseMeaning() {
   const selected = shuffled.slice(0, 20);
 
   const container = document.getElementById("game");
+  container.style.paddingTop = "48px";
   container.innerHTML = "";
 
   selected.forEach(item => {
