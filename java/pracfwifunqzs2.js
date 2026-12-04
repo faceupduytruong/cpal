@@ -643,38 +643,89 @@ document.addEventListener("DOMContentLoaded", () => {
 // 4. TRÒ CHƠI 4: FLASHCARDS (THẺ TỪ)
 // ====================================
 function startFlashcards() {
-  const validWords = words.filter(item => item.word && item.meaning);
-  const shuffled = validWords.sort(() => 0.5 - Math.random());
+  const sourceWords = Array.isArray(window.words) ? window.words : [];
+  const validWords = sourceWords.filter(item => item && item.word && item.meaning);
+
+  // Xáo trộn đều bằng Fisher-Yates và lấy tối đa 10 thẻ
+  const shuffled = [...validWords];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
   const selected = shuffled.slice(0, 10);
 
   const container = document.getElementById("game");
+  if (!container) return;
+
   container.innerHTML = "";
+
+  if (selected.length === 0) {
+    const emptyCard = document.createElement("div");
+    emptyCard.className = "fc-flashcard-card";
+    emptyCard.textContent = "Chưa có dữ liệu từ vựng để tạo flashcards.";
+    container.appendChild(emptyCard);
+    return;
+  }
+
+  // Tạo lưới 2 cột giống hình 1
+  const grid = document.createElement("div");
+  grid.className = "fc-flashcard-grid";
 
   selected.forEach(item => {
     const card = document.createElement("div");
-    card.className = "card";
-    card.innerHTML = `
-      <p><b>${item.word}</b></p>
-      <p style="color:cyan;font-size:1.2em;">(${item.pronounce || "chưa có phiên âm"})</p>
-      <p class="hidden">${item.meaning}</p>
-    `;
-    const hidden = card.querySelector(".hidden");
-    hidden.style.display = "none";
+    card.className = "fc-flashcard-card";
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
 
-    card.onclick = () => {
-      // Hiện/ẩn nghĩa
-      hidden.style.display = hidden.style.display === "none" ? "block" : "none";
+    const wordEl = document.createElement("div");
+    wordEl.className = "fc-word";
+    wordEl.textContent = item.word;
+
+    const pronounceEl = document.createElement("div");
+    pronounceEl.className = "fc-pronounce";
+    pronounceEl.textContent = `(${item.pronounce || "chưa có phiên âm"})`;
+
+    const meaningEl = document.createElement("div");
+    meaningEl.className = "fc-meaning";
+    meaningEl.textContent = item.meaning;
+
+    const hintEl = document.createElement("div");
+    hintEl.className = "fc-hint";
+    hintEl.textContent = "Bấm vào thẻ để xem nghĩa & nghe phát âm";
+
+    card.appendChild(wordEl);
+    card.appendChild(pronounceEl);
+    card.appendChild(meaningEl);
+    card.appendChild(hintEl);
+
+    const toggleCard = () => {
+      const isRevealed = card.classList.toggle("is-revealed");
+      hintEl.textContent = isRevealed
+        ? "Bấm lần nữa để ẩn nghĩa"
+        : "Bấm vào thẻ để xem nghĩa & nghe phát âm";
 
       // Phát âm từ (tiếng Trung)
-      if (item.word) {
+      if (item.word && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(item.word);
-        utter.lang = "zh-CN"; // phát âm tiếng Trung
-        speechSynthesis.speak(utter);
+        utter.lang = "zh-CN";
+        window.speechSynthesis.speak(utter);
       }
     };
 
-    container.appendChild(card);
+    card.addEventListener("click", toggleCard);
+    card.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleCard();
+      }
+    });
+
+    grid.appendChild(card);
   });
+
+  container.appendChild(grid);
+  grid.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 // =========================================
