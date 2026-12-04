@@ -405,7 +405,7 @@ function startQuizMultipleChoice() {
 function startQuizFillBlank() {
   const validWords = words.filter(item => item.word && item.example);
   const shuffled = validWords.sort(() => 0.5 - Math.random());
-  const selected = shuffled.slice(0, 10);
+  const selected = shuffled.slice(0, 100);
 
   const container = document.getElementById("game");
   container.innerHTML = "";
