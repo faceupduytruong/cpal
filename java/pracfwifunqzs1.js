@@ -405,7 +405,7 @@ function startQuizMultipleChoice() {
 function startQuizFillBlank() {
   const validWords = words.filter(item => item.word && item.example);
   const shuffled = validWords.sort(() => 0.5 - Math.random());
-  const selected = shuffled.slice(0, 100);
+  const selected = shuffled.slice(0, 10);
 
   const container = document.getElementById("game");
   container.innerHTML = "";
@@ -419,7 +419,7 @@ function startQuizFillBlank() {
     card.innerHTML = `
       <p class="sentence">${sentenceWithBlank}</p>
       <input type="text" class="quiz-input" placeholder="Điền từ tiếng Trung">
-      <button2>Check</button2>
+      <button2 type="button">Check</button2>
     `;
     const input = card.querySelector("input");
     const btn = card.querySelector("button2");
@@ -462,8 +462,19 @@ function startQuizFillBlank() {
       }
     };
 
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        btn.click();
+      }
+    });
+
     container.appendChild(card);
   });
+
+  // Cuộn lên đầu vùng #game (đã có padding-top: 20px nên sẽ thụt xuống đúng 20px)
+  const rect = container.getBoundingClientRect();
+  const targetY = rect.top + window.scrollY;
+  window.scrollTo({ top: targetY, behavior: "smooth" });
 }
 
 // ====================================
