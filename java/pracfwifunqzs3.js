@@ -1,67 +1,4 @@
-  let words = [];
-
-  document.getElementById("fileInput").addEventListener("change", function(event) {
-    const file = event.target.files[0];
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      try {
-        words = JSON.parse(e.target.result);
-        alert("✅ Đã tải dữ liệu từ file JSON (" + words.length + " từ)");
-      } catch (err) {
-        alert("⚠️ File không hợp lệ: " + err.message);
-      }
-    };
-    reader.readAsText(file);
-  });
-
-// Trò chơi Quiz (Nghĩa tiếng Việt)
-let currentUtter = null;
-let currentItem = null;
-
-function showMessage(item) {
-  currentItem = item;
-  const box = document.getElementById("messageBox");
-  box.innerHTML = `
-    <p>Từ: <b><span style="font-size:3em;">${item.word}</span></b></p>
-    <p>Phát âm: <b><span style="color:cyan;">${item.pronounce || "(chưa có)"}</span></b></p>
-    <p>Nghĩa từ: <b>${item.meaning}</b></p>
-    <p>Câu ví dụ: <b><span style="font-size:3em;">${item.example}</span></b></p>
-    <p>Phát âm câu: <b><span style="color:cyan;">${item.examplePronounce || "(chưa có)"}</span></b></p>
-    <p>Nghĩa câu: <b>${item.translation || "(chưa có dịch)"}</b></p>
-    <button2 onclick="repeatUtter()">Nói lại</button2>
-    <button2 onclick="closeMessage()">Đóng</button2>
-  `;
-  document.getElementById("overlay").style.display = "block"; // hiện overlay
-  box.style.display = "block"; // hiện messageBox
-}
-
-function closeMessage() {
-  document.getElementById("overlay").style.display = "none"; // ẩn overlay
-  document.getElementById("messageBox").style.display = "none"; // ẩn messageBox
-}
-
-function repeatUtter() {
-  if (currentItem) {
-    speechSynthesis.cancel();
-    if (currentItem.word) {
-      const utterWord = new SpeechSynthesisUtterance(currentItem.word);
-      utterWord.lang = "zh-CN";
-      speechSynthesis.speak(utterWord);
-      utterWord.onend = () => {
-        if (currentItem.example) {
-          currentUtter = new SpeechSynthesisUtterance(currentItem.example);
-          currentUtter.lang = "zh-CN";
-          speechSynthesis.speak(currentUtter);
-        }
-      };
-    }
-  }
-}
-
-function startQuiz() {
-  if (words.length === 0) {
-    alert("⚠️ Bạn chưa nhập file JSON!");
-    return;
+let words = [];
   }
 
   const validWords = words.filter(item => item.word && item.meaning);
@@ -89,27 +26,47 @@ function startQuiz() {
     const btn = card.querySelector("button2");
 
     btn.onclick = () => {
-      if (input.value.trim() === item.meaning) {
-        showMessage(item); // 👉 hiển thị thông báo nổi
-        addPoint(item.word);
+      const userAnswer = input.value.trim().toLowerCase();
+      const targetAnswer = String(item.meaning || "").trim().toLowerCase();
 
-        if (currentUtter) {
-          speechSynthesis.cancel();
-          currentUtter = null;
+      if (userAnswer && userAnswer === targetAnswer) {
+        if (typeof showMessage === "function") {
+          showMessage(item);
+        }
+        const msgBox = document.getElementById("messageBox");
+        if (msgBox) {
+          msgBox.style.display = "block";
         }
 
-        if (item.word) {
-          const utterWord = new SpeechSynthesisUtterance(item.word);
-          utterWord.lang = "zh-CN";
-          speechSynthesis.speak(utterWord);
+        if (typeof addPoint === "function") {
+          addPoint(item.word);
         }
 
-        if (item.example) {
-          currentUtter = new SpeechSynthesisUtterance(item.example);
-          currentUtter.lang = "zh-CN";
-          speechSynthesis.speak(currentUtter);
-        }
+        if ("speechSynthesis" in window) {
+          if (currentUtter) {
+            speechSynthesis.cancel();
+            currentUtter = null;
+          }
 
+          if (item.word) {
+            const utterWord = new SpeechSynthesisUtterance(item.word);
+            utterWord.lang = "zh-CN";
+
+            if (item.example) {
+              utterWord.onend = () => {
+                currentUtter = new SpeechSynthesisUtterance(item.example);
+                currentUtter.lang = "zh-CN";
+                speechSynthesis.speak(currentUtter);
+              };
+            }
+
+            speechSynthesis.speak(utterWord);
+          } else if (item.example) {
+            currentUtter = new SpeechSynthesisUtterance(item.example);
+            currentUtter.lang = "zh-CN";
+            speechSynthesis.speak(currentUtter);
+          }
+        }
       } else {
         alert("❌ Sai. Đáp án: " + item.meaning);
       }
@@ -117,7 +74,7 @@ function startQuiz() {
 
     container.appendChild(card);
   });
-}
+}  
 
 // Trò chơi Quiz Multiple Choice (Trắc nghiệm)
 function startQuizMultipleChoice() {
