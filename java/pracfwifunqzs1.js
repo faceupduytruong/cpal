@@ -21,7 +21,7 @@ document.getElementById("fileInput").addEventListener("change", function (event)
 });
 
 // =================================================
-// 1. TRÒ CHƠI 1: NGHĨA TIẾNG VIỆT (DÙNG CARD)
+// TRÒ CHƠI: NGHĨA TIẾNG VIỆT (DÙNG CARD + ALERTBOX + CUỘN)
 // =================================================
 let currentUtter = null;
 let currentItem = null;
@@ -33,33 +33,66 @@ function normalizeAnswer(str) {
     .replace(/\s+/g, " ");
 }
 
+function triggerScrollToGame(targetEl) {
+  if (typeof scrollToVnMeaningView === "function") {
+    scrollToVnMeaningView(targetEl);
+    return;
+  }
+  const el = targetEl || document.getElementById("game");
+  if (el) {
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  } else {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+function showAlertBox(htmlContent, fallbackItem) {
+  if (typeof showAlert === "function") {
+    showAlert(htmlContent);
+    return;
+  }
+
+  // Fallback nếu trang chưa có hàm showAlert()
+  const box = document.getElementById("messageBox") || document.getElementById("alertBox");
+  const overlay = document.getElementById("overlay");
+  if (box) {
+    box.innerHTML = `
+      ${htmlContent}
+      <div style="text-align:center; margin-top:14px; display:flex; justify-content:center; gap:10px;">
+        <button2 type="button" onclick="repeatUtter()">Nói lại</button2>
+        <button2 type="button" onclick="closeMessage()">Đóng</button2>
+      </div>
+    `;
+    if (overlay) overlay.style.display = "block";
+    box.style.display = "block";
+  } else if (fallbackItem) {
+    alert(`${fallbackItem.word}: ${fallbackItem.meaning}`);
+  }
+}
+
 function showMessage(item) {
   currentItem = item;
-  const box = document.getElementById("messageBox");
-  const overlay = document.getElementById("overlay");
-
-  if (!box) return;
-
-  box.innerHTML = `
-    <p>Từ: <b><span style="font-size:3em;">${item.word}</span></b></p>
-    <p>Phát âm: <b><span style="color:cyan;">${item.pronounce || "(chưa có)"}</span></b></p>
-    <p>Nghĩa từ: <b>${item.meaning}</b></p>
-    <p>Câu ví dụ: <b><span style="font-size:2em;">${item.example || ""}</span></b></p>
-    <p>Phát âm câu: <b><span style="color:cyan;">${item.examplePronounce || "(chưa có)"}</span></b></p>
-    <p>Nghĩa câu: <b>${item.translation || "(chưa có dịch)"}</b></p>
-    <div style="margin-top:14px; display:flex; gap:10px;">
-      <button2 type="button" onclick="repeatUtter()">Nói lại</button2>
-      <button2 type="button" onclick="closeMessage()">Đóng</button2>
+  const content = `
+    <div style="text-align:center;">
+      <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác!</p>
+      <p style="margin:5px 0;">
+        Từ: <b style="font-size:2.5em;">${item.word}</b>
+        <b style="font-size:1.8em;color:cyan;">(${item.pronounce || "chưa có pronounce"})</b>
+      </p>
+      <p style="margin:5px 0;">Nghĩa từ: <b style="color:green;">${item.meaning}</b></p>
+      <p style="margin:5px 0;">
+        Câu ví dụ: <b style="font-size:2.5em;">${item.example || ""}</b><br>
+        <b style="font-size:1.8em;color:cyan;">(${item.examplePronounce || "chưa có pronounce"})</b>
+      </p>
+      <p style="margin:5px 0;">Dịch câu ví dụ: ${item.translation || "(chưa có dịch)"}</p>
     </div>
   `;
-
-  if (overlay) overlay.style.display = "block";
-  box.style.display = "block";
+  showAlertBox(content, item);
 }
 
 function closeMessage() {
   const overlay = document.getElementById("overlay");
-  const box = document.getElementById("messageBox");
+  const box = document.getElementById("messageBox") || document.getElementById("alertBox");
   if (overlay) overlay.style.display = "none";
   if (box) box.style.display = "none";
   if ("speechSynthesis" in window) {
@@ -141,23 +174,19 @@ function startVietnameseMeaning() {
           <div style="text-align:center;">
             <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác!</p>
             <p style="margin:5px 0;">
-              Từ: <b style="font-size:3em;">${item.word}</b>
-              <b style="font-size:2em;color:cyan;">(${item.pronounce || "chưa có pronounce"})</b>
+              Từ: <b style="font-size:2.5em;">${item.word}</b>
+              <b style="font-size:1.8em;color:cyan;">(${item.pronounce || "chưa có pronounce"})</b>
             </p>
-            <p style="margin:5px 0;">Nghĩa từ: ${item.meaning}</p>
+            <p style="margin:5px 0;">Nghĩa từ: <b style="color:green;">${item.meaning}</b></p>
             <p style="margin:5px 0;">
-              Câu ví dụ: <b style="font-size:2em;">${item.example || "(chưa có ví dụ)"}</b><br>
-              <b style="font-size:1.6em;color:cyan;">(${item.examplePronounce || "chưa có pronounce"})</b>
+              Câu ví dụ: <b style="font-size:2.5em;">${item.example || ""}</b><br>
+              <b style="font-size:1.8em;color:cyan;">(${item.examplePronounce || "chưa có pronounce"})</b>
             </p>
             <p style="margin:5px 0;">Dịch câu ví dụ: ${item.translation || "(chưa có dịch)"}</p>
           </div>
         `;
 
-        if (typeof showAlert === "function") {
-          showAlert(content);
-        } else {
-          showMessage(item);
-        }
+        showAlertBox(content, item);
 
         if (typeof addPoint === "function") {
           addPoint(item.word);
@@ -177,26 +206,22 @@ function startVietnameseMeaning() {
         const content = `
           <div style="text-align:center;">
             <p style="margin:5px 0;color:red;font-size:2em;">❌ Sai!</p>
-            <p style="margin:5px 0;">Bạn vừa nhập: <b>${userValue || "(trống)"}</b></p>
-            <p style="margin:5px 0;">Đáp án đúng: <b>${item.meaning}</b></p>
+            <p style="margin:5px 0;">Bạn gõ: <b style="font-size:3em;">${userValue || "(trống)"}</b></p>
+            <p style="margin:5px 0;">Đáp án đúng: <b style="font-size:2em;color:green;">${item.meaning}</b></p>
             <p style="margin:5px 0;">
-              Từ: <b style="font-size:3em;">${item.word}</b>
-              <b style="font-size:2em;color:cyan;">(${item.pronounce || "chưa có pronounce"})</b>
+              Từ: <b style="font-size:2.5em;">${item.word}</b>
+              <b style="font-size:1.8em;color:cyan;">(${item.pronounce || "chưa có pronounce"})</b>
             </p>
             <p style="margin:5px 0;">
-              Câu ví dụ: <b style="font-size:2em;">${item.example || "(chưa có ví dụ)"}</b><br>
-              <b style="font-size:1.6em;color:cyan;">(${item.examplePronounce || "chưa có pronounce"})</b>
+              Câu ví dụ: <b style="font-size:2.5em;">${item.example || ""}</b><br>
+              <b style="font-size:1.8em;color:cyan;">(${item.examplePronounce || "chưa có pronounce"})</b>
             </p>
             <p style="margin:5px 0;">Dịch câu ví dụ: ${item.translation || "(chưa có dịch)"}</p>
-            <p style="margin:5px 0;font-size:1.5em;color:orange;">(Hãy gõ lại theo đáp án đúng nhé!)</p>
+            <p style="margin:5px 0;font-size:1.7em;color:orange;">(Hãy gõ lại theo đáp án đúng nhé!)</p>
           </div>
         `;
 
-        if (typeof showAlert === "function") {
-          showAlert(content);
-        } else {
-          showMessage(item);
-        }
+        showAlertBox(content, item);
 
         if ("speechSynthesis" in window) {
           speechSynthesis.cancel();
@@ -218,6 +243,8 @@ function startVietnameseMeaning() {
 
     container.appendChild(card);
   });
+
+  triggerScrollToGame(container);
 }
 
 // Khớp với nút "Nghĩa tiếng Việt" đang gọi startQuiz()
