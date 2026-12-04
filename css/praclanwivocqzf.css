@@ -691,6 +691,8 @@
   width: 1100px;
   z-index: 999; /* cao hơn overlay */
   overflow-y: auto; /* cho phép cuộn dọc */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0,128,0,1) rgba(30,30,30,0.3);
 }
 
 /* Scrollbar cho AlertBox */
@@ -717,12 +719,6 @@
   box-shadow: 0 4px 30px rgba(0, 128, 0, 0.3);
 }
 
-/* Firefox */
-#alertBox {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(0,128,0,1) rgba(30,30,30,0.3);
-}
-
   /* Khung thông báo nổi */
   #messageBox {
     display: none;
@@ -733,7 +729,6 @@
     border-radius: 8px;
     border: 2px solid rgba(255,255,255,0.4);
     padding: 20px;
-    z-index: 999;
     text-align: center;
     font-size: 2em;
     line-height: 1.2;
@@ -753,10 +748,12 @@
     margin: 10px;
   }
 
-  .quiz-input {
-    height: 33px;
-    font-size: 20px;
-  }
+.quiz-input {
+  height: 33px;
+  font-size: 20px;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
 
 /* Mở rộng tự nhiên & cho phép cuộn hết nội dung khi trò chơi lấn xuống dưới */
 html, body {
@@ -767,10 +764,49 @@ html, body {
   scroll-behavior: smooth;
 }
 
-#game {
+#game {    
   overflow: visible;
   min-height: auto;
   padding-bottom: 10px; /* Tạo khoảng trống phía dưới để kéo xuống hết trò chơi */
+}
+
+/* ==================== TRÒ CHƠI 1: QUIZ (NGHĨA TIẾNG VIỆT) ==================== */
+.vn-meaning-grid {
+  width: 100%;
+  max-width: 1280px;
+  margin: 12px auto 32px auto;
+  padding: 8px 14px 28px 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(320px, 1fr));
+  gap: 20px;
+  scroll-margin-top: 14px;
+}
+
+.vn-meaning-card {
+  border-radius: 14px;
+  padding: 22px 24px;
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  color: #111111;
+  text-align: center;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+body.dark-mode .vn-meaning-card {
+  background: rgba(20, 24, 30, 0.58);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+}
+
+@media (max-width: 768px) {
+  .vn-meaning-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
 }
 
 /* ==================== MATCHING GAME (GHÉP ĐÔI SỔ LÒ XO) ==================== */
