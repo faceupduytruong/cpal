@@ -409,6 +409,8 @@ function startQuizFillBlank() {
 
   const container = document.getElementById("game");
   container.innerHTML = "";
+  container.style.setProperty("padding-top", "20px", "important");
+  container.style.boxSizing = "border-box";
 
   selected.forEach(item => {
     const sentenceWithBlank = item.example.replace(item.word, "_____");
