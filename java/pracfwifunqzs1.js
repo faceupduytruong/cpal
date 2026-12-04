@@ -20,9 +20,9 @@ document.getElementById("fileInput").addEventListener("change", function (event)
   reader.readAsText(file);
 });
 
-// =================================================
-// TRÒ CHƠI: NGHĨA TIẾNG VIỆT (DÙNG CARD + ALERTBOX + CUỘN)
-// =================================================
+// =============================================================
+// 1. TRÒ CHƠI 1: NGHĨA TIẾNG VIỆT (DÙNG CARD + ALERTBOX + CUỘN)
+// =============================================================
 let currentUtter = null;
 let currentItem = null;
 
@@ -147,10 +147,10 @@ function startVietnameseMeaning() {
   }
 
   const shuffled = [...validWords].sort(() => Math.random() - 0.5);
-  const selected = shuffled.slice(0, 20);
+  const selected = shuffled.slice(0, 100);
 
   const container = document.getElementById("game");
-  container.style.paddingTop = "48px";
+  container.style.paddingTop = "24px";
   container.innerHTML = "";
 
   selected.forEach(item => {
