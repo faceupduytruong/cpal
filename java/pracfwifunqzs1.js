@@ -1,18 +1,23 @@
-  let words = [];
+ let words = [];
 
-  document.getElementById("fileInput").addEventListener("change", function(event) {
-    const file = event.target.files[0];
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      try {
-        words = JSON.parse(e.target.result);
-        alert("✅ Đã tải dữ liệu từ file JSON (" + words.length + " từ)");
-      } catch (err) {
-        alert("⚠️ File không hợp lệ: " + err.message);
-      }
-    };
-    reader.readAsText(file);
-  });
+document.getElementById("fileInput").addEventListener("change", function (event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      words = Array.isArray(parsed)
+        ? parsed
+        : (parsed && Array.isArray(parsed.words) ? parsed.words : []);
+      alert("✅ Đã tải dữ liệu từ file JSON (" + words.length + " từ)");
+    } catch (err) {
+      alert("⚠️ File không hợp lệ: " + err.message);
+    }
+  };
+  reader.readAsText(file);
+});
 
 // =====================================
 // A. BIẾN TOÀN CỤC & QUẢN LÝ GIỌNG ĐỌC
@@ -21,33 +26,51 @@ let currentItem = null;   // Lưu thông tin item hiện tại của game đang 
 let currentUtter = null;  // Lưu đối tượng phát âm hiện tại
 let voices = [];
 
-// Lấy danh sách giọng đọc của trình duyệt
-speechSynthesis.onvoiceschanged = () => {
-  voices = speechSynthesis.getVoices();
-};
+function refreshVoices() {
+  if ("speechSynthesis" in window) {
+    voices = speechSynthesis.getVoices();
+  }
+}
+
+refreshVoices();
+if ("speechSynthesis" in window) {
+  speechSynthesis.onvoiceschanged = refreshVoices;
+}
 
 // Hàm chọn giọng nữ theo ngôn ngữ (ưu tiên tiếng Trung)
 function getFemaleVoice(langCode) {
-  return voices.find(v => v.lang === langCode && (
-    v.name.toLowerCase().includes("female") ||
-    v.name.includes("女")
-  )) || voices.find(v => v.lang === langCode);
+  if (!voices || voices.length === 0) {
+    refreshVoices();
+  }
+  return (
+    voices.find(
+      v =>
+        v.lang === langCode &&
+        (v.name.toLowerCase().includes("female") || v.name.includes("女"))
+    ) || voices.find(v => v.lang === langCode) || null
+  );
 }
 
 // =============================================
 // B. CÁC HÀM HỖ TRỢ HIỂN THỊ ALERT & GIAO DIỆN
 // =============================================
 function showAlert(contentHtml) {
-  document.getElementById("alertContent").innerHTML = contentHtml;
-  document.getElementById("overlay").style.display = "block"; 
-  document.getElementById("alertBox").style.display = "block"; 
+  const contentEl = document.getElementById("alertContent");
+  const overlayEl = document.getElementById("overlay");
+  const alertBoxEl = document.getElementById("alertBox");
+
+  if (contentEl) contentEl.innerHTML = contentHtml;
+  if (overlayEl) overlayEl.style.display = "block";
+  if (alertBoxEl) alertBoxEl.style.display = "block";
 }
 
 function closeAlert() {
-  document.getElementById("overlay").style.display = "none"; 
-  document.getElementById("alertBox").style.display = "none"; 
-}
+  const overlayEl = document.getElementById("overlay");
+  const alertBoxEl = document.getElementById("alertBox");
 
+  if (overlayEl) overlayEl.style.display = "none";
+  if (alertBoxEl) alertBoxEl.style.display = "none";
+}
 
 // ===========================================
 // C. HỆ THỐNG PHÁT ÂM CHUNG (QUEUE & REPEAT)
@@ -55,84 +78,50 @@ function closeAlert() {
 
 // Hàm phát âm một đoạn text (Đã sửa: chỉ cần text tồn tại là phát âm, không bị chặn bởi dấu câu)
 function speakText(text) {
-  if (text) {
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = "zh-CN"; // Hoặc đổi thành "en-US" nếu đây là học phần tiếng Anh
-    utter.voice = getFemaleVoice("zh-CN");
-    speechSynthesis.speak(utter);
-  }
+  if (!text || !("speechSynthesis" in window)) return;
+
+  const utter = new SpeechSynthesisUtterance(String(text));
+  utter.lang = "zh-CN"; // Hoặc đổi thành "en-US" nếu đây là học phần tiếng Anh
+  const voice = getFemaleVoice("zh-CN");
+  if (voice) utter.voice = voice;
+  currentUtter = utter;
+  speechSynthesis.speak(utter);
 }
 
 // Chạy hàng đợi phát âm nhiều phần tử tuần tự không bị nuốt tiếng
 function speakQueue(list) {
-  const queue = list.filter(Boolean);
+  if (!Array.isArray(list) || !("speechSynthesis" in window)) return;
+
+  const queue = list.filter(Boolean).map(String);
+  if (queue.length === 0) return;
+
+  speechSynthesis.cancel();
   let idx = 0;
 
   function speakNext() {
     if (idx < queue.length) {
       const utter = new SpeechSynthesisUtterance(queue[idx]);
       utter.lang = "zh-CN";
-      utter.voice = getFemaleVoice("zh-CN");
+      const voice = getFemaleVoice("zh-CN");
+      if (voice) utter.voice = voice;
+      currentUtter = utter;
+
       utter.onend = () => {
         idx++;
         speakNext();
       };
+      utter.onerror = () => {
+        idx++;
+        speakNext();
+      };
+
       speechSynthesis.speak(utter);
+    } else {
+      currentUtter = null;
     }
   }
+
   speakNext();
-}
-
-// Hàm "Nói lại" tổng hợp duy nhất cho mọi trò chơi dựa vào resultType
-function repeatUtter() {
-  if (!currentItem) return;
-
-  speechSynthesis.cancel();
-
-  switch (currentItem.resultType) {
-    // 🟢 Synonym Challenge (Đúng): Từ + Từ đồng nghĩa + Ví dụ
-    case "correct":
-      speakQueue([currentItem.word, currentItem.synonym, currentItem.example]);
-      break;
-
-    // 🔴 Synonym Challenge (Sai): Chỉ đọc từ sai
-    case "wrong":
-      if (currentItem.wrongChoice) {
-        speakText(currentItem.wrongChoice);
-      }
-      break;
-
-    // 🟢 Antonym Battle (Đúng): Từ + Từ trái nghĩa + Ví dụ
-    case "antonym_correct":
-      const antonymExample = currentItem.example || currentItem.antonymExample || "";
-      speakQueue([currentItem.word, currentItem.antonym, antonymExample]);
-      break;
-
-    // 🔴 Antonym Battle (Sai): Từ sai + Câu ví dụ của từ sai
-    case "antonym_wrong":
-      speakQueue([currentItem.wrongChoice, currentItem.wrongExample]);
-      break;
-
-    // 🟡 Quiz / Trắc nghiệm / Mặc định: Từ -> Câu ví dụ
-    case "quiz":
-    default:
-      if (currentItem.word) {
-        const utterWord = new SpeechSynthesisUtterance(currentItem.word);
-        utterWord.lang = "zh-CN";
-        utterWord.voice = getFemaleVoice("zh-CN");
-        
-        utterWord.onend = () => {
-          if (currentItem.example) {
-            const utterExample = new SpeechSynthesisUtterance(currentItem.example);
-            utterExample.lang = "zh-CN";
-            utterExample.voice = getFemaleVoice("zh-CN");
-            speechSynthesis.speak(utterExample);
-          }
-        };
-        speechSynthesis.speak(utterWord);
-      }
-      break;
-  }
 }
 
 // ================================================
@@ -174,28 +163,29 @@ function scrollGameIntoFullView(targetEl) {
 
 // Hàm phát âm tiếng Anh cho Memory Cards
 function speakEnglishWord(word) {
-  if (!word) return;
+  if (!word || !("speechSynthesis" in window)) return;
 
   if (typeof speakText === "function") {
     speakText(word, "en");
     return;
   }
 
-  if ("speechSynthesis" in window) {
-    speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(word);
-    const voices = speechSynthesis.getVoices();
-    const enVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"));
-    utter.lang = enVoice ? enVoice.lang : "en-US";
-    if (enVoice) utter.voice = enVoice;
-    utter.rate = 0.95;
-    speechSynthesis.speak(utter);
-  }
+  speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(String(word));
+  const availableVoices = speechSynthesis.getVoices();
+  const enVoice = availableVoices.find(
+    v => v.lang && v.lang.toLowerCase().startsWith("en")
+  );
+  utter.lang = enVoice ? enVoice.lang : "en-US";
+  if (enVoice) utter.voice = enVoice;
+  utter.rate = 0.95;
+  speechSynthesis.speak(utter);
 }
 
 // =======================================
 // 1. TRÒ CHƠI 1: QUIZ (NGHĨA TIẾNG VIỆT)
 // =======================================
+// Trò chơi Nghĩa Tiếng Việt
 function scrollToVnMeaningView(targetEl) {
   const el = targetEl || document.getElementById("game");
   if (!el) return;
@@ -214,16 +204,25 @@ function scrollToVnMeaningView(targetEl) {
   });
 }
 
+function getVnMeaningWordsSource() {
+  if (typeof words !== "undefined" && Array.isArray(words) && words.length > 0) {
+    return words;
+  }
+  if (typeof window !== "undefined" && Array.isArray(window.words) && window.words.length > 0) {
+    return window.words;
+  }
+  return [];
+}
+
 function startVietnameseMeaning() {
   const container = document.getElementById("game");
   if (!container) return;
 
-  const validWords = (typeof words !== "undefined" ? words : []).filter(
-    item => item && item.word && item.meaning
-  );
+  const allWords = getVnMeaningWordsSource();
+  const validWords = allWords.filter(item => item && item.word && item.meaning);
 
   if (validWords.length === 0) {
-    alert("⚠️ Không có dữ liệu từ vựng hợp lệ!");
+    alert("⚠️ Chưa có từ vựng trong file JSON hoặc biến words đang rỗng!");
     return;
   }
 
@@ -243,7 +242,9 @@ function startVietnameseMeaning() {
     card.className = "card vn-meaning-card";
 
     const typeText = item.type ? ` (${item.type})` : "";
-    const exampleText = item.example ? `<p style="font-style:italic;margin:10px 0 16px 0;">${item.example}</p>` : "";
+    const exampleText = item.example
+      ? `<p style="font-style:italic;margin:10px 0 16px 0;">${item.example}</p>`
+      : "";
 
     card.innerHTML = `
       <h3 style="margin:0 0 8px 0;font-size:28px;">${item.word}${typeText}</h3>
@@ -283,7 +284,14 @@ function startVietnameseMeaning() {
 
         if (typeof showAlert === "function") {
           showAlert(content);
+        } else {
+          alert(
+            "✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!\n" +
+            "Từ: " + item.word + "\n" +
+            "Nghĩa: " + item.meaning
+          );
         }
+
         if (typeof addPoint === "function") {
           addPoint(item.word);
         }
@@ -325,7 +333,14 @@ function startVietnameseMeaning() {
 
         if (typeof showAlert === "function") {
           showAlert(content);
+        } else {
+          alert(
+            "❌ Sai! 错误! Cuòwù!, Xo-u-ù!\n" +
+            "Bạn gõ: " + (userValue || "(trống)") + "\n" +
+            "Đáp án đúng: " + item.meaning
+          );
         }
+
         if ("speechSynthesis" in window) {
           speechSynthesis.cancel();
         }
