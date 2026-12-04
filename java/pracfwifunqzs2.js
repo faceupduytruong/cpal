@@ -527,28 +527,146 @@ function startQuizMultipleChoice() {
 // =================================================
 // 3. TRÒ CHƠI 3: QUIZ FILL BLANK (ĐIỀN CHỖ TRỐNG)
 // =================================================
+function scrollToFillBlankView(targetEl) {
+  if (!targetEl) return;
+
+  // Nếu trang đã có sẵn hàm cuộn của "Nghĩa tiếng Việt" thì dùng kèm offset 20px
+  if (typeof scrollToVnMeaningView === "function") {
+    try {
+      scrollToVnMeaningView(targetEl);
+    } catch (e) {}
+  }
+
+  // Đảm bảo luôn cuộn lên trên và thụt cách cạnh trên 20px
+  const topOffset = 20;
+  const rect = targetEl.getBoundingClientRect();
+  const targetY = Math.max(0, window.scrollY + rect.top - topOffset);
+
+  window.scrollTo({
+    top: targetY,
+    behavior: "smooth"
+  });
+}
+
+function injectFillBlankGlassStyle() {
+  if (document.getElementById("fill-blank-glass-style")) return;
+
+  const style = document.createElement("style");
+  style.id = "fill-blank-glass-style";
+  style.textContent = `
+    #fillBlankGrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      scroll-margin-top: 20px;
+      padding: 4px 0 20px;
+    }
+
+    #fillBlankGrid .card.fb-glass-card {
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      text-align: center;
+      scroll-margin-top: 20px;
+    }
+
+    #fillBlankGrid .fb-glass-card .sentence {
+      margin: 0;
+      font-size: 1.05rem;
+      font-style: italic;
+      line-height: 1.5;
+      color: #111827;
+      font-weight: 500;
+    }
+
+    #fillBlankGrid .fb-glass-card .fb-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    #fillBlankGrid .fb-glass-card .quiz-input {
+      flex: 1 1 180px;
+      max-width: 240px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.88);
+      color: #111827;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    #fillBlankGrid .fb-glass-card .quiz-input:focus {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+    }
+
+    #fillBlankGrid .fb-glass-card button2 {
+      padding: 9px 18px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #4ade80, #16a34a);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    #fillBlankGrid .fb-glass-card button2:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+  `;
+  document.head.appendChild(style);
+}
+
 function startQuizFillBlank() {
+  injectFillBlankGlassStyle();
+
   const validWords = words.filter(item => item.word && item.example);
-  const shuffled = validWords.sort(() => 0.5 - Math.random());
+  const shuffled = [...validWords].sort(() => 0.5 - Math.random());
   const selected = shuffled.slice(0, 10);
 
   const container = document.getElementById("game");
+  container.style.scrollMarginTop = "20px";
   container.innerHTML = "";
 
+  const grid = document.createElement("div");
+  grid.id = "fillBlankGrid";
+
   selected.forEach(item => {
-    const sentenceWithBlank = item.example.replace(item.word, "_____");
+    const escapedWord = item.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const sentenceWithBlank = item.example.replace(new RegExp(escapedWord, "i"), "_____");
+
     const card = document.createElement("div");
-    card.className = "card";
+    card.className = "card fb-glass-card";
     card.innerHTML = `
       <p class="sentence">${sentenceWithBlank}</p>
-      <input type="text" class="quiz-input" placeholder="Điền từ tiếng Trung">
-      <button2>Check</button2>
+      <div class="fb-controls">
+        <input type="text" class="quiz-input" placeholder="Điền từ tiếng Trung">
+        <button2>Check</button2>
+      </div>
     `;
+
     const input = card.querySelector("input");
     const btn = card.querySelector("button2");
     const sentenceEl = card.querySelector(".sentence");
 
-    btn.onclick = () => {
+    const runCheck = () => {
       if (input.value.trim().toLowerCase() === item.word.toLowerCase()) {
         // ✅ Đúng thì hiển thị popup bằng showCustomAlert
         showCustomAlert(item);
@@ -585,9 +703,32 @@ function startQuizFillBlank() {
       }
     };
 
-    container.appendChild(card);
+    btn.onclick = runCheck;
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        runCheck();
+      }
+    });
+
+    grid.appendChild(card);
   });
+
+  container.appendChild(grid);
+  scrollToFillBlankView(grid);
 }
+
+// Tự động bắt nút "Điền chỗ trống" nếu có trên giao diện
+document.addEventListener("DOMContentLoaded", () => {
+  const candidates = document.querySelectorAll("button, button2, a, div, span");
+  candidates.forEach(el => {
+    const label = el.textContent ? el.textContent.trim().toLowerCase() : "";
+    if (el.children.length === 0 && label === "điền chỗ trống") {
+      el.addEventListener("click", () => {
+        startQuizFillBlank();
+      });
+    }
+  });
+});
 
 // ====================================
 // 4. TRÒ CHƠI 4: FLASHCARDS (THẺ TỪ)
