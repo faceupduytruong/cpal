@@ -737,6 +737,8 @@
     max-height: 150%;       /* giới hạn chiều cao */
     max-width: 200%;       /* giới hạn chiều cao */
     overflow-y: auto;      /* cho phép cuộn */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0,128,0,1) rgba(30,30,30,0.3);
     z-index:999;
   }
   #messageBox p {
