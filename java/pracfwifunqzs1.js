@@ -555,11 +555,13 @@ function startMatching() {
 
   const container = document.getElementById("game");
   container.innerHTML = `
-    <div style="text-align:center; font-size:22px; font-weight:bold; margin-bottom:10px;">
-      Vòng ${matchingRound}
-    <h2 style="text-align:center; font-size: 36px; margin-bottom: 10px;">
-      Matching Game
-    </h2>
+    <div id="matching-round-header" style="padding-top:20px; text-align:center; box-sizing:border-box;">
+      <div style="font-size:22px; font-weight:bold; margin-bottom:10px;">
+        Vòng ${matchingRound}
+      </div>
+      <h2 style="font-size:36px; margin-bottom:10px;">
+        Matching Game
+      </h2>
     </div>
   `;
 
@@ -586,7 +588,13 @@ function startMatching() {
     </div>
   `;
 
-  scrollGameIntoFullView(container.querySelector(".notebook-spread"));
+  // Cuộn để chữ "Vòng 1" (đã có padding-top: 20px) nằm sát trên cách 20px như Hình 2
+  const roundHeader = document.getElementById("matching-round-header");
+  if (roundHeader) {
+    const rect = roundHeader.getBoundingClientRect();
+    const targetY = rect.top + window.scrollY;
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+  }
 
   let selectedWord = null;
 
