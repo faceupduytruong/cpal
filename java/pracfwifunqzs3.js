@@ -1,16 +1,18 @@
-let words = [];
-  }
+// Trò chơi Quiz (Nghĩa tiếng Việt)
+function startQuiz(mode) {
+  const sourceWords = Array.isArray(window.words) ? window.words : (typeof words !== "undefined" ? words : []);
+  const validWords = sourceWords.filter(item => item && item.word && item.meaning);
 
-  const validWords = words.filter(item => item.word && item.meaning);
   if (validWords.length === 0) {
     alert("⚠️ Không có dữ liệu hợp lệ trong file JSON!");
     return;
   }
 
-  const shuffled = validWords.sort(() => 0.5 - Math.random());
+  const shuffled = [...validWords].sort(() => 0.5 - Math.random());
   const selected = shuffled.slice(0, 20);
 
   const container = document.getElementById("game");
+  if (!container) return;
   container.innerHTML = "";
 
   selected.forEach(item => {
@@ -22,6 +24,7 @@ let words = [];
       <input type="text" placeholder="Nghĩa tiếng Việt ?">
       <button2>Check</button2>
     `;
+
     const input = card.querySelector("input");
     const btn = card.querySelector("button2");
 
@@ -43,7 +46,7 @@ let words = [];
         }
 
         if ("speechSynthesis" in window) {
-          if (currentUtter) {
+          if (typeof currentUtter !== "undefined" && currentUtter) {
             speechSynthesis.cancel();
             currentUtter = null;
           }
@@ -74,7 +77,7 @@ let words = [];
 
     container.appendChild(card);
   });
-}  
+}
 
 // Trò chơi Quiz Multiple Choice (Trắc nghiệm)
 function startQuizMultipleChoice() {
