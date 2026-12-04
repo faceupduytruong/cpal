@@ -124,6 +124,19 @@ function speakQueue(list) {
   speakNext();
 }
 
+// Phát âm lại từ (word) và câu ví dụ (example) cho Nghĩa Tiếng Việt
+function repeatVnMeaningSpeech() {
+  if (!currentItem) return;
+
+  const wordToSpeak = currentItem.word || "";
+  const exampleToSpeak = currentItem.example || currentItem.wrongExample || "";
+
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+  }
+  speakQueue([wordToSpeak, exampleToSpeak]);
+}
+
 // ================================================
 // D. MỞ RỘNG TẦM NHÌN VÀ PHÁT ÂM CHO MEMORY CARDS
 // ================================================
@@ -259,7 +272,12 @@ function startVietnameseMeaning() {
       const userValue = inputEl.value.trim();
 
       if (userValue.toLowerCase() === String(item.meaning).trim().toLowerCase()) {
-        currentItem = { ...item, resultType: "quiz_correct" };
+        currentItem = {
+          ...item,
+          resultType: "quiz_correct",
+          word: item.word,
+          example: item.example || ""
+        };
 
         const content = `
           <div style="text-align:center;">
@@ -289,6 +307,8 @@ function startVietnameseMeaning() {
         currentItem = {
           ...item,
           resultType: "quiz_wrong",
+          word: item.word,
+          example: item.example || "",
           wrongChoice: userValue,
           wrongExample: item.example || ""
         };
@@ -341,18 +361,23 @@ function startQuiz() {
 }
 window.startQuiz = startVietnameseMeaning;
 
-// Tự động bắt nút "Nghĩa tiếng Việt" nếu trang đang gọi tên hàm khác
+// Tự động bắt nút "Nghĩa tiếng Việt" và nút "Nói Lại"
 document.addEventListener("DOMContentLoaded", () => {
   const candidates = document.querySelectorAll("button, button2, a, div, span");
   candidates.forEach(el => {
-    if (
-      el.children.length === 0 &&
-      el.textContent &&
-      el.textContent.trim().toLowerCase() === "nghĩa tiếng việt"
-    ) {
+    const label = el.textContent ? el.textContent.trim().toLowerCase() : "";
+    if (el.children.length === 0 && label === "nghĩa tiếng việt") {
       el.addEventListener("click", () => {
         startVietnameseMeaning();
       });
+    }
+    if (el.children.length === 0 && label === "nói lại") {
+      el.addEventListener("click", (e) => {
+        if (currentItem && (currentItem.resultType === "quiz_correct" || currentItem.resultType === "quiz_wrong")) {
+          e.stopImmediatePropagation();
+          repeatVnMeaningSpeech();
+        }
+      }, true);
     }
   });
 });
