@@ -1016,34 +1016,18 @@ function startHangman(item) {
 // 8. TRÒ CHƠI 8: SENTENCE BUILDER (XÂY DỰNG CÂU)
 // =================================================
 function scrollSentenceBuilderIntoView(targetEl) {
+  const el = targetEl || document.getElementById("game");
+  if (!el) return;
+
   const triggerScroll = () => {
-    if (targetEl) {
-      targetEl.scrollIntoView({ behavior: "smooth", block: "end" });
-    }
-
-    const scrollingEl = document.scrollingElement || document.documentElement;
-    window.scrollTo({
-      top: Math.max(scrollingEl.scrollHeight, document.body.scrollHeight),
-      behavior: "smooth"
-    });
-
-    const gameEl = document.getElementById("game");
-    if (gameEl && gameEl.scrollHeight > gameEl.clientHeight) {
-      gameEl.scrollTop = gameEl.scrollHeight;
-    }
-
-    let parent = targetEl ? targetEl.parentElement : null;
-    while (parent && parent !== document.body && parent !== document.documentElement) {
-      if (parent.scrollHeight > parent.clientHeight) {
-        parent.scrollTop = parent.scrollHeight;
-      }
-      parent = parent.parentElement;
-    }
+    const rect = el.getBoundingClientRect();
+    const targetY = Math.max(0, rect.top + window.scrollY - 20);
+    window.scrollTo({ top: targetY, behavior: "smooth" });
   };
 
   requestAnimationFrame(() => {
     setTimeout(triggerScroll, 60);
-    setTimeout(triggerScroll, 240);
+    setTimeout(triggerScroll, 220);
   });
 }
 
@@ -1067,9 +1051,12 @@ function startSentenceBuilder() {
     : `${item.example} — <span id="sb-blank" class="sb-blank">_____</span>`;
 
   const container = document.getElementById("game");
+  container.style.setProperty("padding-top", "20px", "important");
+  container.style.boxSizing = "border-box";
+
   container.innerHTML = `
-    <div class="sb-wrapper">
-      <div class="card sb-card">
+    <div class="sb-wrapper" style="display:flex; justify-content:center; width:100%;">
+      <div class="card sb-card" style="width:min(820px, 92vw); margin:0 auto;">
         <h2 class="sb-title">Sentence Builder</h2>
         <p id="sentence" class="sb-sentence">${sentenceWithBlank}</p>
         <div id="sb-hint-box" class="sb-hint-box"></div>
@@ -1085,7 +1072,7 @@ function startSentenceBuilder() {
     </div>
   `;
 
-  scrollGameIntoFullView(container.querySelector(".sb-card"));
+  scrollSentenceBuilderIntoView(container.querySelector(".sb-card"));
 
   const hintBtn = document.getElementById("sb-hint-btn");
   const hintBox = document.getElementById("sb-hint-box");
@@ -1187,6 +1174,7 @@ function startSentenceBuilder() {
         } else {
           speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(opt);
+          utter.lang = "en-US";
           speechSynthesis.speak(utter);
         }
 
