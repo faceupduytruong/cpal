@@ -656,6 +656,25 @@ function speakSpeedQuizWord(word) {
   }
 }
 
+function scrollSpeedQuizIntoView(targetEl) {
+  const el = targetEl || document.getElementById("game");
+  if (!el) return;
+
+  const runScroll = () => {
+    if (typeof scrollGameIntoFullView === "function") {
+      scrollGameIntoFullView(el);
+    }
+    const rect = el.getBoundingClientRect();
+    const targetY = Math.max(0, rect.top + window.scrollY - 20);
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+  };
+
+  requestAnimationFrame(() => {
+    setTimeout(runScroll, 50);
+    setTimeout(runScroll, 200);
+  });
+}
+
 function startSpeedQuiz() {
   const validWords = (typeof words !== "undefined" ? words : []).filter(
     item => item && item.word && item.meaning
@@ -677,9 +696,12 @@ function startSpeedQuiz() {
   let index = 0;
 
   const container = document.getElementById("game");
+  container.style.setProperty("padding-top", "20px", "important");
+  container.style.boxSizing = "border-box";
+
   container.innerHTML = `
-    <div class="sq-wrapper">
-      <div class="card sq-card">
+    <div class="sq-wrapper" style="display:flex; justify-content:center; width:100%;">
+      <div class="card sq-card" style="width:min(820px, 92vw); margin:0 auto;">
         <h2 class="sq-title">Speed Quiz</h2>
         <div class="sq-top-bar">
           <span id="sq-progress">Câu 1/${totalQuestions} • Điểm: 0</span>
@@ -690,9 +712,7 @@ function startSpeedQuiz() {
     </div>
   `;
 
-  if (typeof scrollGameIntoFullView === "function") {
-    scrollGameIntoFullView(container.querySelector(".sq-card"));
-  }
+  scrollSpeedQuizIntoView(container.querySelector(".sq-card"));
 
   function clearSpeedTimer() {
     if (sqActiveInterval) {
@@ -763,11 +783,11 @@ function startSpeedQuiz() {
     const checkBtn = document.getElementById("checkBtn");
     const speakBtn = document.getElementById("sq-speak");
 
-    answerInput.focus();
+    answerInput.focus({ preventScroll: true });
 
     speakBtn.onclick = () => {
       speakSpeedQuizWord(item.word);
-      answerInput.focus();
+      answerInput.focus({ preventScroll: true });
     };
 
     let timeLeft = roundSeconds;
@@ -1056,7 +1076,7 @@ function startSentenceBuilder() {
 
   container.innerHTML = `
     <div class="sb-wrapper" style="display:flex; justify-content:center; width:100%;">
-      <div class="card sb-card" style="width:min(820px, 92vw); margin:0 auto;">
+      <div class="card sb-card" style="width:min(1080px, 92vw); margin:0 auto;">
         <h2 class="sb-title">Sentence Builder</h2>
         <p id="sentence" class="sb-sentence">${sentenceWithBlank}</p>
         <div id="sb-hint-box" class="sb-hint-box"></div>
