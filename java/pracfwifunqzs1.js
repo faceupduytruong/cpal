@@ -196,42 +196,74 @@ function speakEnglishWord(word) {
 // =======================================
 // 1. TRÒ CHƠI 1: QUIZ (NGHĨA TIẾNG VIỆT)
 // =======================================
-function startQuiz() {
-  if (words.length === 0) {
-    alert("⚠️ Bạn chưa nhập file JSON!");
-    return;
+function scrollToVnMeaningView(targetEl) {
+  const el = targetEl || document.getElementById("game");
+  if (!el) return;
+
+  if (typeof scrollGameIntoFullView === "function") {
+    scrollGameIntoFullView(el);
   }
 
-  const validWords = words.filter(item => item.word && item.meaning);
-  if (validWords.length === 0) {
-    alert("⚠️ Không có dữ liệu hợp lệ trong file JSON!");
-    return;
-  }
+  requestAnimationFrame(() => {
+    const rect = el.getBoundingClientRect();
+    const targetTop = Math.max(0, window.scrollY + rect.top - 14);
+    window.scrollTo({
+      top: targetTop,
+      behavior: "smooth"
+    });
+  });
+}
 
-  const shuffled = validWords.sort(() => 0.5 - Math.random());
-  const selected = shuffled.slice(0, 20);
-
+function startVietnameseMeaning() {
   const container = document.getElementById("game");
+  if (!container) return;
+
+  const validWords = (typeof words !== "undefined" ? words : []).filter(
+    item => item && item.word && item.meaning
+  );
+
+  if (validWords.length === 0) {
+    alert("⚠️ Không có dữ liệu từ vựng hợp lệ!");
+    return;
+  }
+
+  const pool = [...validWords];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const selectedWords = pool.slice(0, Math.min(6, pool.length));
+
   container.innerHTML = "";
+  const grid = document.createElement("div");
+  grid.className = "vn-meaning-grid";
 
-  selected.forEach(item => {
+  selectedWords.forEach(item => {
     const card = document.createElement("div");
-    card.className = "card";
-    card.innerHTML = `
-      <p><b>${item.word}</b> (${item.type || ""})</p>
-      <p><i>${item.example || ""}</i></p>
-      <input type="text" class="quiz-input" placeholder="Nghĩa tiếng Việt ?">
-      <button2>Check</button2>
-    `;
-    const input = card.querySelector("input");
-    const btn = card.querySelector("button2");
+    card.className = "card vn-meaning-card";
 
-    btn.onclick = () => {
-      const userValue = input.value.trim();
-      
-      if (userValue === item.meaning) {
-        // Lưu trạng thái đúng cho Quiz
-        currentItem = { ...item, resultType: "quiz" };
+    const typeText = item.type ? ` (${item.type})` : "";
+    const exampleText = item.example ? `<p style="font-style:italic;margin:10px 0 16px 0;">${item.example}</p>` : "";
+
+    card.innerHTML = `
+      <h3 style="margin:0 0 8px 0;font-size:28px;">${item.word}${typeText}</h3>
+      ${exampleText}
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+        <input type="text" class="quiz-input text-area2" placeholder="Nghĩa tiếng Việt ?">
+        <button type="button" class="check-vn-btn">Check</button>
+      </div>
+    `;
+
+    const inputEl = card.querySelector("input");
+    const checkBtn = card.querySelector("button");
+
+    const runCheck = () => {
+      const userValue = inputEl.value.trim();
+
+      if (userValue.toLowerCase() === String(item.meaning).trim().toLowerCase()) {
+        if (typeof currentItem !== "undefined") {
+          currentItem = { ...item, resultType: "quiz_correct" };
+        }
 
         const content = `
           <div style="text-align:center;">
@@ -248,20 +280,28 @@ function startQuiz() {
             <p style="margin:5px 0;">Dịch câu ví dụ: ${item.translation || "(chưa có dịch)"}</p>
           </div>
         `;
-        showAlert(content);
-        addPoint(item.word);
 
-        speechSynthesis.cancel();
-        speakQueue([item.word, item.example || ""]);
-
+        if (typeof showAlert === "function") {
+          showAlert(content);
+        }
+        if (typeof addPoint === "function") {
+          addPoint(item.word);
+        }
+        if ("speechSynthesis" in window) {
+          speechSynthesis.cancel();
+        }
+        if (typeof speakQueue === "function") {
+          speakQueue([item.word, item.example || ""]);
+        }
       } else {
-        // ❌ Sai! 错误! Cuòwù!, Xo-u-ù!
-        currentItem = { 
-          ...item, 
-          resultType: "quiz_wrong", 
-          wrongChoice: userValue, 
-          wrongExample: item.example || "" 
-        };
+        if (typeof currentItem !== "undefined") {
+          currentItem = {
+            ...item,
+            resultType: "quiz_wrong",
+            wrongChoice: userValue,
+            wrongExample: item.example || ""
+          };
+        }
 
         const content = `
           <div style="text-align:center;">
@@ -282,14 +322,33 @@ function startQuiz() {
             <p style="margin:5px 0;font-size:1.7em;color:orange;">(Hãy gõ lại theo đáp án đúng nhé!)</p>
           </div>
         `;
-        showAlert(content);
-        speechSynthesis.cancel();
-        speakQueue([userValue, item.example || ""]);
+
+        if (typeof showAlert === "function") {
+          showAlert(content);
+        }
+        if ("speechSynthesis" in window) {
+          speechSynthesis.cancel();
+        }
+        if (typeof speakQueue === "function") {
+          speakQueue([userValue, item.example || ""]);
+        }
       }
     };
 
-    container.appendChild(card);
+    checkBtn.onclick = runCheck;
+    inputEl.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        runCheck();
+      }
+    });
+
+    grid.appendChild(card);
   });
+
+  container.appendChild(grid);
+
+  // Tự cuộn lên ngay khu vực các thẻ card sau khi mở trò chơi
+  scrollToVnMeaningView(grid);
 }
 
 // =================================================
