@@ -566,7 +566,7 @@ function startQuizFillBlank() {
     card.innerHTML = `
       <p class="sentence">${sentenceWithBlank}</p>
       <div class="fb-quiz-controls">
-        <input type="text" class="quiz-input" placeholder="Điền từ tiếng Trung">
+        <input type="text" class="quiz-input text-area2" placeholder="Điền từ tiếng Trung">
         <button2>Check</button2>
       </div>
     `;
