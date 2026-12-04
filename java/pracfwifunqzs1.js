@@ -1878,6 +1878,25 @@ function startCategorySort() {
 // ===================================================
 // 12. TRÒ CHƠI 12: SYNONYM CHALLENGE (TỪ ĐỒNG NGHĨA)
 // ===================================================
+function scrollSynonymChallengeIntoView(targetEl) {
+  const el = targetEl || document.getElementById("game");
+  if (!el) return;
+
+  const runScroll = () => {
+    if (typeof scrollGameIntoFullView === "function") {
+      scrollGameIntoFullView(el);
+    }
+    const rect = el.getBoundingClientRect();
+    const targetY = Math.max(0, rect.top + window.scrollY - 20);
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+  };
+
+  requestAnimationFrame(() => {
+    setTimeout(runScroll, 50);
+    setTimeout(runScroll, 220);
+  });
+}
+
 function startSynonymChallenge() {
   const validWords = (typeof words !== "undefined" ? words : []).filter(
     item => item && item.word && item.synonym && item.meaning
@@ -1908,6 +1927,9 @@ function startSynonymChallenge() {
   }
 
   const container = document.getElementById("game");
+  container.style.setProperty("padding-top", "20px", "important");
+  container.style.boxSizing = "border-box";
+
   container.innerHTML = `
     <div class="sc-wrapper">
       <div class="card sc-card">
@@ -1929,9 +1951,7 @@ function startSynonymChallenge() {
     </div>
   `;
 
-  if (typeof scrollGameIntoFullView === "function") {
-    scrollGameIntoFullView(container.querySelector(".sc-card"));
-  }
+  scrollSynonymChallengeIntoView(container.querySelector(".sc-card"));
 
   const speakBtn = document.getElementById("sc-speak-btn");
   speakBtn.onclick = () => {
@@ -2071,7 +2091,6 @@ function startSynonymChallenge() {
 // ================================================
 // 13. TRÒ CHƠI 13: WORD SCRAMBLE (XẾP CHỮ)
 // ================================================
-// Trò chơi Word Scramble (Sắp xếp chữ cái)
 const wsSolvedWords = new Set();
 const wsSolvedChars = new Set();
 let wsSessionPool = [];
@@ -2487,6 +2506,25 @@ function startSpellingBee() {
 // ================================================
 // 15. TRÒ CHƠI 15: ANTONYM BATTLE (TỪ TRÁI NGHĨA)
 // ================================================
+function scrollAntonymBattleIntoView(targetEl) {
+  const el = targetEl || document.getElementById("game");
+  if (!el) return;
+
+  const runScroll = () => {
+    if (typeof scrollGameIntoFullView === "function") {
+      scrollGameIntoFullView(el);
+    }
+    const rect = el.getBoundingClientRect();
+    const targetY = Math.max(0, rect.top + window.scrollY - 20);
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+  };
+
+  requestAnimationFrame(() => {
+    setTimeout(runScroll, 50);
+    setTimeout(runScroll, 220);
+  });
+}
+
 function startAntonymBattle() {
   const validWords = (typeof words !== "undefined" ? words : []).filter(
     item => item && item.word && item.meaning && item.antonym && item.antonymMeaning
@@ -2518,6 +2556,9 @@ function startAntonymBattle() {
   }
 
   const container = document.getElementById("game");
+  container.style.setProperty("padding-top", "20px", "important");
+  container.style.boxSizing = "border-box";
+
   container.innerHTML = `
     <div class="ab-wrapper">
       <div class="card ab-card">
@@ -2539,9 +2580,7 @@ function startAntonymBattle() {
     </div>
   `;
 
-  if (typeof scrollGameIntoFullView === "function") {
-    scrollGameIntoFullView(container.querySelector(".ab-card"));
-  }
+  scrollAntonymBattleIntoView(container.querySelector(".ab-card"));
 
   const speakBtn = document.getElementById("ab-speak-btn");
   speakBtn.onclick = () => {
@@ -2854,6 +2893,25 @@ function startQuickTranslationRace() {
 // ========================================================
 // 17. TRÒ CHƠI 17: QUIZ MULTIPLE CHOICE 2 (TRẮC NGHIỆM 2)
 // ========================================================
+function scrollQuizMultipleChoice2IntoView(targetEl) {
+  const el = targetEl || document.getElementById("game");
+  if (!el) return;
+
+  const runScroll = () => {
+    if (typeof scrollGameIntoFullView === "function") {
+      scrollGameIntoFullView(el);
+    }
+    const rect = el.getBoundingClientRect();
+    const targetY = Math.max(0, rect.top + window.scrollY - 20);
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+  };
+
+  requestAnimationFrame(() => {
+    setTimeout(runScroll, 50);
+    setTimeout(runScroll, 220);
+  });
+}
+
 function startQuizMultipleChoice2() {
   const validWords = (typeof words !== "undefined" ? words : []).filter(
     item => item && item.word && item.meaning
@@ -2897,10 +2955,13 @@ function startQuizMultipleChoice2() {
   }
 
   const container = document.getElementById("game");
+  container.style.setProperty("padding-top", "20px", "important");
+  container.style.boxSizing = "border-box";
+
   container.innerHTML = `
     <div class="mc2-wrapper">
       <div class="card mc2-card">
-        <h2 class="mc2-title">Multiple Choice Quiz</h2>
+        <h2 class="mc2-title">Multiple Choice Quiz 2</h2>
         <span class="mc2-mode-badge">${askEnglish ? "Từ → Nghĩa" : "Nghĩa → Từ"}</span>
         <p class="mc2-prompt">
           Chọn đáp án đúng cho: <span class="mc2-question-text">${questionText}</span>
@@ -2916,9 +2977,7 @@ function startQuizMultipleChoice2() {
     </div>
   `;
 
-  if (typeof scrollGameIntoFullView === "function") {
-    scrollGameIntoFullView(container.querySelector(".mc2-card"));
-  }
+  scrollQuizMultipleChoice2IntoView(container.querySelector(".mc2-card"));
 
   const speakBtn = document.getElementById("mc2-speak-btn");
   speakBtn.onclick = () => {
