@@ -1,4 +1,4 @@
- let words = [];
+let words = [];
 
 document.getElementById("fileInput").addEventListener("change", function (event) {
   const file = event.target.files && event.target.files[0];
@@ -182,25 +182,22 @@ function speakEnglishWord(word) {
   speechSynthesis.speak(utter);
 }
 
-// =======================================
-// 1. TRÒ CHƠI 1: QUIZ (NGHĨA TIẾNG VIỆT)
-// =======================================
-// Trò chơi Nghĩa Tiếng Việt
+// =================================================================
+// 1. TRÒ CHƠI START QUIZ (NGHĨA TIẾNG VIỆT - TỰ CUỘN LÊN THẺ CARD)
+// =================================================================
 function scrollToVnMeaningView(targetEl) {
   const el = targetEl || document.getElementById("game");
   if (!el) return;
 
-  if (typeof scrollGameIntoFullView === "function") {
-    scrollGameIntoFullView(el);
-  }
-
   requestAnimationFrame(() => {
-    const rect = el.getBoundingClientRect();
-    const targetTop = Math.max(0, window.scrollY + rect.top - 14);
-    window.scrollTo({
-      top: targetTop,
-      behavior: "smooth"
-    });
+    setTimeout(() => {
+      const rect = el.getBoundingClientRect();
+      const targetTop = Math.max(0, window.scrollY + rect.top - 14);
+      window.scrollTo({
+        top: targetTop,
+        behavior: "smooth"
+      });
+    }, 60);
   });
 }
 
@@ -262,9 +259,7 @@ function startVietnameseMeaning() {
       const userValue = inputEl.value.trim();
 
       if (userValue.toLowerCase() === String(item.meaning).trim().toLowerCase()) {
-        if (typeof currentItem !== "undefined") {
-          currentItem = { ...item, resultType: "quiz_correct" };
-        }
+        currentItem = { ...item, resultType: "quiz_correct" };
 
         const content = `
           <div style="text-align:center;">
@@ -282,34 +277,21 @@ function startVietnameseMeaning() {
           </div>
         `;
 
-        if (typeof showAlert === "function") {
-          showAlert(content);
-        } else {
-          alert(
-            "✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!\n" +
-            "Từ: " + item.word + "\n" +
-            "Nghĩa: " + item.meaning
-          );
-        }
-
+        showAlert(content);
         if (typeof addPoint === "function") {
           addPoint(item.word);
         }
         if ("speechSynthesis" in window) {
           speechSynthesis.cancel();
         }
-        if (typeof speakQueue === "function") {
-          speakQueue([item.word, item.example || ""]);
-        }
+        speakQueue([item.word, item.example || ""]);
       } else {
-        if (typeof currentItem !== "undefined") {
-          currentItem = {
-            ...item,
-            resultType: "quiz_wrong",
-            wrongChoice: userValue,
-            wrongExample: item.example || ""
-          };
-        }
+        currentItem = {
+          ...item,
+          resultType: "quiz_wrong",
+          wrongChoice: userValue,
+          wrongExample: item.example || ""
+        };
 
         const content = `
           <div style="text-align:center;">
@@ -331,22 +313,11 @@ function startVietnameseMeaning() {
           </div>
         `;
 
-        if (typeof showAlert === "function") {
-          showAlert(content);
-        } else {
-          alert(
-            "❌ Sai! 错误! Cuòwù!, Xo-u-ù!\n" +
-            "Bạn gõ: " + (userValue || "(trống)") + "\n" +
-            "Đáp án đúng: " + item.meaning
-          );
-        }
-
+        showAlert(content);
         if ("speechSynthesis" in window) {
           speechSynthesis.cancel();
         }
-        if (typeof speakQueue === "function") {
-          speakQueue([userValue, item.example || ""]);
-        }
+        speakQueue([userValue, item.example || ""]);
       }
     };
 
@@ -361,10 +332,24 @@ function startVietnameseMeaning() {
   });
 
   container.appendChild(grid);
-
-  // Tự cuộn lên ngay khu vực các thẻ card sau khi mở trò chơi
   scrollToVnMeaningView(grid);
 }
+
+// Tự động bắt nút "Nghĩa tiếng Việt" nếu trang đang gọi tên hàm khác
+document.addEventListener("DOMContentLoaded", () => {
+  const candidates = document.querySelectorAll("button, a, div, span");
+  candidates.forEach(el => {
+    if (
+      el.children.length === 0 &&
+      el.textContent &&
+      el.textContent.trim().toLowerCase() === "nghĩa tiếng việt"
+    ) {
+      el.addEventListener("click", () => {
+        startVietnameseMeaning();
+      });
+    }
+  });
+});
 
 // =================================================
 // 2. TRÒ CHƠI 2: MULTIPLE CHOICE (TRẮC NGHIỆM)
