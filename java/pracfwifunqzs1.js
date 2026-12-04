@@ -1212,9 +1212,31 @@ function startSentenceBuilder() {
 // ======================================
 let memoryRound = 1;
 
+function scrollMemoryCardsIntoView(targetEl) {
+  const el = targetEl || document.getElementById("game");
+  if (!el) return;
+
+  const runScroll = () => {
+    if (typeof scrollGameIntoFullView === "function") {
+      scrollGameIntoFullView(el);
+    }
+    const rect = el.getBoundingClientRect();
+    const targetY = Math.max(0, rect.top + window.scrollY - 20);
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+  };
+
+  requestAnimationFrame(() => {
+    setTimeout(runScroll, 50);
+    setTimeout(runScroll, 220);
+  });
+}
+
 function startMemoryCards() {
   const container = document.getElementById("game");
   if (!container) return;
+
+  container.style.setProperty("padding-top", "20px", "important");
+  container.style.boxSizing = "border-box";
 
   const validWords = (typeof words !== "undefined" ? words : []).filter(
     item => item && item.word && item.meaning
@@ -1228,6 +1250,7 @@ function startMemoryCards() {
         </div>
       </div>
     `;
+    scrollMemoryCardsIntoView(container.querySelector(".mc-card"));
     return;
   }
 
@@ -1261,10 +1284,6 @@ function startMemoryCards() {
   const mcCard = container.querySelector(".mc-card");
   const board = document.getElementById("memory-board");
 
-  if (typeof scrollGameIntoFullView === "function") {
-    scrollGameIntoFullView(mcCard);
-  }
-
   let flipped = [];
   let lockBoard = false;
   let matchedPairsCount = 0;
@@ -1280,6 +1299,8 @@ function startMemoryCards() {
     card.onclick = () => flipCard(card);
     board.appendChild(card);
   });
+
+  scrollMemoryCardsIntoView(mcCard);
 
   function flipCard(card) {
     if (lockBoard || card.disabled || card.classList.contains("flipped")) return;
@@ -1364,6 +1385,25 @@ function speakListeningWord(word, rate = 1) {
   }
 }
 
+function scrollListeningQuizIntoView(targetEl) {
+  const el = targetEl || document.getElementById("game");
+  if (!el) return;
+
+  const runScroll = () => {
+    if (typeof scrollGameIntoFullView === "function") {
+      scrollGameIntoFullView(el);
+    }
+    const rect = el.getBoundingClientRect();
+    const targetY = Math.max(0, rect.top + window.scrollY - 20);
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+  };
+
+  requestAnimationFrame(() => {
+    setTimeout(runScroll, 50);
+    setTimeout(runScroll, 220);
+  });
+}
+
 function startListeningQuiz() {
   const validWords = (typeof words !== "undefined" ? words : []).filter(
     item => item && item.word && item.meaning
@@ -1376,6 +1416,8 @@ function startListeningQuiz() {
 
   const item = validWords[Math.floor(Math.random() * validWords.length)];
   const container = document.getElementById("game");
+  container.style.setProperty("padding-top", "20px", "important");
+  container.style.boxSizing = "border-box";
 
   container.innerHTML = `
     <div class="card lq-card">
@@ -1401,9 +1443,7 @@ function startListeningQuiz() {
     </div>
   `;
 
-  if (typeof scrollGameIntoFullView === "function") {
-    scrollGameIntoFullView(container.querySelector(".lq-card"));
-  }
+  scrollListeningQuizIntoView(container.querySelector(".lq-card"));
 
   const playBtn = document.getElementById("play");
   const slowBtn = document.getElementById("play-slow");
@@ -1418,17 +1458,17 @@ function startListeningQuiz() {
 
   let meaningPassed = false;
 
-  ansInput.focus();
+  ansInput.focus({ preventScroll: true });
   speakListeningWord(item.word, 1);
 
   playBtn.onclick = () => {
     speakListeningWord(item.word, 1);
-    (meaningPassed ? engInput : ansInput).focus();
+    (meaningPassed ? engInput : ansInput).focus({ preventScroll: true });
   };
 
   slowBtn.onclick = () => {
     speakListeningWord(item.word, 0.65);
-    (meaningPassed ? engInput : ansInput).focus();
+    (meaningPassed ? engInput : ansInput).focus({ preventScroll: true });
   };
 
   let hintStep = 0;
@@ -1451,7 +1491,7 @@ function startListeningQuiz() {
       hintBtn.style.opacity = "0.65";
     }
     hintBox.style.display = "block";
-    (meaningPassed ? engInput : ansInput).focus();
+    (meaningPassed ? engInput : ansInput).focus({ preventScroll: true });
   };
 
   nextBtn.onclick = () => {
@@ -1466,7 +1506,7 @@ function startListeningQuiz() {
 
     if (!ans) {
       resultEl.innerHTML = `<span style="color:#ffb74d;">⚠️ Hãy nhập nghĩa tiếng Việt trước khi bấm Check!</span>`;
-      ansInput.focus();
+      ansInput.focus({ preventScroll: true });
       return;
     }
 
@@ -1485,18 +1525,18 @@ function startListeningQuiz() {
 
       resultEl.innerHTML = `<span style="color:#2e7d32;">✅ Nghĩa đúng! Bây giờ hãy nhập từ tiếng Anh nghe được rồi bấm Check!</span>`;
       speakListeningWord(item.word, 1);
-      engInput.focus();
+      engInput.focus({ preventScroll: true });
     } else {
       resultEl.innerHTML = `<span style="color:#d32f2f;">❌ Nghĩa chưa đúng! Thử lại hoặc bấm Gợi ý nhé!</span>`;
       alert("❌ Sai! 错误! Cuòwù!, Xo-u-ù!.\nĐáp án nghĩa đúng: " + item.meaning);
-      ansInput.focus();
+      ansInput.focus({ preventScroll: true });
     }
   }
 
   function handleCheckEnglish() {
     if (!meaningPassed) {
       resultEl.innerHTML = `<span style="color:#ffb74d;">⚠️ Bạn cần check đúng nghĩa tiếng Việt trước đã!</span>`;
-      ansInput.focus();
+      ansInput.focus({ preventScroll: true });
       return;
     }
 
@@ -1505,7 +1545,7 @@ function startListeningQuiz() {
 
     if (!engAns) {
       resultEl.innerHTML = `<span style="color:#ffb74d;">⚠️ Hãy nhập từ tiếng Anh nghe được trước khi bấm Check!</span>`;
-      engInput.focus();
+      engInput.focus({ preventScroll: true });
       return;
     }
 
@@ -1529,7 +1569,7 @@ function startListeningQuiz() {
     } else {
       resultEl.innerHTML = `<span style="color:#d32f2f;">❌ Từ tiếng Anh chưa đúng! Nghe lại và thử lại nhé!</span>`;
       speakListeningWord(item.word, 0.8);
-      engInput.focus();
+      engInput.focus({ preventScroll: true });
     }
   }
 
@@ -1572,6 +1612,25 @@ function speakCategoryWord(word) {
   }
 }
 
+function scrollCategorySortIntoView(targetEl) {
+  const el = targetEl || document.getElementById("game");
+  if (!el) return;
+
+  const runScroll = () => {
+    if (typeof scrollGameIntoFullView === "function") {
+      scrollGameIntoFullView(el);
+    }
+    const rect = el.getBoundingClientRect();
+    const targetY = Math.max(0, rect.top + window.scrollY - 20);
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+  };
+
+  requestAnimationFrame(() => {
+    setTimeout(runScroll, 50);
+    setTimeout(runScroll, 220);
+  });
+}
+
 function startCategorySort() {
   const rawWords = typeof words !== "undefined" ? words : [];
   const validWords = rawWords.filter(
@@ -1606,6 +1665,9 @@ function startCategorySort() {
   let selectedChipObj = null;
 
   const container = document.getElementById("game");
+  container.style.setProperty("padding-top", "20px", "important");
+  container.style.boxSizing = "border-box";
+
   container.innerHTML = `
     <div class="cs-wrapper">
       <div class="card cs-card">
@@ -1641,10 +1703,6 @@ function startCategorySort() {
       </div>
     </div>
   `;
-
-  if (typeof scrollGameIntoFullView === "function") {
-    scrollGameIntoFullView(container.querySelector(".cs-card"));
-  }
 
   document.getElementById("cs-next-btn").onclick = () => {
     startCategorySort();
@@ -1814,6 +1872,7 @@ function startCategorySort() {
   setupDrop("adjBox", "adj");
 
   renderCurrentBatch();
+  scrollCategorySortIntoView(container.querySelector(".cs-card"));
 }
 
 // ===================================================
