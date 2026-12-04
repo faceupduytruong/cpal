@@ -160,7 +160,7 @@ function startVietnameseMeaning() {
     card.innerHTML = `
       <p><b>${item.word}</b> (${item.type || ""})</p>
       <p><i>${item.example || ""}</i></p>
-      <input type="text" class="quiz-input text-area2" placeholder="Nghĩa tiếng Việt ?">
+      <input type="text" class="quiz-input" placeholder="Nghĩa tiếng Việt ?">
       <button2 type="button">Check</button2>
     `;
 
