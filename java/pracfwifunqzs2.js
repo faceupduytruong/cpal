@@ -652,7 +652,7 @@ function startFlashcards() {
     const j = Math.floor(Math.random() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
-  const selected = shuffled.slice(0, 10);
+  const selected = shuffled.slice(0, 100);
 
   const container = document.getElementById("game");
   if (!container) return;
