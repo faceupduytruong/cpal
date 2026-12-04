@@ -248,7 +248,7 @@ function startVietnameseMeaning() {
       ${exampleText}
       <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
         <input type="text" class="quiz-input text-area2" placeholder="Nghĩa tiếng Việt ?">
-        <button type="button" class="check-vn-btn">Check</button>
+        <button2 type="button" class="check-vn-btn">Check</button2>
       </div>
     `;
 
