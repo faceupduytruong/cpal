@@ -246,14 +246,14 @@ function startVietnameseMeaning() {
     card.innerHTML = `
       <h3 style="margin:0 0 8px 0;font-size:28px;">${item.word}${typeText}</h3>
       ${exampleText}
-      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+      <div style="display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;">
         <input type="text" class="quiz-input text-area2" placeholder="Nghĩa tiếng Việt ?">
-        <button2 type="button" class="check-vn-btn">Check</button2>
+        <button2 class="check-vn-btn">Check</button2>
       </div>
     `;
 
     const inputEl = card.querySelector("input");
-    const checkBtn = card.querySelector("button");
+    const checkBtn = card.querySelector("button2");
 
     const runCheck = () => {
       const userValue = inputEl.value.trim();
@@ -343,7 +343,7 @@ window.startQuiz = startVietnameseMeaning;
 
 // Tự động bắt nút "Nghĩa tiếng Việt" nếu trang đang gọi tên hàm khác
 document.addEventListener("DOMContentLoaded", () => {
-  const candidates = document.querySelectorAll("button, a, div, span");
+  const candidates = document.querySelectorAll("button, button2, a, div, span");
   candidates.forEach(el => {
     if (
       el.children.length === 0 &&
