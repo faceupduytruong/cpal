@@ -999,6 +999,115 @@ body.dark-mode .fb-quiz-card .quiz-input.glow-warm {
   }
 }
 
+/* ==================== TRÒ CHƠI 4: FLASHCARDS (KIỂU HÌNH 1) ==================== */
+.fc-flashcard-grid {
+  width: 100%;
+  max-width: 1280px;
+  margin: 12px auto 32px auto;
+  padding: 8px 14px 28px 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(320px, 1fr));
+  gap: 20px;
+  scroll-margin-top: 20px;
+}
+
+.fc-flashcard-card {
+  border-radius: 14px;
+  padding: 22px 24px;
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  color: #111111;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  scroll-margin-top: 20px;
+  transition: transform 0.2s ease, background 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.fc-flashcard-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
+}
+
+.fc-flashcard-card.is-revealed {
+  border-color: #fbbf24;
+  box-shadow:
+    0 0 14px 3px rgba(251, 191, 36, 0.45),
+    0 10px 26px rgba(0, 0, 0, 0.25);
+}
+
+body.dark-mode .fc-flashcard-card {
+  background: rgba(20, 24, 30, 0.58);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+}
+
+body.dark-mode .fc-flashcard-card.is-revealed {
+  border-color: #fbbf24;
+  box-shadow:
+    0 0 14px 3px rgba(251, 191, 36, 0.5),
+    0 10px 26px rgba(0, 0, 0, 0.55);
+}
+
+.fc-word {
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.fc-pronounce {
+  margin-top: 6px;
+  font-size: 1.1rem;
+  font-style: italic;
+  color: #0284c7;
+}
+
+body.dark-mode .fc-pronounce {
+  color: #67e8f9;
+}
+
+.fc-meaning {
+  display: none;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(17, 17, 17, 0.22);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #15803d;
+}
+
+body.dark-mode .fc-meaning {
+  border-top-color: rgba(255, 255, 255, 0.22);
+  color: #4ade80;
+}
+
+.fc-flashcard-card.is-revealed .fc-meaning {
+  display: block;
+}
+
+.fc-hint {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  opacity: 0.72;
+}
+
+@media (max-width: 768px) {
+  .fc-flashcard-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 8px 10px 24px 10px;
+  }
+
+  .fc-flashcard-card {
+    padding: 18px 16px;
+  }
+}
+
 /* ==================== MATCHING GAME (GHÉP ĐÔI SỔ LÒ XO) ==================== */
 .notebook-spread {
   display: flex;
