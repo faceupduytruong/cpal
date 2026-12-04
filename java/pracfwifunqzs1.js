@@ -182,9 +182,9 @@ function speakEnglishWord(word) {
   speechSynthesis.speak(utter);
 }
 
-// =================================================================
-// 1. TRÒ CHƠI START QUIZ (NGHĨA TIẾNG VIỆT - TỰ CUỘN LÊN THẺ CARD)
-// =================================================================
+// ================================================
+// E. TRÒ CHƠI NGHĨA TIẾNG VIỆT (TỰ CUỘN LÊN THẺ CARD)
+// ================================================
 function scrollToVnMeaningView(targetEl) {
   const el = targetEl || document.getElementById("game");
   if (!el) return;
@@ -334,6 +334,12 @@ function startVietnameseMeaning() {
   container.appendChild(grid);
   scrollToVnMeaningView(grid);
 }
+
+// Khớp với nút "Nghĩa tiếng Việt" đang gọi startQuiz()
+function startQuiz() {
+  return startVietnameseMeaning();
+}
+window.startQuiz = startVietnameseMeaning;
 
 // Tự động bắt nút "Nghĩa tiếng Việt" nếu trang đang gọi tên hàm khác
 document.addEventListener("DOMContentLoaded", () => {
