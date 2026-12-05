@@ -549,7 +549,7 @@ function startMatching() {
     const j = Math.floor(Math.random() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
-  const shuffled = pool.slice(0, Math.min(9, pool.length));
+  const shuffled = pool.slice(0, Math.min(7, pool.length));
   const totalPairs = shuffled.length;
   let matchedCount = 0;
 
