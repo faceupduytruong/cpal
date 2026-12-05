@@ -850,7 +850,7 @@ body.dark-mode .mc-quiz-card {
   }
 }
 
-/* ==================== MATCHING GAME (VIỀN 3 CẠNH ĐỒ DÙNG HỌC TẬP TRẮNG TRONG SUỐT) ==================== */
+/* ==================== MATCHING GAME (24 ICON ĐỘC BẢN + ĐỐI XỨNG + ĐỒNG BỘ DARK/LIGHT) ==================== */
 .notebook-spread {
   display: flex;
   justify-content: center;
@@ -865,9 +865,9 @@ body.dark-mode .mc-quiz-card {
 .card.notebook-card {
   flex: 1;
   width: auto;
-  min-height: auto;
+  min-height: 460px;
   margin-top: 0;
-  padding: 24px 28px;
+  padding: 58px 54px;
   border-radius: 14px;
   background-color: rgba(255, 255, 255, 0.24);
   backdrop-filter: blur(14px);
@@ -884,8 +884,8 @@ body.dark-mode .mc-quiz-card {
   position: relative;
   overflow: hidden;
 
-  /* Độ đậm nhạt của icon trắng trong suốt ở chế độ kính mờ trắng */
-  --icon-opacity: 0.42;
+  --icon-opacity: 0.44;
+  --icon-size: 42px;
 
   transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
@@ -898,15 +898,16 @@ body.dark-mode .card.notebook-card {
     inset 0 1px 1px rgba(255, 255, 255, 0.22);
   color: #ffffff;
 
-  /* Giữ rõ nét khi chuyển sang kính mờ đen */
-  --icon-opacity: 0.34;
+  --icon-opacity: 0.36;
 }
 
-/*
- * Lớp phủ trang trí 3 cạnh (trên - trái - dưới), chừa trống cạnh bên phải (giáp phần liên kết ở giữa).
- * Gồm: Sách vở, Bút vẽ (cọ), Thước kẻ, Lọ mực, Cây viết, Notes.
- */
-.card.notebook-card::before {
+/* =========================================================================
+ * KHUNG TRÁI (12 ICON KHÔNG TRÙNG):
+ * - Cạnh trên (1/2 bên trái): 3 icon cách đều (12%, 28%, 44%)
+ * - Cạnh trái (phủ kín): 6 icon cách đều (14%, 29%, 44%, 59%, 74%, 89%)
+ * - Cạnh dưới (1/2 bên trái): 3 icon cách đều (12%, 28%, 44%)
+ * ========================================================================= */
+.card.notebook-card:first-child::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -914,67 +915,121 @@ body.dark-mode .card.notebook-card {
   z-index: 0;
   opacity: var(--icon-opacity);
   background-repeat: no-repeat;
+  background-size: var(--icon-size) var(--icon-size);
 
-  /* Cạnh TRÊN (6 món) + Cạnh TRÁI (3 món) + Cạnh DƯỚI (5 món) — chừa hoàn toàn bên phải */
   background-image:
-    /* 1. Sách vở (trên-trái) */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14h18a6 6 0 0 1 6 6v30a5 5 0 0 0-5-5H10z' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M54 14H36a6 6 0 0 0-6 6v30a5 5 0 0 1 5-5h19z' fill='%23ffffff' fill-opacity='0.18'/%3E%3C/svg%3E"),
-    /* 2. Bút vẽ / cọ (trên) */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M46 10l8 8-22 22-9 1 1-9z' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M23 41c-5 0-11 3-13 9 6 1 12-2 14-8z' fill='%23ffffff' fill-opacity='0.28'/%3E%3C/svg%3E"),
-    /* 3. Thước kẻ (trên) */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='10' y='22' width='44' height='18' rx='3' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M18 22v6M26 22v4M34 22v6M42 22v4M48 22v6'/%3E%3C/svg%3E"),
-    /* 4. Lọ mực (trên) */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='24' y='10' width='16' height='8' rx='2' fill='%23ffffff' fill-opacity='0.25'/%3E%3Cpath d='M20 26h24l5 10v16a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4V36z' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M23 41c4-3 14 3 18 0'/%3E%3C/svg%3E"),
-    /* 5. Cây viết (trên) */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M44 10l10 10-28 28-13 3 3-13z' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M38 16l10 10'/%3E%3C/svg%3E"),
-    /* 6. Notes (trên-phải, cách mép phải để chừa phần liên kết) */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 12h36v28L36 54H14z' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M36 54V40h14M22 24h20M22 32h14'/%3E%3C/svg%3E"),
+    /* [Trên 1/2 trái - 1] Sách mở */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 14h19a5 5 0 0 1 5 5v31a4 4 0 0 0-4-4H8z' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M56 14H37a5 5 0 0 0-5 5v31a4 4 0 0 1 4-4h20z' fill='%23ffffff' fill-opacity='0.18'/%3E%3C/svg%3E"),
+    /* [Trên 1/2 trái - 2] Cọ vẽ */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M46 9l9 9-23 23-9 1 1-9z' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M23 42c-6 0-12 3-14 10 7 1 13-2 15-9z' fill='%23ffffff' fill-opacity='0.28'/%3E%3C/svg%3E"),
+    /* [Trên 1/2 trái - 3] Thước thẳng */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'%3E%3Crect x='8' y='22' width='48' height='20' rx='3' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M16 22v7M24 22v5M32 22v7M40 22v5M48 22v7'/%3E%3C/svg%3E"),
 
-    /* 7. Notes (trái-giữa trên) */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 12h36v28L36 54H14z' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M36 54V40h14M22 24h20M22 32h14'/%3E%3C/svg%3E"),
-    /* 8. Thước kẻ (trái-giữa) */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='10' y='22' width='44' height='18' rx='3' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M18 22v6M26 22v4M34 22v6M42 22v4M48 22v6'/%3E%3C/svg%3E"),
-    /* 9. Lọ mực (trái-giữa dưới) */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='24' y='10' width='16' height='8' rx='2' fill='%23ffffff' fill-opacity='0.25'/%3E%3Cpath d='M20 26h24l5 10v16a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4V36z' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M23 41c4-3 14 3 18 0'/%3E%3C/svg%3E"),
+    /* [Trái phủ kín - 1] Lọ mực */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='23' y='9' width='18' height='9' rx='2' fill='%23ffffff' fill-opacity='0.25'/%3E%3Cpath d='M19 26h26l5 10v16a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V36z' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M22 42c5-3 15 3 20 0'/%3E%3C/svg%3E"),
+    /* [Trái phủ kín - 2] Sổ note góc gấp */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 11h38v29L37 54H13z' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M37 54V40h14M21 23h22M21 31h14'/%3E%3C/svg%3E"),
+    /* [Trái phủ kín - 3] Bút chì */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M45 9l10 10-30 30-13 3 3-13z' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M39 15l10 10'/%3E%3C/svg%3E"),
+    /* [Trái phủ kín - 4] Thước ê-ke tam giác */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round'%3E%3Cpolygon points='12,52 52,52 12,12' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpolygon points='20,44 36,44 20,28'/%3E%3C/svg%3E"),
+    /* [Trái phủ kín - 5] Kẹp ghim */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M22 20v24a10 10 0 0 0 20 0V16a6 6 0 0 0-12 0v25a2 2 0 0 0 4 0V20'/%3E%3C/svg%3E"),
+    /* [Trái phủ kín - 6] Kính lúp */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='27' cy='27' r='15' fill='%23ffffff' fill-opacity='0.16'/%3E%3Cpath d='M38 38l16 16'/%3E%3C/svg%3E"),
 
-    /* 10. Cây viết (dưới-trái) */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M44 10l10 10-28 28-13 3 3-13z' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M38 16l10 10'/%3E%3C/svg%3E"),
-    /* 11. Sách vở (dưới) */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14h18a6 6 0 0 1 6 6v30a5 5 0 0 0-5-5H10z' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M54 14H36a6 6 0 0 0-6 6v30a5 5 0 0 1 5-5h19z' fill='%23ffffff' fill-opacity='0.18'/%3E%3C/svg%3E"),
-    /* 12. Bút vẽ / cọ (dưới) */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M46 10l8 8-22 22-9 1 1-9z' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M23 41c-5 0-11 3-13 9 6 1 12-2 14-8z' fill='%23ffffff' fill-opacity='0.28'/%3E%3C/svg%3E"),
-    /* 13. Notes (dưới) */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 12h36v28L36 54H14z' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M36 54V40h14M22 24h20M22 32h14'/%3E%3C/svg%3E"),
-    /* 14. Thước kẻ (dưới-phải, cách mép phải để chừa phần liên kết) */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='10' y='22' width='44' height='18' rx='3' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M18 22v6M26 22v4M34 22v6M42 22v4M48 22v6'/%3E%3C/svg%3E");
-
-  background-size: 52px 52px;
+    /* [Dưới 1/2 trái - 1] Bảng màu */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M32 10c-13 0-22 9-22 21 0 11 8 18 16 18 4 0 6-3 6-6 0-3 3-5 6-5h8c5 0 8-4 8-9 0-11-10-18-22-18z' fill='%23ffffff' fill-opacity='0.18'/%3E%3Ccircle cx='22' cy='24' r='2.5' fill='%23ffffff'/%3E%3Ccircle cx='34' cy='20' r='2.5' fill='%23ffffff'/%3E%3Ccircle cx='44' cy='26' r='2.5' fill='%23ffffff'/%3E%3C/svg%3E"),
+    /* [Dưới 1/2 trái - 2] Gôm tẩy */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M12 40L36 16l16 16-18 18H22z' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M25 27l14 14'/%3E%3C/svg%3E"),
+    /* [Dưới 1/2 trái - 3] Kéo */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='18' cy='46' r='7' fill='%23ffffff' fill-opacity='0.18'/%3E%3Ccircle cx='46' cy='46' r='7' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M23 40L44 12M41 40L20 12'/%3E%3C/svg%3E");
 
   background-position:
-    /* Cạnh trên (trái -> phải, chừa vùng sát mép phải) */
-    14px 10px,
-    84px 10px,
-    154px 10px,
-    224px 10px,
-    294px 10px,
-    364px 10px,
-    /* Cạnh trái (trên -> dưới) */
-    14px 140px,
-    14px 255px,
-    14px 370px,
-    /* Cạnh dưới (trái -> phải, chừa vùng sát mép phải) */
-    14px calc(100% - 10px),
-    84px calc(100% - 10px),
-    154px calc(100% - 10px),
-    224px calc(100% - 10px),
-    294px calc(100% - 10px);
+    /* Trên 1/2 trái: 3 icon cách đều */
+    12% 10px,
+    28% 10px,
+    44% 10px,
+    /* Trái phủ kín: 6 icon cách đều */
+    10px 14%,
+    10px 29%,
+    10px 44%,
+    10px 59%,
+    10px 74%,
+    10px 89%,
+    /* Dưới 1/2 trái: 3 icon cách đều */
+    12% calc(100% - 10px),
+    28% calc(100% - 10px),
+    44% calc(100% - 10px);
+}
+
+/* =========================================================================
+ * KHUNG PHẢI (12 ICON KHÁC HẲN KHÔNG TRÙNG, LẤY VỊ TRÍ ĐỐI XỨNG VỚI KHUNG TRÁI):
+ * - Cạnh trên (1/2 bên phải): 3 icon cách đều (56%, 72%, 88%)
+ * - Cạnh phải (phủ kín): 6 icon cách đều (14%, 29%, 44%, 59%, 74%, 89%)
+ * - Cạnh dưới (1/2 bên phải): 3 icon cách đều (56%, 72%, 88%)
+ * ========================================================================= */
+.card.notebook-card:last-child::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: var(--icon-opacity);
+  background-repeat: no-repeat;
+  background-size: var(--icon-size) var(--icon-size);
+
+  background-image:
+    /* [Trên 1/2 phải - 1] Compa vẽ */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='32' cy='14' r='5' fill='%23ffffff' fill-opacity='0.22'/%3E%3Cpath d='M30 19L16 54M34 19l14 35M20 42h24'/%3E%3C/svg%3E"),
+    /* [Trên 1/2 phải - 2] Ống cắm bút */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 24h32l-3 28H19z' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M23 24V11M32 24V9M41 24V13'/%3E%3C/svg%3E"),
+    /* [Trên 1/2 phải - 3] Thước đo độ */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M10 44a22 22 0 0 1 44 0H10z' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M32 22v6M20 27l3 4M44 27l-3 4'/%3E%3C/svg%3E"),
+
+    /* [Phải phủ kín - 1] Sổ lò xo */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'%3E%3Crect x='18' y='10' width='32' height='44' rx='4' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M12 18h8M12 27h8M12 36h8M12 45h8'/%3E%3C/svg%3E"),
+    /* [Phải phủ kín - 2] Bút máy ngòi nhọn */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M46 10l8 8-18 18-11 3 3-11z' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M14 50l11-11M31 27a3 3 0 1 0 6 0 3 3 0 0 0-6 0z'/%3E%3C/svg%3E"),
+    /* [Phải phủ kín - 3] Đèn bàn học */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 52h24M28 52V36l14-14'/%3E%3Cpath d='M34 14l16 16-8 6-14-14z' fill='%23ffffff' fill-opacity='0.2'/%3E%3C/svg%3E"),
+    /* [Phải phủ kín - 4] Bút dạ quang */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M16 42l22-22 10 10-22 22-12 2z' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M38 20l8-8 8 8-6 6' fill='%23ffffff' fill-opacity='0.26'/%3E%3C/svg%3E"),
+    /* [Phải phủ kín - 5] Nhãn dán / tem */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round'%3E%3Crect x='12' y='16' width='40' height='32' rx='6' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M20 26h24M20 36h14'/%3E%3C/svg%3E"),
+    /* [Phải phủ kín - 6] Trang giấy có dòng kẻ */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'%3E%3Crect x='14' y='10' width='36' height='44' rx='3' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M22 22h20M22 32h20M22 42h12'/%3E%3C/svg%3E"),
+
+    /* [Dưới 1/2 phải - 1] Cuốn sách dày */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M14 12h32a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H14z' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M14 46h36M22 22h18'/%3E%3C/svg%3E"),
+    /* [Dưới 1/2 phải - 2] Quả địa cầu học tập */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='32' cy='28' r='16' fill='%23ffffff' fill-opacity='0.18'/%3E%3Cpath d='M18 44c5 5 12 8 18 7M32 44v10M22 54h20'/%3E%3C/svg%3E"),
+    /* [Dưới 1/2 phải - 3] Thước cuộn */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='28' cy='34' r='16' fill='%23ffffff' fill-opacity='0.18'/%3E%3Ccircle cx='28' cy='34' r='5'/%3E%3Cpath d='M44 34h12v8H42'/%3E%3C/svg%3E");
+
+  background-position:
+    /* Trên 1/2 phải: 3 icon cách đều */
+    56% 10px,
+    72% 10px,
+    88% 10px,
+    /* Phải phủ kín: 6 icon cách đều */
+    calc(100% - 10px) 14%,
+    calc(100% - 10px) 29%,
+    calc(100% - 10px) 44%,
+    calc(100% - 10px) 59%,
+    calc(100% - 10px) 74%,
+    calc(100% - 10px) 89%,
+    /* Dưới 1/2 phải: 3 icon cách đều */
+    56% calc(100% - 10px),
+    72% calc(100% - 10px),
+    88% calc(100% - 10px);
 }
 
 .card.notebook-card::after {
   display: none;
 }
 
-/* Chữ từ vựng & nghĩa nổi lên trên các họa tiết */
+/* Chữ từ vựng & nghĩa */
 .match-word, .match-meaning {
   position: relative;
   z-index: 1;
@@ -1049,31 +1104,13 @@ body.dark-mode .card.notebook-card {
   }
 
   .card.notebook-card {
-    padding: 16px 14px;
+    padding: 46px 38px;
+    --icon-size: 32px;
   }
 
   .match-word, .match-meaning {
     font-size: 18px;
     padding: 8px 10px;
-  }
-
-  .card.notebook-card::before {
-    background-size: 40px 40px;
-    background-position:
-      10px 8px,
-      62px 8px,
-      114px 8px,
-      166px 8px,
-      218px 8px,
-      270px 8px,
-      10px 115px,
-      10px 215px,
-      10px 315px,
-      10px calc(100% - 8px),
-      62px calc(100% - 8px),
-      114px calc(100% - 8px),
-      166px calc(100% - 8px),
-      218px calc(100% - 8px);
   }
 }
 
