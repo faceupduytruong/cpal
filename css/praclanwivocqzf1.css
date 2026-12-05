@@ -2976,11 +2976,11 @@ body.dark-mode .cs-dropped-item {
 }
 
 .card.sq-card {
-  width: 840px;
-  max-width: 95vw;
-  min-height: 360px;
+  width: 1080px;
+  max-width: 96vw;
+  min-height: 380px;
   margin: 22px auto 32px auto;
-  padding: 32px 36px;
+  padding: 32px 36px 40px 36px;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.28);
   backdrop-filter: blur(14px);
@@ -2993,7 +2993,11 @@ body.dark-mode .cs-dropped-item {
   align-items: center;
   justify-content: center;
   gap: 18px;
-  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  position: relative;
+  overflow: hidden;
+
+  --sq-track-opacity: 0.72;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 body.dark-mode .card.sq-card {
@@ -3001,6 +3005,58 @@ body.dark-mode .card.sq-card {
   border-color: rgba(255, 255, 255, 0.18);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
   color: #ffffff;
+
+  --sq-track-opacity: 0.85;
+}
+
+/* Đảm bảo toàn bộ nội dung nằm nổi trên dải họa tiết trang trí */
+.card.sq-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Dải hình nối tiếp tạo thành đường thẳng ngay dưới ô điền từ & nút Check */
+.card.sq-card::after {
+  content: "";
+  position: relative;
+  display: block;
+  width: min(760px, 92%);
+  height: 22px;
+  margin-top: 6px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: var(--sq-track-opacity);
+
+  /* Phối hợp sọc nghiêng tốc độ + ô cờ caro đua xe + vệt lửa nối tiếp thành đường thẳng */
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(255, 193, 7, 0.85) 0%,
+      rgba(255, 87, 34, 0.85) 45%,
+      rgba(255, 193, 7, 0.85) 100%
+    ),
+    repeating-linear-gradient(
+      -55deg,
+      rgba(255, 255, 255, 0.78) 0 6px,
+      transparent 6px 14px
+    ),
+    repeating-conic-gradient(
+      rgba(255, 255, 255, 0.72) 0% 25%,
+      rgba(17, 24, 39, 0.35) 25% 50%
+    );
+  background-size:
+    100% 3px,
+    100% 10px,
+    14px 14px;
+  background-position:
+    0 19px,
+    0 8px,
+    0 8px;
+  background-repeat:
+    no-repeat,
+    repeat-x,
+    repeat-x;
+  border-radius: 4px;
 }
 
 .sq-title {
@@ -3012,87 +3068,11 @@ body.dark-mode .card.sq-card {
 .sq-top-bar {
   width: 100%;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  font-size: 22px;
-  font-weight: 700;
+  gap: 16px;
 }
 
-.sq-timer {
-  padding: 6px 16px;
-  border-radius: 999px;
-  background: rgba(66, 165, 245, 0.25);
-  border: 1.5px solid rgba(66, 165, 245, 0.75);
-  font-size: 25px;
-  font-weight: 800;
-}
-
-.sq-timer.urgent {
-  background: rgba(239, 83, 80, 0.28);
-  border-color: #e53935;
-  color: #ff5252;
-  animation: sqPulse 0.6s infinite alternate;
-}
-
-@keyframes sqPulse {
-  from { transform: scale(1); }
-  to { transform: scale(1.06); }
-}
-
-.sq-word-box {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 6px;
-}
-
-.sq-word {
-  font-size: 60px;
-  font-weight: 790;
-  letter-spacing: 0.5px;
-}
-
-.sq-type {
-  font-size: 24px;
-  font-style: italic;
-  opacity: 0.9;
-}
-
-.sq-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  width: 100%;
-  margin-top: 10px;
-}
-
-.sq-input {
-  width: 340px;
-  max-width: 85vw;
-  height: 56px;
-  padding: 0 18px;
-  font-size: 24px;
-  font-weight: 600;
-  border-radius: 10px;
-  border: 2px solid #555;
-  background: rgba(255, 255, 255, 0.92);
-  color: #111;
-  outline: none;
-  box-sizing: border-box;
-}
-
-.sq-input:focus {
-  border-color: #2e7d32;
-}
-
-.sq-check-btn,
-.sq-speak-btn,
 .sq-restart-btn {
   height: 56px;
   padding: 0 24px;
@@ -3135,7 +3115,12 @@ body.dark-mode .card.sq-card {
 
 @media (max-width: 640px) {
   .card.sq-card {
-    padding: 22px 16px;
+    width: 95vw;
+    padding: 22px 16px 28px 16px;
+  }
+  .card.sq-card::after {
+    width: 100%;
+    height: 18px;
   }
   .sq-title {
     font-size: 30px;
