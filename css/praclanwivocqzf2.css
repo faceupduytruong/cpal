@@ -1108,96 +1108,265 @@ body.dark-mode .fc-meaning {
   }
 }
 
-/* ==================== MATCHING GAME (GHÉP ĐÔI SỔ LÒ XO) ==================== */
+/* ==================== MATCHING GAME (KÍNH MỜ + VÒNG TRÒN SÁNG + CẦU KIM CƯƠNG) ==================== */
 .notebook-spread {
   display: flex;
   justify-content: center;
   align-items: stretch;
-  gap: 24px;
+  gap: 34px; /* Mở rộng khoảng cách giữa 2 trang để lộ rõ chuỗi cầu pha lê */
   position: relative;
-  max-width: 1000px;
-  margin: 20px auto;
-  padding: 10px;
+  max-width: 1040px;
+  margin: 24px auto;
+  padding: 12px 16px;
 }
 
+/* Khung bao & độ trong suốt kính mờ giống Hình 2 */
 .card.notebook-card {
   flex: 1;
   width: auto;
   min-height: auto;
   margin-top: 0;
+  padding: 24px 28px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.22),
+    inset 0 1px 1px rgba(255, 255, 255, 0.65);
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 12px;
-  color: #111;
+  color: #111827;
+  position: relative;
+  overflow: hidden; /* Giữ các vòng tròn trang trí nằm gọn bên trong khung kính */
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
 body.dark-mode .card.notebook-card {
-  color: #fff;
+  background: rgba(20, 24, 30, 0.52);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.5),
+    inset 0 1px 1px rgba(255, 255, 255, 0.25);
+  color: #ffffff;
 }
 
+/* Hiệu ứng vòng tròn ánh sáng nổi trên mặt kính mờ giống Hình 3 */
+.card.notebook-card::before {
+  content: "";
+  position: absolute;
+  top: -28px;
+  right: -24px;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  border: 10px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 0 24px rgba(255, 255, 255, 0.28),
+    inset 0 0 18px rgba(255, 255, 255, 0.2);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.card.notebook-card::after {
+  content: "";
+  position: absolute;
+  top: -12px;
+  right: 52px;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.36) 0%,
+    rgba(255, 255, 255, 0.12) 45%,
+    transparent 72%
+  );
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Đảo hướng vòng tròn sáng ở trang bên trái cho cân đối hai bên */
+.card.notebook-card:first-child::before {
+  right: auto;
+  left: -24px;
+}
+
+.card.notebook-card:first-child::after {
+  right: auto;
+  left: 52px;
+}
+
+/* Đảm bảo chữ luôn nổi lên trên lớp vòng tròn trang trí */
 .match-word, .match-meaning {
-  font-size: 24px;
+  position: relative;
+  z-index: 1;
+  font-size: 22px;
   padding: 10px 16px;
-  border-radius: 8px;
+  border-radius: 10px;
+  border: 1px solid transparent;
   cursor: pointer;
   transition: all 0.2s ease;
   user-select: none;
 }
 
 .match-word {
-  font-weight: bold;
+  font-weight: 700;
   text-align: right;
 }
 
 .match-meaning {
   text-align: left;
+  font-weight: 500;
 }
 
 .match-word:hover, .match-meaning:hover {
-  background: rgba(128, 128, 128, 0.2);
+  background: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.45);
   transform: scale(1.02);
 }
 
-.match-word.selected {
-  background: rgba(76, 175, 80, 0.45);
-  border: 1px solid #2e7d32;
+body.dark-mode .match-word:hover,
+body.dark-mode .match-meaning:hover {
+  background: rgba(255, 255, 255, 0.14);
 }
 
+.match-word.selected,
+.match-meaning.selected {
+  background: rgba(251, 191, 36, 0.28);
+  border: 1.5px solid #fbbf24;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+}
+
+/* ==================== CHUỖI QUẢ CẦU TRONG SUỐT CHỨA KIM CƯƠNG ĐA SẮC ==================== */
 .notebook-rings {
   position: absolute;
   left: 50%;
-  top: 25px;
-  bottom: 25px;
+  top: 22px;
+  bottom: 22px;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   justify-content: space-around;
+  align-items: center;
   z-index: 10;
   pointer-events: none;
 }
 
+/* Quả cầu pha lê trong suốt */
 .ring {
-  width: 44px;
-  height: 14px;
-  background: linear-gradient(to bottom, #d0d0d0, #ffffff 45%, #7a7a7a);
-  border-radius: 20px;
-  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.5);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 28%,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(255, 255, 255, 0.25) 35%,
+    rgba(255, 255, 255, 0.08) 70%,
+    rgba(255, 255, 255, 0.35) 100%
+  );
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.32),
+    inset 0 2px 5px rgba(255, 255, 255, 0.9),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.2);
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  --gem-color: #38bdf8;
+  --gem-glow: rgba(56, 189, 248, 0.75);
 }
 
-.ring::before, .ring::after {
+/* Đốm phản chiếu ánh sáng trên bề mặt quả cầu */
+.ring::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  width: 7px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  transform: rotate(-30deg);
+  z-index: 2;
+}
+
+/* Viên kim cương giác cắt lấp lánh nằm bên trong quả cầu */
+.ring::after {
   content: "";
   position: absolute;
   top: 50%;
-  transform: translateY(-50%);
-  width: 9px;
-  height: 9px;
-  background: #222;
-  border-radius: 50%;
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, transparent 45%, rgba(0, 0, 0, 0.28) 100%),
+    linear-gradient(45deg, transparent 40%, rgba(255, 255, 255, 0.75) 50%, transparent 60%),
+    var(--gem-color);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 2px;
+  box-shadow:
+    0 0 8px var(--gem-glow),
+    inset 0 0 4px rgba(255, 255, 255, 0.9);
+  animation: diamondSparkle 2.8s ease-in-out infinite;
 }
-.ring::before { left: -3px; }
-.ring::after { right: -3px; }
+
+@keyframes diamondSparkle {
+  0%, 100% {
+    filter: brightness(1) saturate(1.1);
+    transform: translate(-50%, -50%) rotate(45deg) scale(1);
+  }
+  50% {
+    filter: brightness(1.35) saturate(1.3);
+    transform: translate(-50%, -50%) rotate(45deg) scale(1.12);
+  }
+}
+
+/* Mỗi hạt kim cương mang một màu sắc đá quý khác nhau */
+.ring:nth-child(1) { --gem-color: #f43f5e; --gem-glow: rgba(244, 63, 94, 0.85); animation-delay: 0s; }     /* Ruby đỏ hồng */
+.ring:nth-child(2) { --gem-color: #f59e0b; --gem-glow: rgba(245, 158, 11, 0.85); }                       /* Topaz vàng cam */
+.ring:nth-child(3) { --gem-color: #10b981; --gem-glow: rgba(16, 185, 129, 0.85); }                       /* Emerald ngọc lục bảo */
+.ring:nth-child(4) { --gem-color: #06b6d4; --gem-glow: rgba(6, 182, 212, 0.85); }                        /* Aquamarine xanh ngọc */
+.ring:nth-child(5) { --gem-color: #3b82f6; --gem-glow: rgba(59, 130, 246, 0.85); }                       /* Sapphire xanh lam */
+.ring:nth-child(6) { --gem-color: #8b5cf6; --gem-glow: rgba(139, 92, 246, 0.85); }                       /* Amethyst tím */
+.ring:nth-child(7) { --gem-color: #ec4899; --gem-glow: rgba(236, 72, 153, 0.85); }                       /* Pink Diamond hồng */
+.ring:nth-child(8) { --gem-color: #84cc16; --gem-glow: rgba(132, 204, 22, 0.85); }                       /* Peridot xanh chanh */
+.ring:nth-child(9) { --gem-color: #eab308; --gem-glow: rgba(234, 179, 8, 0.85); }                        /* Citrine vàng kim */
+
+/* Responsive trên màn hình nhỏ */
+@media (max-width: 768px) {
+  .notebook-spread {
+    gap: 22px;
+    padding: 8px 10px;
+  }
+
+  .card.notebook-card {
+    padding: 16px 14px;
+  }
+
+  .match-word, .match-meaning {
+    font-size: 17px;
+    padding: 8px 10px;
+  }
+
+  .ring {
+    width: 24px;
+    height: 24px;
+  }
+
+  .ring::after {
+    width: 10px;
+    height: 10px;
+  }
+}
 
 /* ==================== HANGMAN (ĐOÁN CHỮ) ==================== */
 .card.hangman-card {
