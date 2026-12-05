@@ -3156,15 +3156,19 @@ body.dark-mode .card.sq-card {
 .sq-bottom-stripe {
   display: flex;
   align-items: center;
-  gap: 8px;               /* Khoảng cách giữa các hình */
-  margin-top: 16px;        /* Đẩy phần top của dải hình xuống so với ô nhập text & nút check */
-  width: 92%;              /* Kéo dài gần hết khung (tùy chỉnh theo khung cha) */
-  overflow: hidden;        /* Tránh tràn khung nếu thêm nhiều hình */
+  justify-content: space-between; /* Dàn đều các hình từ trái sang gần hết khung */
+  gap: 6px;                       /* Khoảng cách nhỏ gọn để vừa nhiều hình */
+  margin-top: 16px;                /* Giữ khoảng cách top so với ô nhập text & nút check */
+  width: 92%;                     /* Kéo dài gần hết khung */
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .sq-bottom-stripe img {
-  height: auto;
-  max-height: 40px;        /* Chỉnh kích thước hình cho cân đối */
+  flex: 1 1 0;                    /* Tự chia đều chiều rộng để 6 hình nằm gọn trong khung */
+  min-width: 0;                   /* Bắt buộc có để flex item co lại đúng trên màn hình hẹp */
+  width: 100%;
+  max-height: 36px;               /* Giảm nhẹ chiều cao để cân đối với số lượng hình nhiều hơn */
   object-fit: contain;
-  flex-shrink: 0;
 }
