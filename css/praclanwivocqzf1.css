@@ -3150,7 +3150,16 @@ body.dark-mode .card.sq-card {
   .sq-check-btn,
   .sq-speak-btn,
   .sq-restart-btn {
-    font-size: 19px;
-    height: 48px;
+    height: 56px;
+    padding: 0 24px;
+    font-size: 23px;
+    font-weight: 700;
+    color: #ffffff;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    border-radius: 10px;
+    cursor: pointer;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+    transition: transform 0.16s ease, filter 0.16s ease;
   }
 }
