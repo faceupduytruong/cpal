@@ -3151,3 +3151,30 @@ body.dark-mode .card.sq-card {
     height: 48px;
   }
 }
+
+/* Dải họa tiết nằm ngang ngay dưới ô nhập và nút Check */
+.sq-bottom-stripe {
+  width: 100%;
+  max-width: 800px;
+  height: 44px; /* Giữ gọn để không làm phình kích thước card cũ */
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.sq-bottom-stripe img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .sq-bottom-stripe {
+    height: 34px;
+  }
+}
