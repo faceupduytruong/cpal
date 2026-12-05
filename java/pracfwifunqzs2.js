@@ -643,63 +643,105 @@ document.addEventListener("DOMContentLoaded", () => {
 // 4. TRÒ CHƠI 4: FLASHCARDS (THẺ TỪ)
 // ====================================
 
-// Tìm phiên âm từ item hoặc tra cứu ngược lại theo word trong kho dữ liệu gốc
-function resolvePronounce(item) {
-  if (!item || typeof item !== "object") return "";
+// Cache dữ liệu JSON đầy đủ khi tải từ file để tránh bị mất trường pronounce
+let cachedJsonWords = null;
 
-  const candidates = [
-    item.pronounce,
-    item.phonetic,
-    item.ipa,
-    item.pronunciation,
-    item.reading
+async function loadRawWordsFromJsonIfNeeded() {
+  if (Array.isArray(cachedJsonWords) && cachedJsonWords.length > 0) {
+    return cachedJsonWords;
+  }
+
+  // Nếu bạn có biến lưu đường dẫn file JSON thì đặt vào window.wordsJsonUrl hoặc window.vocabJsonUrl
+  const jsonUrl =
+    window.wordsJsonUrl ||
+    window.vocabJsonUrl ||
+    window.jsonUrl ||
+    "";
+
+  if (!jsonUrl) return [];
+
+  try {
+    const res = await fetch(jsonUrl);
+    if (!res.ok) return [];
+    const data = await res.json();
+
+    // Hỗ trợ cả dạng mảng [...] hoặc object { words: [...] } / { items: [...] } / { data: [...] }
+    const list = Array.isArray(data)
+      ? data
+      : (data.words || data.items || data.data || []);
+
+    if (Array.isArray(list)) {
+      cachedJsonWords = list;
+      return list;
+    }
+  } catch (err) {
+    console.warn("Không thể đọc file JSON cho Flashcards:", err);
+  }
+
+  return [];
+}
+
+// Tìm object đầy đủ từ file JSON hoặc các pool dữ liệu theo từ (word)
+function findRichEntry(item, jsonList = []) {
+  const targetWord = item && typeof item.word === "string"
+    ? item.word.trim().toLowerCase()
+    : "";
+
+  const pools = [
+    item,
+    ...(Array.isArray(jsonList) ? jsonList : []),
+    ...(Array.isArray(window.rawWords) ? window.rawWords : []),
+    ...(Array.isArray(window.allWords) ? window.allWords : []),
+    ...(Array.isArray(window.vocabList) ? window.vocabList : []),
+    ...(Array.isArray(window.vocabulary) ? window.vocabulary : []),
+    ...(Array.isArray(window.flashcardsData) ? window.flashcardsData : []),
+    ...(Array.isArray(window.words) ? window.words : [])
   ];
 
+  // Ưu tiên object có sẵn pronounce khớp với word
+  if (targetWord) {
+    for (const entry of pools) {
+      if (!entry || typeof entry !== "object") continue;
+      const entryWord = typeof entry.word === "string" ? entry.word.trim().toLowerCase() : "";
+      if (entryWord === targetWord && (entry.pronounce || entry.phonetic || entry.ipa)) {
+        return entry;
+      }
+    }
+  }
+
+  return item || {};
+}
+
+function resolvePronounce(richItem) {
+  if (!richItem || typeof richItem !== "object") return "";
+  const candidates = [
+    richItem.pronounce,
+    richItem.phonetic,
+    richItem.ipa,
+    richItem.pronunciation,
+    richItem.reading
+  ];
   for (const val of candidates) {
     if (typeof val === "string" && val.trim()) {
       return val.trim();
     }
   }
-
-  // Nếu item bị thiếu pronounce, thử tìm trong các mảng dữ liệu toàn cục theo word
-  const pools = [
-    window.words,
-    window.allWords,
-    window.vocabList,
-    window.vocabulary,
-    window.flashcardsData
-  ];
-
-  const targetWord = (item.word || "").trim().toLowerCase();
-  if (!targetWord) return "";
-
-  for (const pool of pools) {
-    if (!Array.isArray(pool)) continue;
-    const matched = pool.find(
-      entry => entry && typeof entry.word === "string" && entry.word.trim().toLowerCase() === targetWord
-    );
-    if (matched) {
-      const found =
-        matched.pronounce ||
-        matched.phonetic ||
-        matched.ipa ||
-        matched.pronunciation ||
-        "";
-      if (typeof found === "string" && found.trim()) {
-        return found.trim();
-      }
-    }
-  }
-
   return "";
 }
 
-function startFlashcards(customWords) {
+async function startFlashcards(customWords) {
+  const container = document.getElementById("game");
+  if (!container) return;
+
+  const jsonList = await loadRawWordsFromJsonIfNeeded();
+
   const sourceWords = Array.isArray(customWords) && customWords.length > 0
     ? customWords
-    : (Array.isArray(window.words) ? window.words : []);
+    : (Array.isArray(window.words) && window.words.length > 0
+        ? window.words
+        : jsonList);
 
-  const validWords = sourceWords.filter(item => item && item.word && item.meaning);
+  const validWords = (sourceWords || []).filter(item => item && item.word && item.meaning);
 
   // Xáo trộn đều bằng Fisher-Yates và lấy tối đa 10 thẻ
   const shuffled = [...validWords];
@@ -708,9 +750,6 @@ function startFlashcards(customWords) {
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
   const selected = shuffled.slice(0, 10);
-
-  const container = document.getElementById("game");
-  if (!container) return;
 
   container.innerHTML = "";
 
@@ -727,7 +766,11 @@ function startFlashcards(customWords) {
   grid.className = "fc-flashcard-grid";
 
   selected.forEach(item => {
-    const pronounceText = resolvePronounce(item);
+    const richItem = findRichEntry(item, jsonList);
+    const pronounceText = resolvePronounce(richItem);
+    const wordText = richItem.word || item.word;
+    const meaningText = richItem.meaning || item.meaning;
+    const typeText = richItem.type ? ` (${richItem.type})` : "";
 
     const card = document.createElement("div");
     card.className = "fc-flashcard-card";
@@ -736,15 +779,26 @@ function startFlashcards(customWords) {
 
     const wordEl = document.createElement("div");
     wordEl.className = "fc-word";
-    wordEl.textContent = item.word;
+    wordEl.textContent = `${wordText}${typeText}`;
 
     const pronounceEl = document.createElement("div");
     pronounceEl.className = "fc-pronounce";
-    pronounceEl.textContent = pronounceText ? pronounceText : "(chưa có phiên âm)";
+    pronounceEl.textContent = pronounceText || "(chưa có phiên âm)";
 
     const meaningEl = document.createElement("div");
     meaningEl.className = "fc-meaning";
-    meaningEl.textContent = item.meaning;
+
+    let detailsHtml = `<div><strong>Nghĩa:</strong> ${meaningText}</div>`;
+    if (richItem.example) {
+      detailsHtml += `<div style="margin-top:8px;font-size:0.98rem;font-weight:400;"><em>Ví dụ:</em> ${richItem.example}</div>`;
+    }
+    if (richItem.examplePronounce) {
+      detailsHtml += `<div style="margin-top:4px;font-size:0.9rem;font-weight:400;opacity:0.85;">${richItem.examplePronounce}</div>`;
+    }
+    if (richItem.translation) {
+      detailsHtml += `<div style="margin-top:4px;font-size:0.95rem;font-weight:400;">→ ${richItem.translation}</div>`;
+    }
+    meaningEl.innerHTML = detailsHtml;
 
     const hintEl = document.createElement("div");
     hintEl.className = "fc-hint";
@@ -762,9 +816,9 @@ function startFlashcards(customWords) {
         : "Bấm vào thẻ để xem nghĩa & nghe phát âm";
 
       // Phát âm từ (tiếng Anh)
-      if (item.word && "speechSynthesis" in window) {
+      if (wordText && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(item.word);
+        const utter = new SpeechSynthesisUtterance(wordText);
         utter.lang = "en-US";
         window.speechSynthesis.speak(utter);
       }
