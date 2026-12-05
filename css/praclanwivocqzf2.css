@@ -1113,14 +1113,14 @@ body.dark-mode .fc-meaning {
   display: flex;
   justify-content: center;
   align-items: stretch;
-  gap: 34px; /* Mở rộng khoảng cách giữa 2 trang để lộ rõ chuỗi cầu pha lê */
+  gap: 34px;
   position: relative;
   max-width: 1040px;
   margin: 24px auto;
   padding: 12px 16px;
 }
 
-/* Khung bao & độ trong suốt kính mờ giống Hình 2 */
+/* Khung bao & độ trong suốt kính mờ */
 .card.notebook-card {
   flex: 1;
   width: auto;
@@ -1141,7 +1141,7 @@ body.dark-mode .fc-meaning {
   gap: 12px;
   color: #111827;
   position: relative;
-  overflow: hidden; /* Giữ các vòng tròn trang trí nằm gọn bên trong khung kính */
+  overflow: hidden;
   transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
@@ -1154,54 +1154,37 @@ body.dark-mode .card.notebook-card {
   color: #ffffff;
 }
 
-/* Hiệu ứng vòng tròn ánh sáng nổi trên mặt kính mờ giống Hình 3 */
-.card.notebook-card::before {
-  content: "";
-  position: absolute;
-  top: -28px;
-  right: -24px;
-  width: 130px;
-  height: 130px;
-  border-radius: 50%;
-  border: 10px solid rgba(255, 255, 255, 0.22);
-  box-shadow:
-    0 0 24px rgba(255, 255, 255, 0.28),
-    inset 0 0 18px rgba(255, 255, 255, 0.2);
-  pointer-events: none;
-  z-index: 0;
+/* Trang bên TRÁI: Vòng tròn ở góc TRÊN-TRÁI và góc DƯỚI-PHẢI */
+.card.notebook-card:first-child {
+  background-image:
+    radial-gradient(circle at 22px 28px, rgba(255, 255, 255, 0.28) 0 12px, transparent 13px),
+    radial-gradient(circle at 22px 28px, transparent 0 34px, rgba(255, 255, 255, 0.16) 35px 46px, transparent 47px),
+    radial-gradient(circle at 96px 14px, transparent 0 42px, rgba(255, 255, 255, 0.14) 43px 46px, transparent 47px),
+    radial-gradient(circle at calc(100% - 26px) calc(100% - 30px), rgba(255, 255, 255, 0.26) 0 11px, transparent 12px),
+    radial-gradient(circle at calc(100% - 26px) calc(100% - 30px), transparent 0 32px, rgba(255, 255, 255, 0.16) 33px 44px, transparent 45px),
+    radial-gradient(circle at calc(100% - 92px) calc(100% - 16px), transparent 0 38px, rgba(255, 255, 255, 0.14) 39px 42px, transparent 43px),
+    radial-gradient(circle at calc(100% - 64px) calc(100% - 68px), rgba(255, 255, 255, 0.12) 0 22px, transparent 23px);
 }
 
+/* Trang bên PHẢI: Vòng tròn ở góc TRÊN-PHẢI và góc DƯỚI-TRÁI */
+.card.notebook-card:last-child {
+  background-image:
+    radial-gradient(circle at calc(100% - 22px) 28px, rgba(255, 255, 255, 0.28) 0 12px, transparent 13px),
+    radial-gradient(circle at calc(100% - 22px) 28px, transparent 0 34px, rgba(255, 255, 255, 0.16) 35px 46px, transparent 47px),
+    radial-gradient(circle at calc(100% - 96px) 14px, transparent 0 42px, rgba(255, 255, 255, 0.14) 43px 46px, transparent 47px),
+    radial-gradient(circle at 26px calc(100% - 30px), rgba(255, 255, 255, 0.26) 0 11px, transparent 12px),
+    radial-gradient(circle at 26px calc(100% - 30px), transparent 0 32px, rgba(255, 255, 255, 0.16) 33px 44px, transparent 45px),
+    radial-gradient(circle at 92px calc(100% - 16px), transparent 0 38px, rgba(255, 255, 255, 0.14) 39px 42px, transparent 43px),
+    radial-gradient(circle at 64px calc(100% - 68px), rgba(255, 255, 255, 0.12) 0 22px, transparent 23px);
+}
+
+/* Tắt ::before và ::after cũ trên thẻ để tránh bị chồng lặp */
+.card.notebook-card::before,
 .card.notebook-card::after {
-  content: "";
-  position: absolute;
-  top: -12px;
-  right: 52px;
-  width: 78px;
-  height: 78px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(255, 255, 255, 0.36) 0%,
-    rgba(255, 255, 255, 0.12) 45%,
-    transparent 72%
-  );
-  border: 2px solid rgba(255, 255, 255, 0.25);
-  pointer-events: none;
-  z-index: 0;
+  display: none;
 }
 
-/* Đảo hướng vòng tròn sáng ở trang bên trái cho cân đối hai bên */
-.card.notebook-card:first-child::before {
-  right: auto;
-  left: -24px;
-}
-
-.card.notebook-card:first-child::after {
-  right: auto;
-  left: 52px;
-}
-
-/* Đảm bảo chữ luôn nổi lên trên lớp vòng tròn trang trí */
+/* Chữ từ vựng & nghĩa */
 .match-word, .match-meaning {
   position: relative;
   z-index: 1;
@@ -1257,7 +1240,6 @@ body.dark-mode .match-meaning:hover {
   pointer-events: none;
 }
 
-/* Quả cầu pha lê trong suốt */
 .ring {
   width: 30px;
   height: 30px;
@@ -1284,7 +1266,6 @@ body.dark-mode .match-meaning:hover {
   --gem-glow: rgba(56, 189, 248, 0.75);
 }
 
-/* Đốm phản chiếu ánh sáng trên bề mặt quả cầu */
 .ring::before {
   content: "";
   position: absolute;
@@ -1298,7 +1279,6 @@ body.dark-mode .match-meaning:hover {
   z-index: 2;
 }
 
-/* Viên kim cương giác cắt lấp lánh nằm bên trong quả cầu */
 .ring::after {
   content: "";
   position: absolute;
@@ -1330,16 +1310,15 @@ body.dark-mode .match-meaning:hover {
   }
 }
 
-/* Mỗi hạt kim cương mang một màu sắc đá quý khác nhau */
-.ring:nth-child(1) { --gem-color: #f43f5e; --gem-glow: rgba(244, 63, 94, 0.85); animation-delay: 0s; }     /* Ruby đỏ hồng */
-.ring:nth-child(2) { --gem-color: #f59e0b; --gem-glow: rgba(245, 158, 11, 0.85); }                       /* Topaz vàng cam */
-.ring:nth-child(3) { --gem-color: #10b981; --gem-glow: rgba(16, 185, 129, 0.85); }                       /* Emerald ngọc lục bảo */
-.ring:nth-child(4) { --gem-color: #06b6d4; --gem-glow: rgba(6, 182, 212, 0.85); }                        /* Aquamarine xanh ngọc */
-.ring:nth-child(5) { --gem-color: #3b82f6; --gem-glow: rgba(59, 130, 246, 0.85); }                       /* Sapphire xanh lam */
-.ring:nth-child(6) { --gem-color: #8b5cf6; --gem-glow: rgba(139, 92, 246, 0.85); }                       /* Amethyst tím */
-.ring:nth-child(7) { --gem-color: #ec4899; --gem-glow: rgba(236, 72, 153, 0.85); }                       /* Pink Diamond hồng */
-.ring:nth-child(8) { --gem-color: #84cc16; --gem-glow: rgba(132, 204, 22, 0.85); }                       /* Peridot xanh chanh */
-.ring:nth-child(9) { --gem-color: #eab308; --gem-glow: rgba(234, 179, 8, 0.85); }                        /* Citrine vàng kim */
+.ring:nth-child(1) { --gem-color: #f43f5e; --gem-glow: rgba(244, 63, 94, 0.85); animation-delay: 0s; }
+.ring:nth-child(2) { --gem-color: #f59e0b; --gem-glow: rgba(245, 158, 11, 0.85); }
+.ring:nth-child(3) { --gem-color: #10b981; --gem-glow: rgba(16, 185, 129, 0.85); }
+.ring:nth-child(4) { --gem-color: #06b6d4; --gem-glow: rgba(6, 182, 212, 0.85); }
+.ring:nth-child(5) { --gem-color: #3b82f6; --gem-glow: rgba(59, 130, 246, 0.85); }
+.ring:nth-child(6) { --gem-color: #8b5cf6; --gem-glow: rgba(139, 92, 246, 0.85); }
+.ring:nth-child(7) { --gem-color: #ec4899; --gem-glow: rgba(236, 72, 153, 0.85); }
+.ring:nth-child(8) { --gem-color: #84cc16; --gem-glow: rgba(132, 204, 22, 0.85); }
+.ring:nth-child(9) { --gem-color: #eab308; --gem-glow: rgba(234, 179, 8, 0.85); }
 
 /* Responsive trên màn hình nhỏ */
 @media (max-width: 768px) {
