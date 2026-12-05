@@ -642,8 +642,63 @@ document.addEventListener("DOMContentLoaded", () => {
 // ====================================
 // 4. TRÒ CHƠI 4: FLASHCARDS (THẺ TỪ)
 // ====================================
-function startFlashcards() {
-  const sourceWords = Array.isArray(window.words) ? window.words : [];
+
+// Tìm phiên âm từ item hoặc tra cứu ngược lại theo word trong kho dữ liệu gốc
+function resolvePronounce(item) {
+  if (!item || typeof item !== "object") return "";
+
+  const candidates = [
+    item.pronounce,
+    item.phonetic,
+    item.ipa,
+    item.pronunciation,
+    item.reading
+  ];
+
+  for (const val of candidates) {
+    if (typeof val === "string" && val.trim()) {
+      return val.trim();
+    }
+  }
+
+  // Nếu item bị thiếu pronounce, thử tìm trong các mảng dữ liệu toàn cục theo word
+  const pools = [
+    window.words,
+    window.allWords,
+    window.vocabList,
+    window.vocabulary,
+    window.flashcardsData
+  ];
+
+  const targetWord = (item.word || "").trim().toLowerCase();
+  if (!targetWord) return "";
+
+  for (const pool of pools) {
+    if (!Array.isArray(pool)) continue;
+    const matched = pool.find(
+      entry => entry && typeof entry.word === "string" && entry.word.trim().toLowerCase() === targetWord
+    );
+    if (matched) {
+      const found =
+        matched.pronounce ||
+        matched.phonetic ||
+        matched.ipa ||
+        matched.pronunciation ||
+        "";
+      if (typeof found === "string" && found.trim()) {
+        return found.trim();
+      }
+    }
+  }
+
+  return "";
+}
+
+function startFlashcards(customWords) {
+  const sourceWords = Array.isArray(customWords) && customWords.length > 0
+    ? customWords
+    : (Array.isArray(window.words) ? window.words : []);
+
   const validWords = sourceWords.filter(item => item && item.word && item.meaning);
 
   // Xáo trộn đều bằng Fisher-Yates và lấy tối đa 10 thẻ
@@ -652,7 +707,7 @@ function startFlashcards() {
     const j = Math.floor(Math.random() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
-  const selected = shuffled.slice(0, 100);
+  const selected = shuffled.slice(0, 10);
 
   const container = document.getElementById("game");
   if (!container) return;
@@ -672,6 +727,8 @@ function startFlashcards() {
   grid.className = "fc-flashcard-grid";
 
   selected.forEach(item => {
+    const pronounceText = resolvePronounce(item);
+
     const card = document.createElement("div");
     card.className = "fc-flashcard-card";
     card.setAttribute("role", "button");
@@ -683,7 +740,7 @@ function startFlashcards() {
 
     const pronounceEl = document.createElement("div");
     pronounceEl.className = "fc-pronounce";
-    pronounceEl.textContent = `(${item.pronounce || "chưa có phiên âm"})`;
+    pronounceEl.textContent = pronounceText ? pronounceText : "(chưa có phiên âm)";
 
     const meaningEl = document.createElement("div");
     meaningEl.className = "fc-meaning";
@@ -704,11 +761,11 @@ function startFlashcards() {
         ? "Bấm lần nữa để ẩn nghĩa"
         : "Bấm vào thẻ để xem nghĩa & nghe phát âm";
 
-      // Phát âm từ (tiếng Trung)
+      // Phát âm từ (tiếng Anh)
       if (item.word && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(item.word);
-        utter.lang = "zh-CN";
+        utter.lang = "en-US";
         window.speechSynthesis.speak(utter);
       }
     };
