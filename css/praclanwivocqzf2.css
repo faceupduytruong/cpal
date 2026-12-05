@@ -1108,7 +1108,7 @@ body.dark-mode .fc-meaning {
   }
 }
 
-/* ==================== MATCHING GAME (24 VÒNG TRÒN 4 GÓC ĐA DẠNG + ĐỒNG BỘ DARK/LIGHT) ==================== */
+/* ==================== MATCHING GAME (24 VÒNG TRÒN KIỂU HÌNH 2, 3, 4 + ĐỒNG BỘ DARK/LIGHT) ==================== */
 .notebook-spread {
   display: flex;
   justify-content: center;
@@ -1141,11 +1141,12 @@ body.dark-mode .fc-meaning {
   color: #111827;
   position: relative;
   overflow: hidden;
-  --c-solid: rgba(255, 255, 255, 0.34);
-  --c-solid-soft: rgba(255, 255, 255, 0.2);
-  --c-ring-thick: rgba(255, 255, 255, 0.28);
-  --c-ring-mid: rgba(255, 255, 255, 0.24);
-  --c-ring-thin: rgba(255, 255, 255, 0.22);
+  /* Biến màu cho chế độ sáng (trắng kính mờ) */
+  --c-dot: rgba(255, 255, 255, 0.34);
+  --c-dot-soft: rgba(255, 255, 255, 0.22);
+  --c-band-thick: rgba(255, 255, 255, 0.28);
+  --c-band-mid: rgba(255, 255, 255, 0.24);
+  --c-band-thin: rgba(255, 255, 255, 0.22);
   transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
@@ -1156,59 +1157,58 @@ body.dark-mode .card.notebook-card {
     0 10px 28px rgba(0, 0, 0, 0.55),
     inset 0 1px 1px rgba(255, 255, 255, 0.22);
   color: #ffffff;
-  --c-solid: rgba(226, 240, 255, 0.25);
-  --c-solid-soft: rgba(186, 230, 253, 0.16);
-  --c-ring-thick: rgba(226, 240, 255, 0.24);
-  --c-ring-mid: rgba(226, 240, 255, 0.21);
-  --c-ring-thin: rgba(226, 240, 255, 0.18);
+  /* Biến màu cho chế độ tối (đen kính mờ) để các vòng tròn vẫn nổi bật */
+  --c-dot: rgba(226, 240, 255, 0.26);
+  --c-dot-soft: rgba(186, 230, 253, 0.17);
+  --c-band-thick: rgba(226, 240, 255, 0.25);
+  --c-band-mid: rgba(226, 240, 255, 0.21);
+  --c-band-thin: rgba(226, 240, 255, 0.19);
 }
 
 /*
- * Trang TRÁI (.card.notebook-card:first-child):
- * - GÓC TRÊN-TRÁI (6 vòng): Kiểu đặc + cung nhẫn lớn giao nhau (gợi Hình 2)
- * - GÓC DƯỚI-TRÁI (6 vòng): Kiểu chấm đặc rải lệch + nhẫn viền mờ
+ * MỖI GÓC CÓ 6 VÒNG TRÒN (4 GÓC = 24 VÒNG TRÒN), PHỐI HỢP 3 KIỂU HÌNH 2, 3, 4:
+ * - Góc trên-trái: Kiểu Hình 2 (chấm tròn đặc + vòng cung lớn giao nhau)
+ * - Góc trên-phải: Kiểu Hình 3 (vòng tròn đồng tâm nhiều lớp lồng nhau)
+ * - Góc dưới-trái: Kiểu Hình 4 + Hình 3 (vòng nhẫn cắt mép + vòng đồng tâm nhỏ)
+ * - Góc dưới-phải: Kiểu Hình 2 + Hình 4 (vòng cung lớn + chấm đặc + nhẫn cắt mép)
  */
+
 .card.notebook-card:first-child {
   background-image:
-    /* === GÓC TRÊN-TRÁI (6 vòng) === */
-    radial-gradient(circle at 28px 32px, var(--c-solid) 0 17px, transparent 18px),
-    radial-gradient(circle at 92px 18px, transparent 0 38px, var(--c-ring-thick) 39px 50px, transparent 51px),
-    radial-gradient(circle at 24px 96px, transparent 0 36px, var(--c-ring-mid) 37px 45px, transparent 46px),
-    radial-gradient(circle at 128px 68px, transparent 0 20px, var(--c-ring-thin) 21px 24px, transparent 25px),
-    radial-gradient(circle at 76px 88px, var(--c-solid-soft) 0 10px, transparent 11px),
-    radial-gradient(circle at 148px 24px, var(--c-solid) 0 7px, transparent 8px),
+    /* === 1. GÓC TRÊN-TRÁI (6 vòng — kiểu Hình 2) === */
+    radial-gradient(circle at 26px 30px, var(--c-dot) 0 17px, transparent 18px),
+    radial-gradient(circle at 96px 12px, transparent 0 42px, var(--c-band-thick) 43px 54px, transparent 55px),
+    radial-gradient(circle at 18px 104px, transparent 0 40px, var(--c-band-mid) 41px 49px, transparent 50px),
+    radial-gradient(circle at 136px 56px, transparent 0 22px, var(--c-band-thin) 23px 27px, transparent 28px),
+    radial-gradient(circle at 76px 86px, var(--c-dot-soft) 0 10px, transparent 11px),
+    radial-gradient(circle at 154px 20px, var(--c-dot) 0 7px, transparent 8px),
 
-    /* === GÓC DƯỚI-TRÁI (6 vòng) === */
-    radial-gradient(circle at 26px calc(100% - 26px), var(--c-solid) 0 15px, transparent 16px),
-    radial-gradient(circle at 82px calc(100% - 20px), var(--c-solid-soft) 0 12px, transparent 13px),
-    radial-gradient(circle at 24px calc(100% - 84px), var(--c-solid-soft) 0 11px, transparent 12px),
-    radial-gradient(circle at 78px calc(100% - 76px), transparent 0 26px, var(--c-ring-thin) 27px 31px, transparent 32px),
-    radial-gradient(circle at 134px calc(100% - 34px), transparent 0 18px, var(--c-ring-mid) 19px 23px, transparent 24px),
-    radial-gradient(circle at 126px calc(100% - 104px), var(--c-solid) 0 6px, transparent 7px);
+    /* === 2. GÓC DƯỚI-TRÁI (6 vòng — kiểu Hình 4 & Hình 3) === */
+    radial-gradient(circle at 16px calc(100% - 24px), transparent 0 34px, var(--c-band-thick) 35px 45px, transparent 46px),
+    radial-gradient(circle at 74px calc(100% - 38px), var(--c-dot-soft) 0 12px, transparent 13px),
+    radial-gradient(circle at 74px calc(100% - 38px), transparent 0 19px, var(--c-band-mid) 20px 24px, transparent 25px),
+    radial-gradient(circle at 74px calc(100% - 38px), transparent 0 31px, var(--c-band-thin) 32px 35px, transparent 36px),
+    radial-gradient(circle at 26px calc(100% - 94px), var(--c-dot) 0 11px, transparent 12px),
+    radial-gradient(circle at 132px calc(100% - 34px), transparent 0 18px, var(--c-band-thin) 19px 23px, transparent 24px);
 }
 
-/*
- * Trang PHẢI (.card.notebook-card:last-child):
- * - GÓC TRÊN-PHẢI (6 vòng): Kiểu vòng đồng tâm nhiều lớp lồng nhau (gợi Hình 3)
- * - GÓC DƯỚI-PHẢI (6 vòng): Kiểu vòng nhẫn lớn + vòng cắt mép/đặc đan xen (gợi Hình 4)
- */
 .card.notebook-card:last-child {
   background-image:
-    /* === GÓC TRÊN-PHẢI (6 vòng đồng tâm lồng nhau) === */
-    radial-gradient(circle at calc(100% - 46px) 44px, var(--c-solid-soft) 0 13px, transparent 14px),
-    radial-gradient(circle at calc(100% - 46px) 44px, transparent 0 21px, var(--c-ring-mid) 22px 26px, transparent 27px),
-    radial-gradient(circle at calc(100% - 46px) 44px, transparent 0 34px, var(--c-ring-thick) 35px 41px, transparent 42px),
-    radial-gradient(circle at calc(100% - 46px) 44px, transparent 0 49px, var(--c-ring-thin) 50px 53px, transparent 54px),
-    radial-gradient(circle at calc(100% - 118px) 24px, var(--c-solid) 0 9px, transparent 10px),
-    radial-gradient(circle at calc(100% - 108px) 84px, transparent 0 16px, var(--c-ring-thin) 17px 20px, transparent 21px),
+    /* === 3. GÓC TRÊN-PHẢI (6 vòng — kiểu Hình 3 đồng tâm) === */
+    radial-gradient(circle at calc(100% - 48px) 46px, var(--c-dot-soft) 0 13px, transparent 14px),
+    radial-gradient(circle at calc(100% - 48px) 46px, transparent 0 21px, var(--c-band-mid) 22px 26px, transparent 27px),
+    radial-gradient(circle at calc(100% - 48px) 46px, transparent 0 34px, var(--c-band-thick) 35px 42px, transparent 43px),
+    radial-gradient(circle at calc(100% - 48px) 46px, transparent 0 50px, var(--c-band-thin) 51px 54px, transparent 55px),
+    radial-gradient(circle at calc(100% - 122px) 24px, var(--c-dot) 0 9px, transparent 10px),
+    radial-gradient(circle at calc(100% - 110px) 88px, transparent 0 17px, var(--c-band-thin) 18px 21px, transparent 22px),
 
-    /* === GÓC DƯỚI-PHẢI (6 vòng nhẫn lớn & đặc đan xen) === */
-    radial-gradient(circle at calc(100% - 36px) calc(100% - 36px), transparent 0 28px, var(--c-ring-thick) 29px 39px, transparent 40px),
-    radial-gradient(circle at calc(100% - 16px) calc(100% - 62px), var(--c-solid) 0 14px, transparent 15px),
-    radial-gradient(circle at calc(100% - 94px) calc(100% - 26px), transparent 0 24px, var(--c-ring-mid) 25px 31px, transparent 32px),
-    radial-gradient(circle at calc(100% - 88px) calc(100% - 84px), var(--c-solid-soft) 0 16px, transparent 17px),
-    radial-gradient(circle at calc(100% - 144px) calc(100% - 48px), transparent 0 15px, var(--c-ring-thin) 16px 19px, transparent 20px),
-    radial-gradient(circle at calc(100% - 134px) calc(100% - 108px), var(--c-solid) 0 7px, transparent 8px);
+    /* === 4. GÓC DƯỚI-PHẢI (6 vòng — kiểu Hình 4 & Hình 2) === */
+    radial-gradient(circle at calc(100% - 18px) calc(100% - 22px), transparent 0 36px, var(--c-band-thick) 37px 48px, transparent 49px),
+    radial-gradient(circle at calc(100% - 34px) calc(100% - 62px), var(--c-dot) 0 14px, transparent 15px),
+    radial-gradient(circle at calc(100% - 96px) calc(100% - 24px), transparent 0 25px, var(--c-band-mid) 26px 32px, transparent 33px),
+    radial-gradient(circle at calc(100% - 88px) calc(100% - 84px), var(--c-dot-soft) 0 15px, transparent 16px),
+    radial-gradient(circle at calc(100% - 146px) calc(100% - 46px), transparent 0 16px, var(--c-band-thin) 17px 20px, transparent 21px),
+    radial-gradient(circle at calc(100% - 134px) calc(100% - 108px), var(--c-dot) 0 7px, transparent 8px);
 }
 
 .card.notebook-card::before,
