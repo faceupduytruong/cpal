@@ -865,9 +865,9 @@ body.dark-mode .mc-quiz-card {
 .card.notebook-card {
   flex: 1;
   width: auto;
-  min-height: 460px;
+  min-height: 410px;
   margin-top: 0;
-  padding: 58px 54px;
+  padding: 52px 52px;
   border-radius: 14px;
   background-color: rgba(255, 255, 255, 0.24);
   backdrop-filter: blur(14px);
@@ -879,7 +879,7 @@ body.dark-mode .mc-quiz-card {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 12px;
+  gap: 8px;
   color: #111827;
   position: relative;
   overflow: hidden;
