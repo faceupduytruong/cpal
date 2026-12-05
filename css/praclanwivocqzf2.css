@@ -1108,7 +1108,7 @@ body.dark-mode .fc-meaning {
   }
 }
 
-/* ==================== MATCHING GAME (KÍNH MỜ + VÒNG TRÒN SÁNG + CẦU KIM CƯƠNG) ==================== */
+/* ==================== MATCHING GAME (4 VÒNG TRÒN ĐA DẠNG + ĐỒNG BỘ DARK/LIGHT) ==================== */
 .notebook-spread {
   display: flex;
   justify-content: center;
@@ -1120,7 +1120,6 @@ body.dark-mode .fc-meaning {
   padding: 12px 16px;
 }
 
-/* Khung bao & độ trong suốt kính mờ */
 .card.notebook-card {
   flex: 1;
   width: auto;
@@ -1128,7 +1127,7 @@ body.dark-mode .fc-meaning {
   margin-top: 0;
   padding: 24px 28px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.24);
+  background-color: rgba(255, 255, 255, 0.24);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1.5px solid rgba(255, 255, 255, 0.5);
@@ -1142,43 +1141,52 @@ body.dark-mode .fc-meaning {
   color: #111827;
   position: relative;
   overflow: hidden;
-  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  --circle-solid: rgba(255, 255, 255, 0.34);
+  --circle-ring: rgba(255, 255, 255, 0.26);
+  --circle-ring-thin: rgba(255, 255, 255, 0.22);
+  --circle-glow: rgba(255, 255, 255, 0.18);
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
 body.dark-mode .card.notebook-card {
-  background: rgba(20, 24, 30, 0.52);
-  border-color: rgba(255, 255, 255, 0.22);
+  background-color: rgba(20, 24, 30, 0.56);
+  border-color: rgba(255, 255, 255, 0.24);
   box-shadow:
-    0 10px 28px rgba(0, 0, 0, 0.5),
-    inset 0 1px 1px rgba(255, 255, 255, 0.25);
+    0 10px 28px rgba(0, 0, 0, 0.55),
+    inset 0 1px 1px rgba(255, 255, 255, 0.22);
   color: #ffffff;
+  /* Tăng độ tương phản ánh sáng vòng tròn trên nền đen kính mờ */
+  --circle-solid: rgba(226, 240, 255, 0.24);
+  --circle-ring: rgba(226, 240, 255, 0.22);
+  --circle-ring-thin: rgba(226, 240, 255, 0.18);
+  --circle-glow: rgba(186, 230, 253, 0.15);
 }
 
-/* Trang bên TRÁI: Vòng tròn ở góc TRÊN-TRÁI và góc DƯỚI-PHẢI */
+/* 4 kiểu vòng tròn khác kích thước & dáng (đặc mờ, nhẫn dày, nhẫn mảnh, chấm sáng) */
 .card.notebook-card:first-child {
   background-image:
-    radial-gradient(circle at 22px 28px, rgba(255, 255, 255, 0.28) 0 12px, transparent 13px),
-    radial-gradient(circle at 22px 28px, transparent 0 34px, rgba(255, 255, 255, 0.16) 35px 46px, transparent 47px),
-    radial-gradient(circle at 96px 14px, transparent 0 42px, rgba(255, 255, 255, 0.14) 43px 46px, transparent 47px),
-    radial-gradient(circle at calc(100% - 26px) calc(100% - 30px), rgba(255, 255, 255, 0.26) 0 11px, transparent 12px),
-    radial-gradient(circle at calc(100% - 26px) calc(100% - 30px), transparent 0 32px, rgba(255, 255, 255, 0.16) 33px 44px, transparent 45px),
-    radial-gradient(circle at calc(100% - 92px) calc(100% - 16px), transparent 0 38px, rgba(255, 255, 255, 0.14) 39px 42px, transparent 43px),
-    radial-gradient(circle at calc(100% - 64px) calc(100% - 68px), rgba(255, 255, 255, 0.12) 0 22px, transparent 23px);
+    /* 1. Vòng tròn đặc kích thước trung bình (góc trên trái) */
+    radial-gradient(circle at 26px 30px, var(--circle-solid) 0 18px, transparent 19px),
+    /* 2. Vòng nhẫn cỡ lớn giao nhau (lệch sang phải trên) */
+    radial-gradient(circle at 86px 22px, transparent 0 34px, var(--circle-ring) 35px 46px, transparent 47px),
+    /* 3. Vòng nhẫn mảnh cỡ vừa (góc dưới phải) */
+    radial-gradient(circle at calc(100% - 34px) calc(100% - 34px), transparent 0 26px, var(--circle-ring-thin) 27px 32px, transparent 33px),
+    /* 4. Vòng tròn nhỏ + quầng sáng mềm (góc dưới phải trong) */
+    radial-gradient(circle at calc(100% - 88px) calc(100% - 24px), var(--circle-glow) 0 11px, transparent 12px);
 }
 
-/* Trang bên PHẢI: Vòng tròn ở góc TRÊN-PHẢI và góc DƯỚI-TRÁI */
 .card.notebook-card:last-child {
   background-image:
-    radial-gradient(circle at calc(100% - 22px) 28px, rgba(255, 255, 255, 0.28) 0 12px, transparent 13px),
-    radial-gradient(circle at calc(100% - 22px) 28px, transparent 0 34px, rgba(255, 255, 255, 0.16) 35px 46px, transparent 47px),
-    radial-gradient(circle at calc(100% - 96px) 14px, transparent 0 42px, rgba(255, 255, 255, 0.14) 43px 46px, transparent 47px),
-    radial-gradient(circle at 26px calc(100% - 30px), rgba(255, 255, 255, 0.26) 0 11px, transparent 12px),
-    radial-gradient(circle at 26px calc(100% - 30px), transparent 0 32px, rgba(255, 255, 255, 0.16) 33px 44px, transparent 45px),
-    radial-gradient(circle at 92px calc(100% - 16px), transparent 0 38px, rgba(255, 255, 255, 0.14) 39px 42px, transparent 43px),
-    radial-gradient(circle at 64px calc(100% - 68px), rgba(255, 255, 255, 0.12) 0 22px, transparent 23px);
+    /* 1. Vòng tròn đặc kích thước trung bình (góc trên phải) */
+    radial-gradient(circle at calc(100% - 26px) 30px, var(--circle-solid) 0 18px, transparent 19px),
+    /* 2. Vòng nhẫn cỡ lớn giao nhau (lệch sang trái trên) */
+    radial-gradient(circle at calc(100% - 86px) 22px, transparent 0 34px, var(--circle-ring) 35px 46px, transparent 47px),
+    /* 3. Vòng nhẫn mảnh cỡ vừa (góc dưới trái) */
+    radial-gradient(circle at 34px calc(100% - 34px), transparent 0 26px, var(--circle-ring-thin) 27px 32px, transparent 33px),
+    /* 4. Vòng tròn nhỏ + quầng sáng mềm (góc dưới trái trong) */
+    radial-gradient(circle at 88px calc(100% - 24px), var(--circle-glow) 0 11px, transparent 12px);
 }
 
-/* Tắt ::before và ::after cũ trên thẻ để tránh bị chồng lặp */
 .card.notebook-card::before,
 .card.notebook-card::after {
   display: none;
@@ -1320,7 +1328,6 @@ body.dark-mode .match-meaning:hover {
 .ring:nth-child(8) { --gem-color: #84cc16; --gem-glow: rgba(132, 204, 22, 0.85); }
 .ring:nth-child(9) { --gem-color: #eab308; --gem-glow: rgba(234, 179, 8, 0.85); }
 
-/* Responsive trên màn hình nhỏ */
 @media (max-width: 768px) {
   .notebook-spread {
     gap: 22px;
