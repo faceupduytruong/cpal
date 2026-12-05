@@ -791,22 +791,28 @@ function startSpeedQuiz() {
       <!-- Hình 3 -->
       <img 
         src="https://www.dropbox.com/scl/fi/wn7qk1hzyl26a62zy3yk7/Speed-Quiz-3.png?rlkey=kpaox5t1mbxjxjaum2vufvj46&st=4dl0qajb&raw=1" 
-        alt="Speed Stripe 1" 
+        alt="Speed Stripe 3" 
       />
       <!-- Hình 4 (thay link hình thứ hai của bạn vào đây) -->
       <img 
-        src="https://www.dropbox.com/scl/fi/usefxk1gxbdgiucixmbfd/Speed-Quiz-4.png?rlkey=bufjp7sum2xy4hpb9dt2m27yv&st=62l6n661&raw=1" 
-        alt="Speed Stripe 2" 
+        src="https://www.dropbox.com/scl/fi/usefxk1gxbdgiucixmbfd/Speed-Quiz-4.png?rlkey=bufjp7sum2xy4hpb9dt2m27yv&st=xo8z0rfd&raw=1" 
+        alt="Speed Stripe 4" 
       />
       <!-- Hình 5 -->
       <img 
-        src="https://www.dropbox.com/scl/fi/okn2toq0dhxn67lv4q2g9/Speed-Quiz-5.webp?rlkey=pb71bimjwcah3z3ugk41dynlb&st=0x2lmckd&raw=1" 
-        alt="Speed Stripe 1" 
+        src="https://www.dropbox.com/scl/fi/okn2toq0dhxn67lv4q2g9/Speed-Quiz-5.webp?rlkey=pb71bimjwcah3z3ugk41dynlb&st=zyldneok&raw=1" 
+        alt="Speed Stripe 5" 
       />
       <!-- Hình 6 (thay link hình thứ hai của bạn vào đây) -->
       <img 
-        src="https://www.dropbox.com/scl/fi/p35k758egsnczlzf4nnfg/Speed-Quiz-6.avif?rlkey=dbjaze76iw0208vzp8l4385d1&st=frxojgum&raw=1" 
-        alt="Speed Stripe 2" 
+        src="https://www.dropbox.com/scl/fi/vh0rwoj6mk04ioacij2i6/Speed-Quiz-6.png?rlkey=bhdeawq2lk9d5xt4q1tcxmtb0&st=du1wx73u&raw=1" 
+        alt="Speed Stripe 6" 
+      />
+      </div>
+      <!-- Hình 7 -->
+      <img 
+        src="https://www.dropbox.com/scl/fi/p35k758egsnczlzf4nnfg/Speed-Quiz-7.avif?rlkey=dbjaze76iw0208vzp8l4385d1&st=8kfn7mg2&raw=1" 
+        alt="Speed Stripe 7" 
       />
       </div>
     `;
