@@ -3158,8 +3158,8 @@ body.dark-mode .card.sq-card {
   align-items: center;
   justify-content: space-between; /* Dàn đều các hình từ trái sang gần hết khung */
   gap: 6px;                       /* Khoảng cách nhỏ gọn để vừa nhiều hình */
-  margin-top: 25px;                /* Giữ khoảng cách top so với ô nhập text & nút check */
-  width: 92%;                     /* Kéo dài gần hết khung */
+  margin-top: 30px;                /* Giữ khoảng cách top so với ô nhập text & nút check */
+  width: 98%;                     /* Kéo dài gần hết khung */
   max-width: 100%;
   box-sizing: border-box;
   overflow: hidden;
@@ -3169,6 +3169,6 @@ body.dark-mode .card.sq-card {
   flex: 1 1 0;                    /* Tự chia đều chiều rộng để 6 hình nằm gọn trong khung */
   min-width: 0;                   /* Bắt buộc có để flex item co lại đúng trên màn hình hẹp */
   width: 100%;
-  max-height: 36px;               /* Giảm nhẹ chiều cao để cân đối với số lượng hình nhiều hơn */
+  max-height: 40px;               /* Giảm nhẹ chiều cao để cân đối với số lượng hình nhiều hơn */
   object-fit: contain;
 }
