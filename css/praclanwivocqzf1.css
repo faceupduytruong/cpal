@@ -3158,7 +3158,7 @@ body.dark-mode .card.sq-card {
   align-items: center;
   justify-content: space-between; /* Dàn đều các hình từ trái sang gần hết khung */
   gap: 6px;                       /* Khoảng cách nhỏ gọn để vừa nhiều hình */
-  margin-top: 35px;                /* Giữ khoảng cách top so với ô nhập text & nút check */
+  margin-top: 40px;                /* Giữ khoảng cách top so với ô nhập text & nút check */
   width: 98.5%;                     /* Kéo dài gần hết khung */
   max-width: 100%;
   box-sizing: border-box;
