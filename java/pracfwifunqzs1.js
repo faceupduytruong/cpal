@@ -795,12 +795,12 @@ function startSpeedQuiz() {
       />
       <!-- Hình 4 (thay link hình thứ hai của bạn vào đây) -->
       <img 
-        src="https://www.dropbox.com/scl/fi/usefxk1gxbdgiucixmbfd/Speed-Quiz-4.png?rlkey=bufjp7sum2xy4hpb9dt2m27yv&st=1ocni8us&raw=1" 
+        src="https://www.dropbox.com/scl/fi/wn7qk1hzyl26a62zy3yk7/Speed-Quiz-3.png?rlkey=kpaox5t1mbxjxjaum2vufvj46&st=uc4rdfut&raw=1" 
         alt="Speed Stripe 4" 
       />
       <!-- Hình 5 -->
       <img 
-        src="https://www.dropbox.com/scl/fi/ifyxyboomk4dz01bxp5iq/Speed-Quiz-5.png?rlkey=roxskxq7ls899znrnrp0bzl1y&st=oy9dwi6q&raw=1" 
+        src="https://www.dropbox.com/scl/fi/wn7qk1hzyl26a62zy3yk7/Speed-Quiz-3.png?rlkey=kpaox5t1mbxjxjaum2vufvj46&st=uc4rdfut&raw=1" 
         alt="Speed Stripe 5" 
       />
       <!-- Hình 6 (thay link hình thứ hai của bạn vào đây) -->
