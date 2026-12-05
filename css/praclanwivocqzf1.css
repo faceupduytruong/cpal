@@ -3154,27 +3154,17 @@ body.dark-mode .card.sq-card {
 
 /* Dải họa tiết nằm ngang ngay dưới ô nhập và nút Check */
 .sq-bottom-stripe {
-  width: 100%;
-  max-width: 800px;
-  height: 44px; /* Giữ gọn để không làm phình kích thước card cũ */
-  margin-top: 20px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  pointer-events: none;
+  gap: 8px;               /* Khoảng cách giữa các hình */
+  margin-top: 16px;        /* Đẩy phần top của dải hình xuống so với ô nhập text & nút check */
+  width: 92%;              /* Kéo dài gần hết khung (tùy chỉnh theo khung cha) */
+  overflow: hidden;        /* Tránh tràn khung nếu thêm nhiều hình */
 }
 
 .sq-bottom-stripe img {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
   height: auto;
+  max-height: 40px;        /* Chỉnh kích thước hình cho cân đối */
   object-fit: contain;
-  display: block;
-}
-
-@media (max-width: 640px) {
-  .sq-bottom-stripe {
-    height: 34px;
-  }
+  flex-shrink: 0;
 }
