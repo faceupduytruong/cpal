@@ -805,7 +805,7 @@ function startSpeedQuiz() {
       />
       <!-- Hình 6 (thay link hình thứ hai của bạn vào đây) -->
       <img 
-        src="https://www.dropbox.com/scl/fi/p35k758egsnczlzf4nnfg/Speed-Quiz-6.avif?rlkey=dbjaze76iw0208vzp8l4385d1&st=1ek0vls7&raw=1" 
+        src="https://www.dropbox.com/scl/fi/t6d7qhwz968xg0hl759hs/Speed-Quiz-6.png?rlkey=wnowhjb7e0xvnmaogakp5zi6m&st=960piv89&raw=1" 
         alt="Speed Stripe 6" 
       />
       </div>
