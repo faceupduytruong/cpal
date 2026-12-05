@@ -788,6 +788,26 @@ function startSpeedQuiz() {
         src="https://www.dropbox.com/scl/fi/uly3sp4nti71h50oj4pmk/Speed-Quiz-2.png?rlkey=td00shjq7okhvbqenxaamb8ao&st=bivy9m2s&raw=1" 
         alt="Speed Stripe 2" 
       />
+      <!-- Hình 1 -->
+      <img 
+        src="https://www.dropbox.com/scl/fi/ncszkvd2fm3g78zh0bzpm/Speed-Quiz-1.png?rlkey=sxual3apuc09vnatkdkl7qt38&st=w7notpmt&raw=1" 
+        alt="Speed Stripe 1" 
+      />
+      <!-- Hình 2 (thay link hình thứ hai của bạn vào đây) -->
+      <img 
+        src="https://www.dropbox.com/scl/fi/uly3sp4nti71h50oj4pmk/Speed-Quiz-2.png?rlkey=td00shjq7okhvbqenxaamb8ao&st=bivy9m2s&raw=1" 
+        alt="Speed Stripe 2" 
+      />
+      <!-- Hình 1 -->
+      <img 
+        src="https://www.dropbox.com/scl/fi/ncszkvd2fm3g78zh0bzpm/Speed-Quiz-1.png?rlkey=sxual3apuc09vnatkdkl7qt38&st=w7notpmt&raw=1" 
+        alt="Speed Stripe 1" 
+      />
+      <!-- Hình 2 (thay link hình thứ hai của bạn vào đây) -->
+      <img 
+        src="https://www.dropbox.com/scl/fi/uly3sp4nti71h50oj4pmk/Speed-Quiz-2.png?rlkey=td00shjq7okhvbqenxaamb8ao&st=bivy9m2s&raw=1" 
+        alt="Speed Stripe 2" 
+      />
       </div>
     `;
 
