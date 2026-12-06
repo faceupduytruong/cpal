@@ -506,14 +506,21 @@ function startFlashcards() {
     card.innerHTML = `
       <p><b>${item.word}</b></p>
       <p style="color:cyan;font-size:1.2em;">(${item.pronounce || "chưa có phiên âm"})</p>
+      <p class="fc-flip-hint">Mời bạn lật thẻ để xem nghĩa</p>
       <p class="hidden">${item.meaning}</p>
     `;
+
+    const hint = card.querySelector(".fc-flip-hint");
     const hidden = card.querySelector(".hidden");
     hidden.style.display = "none";
 
     card.onclick = () => {
-      // Hiện/ẩn nghĩa
-      hidden.style.display = hidden.style.display === "none" ? "block" : "none";
+      const isHidden = hidden.style.display === "none";
+      // Hiện/ẩn nghĩa & tự động ẩn/hiện dòng mời lật thẻ cho gọn
+      hidden.style.display = isHidden ? "block" : "none";
+      if (hint) {
+        hint.style.display = isHidden ? "none" : "block";
+      }
 
       // Phát âm từ (tiếng Trung)
       if (item.word && "speechSynthesis" in window) {
