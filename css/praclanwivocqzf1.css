@@ -1107,63 +1107,64 @@ body.dark-mode .notebook-spread .card.notebook-card {
 }
 
 /* ==================== HANGMAN (ĐOÁN CHỮ) ==================== */
-.card.hangman-card {
-  width: 1080px;
-  max-width: 95vw;
-  min-height: 360px;
-  margin: 24px auto;
-  padding: 36px 40px;
-  border-radius: 14px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  color: #111;
+.hangman-card,
+#game .card.hangman-card {
+  position: relative;
+  overflow: hidden;
 }
 
-body.dark-mode .card.hangman-card {
-  color: #fff;
+/* 2 hình góc trên trái & trên phải */
+.hm-corner {
+  position: absolute;
+  top: 10px;
+  width: 240px;
+  max-width: 26vw;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+  mix-blend-mode: normal;
+  filter: none;
+  opacity: 0.96;
 }
 
-.hangman-title {
-  margin: 0;
-  font-size: 38px;
-  font-weight: 700;
+.hm-corner-left {
+  left: 14px;
 }
 
-.hangman-meaning {
-  margin: 0;
-  font-size: 28px;
-  line-height: 1.4;
+.hm-corner-right {
+  right: 14px;
 }
 
-.hangman-word {
-  margin: 8px 0;
-  font-size: 56px;
-  font-weight: 700;
-  letter-spacing: 12px;
-  line-height: 1.3;
-  word-break: break-word;
+.hangman-card > *:not(.hm-corner) {
+  position: relative;
+  z-index: 2;
 }
 
-.hangman-lives {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 600;
-}
-
-.hangman-controls {
+/* 2 hình liền nhau ngay dưới ô nhập và nút đoán */
+.hm-bottom-pair {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  margin-top: 8px;
-  flex-wrap: wrap;
+  gap: 0; /* Liền nhau */
+  margin-top: 24px;
+  width: fit-content;
+  max-width: 96%;
+  margin-left: auto;
+  margin-right: auto;
+  overflow: hidden;
+}
+
+.hm-bottom-pair img {
+  display: block;
+  height: 44px;
+  max-height: 44px;
+  width: auto;
+  max-width: 46vw;
+  object-fit: contain;
 }
 
 .hangman-input {
-  width: 280px;
   max-width: 70vw;
   height: 54px;
   padding: 0 18px;
@@ -1208,6 +1209,16 @@ body.dark-mode .card.hangman-card {
 .hangman-next-btn:hover {
   filter: brightness(1.07);
   transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+  .hm-corner {
+    width: 84px;
+    top: 8px;
+  }
+  .hm-bottom-pair img {
+    height: 34px;
+  }
 }
 
 /* ==================== MEMORY CARDS (LẬT THẺ) ==================== */
