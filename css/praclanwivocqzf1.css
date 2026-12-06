@@ -3011,8 +3011,8 @@ body.dark-mode .card.sq-card {
 .sq-corner {
   position: absolute;
   top: 10px;
-  width: 115px;
-  max-width: 22vw;
+  width: 415px;
+  max-width: 32vw;
   height: auto;
   pointer-events: none;
   user-select: none;
@@ -3056,6 +3056,7 @@ body.dark-mode .sq-corner {
   gap: 12px;
   font-size: 20px;
   font-weight: 700;
+  top: 40px;
 }
 
 .sq-timer {
