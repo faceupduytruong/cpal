@@ -897,6 +897,12 @@ function startSpeedQuiz() {
 // ===================================
 let hangmanRound = 1;
 
+// Thay thế 4 link ảnh dưới đây nếu muốn đổi sang ảnh khác
+const HM_TOP_LEFT_IMG = "https://www.dropbox.com/scl/fi/6993bc17zjp9r6it4469w/HM_TOP_LEFT_IMG.png?rlkey=153opdds5yip2oohwj777k65y&st=ovczb20h&raw=1";
+const HM_TOP_RIGHT_IMG = "https://www.dropbox.com/scl/fi/imsycqfwv02m3eunw4tuy/HM_TOP_RIGHT_IMG.png?rlkey=sir2l1023vwt6ucho5mml4s58&st=am0iw1dy&raw=1";
+const HM_BOTTOM_LEFT_IMG = "https://www.dropbox.com/scl/fi/spztp0l42vef5cee9ixov/HM_BOTTOM_LEFT_IMG.png?rlkey=dm7i9brtjfrpqn8gt9sc0s7tf&st=dqb1c313&raw=1";
+const HM_BOTTOM_RIGHT_IMG = "https://www.dropbox.com/scl/fi/0bu66gqpf36lsbk341tbo/HM_BOTTOM_RIGHT_IMG_1.webp?rlkey=361sqk5myk3vd6ou5ktxvo8bh&st=0kd9w7ef&raw=1";
+
 function speakHangmanAnswer(item, fallbackText) {
   const textToSpeak = (item && item.example) ? item.example : fallbackText;
   if (!textToSpeak) return false;
@@ -948,6 +954,8 @@ function startHangman(item) {
 
   container.innerHTML = `
     <div class="card hangman-card">
+      <img src="${HM_TOP_LEFT_IMG}" alt="Hangman Top Left" class="hm-corner hm-corner-left" />
+      <img src="${HM_TOP_RIGHT_IMG}" alt="Hangman Top Right" class="hm-corner hm-corner-right" />
       <h2 class="hangman-title">Hangman (Letter #${hangmanRound})</h2>
       <p class="hangman-meaning">Nghĩa: <b>${item.meaning}</b></p>
       <p id="hidden" class="hangman-word">${hiddenArr.join(" ")}</p>
@@ -955,6 +963,10 @@ function startHangman(item) {
       <div class="hangman-controls" id="hangman-controls">
         <input id="letter" class="hangman-input text-area2" maxlength="1" placeholder="Nhập 1 chữ cái..." autocomplete="off">
         <button type="button" id="guess" class="hangman-btn">Guess</button>
+      </div>
+      <div class="hm-bottom-pair">
+        <img src="${HM_BOTTOM_LEFT_IMG}" alt="Hangman Bottom 1" />
+        <img src="${HM_BOTTOM_RIGHT_IMG}" alt="Hangman Bottom 2" />
       </div>
     </div>
   `;
