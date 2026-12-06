@@ -897,11 +897,17 @@ function startSpeedQuiz() {
 // ===================================
 let hangmanRound = 1;
 
-// Thay thế 4 link ảnh dưới đây nếu muốn đổi sang ảnh khác
+// 2 ảnh góc trên
 const HM_TOP_LEFT_IMG = "https://www.dropbox.com/scl/fi/1o86eki8p95hcewdozo69/HM_TOP_LEFT_IMG.webp?rlkey=l2jvisriqosun01ztrh2vkntu&st=uszmfmjx&raw=1";
 const HM_TOP_RIGHT_IMG = "https://www.dropbox.com/scl/fi/imsycqfwv02m3eunw4tuy/HM_TOP_RIGHT_IMG.png?rlkey=sir2l1023vwt6ucho5mml4s58&st=am0iw1dy&raw=1";
+
+// 2 ảnh liền nhau ở dưới nút Guess / ô nhập
 const HM_BOTTOM_LEFT_IMG = "https://www.dropbox.com/scl/fi/spztp0l42vef5cee9ixov/HM_BOTTOM_LEFT_IMG.png?rlkey=dm7i9brtjfrpqn8gt9sc0s7tf&st=dqb1c313&raw=1";
 const HM_BOTTOM_RIGHT_IMG = "https://www.dropbox.com/scl/fi/n6fscy670e8o1cuy7eydv/HM_BOTTOM_RIGHT_IMG_2.webp?rlkey=6eu51ybldogfksqs4y53uamvx&st=0yakh95m&raw=1";
+
+// Thay link ảnh của bạn vào 2 biến góc dưới trái & góc dưới phải dưới đây
+const HM_CORNER_BOTTOM_LEFT_IMG = "https://www.dropbox.com/scl/fi/tx7cy1bo8qf52vwanedrh/HM_CORNER_BOTTOM_LEFT_IMG.png?rlkey=xfghdt433lx78faomy70kf1iz&st=l4bjrxbf&raw=1";
+const HM_CORNER_BOTTOM_RIGHT_IMG = "https://www.dropbox.com/scl/fi/o80x7nfdckpdvl829y71j/HM_CORNER_BOTTOM_RIGHT_IMG.png?rlkey=7nnw62djg21vtiaaxtzox22zm&st=2emvuul4&raw=1";
 
 function speakHangmanAnswer(item, fallbackText) {
   const textToSpeak = (item && item.example) ? item.example : fallbackText;
@@ -956,6 +962,8 @@ function startHangman(item) {
     <div class="card hangman-card">
       <img src="${HM_TOP_LEFT_IMG}" alt="Hangman Top Left" class="hm-corner hm-corner-left" />
       <img src="${HM_TOP_RIGHT_IMG}" alt="Hangman Top Right" class="hm-corner hm-corner-right" />
+      <img src="${HM_CORNER_BOTTOM_LEFT_IMG}" alt="Hangman Bottom Left Corner" class="hm-corner hm-corner-bottom-left" />
+      <img src="${HM_CORNER_BOTTOM_RIGHT_IMG}" alt="Hangman Bottom Right Corner" class="hm-corner hm-corner-bottom-right" />
       <h2 class="hangman-title">Hangman (Letter #${hangmanRound})</h2>
       <p class="hangman-meaning">Nghĩa: <b>${item.meaning}</b></p>
       <p id="hidden" class="hangman-word">${hiddenArr.join(" ")}</p>
