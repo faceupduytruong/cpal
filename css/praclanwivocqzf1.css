@@ -1134,6 +1134,22 @@ body.dark-mode .card.hangman-card {
   color: #f5f5f5;
 }
 
+/* Khóa chặt màu gốc cho các ảnh trang trí của Hangman trong mọi chế độ (kể cả kính đen mờ) */
+#game .card.hangman-card .hm-corner,
+body.dark-mode #game .card.hangman-card .hm-corner,
+.card.hangman-card .hm-corner,
+body.dark-mode .card.hangman-card .hm-corner,
+#game .card.hangman-card .hm-bottom-pair img,
+body.dark-mode #game .card.hangman-card .hm-bottom-pair img,
+.card.hangman-card .hm-bottom-pair img,
+body.dark-mode .card.hangman-card .hm-bottom-pair img {
+  filter: none !important;
+  -webkit-filter: none !important;
+  mix-blend-mode: normal !important;
+  opacity: 1 !important;
+  background: transparent !important;
+}
+
 /* 2 hình góc trên trái & trên phải */
 .hm-corner {
   position: absolute;
