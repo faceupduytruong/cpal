@@ -712,7 +712,7 @@ function startSpeedQuiz() {
 
   container.innerHTML = `
     <div class="sq-wrapper" style="display:flex; justify-content:center; width:100%;">
-      <div class="card sq-card" style="width:min(820px, 92vw); margin:0 auto;">
+      <div class="card sq-card" style="width:min(1080px, 92vw); margin:0 auto;">
         <img src="${SQ_TOP_LEFT_IMG}" alt="Speed Top Left" class="sq-corner sq-corner-left" />
         <img src="${SQ_TOP_RIGHT_IMG}" alt="Speed Top Right" class="sq-corner sq-corner-right" />
         <h2 class="sq-title">Speed Quiz</h2>
