@@ -506,7 +506,7 @@ function startFlashcards() {
     card.innerHTML = `
       <p><b>${item.word}</b></p>
       <p style="color:cyan;font-size:1.2em;">(${item.pronounce || "chưa có phiên âm"})</p>
-      <p class="fc-flip-hint">Mời bạn lật thẻ để xem nghĩa</p>
+      <p class="fc-flip-hint">🌷</p>
       <p class="hidden">${item.meaning}</p>
     `;
 
