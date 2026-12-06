@@ -651,6 +651,10 @@ function startMatching() {
 // ===========================================
 let sqActiveInterval = null;
 
+// Thay thế 2 link ảnh góc trên trái & trên phải của bạn vào đây
+const SQ_TOP_LEFT_IMG = "https://www.dropbox.com/scl/fi/imam23q7spfhc2lgxts0g/SQ_TOP_LEFT_IMG.png?rlkey=9ndtdvfyvn88ww373y7olxc9a&st=wdur126p&raw=1";
+const SQ_TOP_RIGHT_IMG = "https://www.dropbox.com/scl/fi/vi5x3csq7z84qnvtrxz08/SQ_TOP_RIGHT_IMG.png?rlkey=z47yi2p4u0pmxr6xf312k4ydx&st=o5mrf9y5&raw=1";
+
 function speakSpeedQuizWord(word) {
   if (!word) return;
   if (typeof speakText === "function") {
@@ -709,6 +713,8 @@ function startSpeedQuiz() {
   container.innerHTML = `
     <div class="sq-wrapper" style="display:flex; justify-content:center; width:100%;">
       <div class="card sq-card" style="width:min(820px, 92vw); margin:0 auto;">
+        <img src="${SQ_TOP_LEFT_IMG}" alt="Speed Top Left" class="sq-corner sq-corner-left" />
+        <img src="${SQ_TOP_RIGHT_IMG}" alt="Speed Top Right" class="sq-corner sq-corner-right" />
         <h2 class="sq-title">Speed Quiz</h2>
         <div class="sq-top-bar">
           <span id="sq-progress">Câu 1/${totalQuestions} • Điểm: 0</span>
