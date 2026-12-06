@@ -1172,7 +1172,7 @@ body.dark-mode .card.hangman-card {
 
 .hangman-meaning {
   margin: 8px 0;
-  font-size: 22px;
+  font-size: 25px;
   line-height: 1.4;
 }
 
@@ -1265,10 +1265,10 @@ body.dark-mode .card.hangman-card {
 
 .hm-bottom-pair img {
   display: block;
-  height: 244px;
-  max-height: 244px;
+  height: 200px;
+  max-height: 20px;
   width: auto;
-  max-width: 46vw;
+  max-width: 86vw;
   object-fit: contain;
 }
 
