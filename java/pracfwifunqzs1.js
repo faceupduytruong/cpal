@@ -898,7 +898,7 @@ function startSpeedQuiz() {
 let hangmanRound = 1;
 
 // Thay thế 4 link ảnh dưới đây nếu muốn đổi sang ảnh khác
-const HM_TOP_LEFT_IMG = "https://www.dropbox.com/scl/fi/6993bc17zjp9r6it4469w/HM_TOP_LEFT_IMG.png?rlkey=153opdds5yip2oohwj777k65y&st=ovczb20h&raw=1";
+const HM_TOP_LEFT_IMG = "https://www.dropbox.com/scl/fi/1o86eki8p95hcewdozo69/HM_TOP_LEFT_IMG.webp?rlkey=l2jvisriqosun01ztrh2vkntu&st=uszmfmjx&raw=1";
 const HM_TOP_RIGHT_IMG = "https://www.dropbox.com/scl/fi/imsycqfwv02m3eunw4tuy/HM_TOP_RIGHT_IMG.png?rlkey=sir2l1023vwt6ucho5mml4s58&st=am0iw1dy&raw=1";
 const HM_BOTTOM_LEFT_IMG = "https://www.dropbox.com/scl/fi/spztp0l42vef5cee9ixov/HM_BOTTOM_LEFT_IMG.png?rlkey=dm7i9brtjfrpqn8gt9sc0s7tf&st=dqb1c313&raw=1";
 const HM_BOTTOM_RIGHT_IMG = "https://www.dropbox.com/scl/fi/n6fscy670e8o1cuy7eydv/HM_BOTTOM_RIGHT_IMG_2.webp?rlkey=6eu51ybldogfksqs4y53uamvx&st=0yakh95m&raw=1";
