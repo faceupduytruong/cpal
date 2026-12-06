@@ -647,6 +647,203 @@ function startMatching() {
 }
 
 // ===========================================
+// 6. TRÒ CHƠI 6: SPEED QUIZ (ĐUA THỜI GIAN)
+// ===========================================
+let sqActiveInterval = null;
+
+// Thay thế 2 link ảnh góc trên trái & trên phải của bạn vào đây
+const SQ_TOP_LEFT_IMG = "https://www.dropbox.com/scl/fi/imam23q7spfhc2lgxts0g/SQ_TOP_LEFT_IMG.png?rlkey=9ndtdvfyvn88ww373y7olxc9a&st=wdur126p&raw=1";
+const SQ_TOP_RIGHT_IMG = "https://www.dropbox.com/scl/fi/vi5x3csq7z84qnvtrxz08/SQ_TOP_RIGHT_IMG.png?rlkey=z47yi2p4u0pmxr6xf312k4ydx&st=o5mrf9y5&raw=1";
+
+function speakSpeedQuizWord(word) {
+  if (!word) return;
+  if (typeof speakText === "function") {
+    speakText(word, "zh-CN");
+  } else if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(word);
+    utter.lang = "zh-CN";
+    speechSynthesis.speak(utter);
+  }
+}
+
+function scrollSpeedQuizIntoView(targetEl) {
+  const el = targetEl || document.getElementById("game");
+  if (!el) return;
+
+  const runScroll = () => {
+    if (typeof scrollGameIntoFullView === "function") {
+      scrollGameIntoFullView(el);
+    }
+    const rect = el.getBoundingClientRect();
+    const targetY = Math.max(0, rect.top + window.scrollY - 20);
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+  };
+
+  requestAnimationFrame(() => {
+    setTimeout(runScroll, 50);
+    setTimeout(runScroll, 200);
+  });
+}
+
+function startSpeedQuiz() {
+  const validWords = (typeof words !== "undefined" ? words : []).filter(
+    item => item && item.word && item.meaning
+  );
+
+  if (validWords.length === 0) {
+    alert("⚠️ Không có dữ liệu từ vựng hợp lệ trong file JSON!");
+    return;
+  }
+
+  if (sqActiveInterval) {
+    clearInterval(sqActiveInterval);
+    sqActiveInterval = null;
+  }
+
+  const totalQuestions = 5;
+  const roundSeconds = 20;
+  let score = 0;
+  let index = 0;
+
+  const container = document.getElementById("game");
+  container.style.setProperty("padding-top", "20px", "important");
+  container.style.boxSizing = "border-box";
+
+  container.innerHTML = `
+    <div class="sq-wrapper" style="display:flex; justify-content:center; width:100%;">
+      <div class="card sq-card" style="width:min(1080px, 92vw); margin:0 auto;">
+        <img src="${SQ_TOP_LEFT_IMG}" alt="Speed Top Left" class="sq-corner sq-corner-left" />
+        <img src="${SQ_TOP_RIGHT_IMG}" alt="Speed Top Right" class="sq-corner sq-corner-right" />
+        <h2 class="sq-title">Speed Quiz</h2>
+        <div class="sq-top-bar">
+          <span id="sq-progress">Câu 1/${totalQuestions} • Điểm: 0</span>
+          <span id="timer" class="sq-timer">⏳ ${roundSeconds}s</span>
+        </div>
+        <div id="quizArea" style="width:100%;"></div>
+      </div>
+    </div>
+  `;
+
+  scrollSpeedQuizIntoView(container.querySelector(".sq-card"));
+
+  function clearSpeedTimer() {
+    if (sqActiveInterval) {
+      clearInterval(sqActiveInterval);
+      sqActiveInterval = null;
+    }
+  }
+
+  function finishSpeedQuiz() {
+    clearSpeedTimer();
+    const quizArea = document.getElementById("quizArea");
+    const progressEl = document.getElementById("sq-progress");
+    if (progressEl) {
+      progressEl.textContent = `Hoàn thành ${totalQuestions}/${totalQuestions} câu`;
+    }
+
+    const rankText =
+      score === totalQuestions
+        ? "🏆 Tuyệt đối! Phản xạ cực nhanh!"
+        : score >= 3
+        ? "👍 Làm tốt lắm! Thử chinh phục điểm tối đa nhé!"
+        : "💪 Cố gắng thêm nhé! Bấm chơi lại để thử thách bản thân!";
+
+    quizArea.innerHTML = `
+      <div class="sq-summary">
+        <p style="margin:6px 0; color:#2e7d32;">🏁 Kết thúc!</p>
+        <p style="margin:6px 0;">Điểm số: <b>${score}/${totalQuestions}</b></p>
+        <p style="margin:10px 0 18px 0; font-size:23px;">${rankText}</p>
+        <button type="button" id="sq-restart" class="sq-restart-btn">🔄 Chơi lại</button>
+      </div>
+    `;
+
+    document.getElementById("sq-restart").onclick = () => {
+      startSpeedQuiz();
+    };
+
+    alert("Kết thúc! Điểm số: " + score);
+  }
+
+  function nextQuestion() {
+    clearSpeedTimer();
+
+    if (index >= totalQuestions) {
+      finishSpeedQuiz();
+      return;
+    }
+
+    const item = validWords[Math.floor(Math.random() * validWords.length)];
+    const quizArea = document.getElementById("quizArea");
+    const progressEl = document.getElementById("sq-progress");
+    const timerEl = document.getElementById("timer");
+
+    progressEl.textContent = `Câu ${index + 1}/${totalQuestions} • Điểm: ${score}`;
+
+    quizArea.innerHTML = `
+      <div class="sq-word-box">
+        <span class="sq-word">${item.word}</span>
+        ${item.type ? `<span class="sq-type">(${item.type})</span>` : ""}
+        <button type="button" id="sq-speak" class="sq-speak-btn">🔊 Đọc</button>
+      </div>
+      <div class="sq-controls">
+        <input type="text" id="answer" class="sq-input text-area2" placeholder="Nhập nghĩa tiếng Việt" autocomplete="off">
+        <button type="button" id="checkBtn" class="sq-check-btn">Check</button>
+      </div>
+      <div class="sq-bottom-stripe">
+        <!-- Hình 1 -->
+        <img 
+          src="https://www.dropbox.com/scl/fi/ncszkvd2fm3g78zh0bzpm/Speed-Quiz-1.png?rlkey=sxual3apuc09vnatkdkl7qt38&st=w7notpmt&raw=1" 
+          alt="Speed Stripe 1" 
+        />
+        <!-- Hình 2 -->
+        <img 
+          src="https://www.dropbox.com/scl/fi/uly3sp4nti71h50oj4pmk/Speed-Quiz-2.png?rlkey=td00shjq7okhvbqenxaamb8ao&st=bivy9m2s&raw=1" 
+          alt="Speed Stripe 2" 
+        />
+        <!-- Hình 3 -->
+        <img 
+          src="https://www.dropbox.com/scl/fi/wn7qk1hzyl26a62zy3yk7/Speed-Quiz-3.png?rlkey=kpaox5t1mbxjxjaum2vufvj46&st=uc4rdfut&raw=1" 
+          alt="Speed Stripe 3" 
+        />
+        <!-- Hình 4 -->
+        <img 
+          src="https://www.dropbox.com/scl/fi/wn7qk1hzyl26a62zy3yk7/Speed-Quiz-3.png?rlkey=kpaox5t1mbxjxjaum2vufvj46&st=uc4rdfut&raw=1" 
+          alt="Speed Stripe 4" 
+        />
+        <!-- Hình 5 -->
+        <img 
+          src="https://www.dropbox.com/scl/fi/wn7qk1hzyl26a62zy3yk7/Speed-Quiz-3.png?rlkey=kpaox5t1mbxjxjaum2vufvj46&st=uc4rdfut&raw=1" 
+          alt="Speed Stripe 5" 
+        />
+        <!-- Hình 6 -->
+        <img 
+          src="https://www.dropbox.com/scl/fi/wn7qk1hzyl26a62zy3yk7/Speed-Quiz-3.png?rlkey=kpaox5t1mbxjxjaum2vufvj46&st=uc4rdfut&raw=1" 
+          alt="Speed Stripe 6" 
+        />
+        <!-- Hình 7 -->
+        <img 
+          src="https://www.dropbox.com/scl/fi/wn7qk1hzyl26a62zy3yk7/Speed-Quiz-3.png?rlkey=kpaox5t1mbxjxjaum2vufvj46&st=uc4rdfut&raw=1" 
+          alt="Speed Stripe 7" 
+        />
+        <!-- Hình 8 -->
+        <img 
+          src="https://www.dropbox.com/scl/fi/t6d7qhwz968xg0hl759hs/Speed-Quiz-6.png?rlkey=wnowhjb7e0xvnmaogakp5zi6m&st=960piv89&raw=1" 
+          alt="Speed Stripe 8" 
+        />
+      </div>
+    `;
+
+    const answerInput = document.getElementById("answer");
+    const checkBtn = document.getElementById("checkBtn");
+    const speakBtn = document.getElementById("sq-speak");
+
+    answerInput.focus({ preventScroll: true });
+
+    speakBtn.onclick = () => {
+      speakSpeedQuizWord(item.word);
+      answerInput.focus({ preventScroll: true });
+    };
 
     let timeLeft = roundSeconds;
     timerEl.textContent = `⏳ ${timeLeft}s`;
@@ -694,6 +891,10 @@ function startMatching() {
 
   nextQuestion();
 }
+
+// ===================================
+// 7. TRÒ CHƠI 7: HANGMAN (ĐOÁN CHỮ)
+// ===================================
 
 // Thay thế link ảnh góc trên & 2 ảnh liền nhau phía dưới nếu muốn đổi sang ảnh khác
 const HM_TOP_LEFT_IMG = "https://www.dropbox.com/scl/fi/6993bc17zjp9r6it4469w/HM_TOP_LEFT_IMG.png?rlkey=153opdds5yip2oohwj777k65y&st=7evlx50w&raw=1";
