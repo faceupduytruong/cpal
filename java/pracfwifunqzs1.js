@@ -647,203 +647,6 @@ function startMatching() {
 }
 
 // ===========================================
-// 6. TRÒ CHƠI 6: SPEED QUIZ (ĐUA THỜI GIAN)
-// ===========================================
-let sqActiveInterval = null;
-
-// Thay thế 2 link ảnh góc trên trái & trên phải của bạn vào đây
-const SQ_TOP_LEFT_IMG = "https://www.dropbox.com/scl/fi/imam23q7spfhc2lgxts0g/SQ_TOP_LEFT_IMG.png?rlkey=9ndtdvfyvn88ww373y7olxc9a&st=wdur126p&raw=1";
-const SQ_TOP_RIGHT_IMG = "https://www.dropbox.com/scl/fi/vi5x3csq7z84qnvtrxz08/SQ_TOP_RIGHT_IMG.png?rlkey=z47yi2p4u0pmxr6xf312k4ydx&st=o5mrf9y5&raw=1";
-
-function speakSpeedQuizWord(word) {
-  if (!word) return;
-  if (typeof speakText === "function") {
-    speakText(word, "zh-CN");
-  } else if ("speechSynthesis" in window) {
-    speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(word);
-    utter.lang = "zh-CN";
-    speechSynthesis.speak(utter);
-  }
-}
-
-function scrollSpeedQuizIntoView(targetEl) {
-  const el = targetEl || document.getElementById("game");
-  if (!el) return;
-
-  const runScroll = () => {
-    if (typeof scrollGameIntoFullView === "function") {
-      scrollGameIntoFullView(el);
-    }
-    const rect = el.getBoundingClientRect();
-    const targetY = Math.max(0, rect.top + window.scrollY - 20);
-    window.scrollTo({ top: targetY, behavior: "smooth" });
-  };
-
-  requestAnimationFrame(() => {
-    setTimeout(runScroll, 50);
-    setTimeout(runScroll, 200);
-  });
-}
-
-function startSpeedQuiz() {
-  const validWords = (typeof words !== "undefined" ? words : []).filter(
-    item => item && item.word && item.meaning
-  );
-
-  if (validWords.length === 0) {
-    alert("⚠️ Không có dữ liệu từ vựng hợp lệ trong file JSON!");
-    return;
-  }
-
-  if (sqActiveInterval) {
-    clearInterval(sqActiveInterval);
-    sqActiveInterval = null;
-  }
-
-  const totalQuestions = 5;
-  const roundSeconds = 20;
-  let score = 0;
-  let index = 0;
-
-  const container = document.getElementById("game");
-  container.style.setProperty("padding-top", "20px", "important");
-  container.style.boxSizing = "border-box";
-
-  container.innerHTML = `
-    <div class="sq-wrapper" style="display:flex; justify-content:center; width:100%;">
-      <div class="card sq-card" style="width:min(1080px, 92vw); margin:0 auto;">
-        <img src="${SQ_TOP_LEFT_IMG}" alt="Speed Top Left" class="sq-corner sq-corner-left" />
-        <img src="${SQ_TOP_RIGHT_IMG}" alt="Speed Top Right" class="sq-corner sq-corner-right" />
-        <h2 class="sq-title">Speed Quiz</h2>
-        <div class="sq-top-bar">
-          <span id="sq-progress">Câu 1/${totalQuestions} • Điểm: 0</span>
-          <span id="timer" class="sq-timer">⏳ ${roundSeconds}s</span>
-        </div>
-        <div id="quizArea" style="width:100%;"></div>
-      </div>
-    </div>
-  `;
-
-  scrollSpeedQuizIntoView(container.querySelector(".sq-card"));
-
-  function clearSpeedTimer() {
-    if (sqActiveInterval) {
-      clearInterval(sqActiveInterval);
-      sqActiveInterval = null;
-    }
-  }
-
-  function finishSpeedQuiz() {
-    clearSpeedTimer();
-    const quizArea = document.getElementById("quizArea");
-    const progressEl = document.getElementById("sq-progress");
-    if (progressEl) {
-      progressEl.textContent = `Hoàn thành ${totalQuestions}/${totalQuestions} câu`;
-    }
-
-    const rankText =
-      score === totalQuestions
-        ? "🏆 Tuyệt đối! Phản xạ cực nhanh!"
-        : score >= 3
-        ? "👍 Làm tốt lắm! Thử chinh phục điểm tối đa nhé!"
-        : "💪 Cố gắng thêm nhé! Bấm chơi lại để thử thách bản thân!";
-
-    quizArea.innerHTML = `
-      <div class="sq-summary">
-        <p style="margin:6px 0; color:#2e7d32;">🏁 Kết thúc!</p>
-        <p style="margin:6px 0;">Điểm số: <b>${score}/${totalQuestions}</b></p>
-        <p style="margin:10px 0 18px 0; font-size:23px;">${rankText}</p>
-        <button type="button" id="sq-restart" class="sq-restart-btn">🔄 Chơi lại</button>
-      </div>
-    `;
-
-    document.getElementById("sq-restart").onclick = () => {
-      startSpeedQuiz();
-    };
-
-    alert("Kết thúc! Điểm số: " + score);
-  }
-
-  function nextQuestion() {
-    clearSpeedTimer();
-
-    if (index >= totalQuestions) {
-      finishSpeedQuiz();
-      return;
-    }
-
-    const item = validWords[Math.floor(Math.random() * validWords.length)];
-    const quizArea = document.getElementById("quizArea");
-    const progressEl = document.getElementById("sq-progress");
-    const timerEl = document.getElementById("timer");
-
-    progressEl.textContent = `Câu ${index + 1}/${totalQuestions} • Điểm: ${score}`;
-
-    quizArea.innerHTML = `
-      <div class="sq-word-box">
-        <span class="sq-word">${item.word}</span>
-        ${item.type ? `<span class="sq-type">(${item.type})</span>` : ""}
-        <button type="button" id="sq-speak" class="sq-speak-btn">🔊 Đọc</button>
-      </div>
-      <div class="sq-controls">
-        <input type="text" id="answer" class="sq-input text-area2" placeholder="Nhập nghĩa tiếng Việt" autocomplete="off">
-        <button type="button" id="checkBtn" class="sq-check-btn">Check</button>
-      </div>
-      <div class="sq-bottom-stripe">
-        <!-- Hình 1 -->
-        <img 
-          src="https://www.dropbox.com/scl/fi/ncszkvd2fm3g78zh0bzpm/Speed-Quiz-1.png?rlkey=sxual3apuc09vnatkdkl7qt38&st=w7notpmt&raw=1" 
-          alt="Speed Stripe 1" 
-        />
-        <!-- Hình 2 -->
-        <img 
-          src="https://www.dropbox.com/scl/fi/uly3sp4nti71h50oj4pmk/Speed-Quiz-2.png?rlkey=td00shjq7okhvbqenxaamb8ao&st=bivy9m2s&raw=1" 
-          alt="Speed Stripe 2" 
-        />
-        <!-- Hình 3 -->
-        <img 
-          src="https://www.dropbox.com/scl/fi/wn7qk1hzyl26a62zy3yk7/Speed-Quiz-3.png?rlkey=kpaox5t1mbxjxjaum2vufvj46&st=uc4rdfut&raw=1" 
-          alt="Speed Stripe 3" 
-        />
-        <!-- Hình 4 -->
-        <img 
-          src="https://www.dropbox.com/scl/fi/wn7qk1hzyl26a62zy3yk7/Speed-Quiz-3.png?rlkey=kpaox5t1mbxjxjaum2vufvj46&st=uc4rdfut&raw=1" 
-          alt="Speed Stripe 4" 
-        />
-        <!-- Hình 5 -->
-        <img 
-          src="https://www.dropbox.com/scl/fi/wn7qk1hzyl26a62zy3yk7/Speed-Quiz-3.png?rlkey=kpaox5t1mbxjxjaum2vufvj46&st=uc4rdfut&raw=1" 
-          alt="Speed Stripe 5" 
-        />
-        <!-- Hình 6 -->
-        <img 
-          src="https://www.dropbox.com/scl/fi/wn7qk1hzyl26a62zy3yk7/Speed-Quiz-3.png?rlkey=kpaox5t1mbxjxjaum2vufvj46&st=uc4rdfut&raw=1" 
-          alt="Speed Stripe 6" 
-        />
-        <!-- Hình 7 -->
-        <img 
-          src="https://www.dropbox.com/scl/fi/wn7qk1hzyl26a62zy3yk7/Speed-Quiz-3.png?rlkey=kpaox5t1mbxjxjaum2vufvj46&st=uc4rdfut&raw=1" 
-          alt="Speed Stripe 7" 
-        />
-        <!-- Hình 8 -->
-        <img 
-          src="https://www.dropbox.com/scl/fi/t6d7qhwz968xg0hl759hs/Speed-Quiz-4.png?rlkey=wnowhjb7e0xvnmaogakp5zi6m&st=r81wpibr&raw=1" 
-          alt="Speed Stripe 8" 
-        />
-      </div>
-    `;
-
-    const answerInput = document.getElementById("answer");
-    const checkBtn = document.getElementById("checkBtn");
-    const speakBtn = document.getElementById("sq-speak");
-
-    answerInput.focus({ preventScroll: true });
-
-    speakBtn.onclick = () => {
-      speakSpeedQuizWord(item.word);
-      answerInput.focus({ preventScroll: true });
-    };
 
     let timeLeft = roundSeconds;
     timerEl.textContent = `⏳ ${timeLeft}s`;
@@ -892,200 +695,101 @@ function startSpeedQuiz() {
   nextQuestion();
 }
 
-// ===================================
-// 7. TRÒ CHƠI 7: HANGMAN (ĐOÁN CHỮ)
-// ===================================
-let hangmanRound = 1;
+// Thay thế link ảnh góc trên & 2 ảnh liền nhau phía dưới nếu muốn đổi sang ảnh khác
+const HM_TOP_LEFT_IMG = "https://www.dropbox.com/scl/fi/6993bc17zjp9r6it4469w/HM_TOP_LEFT_IMG.png?rlkey=153opdds5yip2oohwj777k65y&st=7evlx50w&raw=1";
+const HM_TOP_RIGHT_IMG = "https://www.dropbox.com/scl/fi/imsycqfwv02m3eunw4tuy/HM_TOP_RIGHT_IMG.png?rlkey=sir2l1023vwt6ucho5mml4s58&st=4bkstp5g&raw=1";
+const HM_BOTTOM_LEFT_IMG = "https://www.dropbox.com/scl/fi/spztp0l42vef5cee9ixov/HM_BOTTOM_LEFT_IMG.png?rlkey=dm7i9brtjfrpqn8gt9sc0s7tf&st=53dzerol&raw=1";
+const HM_BOTTOM_RIGHT_IMG = "https://www.dropbox.com/scl/fi/0bu66gqpf36lsbk341tbo/HM_BOTTOM_RIGHT_IMG_1.webp?rlkey=361sqk5myk3vd6ou5ktxvo8bh&st=8xi4sapj&raw=1";
 
-function speakHangmanAnswer(item, fallbackText) {
-  const textToSpeak = (item && item.example) ? item.example : fallbackText;
-  if (!textToSpeak) return false;
+function attachHangmanDecorations(cardEl) {
+  const card = cardEl || document.querySelector("#game .card");
+  if (!card) return;
 
-  if (typeof speakResult === "function" && item) {
-    speakResult(item);
-    return true;
-  }
+  card.classList.add("hangman-card");
 
-  if (typeof speakText === "function") {
-    speakText(textToSpeak, "en");
-    return true;
-  }
-
-  if ("speechSynthesis" in window) {
-    speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(textToSpeak);
-    const voices = speechSynthesis.getVoices();
-    const enVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"));
-    utter.lang = enVoice ? enVoice.lang : "en-US";
-    if (enVoice) utter.voice = enVoice;
-    utter.rate = 0.95;
-    speechSynthesis.speak(utter);
-    return true;
-  }
-
-  return false;
-}
-
-function startHangman(item) {
-  const container = document.getElementById("game");
-  if (!container) return;
-
-  if (!item) {
-    const validWords = (typeof words !== "undefined" ? words : []).filter(
-      w => w && w.word && w.meaning
+  if (!card.querySelector(".hm-corner")) {
+    card.insertAdjacentHTML(
+      "afterbegin",
+      `
+        <img src="${HM_TOP_LEFT_IMG}" alt="Hangman Top Left" class="hm-corner hm-corner-left" />
+        <img src="${HM_TOP_RIGHT_IMG}" alt="Hangman Top Right" class="hm-corner hm-corner-right" />
+      `
     );
-    if (validWords.length === 0) {
-      container.innerHTML = `<div class="card hangman-card"><p class="hangman-meaning">Chưa có dữ liệu  (words) để chơi Hangman.</p></div>`;
-      return;
-    }
-    item = validWords[Math.floor(Math.random() * validWords.length)];
   }
 
-  const targetWord = String(item.word);
-  let hiddenArr = Array.from(targetWord).map(ch => (ch === " " ? " " : "_"));
-  let lives = 6;
-  const guessedLetters = new Set();
+  const controlsAnchor =
+    (typeof guessBtn !== "undefined" && guessBtn && guessBtn.parentElement) ||
+    (typeof letterInput !== "undefined" && letterInput && letterInput.parentElement) ||
+    card;
 
-  container.innerHTML = `
-    <div class="card hangman-card">
-      <h2 class="hangman-title">Hangman (Letter #${hangmanRound})</h2>
-      <p class="hangman-meaning">Nghĩa: <b>${item.meaning}</b></p>
-      <p id="hidden" class="hangman-word">${hiddenArr.join(" ")}</p>
-      <p id="lives" class="hangman-lives">Lives: ${lives}</p>
-      <div class="hangman-controls" id="hangman-controls">
-        <input id="letter" class="hangman-input text-area2" maxlength="1" placeholder="Nhập 1 chữ cái..." autocomplete="off">
-        <button type="button" id="guess" class="hangman-btn">Guess</button>
-      </div>
-    </div>
-  `;
-
-  if (typeof scrollGameIntoFullView === "function") {
-    scrollGameIntoFullView(container.querySelector(".hangman-card"));
+  if (!card.querySelector(".hm-bottom-pair")) {
+    controlsAnchor.insertAdjacentHTML(
+      "afterend",
+      `
+        <div class="hm-bottom-pair">
+          <img src="${HM_BOTTOM_LEFT_IMG}" alt="Hangman Bottom 1" />
+          <img src="${HM_BOTTOM_RIGHT_IMG}" alt="Hangman Bottom 2" />
+        </div>
+      `
+    );
   }
-
-  const letterInput = document.getElementById("letter");
-  const guessBtn = document.getElementById("guess");
-  const hiddenEl = document.getElementById("hidden");
-  const livesEl = document.getElementById("lives");
-  const controlsEl = document.getElementById("hangman-controls");
-
-  letterInput.focus();
-
-  function goToNextWord() {
-    hangmanRound += 1;
-    startHangman();
-  }
-
-  function showNextButton() {
-    guessBtn.style.display = "none";
-    letterInput.style.display = "none";
-
-    const nextBtn = document.createElement("button");
-    nextBtn.type = "button";
-    nextBtn.id = "hangman-next";
-    nextBtn.className = "hangman-next-btn";
-    nextBtn.textContent = "Next →";
-    nextBtn.onclick = goToNextWord;
-
-    controlsEl.appendChild(nextBtn);
-    nextBtn.focus();
-  }
-
-  function handleGuess() {
-    const raw = letterInput.value.trim().toLowerCase();
-    letterInput.value = "";
-
-    if (!raw) {
-      letterInput.focus();
-      return;
-    }
-
-    if (guessedLetters.has(raw)) {
-      alert(`⚠️ Bạn đã đoán chữ "${raw.toUpperCase()}" rồi!`);
-      letterInput.focus();
-      return;
-    }
-    guessedLetters.add(raw);
-
-    let correct = false;
-    const targetChars = Array.from(targetWord);
-
-    for (let i = 0; i < targetChars.length; i++) {
-      if (targetChars[i].toLowerCase() === raw) {
-        hiddenArr[i] = targetChars[i];
-        correct = true;
-      }
-    }
-
-    const currentHidden = hiddenArr.join("");
-    hiddenEl.textContent = hiddenArr.join(" ");
-
-    if (!correct) {
-      lives--;
-      livesEl.textContent = "Lives: " + lives;
-    }
-
-    if (currentHidden.toLowerCase() === targetWord.toLowerCase()) {
-      guessBtn.disabled = true;
-      letterInput.disabled = true;
-
-      if (typeof addPoint === "function") {
-        addPoint(`hangman-r${hangmanRound}-${targetWord}`);
-      }
-
-      const wordText = item.word || "";
-      const meaningText = item.meaning || "(chưa có nghĩa)";
-      const exampleText = item.example || "(chưa có câu ví dụ)";
-      const exampleTranslationText = item.exampleTranslation || item.translation || "(chưa có dịch câu ví dụ)";
-
-      if (typeof currentItem !== "undefined") {
-        currentItem = { ...item, resultType: "correct" };
-      }
-
-      if (typeof showAlert === "function") {
-        showAlert(`
-          <div style="text-align:center;">
-            <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Bạn thắng! (+1 điểm)</p>
-            <p style="margin:8px 0;">Từ: <b style="color:orange;font-size:3em;">${wordText}</b></p>
-            <p style="font-size:2em;color:cyan;"><b style="color:cyan;">(${item.pronounce || "chưa có pronounce"})</b></p>
-            <p style="margin:6px 0;;">Nghĩa: <b>${meaningText}</b></p>
-            <p style="margin:8px 0;">Câu ví dụ: <b style="font-size:3em;">${exampleText}</b></p>
-            <p style="font-size:2em;color:cyan;"><b style="color:cyan;">(${item.examplePronounce || "chưa có pronounce"})</b></p>
-            <p style="margin:6px 0;">Dịch câu ví dụ: <b>${exampleTranslationText}</b></p>
-          </div>
-        `);
-      } else {
-        alert(
-          `✅ Bạn thắng! (+1 điểm)\n` +
-          `Từ (word): ${wordText}\n` +
-          `Nghĩa (meaning): ${meaningText}\n` +
-          `Câu ví dụ (example): ${exampleText}\n` +
-          `Dịch câu ví dụ (exampleTranslation): ${exampleTranslationText}`
-        );
-      }
-
-      speakHangmanAnswer(item, targetWord);
-
-      setTimeout(() => {
-        goToNextWord();
-      }, 1500);
-    } else if (lives <= 0) {
-      hiddenEl.textContent = targetChars.join(" ");
-      alert("❌ Thua! Từ đúng là: " + targetWord);
-      showNextButton();
-    } else {
-      letterInput.focus();
-    }
-  }
-
-  guessBtn.onclick = handleGuess;
-
-  letterInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      handleGuess();
-    }
-  });
 }
+
+// Gọi hàm này ngay sau khi dựng giao diện Hangman:
+// attachHangmanDecorations(card);
+
+// ===================================
+const meaningText = item.meaning || "(chưa có nghĩa)";
+const exampleText = item.example || "(chưa có câu ví dụ)";
+const exampleTranslationText = item.exampleTranslation || item.translation || "(chưa có dịch câu ví dụ)";
+
+if (typeof currentItem !== "undefined") {
+  currentItem = { ...item, resultType: "correct" };
+}
+
+if (typeof showAlert === "function") {
+  showAlert(`
+    <div style="text-align:center;">
+      <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Bạn thắng! (+1 điểm)</p>
+      <p style="margin:8px 0;">Từ: <b style="color:orange;font-size:3em;">${wordText}</b></p>
+      <p style="font-size:2em;color:cyan;"><b style="color:cyan;">(${item.pronounce || "chưa có pronounce"})</b></p>
+      <p style="margin:6px 0;;">Nghĩa: <b>${meaningText}</b></p>
+      <p style="margin:8px 0;">Câu ví dụ: <b style="font-size:3em;">${exampleText}</b></p>
+      <p style="font-size:2em;color:cyan;"><b style="color:cyan;">(${item.examplePronounce || "chưa có pronounce"})</b></p>
+      <p style="margin:6px 0;">Dịch câu ví dụ: <b>${exampleTranslationText}</b></p>
+    </div>
+  `);
+} else {
+  alert(
+    `✅ Bạn thắng! (+1 điểm)\n` +
+    `Từ (word): ${wordText}\n` +
+    `Nghĩa (meaning): ${meaningText}\n` +
+    `Câu ví dụ (example): ${exampleText}\n` +
+    `Dịch câu ví dụ (exampleTranslation): ${exampleTranslationText}`
+  );
+}
+
+speakHangmanAnswer(item, targetWord);
+
+setTimeout(() => {
+  goToNextWord();
+}, 1500);
+} else if (lives <= 0) {
+  hiddenEl.textContent = targetChars.join(" ");
+  alert("❌ Thua! Từ đúng là: " + targetWord);
+  showNextButton();
+} else {
+  letterInput.focus();
+}
+}
+
+guessBtn.onclick = handleGuess;
+
+letterInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    handleGuess();
+  }
+});
 
 // =================================================
 // 8. TRÒ CHƠI 8: SENTENCE BUILDER (XÂY DỰNG CÂU)
