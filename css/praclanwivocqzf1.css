@@ -1266,7 +1266,7 @@ body.dark-mode .card.hangman-card {
 .hm-bottom-pair img {
   display: block;
   height: 200px;
-  max-height: 20px;
+  max-height: 200px;
   width: auto;
   max-width: 86vw;
   object-fit: contain;
