@@ -791,36 +791,46 @@ function startSpeedQuiz() {
         <button type="button" id="checkBtn" class="sq-check-btn">Check</button>
       </div>
       <div class="sq-bottom-stripe">
-      <!-- Hình 1 -->
-      <img 
-        src="https://www.dropbox.com/scl/fi/ncszkvd2fm3g78zh0bzpm/Speed-Quiz-1.png?rlkey=sxual3apuc09vnatkdkl7qt38&st=w7notpmt&raw=1" 
-        alt="Speed Stripe 1" 
-      />
-      <!-- Hình 2 (thay link hình thứ hai của bạn vào đây) -->
-      <img 
-        src="https://www.dropbox.com/scl/fi/uly3sp4nti71h50oj4pmk/Speed-Quiz-2.png?rlkey=td00shjq7okhvbqenxaamb8ao&st=bivy9m2s&raw=1" 
-        alt="Speed Stripe 2" 
-      />
-      <!-- Hình 3 -->
-      <img 
-        src="https://www.dropbox.com/scl/fi/wn7qk1hzyl26a62zy3yk7/Speed-Quiz-3.png?rlkey=kpaox5t1mbxjxjaum2vufvj46&st=uc4rdfut&raw=1" 
-        alt="Speed Stripe 3" 
-      />
-      <!-- Hình 4 (thay link hình thứ hai của bạn vào đây) -->
-      <img 
-        src="https://www.dropbox.com/scl/fi/wn7qk1hzyl26a62zy3yk7/Speed-Quiz-3.png?rlkey=kpaox5t1mbxjxjaum2vufvj46&st=uc4rdfut&raw=1" 
-        alt="Speed Stripe 4" 
-      />
-      <!-- Hình 5 -->
-      <img 
-        src="https://www.dropbox.com/scl/fi/wn7qk1hzyl26a62zy3yk7/Speed-Quiz-3.png?rlkey=kpaox5t1mbxjxjaum2vufvj46&st=uc4rdfut&raw=1" 
-        alt="Speed Stripe 5" 
-      />
-      <!-- Hình 6 (thay link hình thứ hai của bạn vào đây) -->
-      <img 
-        src="https://www.dropbox.com/scl/fi/t6d7qhwz968xg0hl759hs/Speed-Quiz-6.png?rlkey=wnowhjb7e0xvnmaogakp5zi6m&st=960piv89&raw=1" 
-        alt="Speed Stripe 6" 
-      />
+        <!-- Hình 1 -->
+        <img 
+          src="https://www.dropbox.com/scl/fi/ncszkvd2fm3g78zh0bzpm/Speed-Quiz-1.png?rlkey=sxual3apuc09vnatkdkl7qt38&st=w7notpmt&raw=1" 
+          alt="Speed Stripe 1" 
+        />
+        <!-- Hình 2 -->
+        <img 
+          src="https://www.dropbox.com/scl/fi/uly3sp4nti71h50oj4pmk/Speed-Quiz-2.png?rlkey=td00shjq7okhvbqenxaamb8ao&st=bivy9m2s&raw=1" 
+          alt="Speed Stripe 2" 
+        />
+        <!-- Hình 3 -->
+        <img 
+          src="https://www.dropbox.com/scl/fi/wn7qk1hzyl26a62zy3yk7/Speed-Quiz-3.png?rlkey=kpaox5t1mbxjxjaum2vufvj46&st=uc4rdfut&raw=1" 
+          alt="Speed Stripe 3" 
+        />
+        <!-- Hình 4 -->
+        <img 
+          src="https://www.dropbox.com/scl/fi/wn7qk1hzyl26a62zy3yk7/Speed-Quiz-3.png?rlkey=kpaox5t1mbxjxjaum2vufvj46&st=uc4rdfut&raw=1" 
+          alt="Speed Stripe 4" 
+        />
+        <!-- Hình 5 -->
+        <img 
+          src="https://www.dropbox.com/scl/fi/wn7qk1hzyl26a62zy3yk7/Speed-Quiz-3.png?rlkey=kpaox5t1mbxjxjaum2vufvj46&st=uc4rdfut&raw=1" 
+          alt="Speed Stripe 5" 
+        />
+        <!-- Hình 6 -->
+        <img 
+          src="https://www.dropbox.com/scl/fi/wn7qk1hzyl26a62zy3yk7/Speed-Quiz-3.png?rlkey=kpaox5t1mbxjxjaum2vufvj46&st=uc4rdfut&raw=1" 
+          alt="Speed Stripe 6" 
+        />
+        <!-- Hình 7 -->
+        <img 
+          src="https://www.dropbox.com/scl/fi/wn7qk1hzyl26a62zy3yk7/Speed-Quiz-3.png?rlkey=kpaox5t1mbxjxjaum2vufvj46&st=uc4rdfut&raw=1" 
+          alt="Speed Stripe 7" 
+        />
+        <!-- Hình 8 -->
+        <img 
+          src="https://www.dropbox.com/scl/fi/t6d7qhwz968xg0hl759hs/Speed-Quiz-6.png?rlkey=wnowhjb7e0xvnmaogakp5zi6m&st=960piv89&raw=1" 
+          alt="Speed Stripe 8" 
+        />
       </div>
     `;
 
