@@ -3058,6 +3058,7 @@ body.dark-mode .sq-corner {
   gap: 12px;
   font-size: 20px;
   font-weight: 700;
+  top: 40px;
 }
 
 .sq-timer {
@@ -3205,7 +3206,7 @@ body.dark-mode .sq-timer {
   justify-content: space-between;
   gap: 5px;
   margin-top: 32px;
-  width: 99%;
+  width: 99.9%;
   max-width: 100%;
   box-sizing: border-box;
   overflow: hidden;
