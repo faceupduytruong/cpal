@@ -1111,7 +1111,7 @@ body.dark-mode .notebook-spread .card.notebook-card {
 .card.hangman-card {
   position: relative;
   overflow: hidden;
-  width: 840px;
+  width: 1080px;
   max-width: 95vw;
   margin: 22px auto 32px auto;
   padding: 28px 36px 32px 36px;
@@ -1265,8 +1265,8 @@ body.dark-mode .card.hangman-card {
 
 .hm-bottom-pair img {
   display: block;
-  height: 44px;
-  max-height: 44px;
+  height: 244px;
+  max-height: 244px;
   width: auto;
   max-width: 46vw;
   object-fit: contain;
