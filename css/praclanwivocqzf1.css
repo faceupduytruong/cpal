@@ -3007,7 +3007,7 @@ body.dark-mode .card.sq-card {
   color: #f5f5f5;
 }
 
-/* 2 hình ảnh ở góc trên trái & trên phải */
+/* 2 hình ảnh ở góc trên trái & trên phải - luôn giữ màu đỏ gốc */
 .sq-corner {
   position: absolute;
   top: 10px;
@@ -3017,8 +3017,10 @@ body.dark-mode .card.sq-card {
   pointer-events: none;
   user-select: none;
   z-index: 1;
-  mix-blend-mode: multiply; /* Hòa nền trắng của ảnh ngựa vào nền kính mờ */
-  opacity: 0.9;
+  mix-blend-mode: normal;
+  filter: none;
+  opacity: 0.96;
+  transition: opacity 0.25s ease;
 }
 
 .sq-corner-left {
@@ -3030,9 +3032,9 @@ body.dark-mode .card.sq-card {
 }
 
 body.dark-mode .sq-corner {
-  mix-blend-mode: screen;
-  filter: invert(1) brightness(1.15);
-  opacity: 0.8;
+  mix-blend-mode: normal;
+  filter: none;
+  opacity: 0.96;
 }
 
 .card.sq-card > *:not(.sq-corner) {
@@ -3056,7 +3058,6 @@ body.dark-mode .sq-corner {
   gap: 12px;
   font-size: 20px;
   font-weight: 700;
-  top: 40px;
 }
 
 .sq-timer {
@@ -3196,12 +3197,13 @@ body.dark-mode .sq-timer {
   }
 }
 
-/* Dải 6 hình nằm ngang ngay dưới ô nhập và nút Check */
+/* Dải 8 hình nằm ngang 1 hàng ngay dưới ô nhập và nút Check */
 .sq-bottom-stripe {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 5px;
   margin-top: 32px;
   width: 99%;
   max-width: 100%;
@@ -3213,7 +3215,7 @@ body.dark-mode .sq-timer {
   flex: 1 1 0;
   min-width: 0;
   width: 100%;
-  max-height: 40px;
+  max-height: 38px;
   object-fit: contain;
 }
 
