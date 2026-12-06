@@ -828,7 +828,7 @@ function startSpeedQuiz() {
         />
         <!-- Hình 8 -->
         <img 
-          src="https://www.dropbox.com/scl/fi/t6d7qhwz968xg0hl759hs/Speed-Quiz-6.png?rlkey=wnowhjb7e0xvnmaogakp5zi6m&st=960piv89&raw=1" 
+          src="https://www.dropbox.com/scl/fi/t6d7qhwz968xg0hl759hs/Speed-Quiz-4.png?rlkey=wnowhjb7e0xvnmaogakp5zi6m&st=r81wpibr&raw=1" 
           alt="Speed Stripe 8" 
         />
       </div>
