@@ -25,6 +25,7 @@ document.getElementById("fileInput").addEventListener("change", function (event)
 // ==============================================================
 let currentUtter = null;
 let currentItem = null;
+let vnMeaningObserver = null;
 
 const WRONG_ANSWER_SPEECH = "Not quite—that's not the right answer. Try picking another word!";
 
@@ -174,10 +175,44 @@ function repeatUtter() {
   speakWordAndExample(currentItem);
 }
 
-function syncLadybugCards(root = document) {
-  const cards = root.querySelectorAll(".vn-meaning-card, .card");
+// Chỉ gắn class con bọ cho card thuộc trò chơi Nghĩa tiếng Việt
+function syncLadybugCards(root) {
+  const scope = root || document.getElementById("game");
+  if (!scope) return;
+  const cards = scope.matches?.(".vn-meaning-card")
+    ? [scope]
+    : scope.querySelectorAll(".vn-meaning-card");
   cards.forEach((card) => {
     card.classList.add("has-ladybug-glass");
+  });
+}
+
+// Theo dõi riêng bên trong #game khi trò chơi này đang mở; tự ngắt nếu chuyển sang game khác
+function attachVnMeaningObserver(container) {
+  if (vnMeaningObserver) {
+    vnMeaningObserver.disconnect();
+    vnMeaningObserver = null;
+  }
+  if (!container) return;
+
+  vnMeaningObserver = new MutationObserver((mutations) => {
+    if (container.dataset.activeGame !== "vn-meaning") {
+      vnMeaningObserver.disconnect();
+      vnMeaningObserver = null;
+      return;
+    }
+    mutations.forEach((mutation) => {
+      mutation.addedNodes.forEach((node) => {
+        if (node.nodeType === 1) {
+          syncLadybugCards(node);
+        }
+      });
+    });
+  });
+
+  vnMeaningObserver.observe(container, {
+    childList: true,
+    subtree: true,
   });
 }
 
@@ -198,11 +233,12 @@ function startVietnameseMeaning() {
 
   const container = document.getElementById("game");
   container.style.paddingTop = "20px";
+  container.dataset.activeGame = "vn-meaning";
   container.innerHTML = "";
 
   selected.forEach(item => {
     const card = document.createElement("div");
-    card.className = "card has-ladybug-glass";
+    card.className = "card vn-meaning-card has-ladybug-glass";
 
     card.innerHTML = `
       <p><b>${item.word}</b> (${item.type || ""})</p>
@@ -284,6 +320,7 @@ function startVietnameseMeaning() {
   });
 
   syncLadybugCards(container);
+  attachVnMeaningObserver(container);
   triggerScrollToGame(container);
 }
 
@@ -293,27 +330,13 @@ function startQuiz() {
 }
 window.startQuiz = startVietnameseMeaning;
 
-// Tự động bắt nút "Nghĩa tiếng Việt", nút "Nói Lại" và theo dõi card mới
+// Tự động bắt nút "Nghĩa tiếng Việt" và nút "Nói Lại"
 document.addEventListener("DOMContentLoaded", () => {
-  syncLadybugCards(document);
-
-  const observer = new MutationObserver((mutations) => {
-    mutations.forEach((mutation) => {
-      mutation.addedNodes.forEach((node) => {
-        if (node.nodeType === 1) {
-          if (node.matches?.(".vn-meaning-card, .card")) {
-            node.classList.add("has-ladybug-glass");
-          }
-          syncLadybugCards(node);
-        }
-      });
-    });
-  });
-
-  observer.observe(document.body, {
-    childList: true,
-    subtree: true,
-  });
+  const gameEl = document.getElementById("game");
+  if (gameEl?.dataset.activeGame === "vn-meaning") {
+    syncLadybugCards(gameEl);
+    attachVnMeaningObserver(gameEl);
+  }
 
   const candidates = document.querySelectorAll("button, button2, a, div, span");
   candidates.forEach(el => {
