@@ -3405,19 +3405,19 @@ body.dark-mode .card.fc-card {
 
 /* Bong bóng to mờ, nhỏ mờ & gradient */
 .fc-bubble-soft-stop1 {
-  stop-color: rgba(255, 255, 255, 0.42);
+  stop-color: rgba(255, 255, 255, 0.44);
 }
 
 .fc-bubble-soft-stop2 {
-  stop-color: rgba(255, 255, 255, 0.03);
+  stop-color: rgba(255, 255, 255, 0.04);
 }
 
 .fc-bubble-grad-stop1 {
-  stop-color: rgba(255, 255, 255, 0.34);
+  stop-color: rgba(255, 255, 255, 0.36);
 }
 
 .fc-bubble-grad-stop2 {
-  stop-color: rgba(215, 225, 235, 0.09);
+  stop-color: rgba(215, 225, 235, 0.10);
 }
 
 .fc-bubble-grad-stop3 {
@@ -3430,31 +3430,30 @@ body.dark-mode .card.fc-card {
 }
 
 .fc-bubble-ring-faint {
-  stroke: rgba(110, 118, 128, 0.22);
+  stroke: rgba(110, 118, 128, 0.24);
   stroke-width: 1.1;
   fill: none;
   transition: stroke 0.25s ease;
 }
 
-/* Bong bóng có nét kẻ: mảnh, dịu & đúng vị trí mũi tên */
 .fc-bubble-lines {
-  stroke: rgba(95, 102, 112, 0.28);
-  stroke-width: 1.05;
+  stroke: rgba(90, 96, 106, 0.36);
+  stroke-width: 1.1;
   stroke-linecap: round;
   fill: none;
   transition: stroke 0.25s ease;
 }
 
 .fc-bubble-outline {
-  stroke: rgba(95, 102, 112, 0.24);
+  stroke: rgba(90, 96, 106, 0.30);
   stroke-width: 1.05;
   fill: none;
   transition: stroke 0.25s ease;
 }
 
-/* Hoa văn lá cành 4 góc: liền mạch cùng 1 gốc, bán trong suốt dịu mắt */
+/* Hoa văn lá cành 4 góc: bán trong suốt dịu mắt giống hình 2, bám sát góc */
 .fc-corner-vine {
-  stroke: rgba(255, 255, 255, 0.50);
+  stroke: rgba(255, 255, 255, 0.48);
   stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -3463,17 +3462,16 @@ body.dark-mode .card.fc-card {
 }
 
 .fc-corner-vine-thin {
-  stroke: rgba(255, 255, 255, 0.40);
-  stroke-width: 1.1;
+  stroke: rgba(255, 255, 255, 0.38);
+  stroke-width: 1.05;
   stroke-linecap: round;
-  stroke-linejoin: round;
   fill: none;
   transition: stroke 0.25s ease;
 }
 
 .fc-corner-leaf {
-  fill: rgba(255, 255, 255, 0.24);
-  stroke: rgba(255, 255, 255, 0.50);
+  fill: rgba(255, 255, 255, 0.22);
+  stroke: rgba(255, 255, 255, 0.48);
   stroke-width: 1.15;
   stroke-linejoin: round;
   transition: fill 0.25s ease, stroke 0.25s ease;
@@ -3486,15 +3484,8 @@ body.dark-mode .card.fc-card {
   transition: fill 0.25s ease, stroke 0.25s ease;
 }
 
-.fc-corner-flower-hex {
-  fill: rgba(255, 255, 255, 0.26);
-  stroke: rgba(255, 255, 255, 0.46);
-  stroke-width: 0.95;
-  transition: fill 0.25s ease, stroke 0.25s ease;
-}
-
 body.dark-mode .fc-bubble-soft-stop1 {
-  stop-color: rgba(255, 255, 255, 0.13);
+  stop-color: rgba(255, 255, 255, 0.14);
 }
 
 body.dark-mode .fc-bubble-soft-stop2 {
@@ -3502,11 +3493,11 @@ body.dark-mode .fc-bubble-soft-stop2 {
 }
 
 body.dark-mode .fc-bubble-grad-stop1 {
-  stop-color: rgba(255, 255, 255, 0.18);
+  stop-color: rgba(255, 255, 255, 0.20);
 }
 
 body.dark-mode .fc-bubble-grad-stop2 {
-  stop-color: rgba(255, 255, 255, 0.05);
+  stop-color: rgba(255, 255, 255, 0.06);
 }
 
 body.dark-mode .fc-bubble-grad-stop3 {
@@ -3514,42 +3505,37 @@ body.dark-mode .fc-bubble-grad-stop3 {
 }
 
 body.dark-mode .fc-bubble-tiny-fill {
-  fill: rgba(255, 255, 255, 0.15);
+  fill: rgba(255, 255, 255, 0.16);
 }
 
 body.dark-mode .fc-bubble-ring-faint {
-  stroke: rgba(255, 255, 255, 0.15);
-}
-
-body.dark-mode .fc-bubble-lines {
-  stroke: rgba(255, 255, 255, 0.20);
-}
-
-body.dark-mode .fc-bubble-outline {
   stroke: rgba(255, 255, 255, 0.16);
 }
 
+body.dark-mode .fc-bubble-lines {
+  stroke: rgba(255, 255, 255, 0.25);
+}
+
+body.dark-mode .fc-bubble-outline {
+  stroke: rgba(255, 255, 255, 0.20);
+}
+
 body.dark-mode .fc-corner-vine {
-  stroke: rgba(255, 255, 255, 0.38);
+  stroke: rgba(255, 255, 255, 0.36);
 }
 
 body.dark-mode .fc-corner-vine-thin {
-  stroke: rgba(255, 255, 255, 0.30);
+  stroke: rgba(255, 255, 255, 0.28);
 }
 
 body.dark-mode .fc-corner-leaf {
-  fill: rgba(255, 255, 255, 0.16);
-  stroke: rgba(255, 255, 255, 0.38);
+  fill: rgba(255, 255, 255, 0.14);
+  stroke: rgba(255, 255, 255, 0.36);
 }
 
 body.dark-mode .fc-corner-flower-petal {
   fill: rgba(255, 255, 255, 0.24);
   stroke: rgba(255, 255, 255, 0.40);
-}
-
-body.dark-mode .fc-corner-flower-hex {
-  fill: rgba(255, 255, 255, 0.18);
-  stroke: rgba(255, 255, 255, 0.34);
 }
 
 /* Nội dung chữ nằm trên lớp trang trí */
