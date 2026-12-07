@@ -361,13 +361,12 @@ document.addEventListener("DOMContentLoaded", () => {
 // 2. TRÒ CHƠI 2: MULTIPLE CHOICE (TRẮC NGHIỆM - DÙNG CARD)
 // =========================================================
 // =========================================================
-// TẠO HTML XOẮN ỐC CUỘN TRÒN TỪ TÂM RA NGOÀI (MÀU TRẮNG MỜ)
+// TẠO HTML XOẮN ỐC CUỘN TRÒN MÀU TRẮNG MỜ (ĐẶT PHÍA DƯỚI)
 // =========================================================
 function createSpiralSvgHtml() {
-  // Tạo đường xoắn ốc Archimedes mở rộng dần đều từ tâm (300, 300) ra ngoài
   const cx = 300;
   const cy = 300;
-  const turns = 10; // Số vòng xoắn cuộn
+  const turns = 10;
   const maxR = 285;
   const points = 360;
   let d = "";
@@ -384,14 +383,14 @@ function createSpiralSvgHtml() {
   return `
     <svg class="mc-spiral-bg" viewBox="0 0 600 600" aria-hidden="true">
       <path d="${d.trim()}" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="5" stroke-linecap="round"/>
-      <path d="${d.trim()}" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="11" stroke-linecap="round" transform="rotate(180 300 300)"/>
+      <path d="${d.trim()}" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="11" stroke-linecap="round" transform="rotate(180 300 300)"/>
     </svg>
   `;
 }
 
-// ==============================================================
-// BẮT ĐẦU TRÒ CHƠI 2: MULTIPLE CHOICE (TRẮC NGHIỆM - DÙNG CARD)
-// ==============================================================
+// =========================================================
+// 2. TRÒ CHƠI 2: MULTIPLE CHOICE (TRẮC NGHIỆM - DÙNG CARD)
+// =========================================================
 function startQuizMultipleChoice() {
   if (!Array.isArray(words) || words.length === 0) {
     alert("⚠️ Bạn chưa nhập file JSON!");
