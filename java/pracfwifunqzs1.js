@@ -380,7 +380,7 @@ function startQuizMultipleChoice() {
 
   selected.forEach(item => {
     const card = document.createElement("div");
-    card.className = "card";
+    card.className = "card mc-swirl-card";
 
     // Tạo 3 nghĩa sai ngẫu nhiên
     const wrongOptions = validWords
