@@ -407,7 +407,7 @@ function startQuizMultipleChoice() {
   }
 
   const shuffled = [...validWords].sort(() => 0.5 - Math.random());
-  const selected = shuffled.slice(0, Math.min(10, shuffled.length)); // 10 câu trắc nghiệm
+  const selected = shuffled.slice(0, Math.min(20, shuffled.length)); // 20 câu trắc nghiệm
 
   const container = document.getElementById("game");
   if (!container) return;
@@ -560,7 +560,7 @@ function startQuizFillBlank() {
   }
 
   const shuffled = [...validWords].sort(() => 0.5 - Math.random());
-  const selected = shuffled.slice(0, Math.min(10, shuffled.length));
+  const selected = shuffled.slice(0, Math.min(20, shuffled.length));
 
   const container = document.getElementById("game");
   if (!container) return;
