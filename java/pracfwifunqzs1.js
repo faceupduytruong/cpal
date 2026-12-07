@@ -516,9 +516,9 @@ function getFlashcardDecorHTML() {
       <circle cx="240" cy="52" r="46" fill="url(#fcBubbleSoftGrad)" />
       <circle cx="410" cy="192" r="52" fill="url(#fcBubbleSoftGrad)" />
 
-      <!-- Vòng tròn viền mờ mảnh -->
+      <!-- Vòng tròn viền mờ mảnh (đã dời vòng tròn phía trên-phải xuống vị trí mũi tên) -->
       <circle cx="205" cy="175" r="42" class="fc-bubble-ring-faint" />
-      <circle cx="445" cy="64" r="38" class="fc-bubble-ring-faint" />
+      <circle cx="415" cy="176" r="38" class="fc-bubble-ring-faint" />
       <circle cx="325" cy="42" r="26" class="fc-bubble-ring-faint" />
 
       <!-- Bong bóng gradient đậm vòng trong, nhạt dần ra ngoài -->
@@ -575,65 +575,56 @@ function getFlashcardDecorHTML() {
       </g>
     </svg>
 
-    <!-- Hoa văn lá cành uốn lượn bán trong suốt bám sát 4 góc thẻ -->
+    <!-- Hoa văn thân uốn lượn, lá sọc gân & hoa tỏa bung bám sát 4 góc thẻ -->
     <svg class="fc-edge-ornaments" viewBox="0 0 650 240" preserveAspectRatio="none" aria-hidden="true">
       <defs>
+        <!-- Lá có các đường sọc mảnh dọc thân giống hình tham chiếu -->
+        <g id="fcStripedLeaf">
+          <path class="fc-corner-leaf" d="M 0 0 C 10 -9, 26 -7, 36 0 C 26 7, 10 9, 0 0 Z" />
+          <path class="fc-corner-leaf-rib" d="M 1 0 L 34 0 M 7 -4 C 14 -2, 21 -1, 28 0 M 13 -5.5 C 19 -3, 25 -1.5, 31 0 M 7 4 C 14 2, 21 1, 28 0 M 13 5.5 C 19 3, 25 1.5, 31 0" />
+        </g>
+
+        <!-- Hoa nhiều cánh bầu dịu dàng nằm trên thân/cuộn -->
+        <g id="fcSwirlFlower">
+          <ellipse class="fc-corner-flower-petal" cx="0" cy="-6.2" rx="2.6" ry="6.2" />
+          <ellipse class="fc-corner-flower-petal" cx="0" cy="-6.2" rx="2.6" ry="6.2" transform="rotate(60)" />
+          <ellipse class="fc-corner-flower-petal" cx="0" cy="-6.2" rx="2.6" ry="6.2" transform="rotate(120)" />
+          <ellipse class="fc-corner-flower-petal" cx="0" cy="-6.2" rx="2.6" ry="6.2" transform="rotate(180)" />
+          <ellipse class="fc-corner-flower-petal" cx="0" cy="-6.2" rx="2.6" ry="6.2" transform="rotate(240)" />
+          <ellipse class="fc-corner-flower-petal" cx="0" cy="-6.2" rx="2.6" ry="6.2" transform="rotate(300)" />
+          <circle cx="0" cy="0" r="2.1" class="fc-corner-flower-center" />
+        </g>
+
         <g id="fcCornerSpray">
-          <!-- Nhiều đường uốn lượn & cuộn xoắn nghệ thuật bám sát góc -->
-          <path class="fc-corner-vine" d="M 2 2 C 20 2, 26 22, 46 18 C 62 14, 64 -2, 49 -2 C 37 -2, 37 11, 49 12" />
-          <path class="fc-corner-vine" d="M 12 4 C 10 24, 26 36, 20 54 C 15 66, 3 62, 5 50 C 7 41, 17 43, 17 51" />
-          <path class="fc-corner-vine-thin" d="M 4 28 C 22 30, 38 46, 56 42 C 70 39, 76 26, 66 22" />
-          <path class="fc-corner-vine-thin" d="M 28 4 C 32 18, 48 30, 68 26 C 84 23, 92 10, 82 5" />
-          <path class="fc-corner-vine-thin" d="M 6 66 C 18 76, 36 74, 44 62" />
+          <!-- Thân chính uốn lượn & xoắn ốc tỏa bung từ góc -->
+          <path class="fc-corner-vine" d="M 0 0 C 18 4, 24 24, 44 20 C 58 17, 64 5, 56 -1 C 50 -5, 43 0, 46 6" />
+          <path class="fc-corner-vine" d="M 0 0 C 6 18, 24 26, 20 46 C 17 60, 5 66, -1 58 C -5 52, 0 45, 6 48" />
+          <path class="fc-corner-vine" d="M 14 6 C 28 24, 48 24, 62 42 C 74 57, 68 76, 52 78 C 42 79, 37 70, 43 64" />
+          <path class="fc-corner-vine" d="M 6 14 C 24 28, 24 48, 42 62 C 57 74, 76 68, 78 52 C 79 42, 70 37, 64 43" />
 
-          <!-- Nhiều lá có gân mảnh quanh nhánh uốn -->
-          <g transform="translate(66, 24) rotate(12)">
-            <path class="fc-corner-leaf" d="M 0 0 C 10 -8, 23 -6, 30 0 C 23 6, 10 8, 0 0 Z" />
-            <path class="fc-corner-vine-thin" d="M 2 0 L 27 0 M 9 -3 L 12 0 L 9 3 M 16 -4 L 19 0 L 16 4" />
-          </g>
-          <g transform="translate(46, 42) rotate(36)">
-            <path class="fc-corner-leaf" d="M 0 0 C 9 -7, 20 -5, 26 0 C 20 5, 9 7, 0 0 Z" />
-            <path class="fc-corner-vine-thin" d="M 2 0 L 24 0 M 8 -3 L 11 0 L 8 3 M 14 -3 L 17 0 L 14 3" />
-          </g>
-          <g transform="translate(18, 56) rotate(74)">
-            <path class="fc-corner-leaf" d="M 0 0 C 10 -7, 22 -5, 28 0 C 22 5, 10 7, 0 0 Z" />
-            <path class="fc-corner-vine-thin" d="M 2 0 L 25 0 M 8 -3 L 11 0 L 8 3 M 15 -3 L 18 0 L 15 3" />
-          </g>
-          <g transform="translate(34, 4) rotate(-18)">
-            <path class="fc-corner-leaf" d="M 0 0 C 8 -6, 18 -4, 23 0 C 18 4, 8 6, 0 0 Z" />
-            <path class="fc-corner-vine-thin" d="M 2 0 L 20 0 M 8 -2 L 11 0 L 8 2" />
-          </g>
-          <g transform="translate(4, 20) rotate(52)">
-            <path class="fc-corner-leaf" d="M 0 0 C 8 -6, 17 -4, 22 0 C 17 4, 8 6, 0 0 Z" />
-          </g>
+          <!-- Nhánh phụ & đường cuộn mảnh tỏa rộng -->
+          <path class="fc-corner-vine-thin" d="M 24 14 C 42 8, 66 8, 86 16" />
+          <path class="fc-corner-vine-thin" d="M 14 24 C 8 42, 8 66, 16 86" />
+          <path class="fc-corner-vine-thin" d="M 38 34 C 54 28, 74 32, 88 44" />
+          <path class="fc-corner-vine-thin" d="M 34 38 C 28 54, 32 74, 44 88" />
 
-          <!-- Nhiều hoa nhỏ 4-5 cánh đan xen -->
-          <g transform="translate(56, 30)">
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-5.5" rx="2.8" ry="5.5" />
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-5.5" rx="2.8" ry="5.5" transform="rotate(72)" />
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-5.5" rx="2.8" ry="5.5" transform="rotate(144)" />
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-5.5" rx="2.8" ry="5.5" transform="rotate(216)" />
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-5.5" rx="2.8" ry="5.5" transform="rotate(288)" />
-            <circle cx="0" cy="0" r="1.8" class="fc-corner-flower-petal" />
-          </g>
-          <g transform="translate(26, 36)">
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4.5" rx="2.3" ry="4.5" />
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4.5" rx="2.3" ry="4.5" transform="rotate(90)" />
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4.5" rx="2.3" ry="4.5" transform="rotate(180)" />
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4.5" rx="2.3" ry="4.5" transform="rotate(270)" />
-          </g>
-          <g transform="translate(76, 8)">
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4" rx="2.1" ry="4" />
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4" rx="2.1" ry="4" transform="rotate(90)" />
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4" rx="2.1" ry="4" transform="rotate(180)" />
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4" rx="2.1" ry="4" transform="rotate(270)" />
-          </g>
-          <g transform="translate(8, 72)">
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4" rx="2.1" ry="4" />
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4" rx="2.1" ry="4" transform="rotate(90)" />
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4" rx="2.1" ry="4" transform="rotate(180)" />
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4" rx="2.1" ry="4" transform="rotate(270)" />
-          </g>
+          <!-- Lá có sọc gân bám sát dọc các thân uốn -->
+          <use href="#fcStripedLeaf" transform="translate(26, 15) rotate(-24) scale(0.85)" />
+          <use href="#fcStripedLeaf" transform="translate(64, 16) rotate(12) scale(0.92)" />
+          <use href="#fcStripedLeaf" transform="translate(56, 36) rotate(28) scale(0.95)" />
+          <use href="#fcStripedLeaf" transform="translate(68, 52) rotate(52) scale(0.88)" />
+
+          <use href="#fcStripedLeaf" transform="translate(15, 26) rotate(66) scale(0.85)" />
+          <use href="#fcStripedLeaf" transform="translate(16, 64) rotate(78) scale(0.92)" />
+          <use href="#fcStripedLeaf" transform="translate(36, 56) rotate(62) scale(0.95)" />
+          <use href="#fcStripedLeaf" transform="translate(52, 68) rotate(38) scale(0.88)" />
+
+          <!-- Hoa gắn trên các vòng xoắn & nhánh -->
+          <use href="#fcSwirlFlower" transform="translate(52, 11) scale(0.82)" />
+          <use href="#fcSwirlFlower" transform="translate(11, 52) scale(0.82)" />
+          <use href="#fcSwirlFlower" transform="translate(46, 46) scale(0.95)" />
+          <use href="#fcSwirlFlower" transform="translate(82, 24) scale(0.68)" />
+          <use href="#fcSwirlFlower" transform="translate(24, 82) scale(0.68)" />
         </g>
       </defs>
 
@@ -644,69 +635,6 @@ function getFlashcardDecorHTML() {
       <use href="#fcCornerSpray" transform="translate(650, 240) scale(-1, -1)" />
     </svg>
   `;
-}
-
-function startFlashcards() {
-  if (!Array.isArray(words) || words.length === 0) {
-    alert("⚠️ Bạn chưa nhập file JSON!");
-    return;
-  }
-
-  const validWords = words.filter(item => item && item.word && item.meaning);
-  if (validWords.length === 0) {
-    alert("⚠️ Không có dữ liệu hợp lệ trong file JSON!");
-    return;
-  }
-
-  const shuffled = [...validWords].sort(() => Math.random() - 0.5);
-  const selected = shuffled.slice(0, 10);
-
-  const container = document.getElementById("game");
-  container.innerHTML = "";
-  container.style.setProperty("padding-top", "20px", "important");
-  container.style.boxSizing = "border-box";
-
-  const decorHTML = getFlashcardDecorHTML();
-
-  selected.forEach(item => {
-    const card = document.createElement("div");
-    card.className = "card fc-card";
-    card.innerHTML = `
-      ${decorHTML}
-      <p><b>${item.word}</b></p>
-      <p style="color:cyan;font-size:1.2em;">(${item.pronounce || "chưa có phiên âm"})</p>
-      <p class="fc-flip-hint">🌷</p>
-      <p class="hidden">${item.meaning}</p>
-    `;
-
-    const hint = card.querySelector(".fc-flip-hint");
-    const hidden = card.querySelector(".hidden");
-    hidden.style.display = "none";
-
-    card.onclick = () => {
-      const isHidden = hidden.style.display === "none";
-      // Hiện/ẩn nghĩa & tự động ẩn/hiện dòng mời lật thẻ cho gọn
-      hidden.style.display = isHidden ? "block" : "none";
-      if (hint) {
-        hint.style.display = isHidden ? "none" : "block";
-      }
-
-      // Phát âm từ (tiếng Trung)
-      if (item.word && "speechSynthesis" in window) {
-        speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(item.word);
-        utter.lang = "zh-CN"; // phát âm tiếng Trung
-        speechSynthesis.speak(utter);
-      }
-    };
-
-    container.appendChild(card);
-  });
-
-  // Cuộn lên đầu vùng #game (đã có padding-top: 20px nên thụt xuống đúng 20px)
-  const rect = container.getBoundingClientRect();
-  const targetY = rect.top + window.scrollY;
-  window.scrollTo({ top: targetY, behavior: "smooth" });
 }
 
 // =========================================
