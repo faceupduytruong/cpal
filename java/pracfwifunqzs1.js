@@ -808,10 +808,12 @@ function startFlashcards() {
   // Thay toàn bộ thẻ cũ bằng 100 thẻ mới trong một lần gắn DOM duy nhất
   container.replaceChildren(fragment);
 
-  // Nhảy ngay lên đầu vùng #game (đã có padding-top: 20px nên thụt xuống đúng 20px)
-  const rect = container.getBoundingClientRect();
-  const targetY = rect.top + window.scrollY;
-  window.scrollTo({ top: targetY, behavior: "instant" });
+  // Cuộn mượt (smooth) lên đầu vùng #game (thụt 20px nhờ padding-top: 20px)
+  requestAnimationFrame(() => {
+    const rect = container.getBoundingClientRect();
+    const targetY = rect.top + window.scrollY;
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+  });
 }
 
 // =========================================
