@@ -386,6 +386,17 @@ function getMcWordsSource() {
   return [];
 }
 
+function syncMcQuizCards(rootEl) {
+  const container = rootEl || document.getElementById("game");
+  if (!container) return;
+
+  const cards = container.querySelectorAll(".mc-quiz-card");
+  cards.forEach(card => {
+    card.classList.add("card");
+    card.classList.add("has-spiral-glass");
+  });
+}
+
 function startQuizMultipleChoice() {
   const allWords = getMcWordsSource();
   const validWords = allWords.filter(item => item && item.word && item.meaning);
@@ -396,19 +407,20 @@ function startQuizMultipleChoice() {
   }
 
   const shuffled = [...validWords].sort(() => 0.5 - Math.random());
-  const selected = shuffled.slice(0, Math.min(10, shuffled.length));
+  const selected = shuffled.slice(0, Math.min(10, shuffled.length)); // 10 câu trắc nghiệm
 
   const container = document.getElementById("game");
   if (!container) return;
 
   container.dataset.activeGame = "mc-quiz";
   container.innerHTML = "";
+
   const grid = document.createElement("div");
   grid.className = "mc-quiz-grid";
 
   selected.forEach(item => {
     const card = document.createElement("div");
-    card.className = "card mc-quiz-card";
+    card.className = "card mc-quiz-card has-spiral-glass";
 
     // Tạo tối đa 3 nghĩa sai ngẫu nhiên
     const wrongOptions = validWords
@@ -423,7 +435,7 @@ function startQuizMultipleChoice() {
       <p style="margin:0 0 8px 0;font-size:24px;"><b>${item.word}</b> (${item.type || ""})</p>
       <p style="margin:0 0 14px 0;"><i>${item.example || ""}</i></p>
       <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
-        ${options.map(opt => `<button type="button" class="option">${opt}</button>`).join("")}
+        ${options.map(opt => `<button2 type="button" class="option">${opt}</button2>`).join("")}
       </div>
     `;
 
@@ -449,9 +461,14 @@ function startQuizMultipleChoice() {
             </div>
           `;
 
-          showAlertBox(content, item);
+          if (typeof showAlertBox === "function") {
+            showAlertBox(content, item);
+          }
 
-          if (typeof addPoint === "function") addPoint(item.word);
+          if (typeof addPoint === "function") {
+            addPoint(item.word);
+          }
+
           if (typeof speakResult === "function") {
             speakResult(item);
           } else if (typeof speakQueue === "function") {
@@ -480,7 +497,9 @@ function startQuizMultipleChoice() {
             </div>
           `;
 
-          showAlertBox(content, item);
+          if (typeof showAlertBox === "function") {
+            showAlertBox(content, item);
+          }
 
           if (typeof speakText === "function") {
             speakText(wrongWord);
@@ -497,8 +516,38 @@ function startQuizMultipleChoice() {
   });
 
   container.appendChild(grid);
+  syncMcQuizCards(container);
   scrollToMcQuizView(grid);
 }
+
+window.startQuizMultipleChoice = startQuizMultipleChoice;
+
+// Đồng bộ trạng thái khi tải trang và bắt nút "Nói Lại" cho Trò chơi 2
+document.addEventListener("DOMContentLoaded", () => {
+  const gameEl = document.getElementById("game");
+  if (gameEl?.dataset.activeGame === "mc-quiz") {
+    syncMcQuizCards(gameEl);
+  }
+
+  const candidates = document.querySelectorAll("button, button2, a, div, span");
+  candidates.forEach(el => {
+    const label = el.textContent ? el.textContent.trim().toLowerCase() : "";
+    if (el.children.length === 0 && label === "nói lại") {
+      el.addEventListener("click", (e) => {
+        const activeGame = document.getElementById("game")?.dataset.activeGame;
+        if (activeGame === "mc-quiz" && currentItem) {
+          if (currentItem.resultType === "quiz_correct" && typeof repeatUtter === "function") {
+            e.stopImmediatePropagation();
+            repeatUtter();
+          } else if (currentItem.resultType === "wrong" && currentItem.wrongChoice && typeof speakText === "function") {
+            e.stopImmediatePropagation();
+            speakText(currentItem.wrongChoice);
+          }
+        }
+      }, true);
+    }
+  });
+});
 
 // =================================================
 // 3. TRÒ CHƠI 3: QUIZ FILL BLANK (ĐIỀN CHỖ TRỐNG)
