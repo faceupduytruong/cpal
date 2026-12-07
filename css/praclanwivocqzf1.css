@@ -880,7 +880,7 @@ body.dark-mode .vn-meaning-card.has-ladybug-glass::before {
 }
 
 /* Card kính mờ + họa tiết vòng xoáy đỏ-đen (Hình 1) ở nền */
-#game.mc2-grid .card,
+#game.mc2-grid,
 .card.mc2-card {
   position: relative;
   overflow: hidden;
