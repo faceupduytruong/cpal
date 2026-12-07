@@ -3451,10 +3451,10 @@ body.dark-mode .card.fc-card {
   transition: stroke 0.25s ease;
 }
 
-/* Hoa văn lá cành 4 góc: bán trong suốt dịu mắt giống hình 2, bám sát góc */
+/* Hoa văn thân uốn lượn, lá sọc & hoa 4 góc: bán trong suốt dịu mắt bám sát góc */
 .fc-corner-vine {
-  stroke: rgba(255, 255, 255, 0.48);
-  stroke-width: 1.75;
+  stroke: rgba(255, 255, 255, 0.56);
+  stroke-width: 1.85;
   stroke-linecap: round;
   stroke-linejoin: round;
   fill: none;
@@ -3462,25 +3462,40 @@ body.dark-mode .card.fc-card {
 }
 
 .fc-corner-vine-thin {
-  stroke: rgba(255, 255, 255, 0.38);
-  stroke-width: 1.05;
+  stroke: rgba(255, 255, 255, 0.42);
+  stroke-width: 1.1;
   stroke-linecap: round;
   fill: none;
   transition: stroke 0.25s ease;
 }
 
 .fc-corner-leaf {
-  fill: rgba(255, 255, 255, 0.22);
-  stroke: rgba(255, 255, 255, 0.48);
+  fill: rgba(255, 255, 255, 0.24);
+  stroke: rgba(255, 255, 255, 0.56);
   stroke-width: 1.15;
   stroke-linejoin: round;
   transition: fill 0.25s ease, stroke 0.25s ease;
 }
 
+.fc-corner-leaf-rib {
+  stroke: rgba(255, 255, 255, 0.48);
+  stroke-width: 0.75;
+  stroke-linecap: round;
+  fill: none;
+  transition: stroke 0.25s ease;
+}
+
 .fc-corner-flower-petal {
-  fill: rgba(255, 255, 255, 0.34);
-  stroke: rgba(255, 255, 255, 0.52);
+  fill: rgba(255, 255, 255, 0.36);
+  stroke: rgba(255, 255, 255, 0.56);
   stroke-width: 1;
+  transition: fill 0.25s ease, stroke 0.25s ease;
+}
+
+.fc-corner-flower-center {
+  fill: rgba(255, 255, 255, 0.52);
+  stroke: rgba(255, 255, 255, 0.62);
+  stroke-width: 0.8;
   transition: fill 0.25s ease, stroke 0.25s ease;
 }
 
@@ -3521,7 +3536,7 @@ body.dark-mode .fc-bubble-outline {
 }
 
 body.dark-mode .fc-corner-vine {
-  stroke: rgba(255, 255, 255, 0.36);
+  stroke: rgba(255, 255, 255, 0.38);
 }
 
 body.dark-mode .fc-corner-vine-thin {
@@ -3529,13 +3544,22 @@ body.dark-mode .fc-corner-vine-thin {
 }
 
 body.dark-mode .fc-corner-leaf {
-  fill: rgba(255, 255, 255, 0.14);
-  stroke: rgba(255, 255, 255, 0.36);
+  fill: rgba(255, 255, 255, 0.15);
+  stroke: rgba(255, 255, 255, 0.38);
+}
+
+body.dark-mode .fc-corner-leaf-rib {
+  stroke: rgba(255, 255, 255, 0.32);
 }
 
 body.dark-mode .fc-corner-flower-petal {
-  fill: rgba(255, 255, 255, 0.24);
-  stroke: rgba(255, 255, 255, 0.40);
+  fill: rgba(255, 255, 255, 0.25);
+  stroke: rgba(255, 255, 255, 0.42);
+}
+
+body.dark-mode .fc-corner-flower-center {
+  fill: rgba(255, 255, 255, 0.36);
+  stroke: rgba(255, 255, 255, 0.48);
 }
 
 /* Nội dung chữ nằm trên lớp trang trí */
