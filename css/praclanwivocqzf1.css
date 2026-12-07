@@ -862,73 +862,41 @@ body.dark-mode .vn-meaning-card.has-ladybug-glass::before {
 }
 
 /* ==================== TRÒ CHƠI 2: MULTIPLE CHOICE ==================== */
-/* Đảm bảo card có position & overflow để giữ vòng xoáy gọn trong thẻ và mờ nhẹ */
-#game .card.mc-swirl-card {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate; /* Tạo stacking context riêng cho từng card */
+.mc-quiz-grid {
+  width: 100%;
+  max-width: 1280px;
+  margin: 12px auto 32px auto;
+  padding: 8px 14px 28px 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(320px, 1fr));
+  gap: 20px;
+  scroll-margin-top: 14px;
 }
 
-/* Đẩy toàn bộ nội dung (chữ, ví dụ, nút) lên trên lớp vòng xoáy */
-#game .card.mc-swirl-card > * {
-  position: relative;
-  z-index: 2;
+.mc-quiz- {
+  border-radius: 14px;
+  padding: 22px 24px;
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  color: #111111;
+  text-align: center;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
-/* Lớp vòng xoáy cuộn tròn mờ bên trong card (chế độ kính mờ sáng) */
-#game .card.mc-swirl-card::before {
-  content: "";
-  position: absolute;
-  /* Phóng to để khi xoay không bị hở góc */
-  width: 240%;
-  height: 240%;
-  top: 50%;
-  left: 50%;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.14; /* Mờ nhẹ để thấy rõ chữ và nền kính mờ */
-  transform: translate(-50%, -50%) rotate(0deg);
-  transform-origin: center center;
-  will-change: transform;
-
-  /* Vòng xoáy đỏ - đậm tương tự hình 1 nhưng pha trong suốt nhẹ */
-  background: repeating-conic-gradient(
-    from 0deg at 50% 50%,
-    rgba(220, 20, 20, 0.55) 0deg 12deg,
-    rgba(25, 10, 15, 0.25) 12deg 24deg
-  );
-  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 15%, rgba(0, 0, 0, 0.35) 75%);
-  mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 15%, rgba(0, 0, 0, 0.35) 75%);
-
-  animation: mcCardSwirlSpin 22s linear infinite;
+body.dark-mode .mc-quiz-card {
+  background: rgba(20, 24, 30, 0.58);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  color: #ffffff;
 }
 
-/* Khi bật chế độ tối kính mờ (body.dark-mode): tinh chỉnh độ tương phản vòng xoáy để vẫn nhìn rõ */
-body.dark-mode #game .card.mc-swirl-card::before {
-  opacity: 0.2;
-  background: repeating-conic-gradient(
-    from 0deg at 50% 50%,
-    rgba(255, 55, 55, 0.5) 0deg 12deg,
-    rgba(10, 12, 18, 0.45) 12deg 24deg
-  );
-}
-
-@keyframes mcCardSwirlSpin {
-  0% {
-    transform: translate(-50%, -50%) rotate(0deg) scale(1);
-  }
-  50% {
-    transform: translate(-50%, -50%) rotate(180deg) scale(1.06);
-  }
-  100% {
-    transform: translate(-50%, -50%) rotate(360deg) scale(1);
-  }
-}
-
-/* Tôn trọng người dùng bật giảm chuyển động */
-@media (prefers-reduced-motion: reduce) {
-  #game .card.mc-swirl-card::before {
-    animation: none;
+@media (max-width: 768px) {
+  .mc-quiz-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
 }
 
