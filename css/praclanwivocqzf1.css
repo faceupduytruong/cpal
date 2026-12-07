@@ -885,50 +885,48 @@ body.dark-mode .vn-meaning-card.has-ladybug-glass::before {
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
   color: #111111;
   text-align: center;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
   transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
-/* Giữ cụm nút nằm gọn một hàng ngang cân đối như hàng input + Check ở hình 1 */
-.mc-quiz-card > div[style*="display:flex"] {
-  width: 100%;
-  flex-wrap: nowrap !important;
-  justify-content: center !important;
-  align-items: center;
-  gap: 8px !important;
-}
-
-.mc-quiz-card .option {
-  flex: 1 1 0;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Hình nền vòng xoắn ốc màu trắng mờ, nuột đều toàn card */
-.mc-quiz-card::before {
-  content: "";
-  position: absolute;
-  inset: -35%;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.28;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 500'%3E%3Cg fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-width='6.5' opacity='0.85' d='M450,250 C450,246.5 453.5,244 457,244 C462,244 465,248.5 465,253.5 C465,260.5 459,265.5 452,265.5 C443,265.5 436.5,258 436.5,249 C436.5,237.5 446,229 457.5,229 C471,229 481,240 481,253.5 C481,269 468,281 452.5,281 C435,281 421.5,267 421.5,249.5 C421.5,230 437.5,214.5 457,214.5 C478.5,214.5 496,232 496,253.5 C496,277 476.5,296.5 453,296.5 C427.5,296.5 407,276 407,250.5 C407,223 429.5,200.5 457,200.5 C486.5,200.5 510.5,224.5 510.5,254 C510.5,285.5 485,311.5 453.5,311.5 C420,311.5 393,284.5 393,251 C393,215.5 422,186.5 457.5,186.5 C495,186.5 525.5,217 525.5,254.5 C525.5,294 493.5,326.5 454,326.5 C412.5,326.5 379,293 379,251.5 C379,208 414.5,172.5 458,172.5 C503.5,172.5 540.5,209.5 540.5,255 C540.5,302.5 502,341.5 454.5,341.5 C405,341.5 365,301.5 365,252 C365,200.5 407,158.5 458.5,158.5 C512,158.5 555.5,202 555.5,255.5 C555.5,311 510.5,356.5 455,356.5 C397.5,356.5 351,310 351,252.5 C351,193 399.5,144.5 459,144.5 C520.5,144.5 570.5,194.5 570.5,256 C570.5,319.5 519,371.5 455.5,371.5 C390,371.5 337,318.5 337,253 C337,185.5 392,130.5 459.5,130.5 C529,130.5 585.5,187 585.5,256.5 C585.5,328 527.5,386.5 456,386.5 C382.5,386.5 323,327 323,253.5 C323,178 384.5,116.5 460,116.5 C537.5,116.5 600.5,179.5 600.5,257'/%3E%3C/g%3E%3C/svg%3E");
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
-  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.35));
-}
-
+/* Đẩy nội dung chữ và nút lên trên lớp xoắn ốc */
 .mc-quiz-card > * {
   position: relative;
   z-index: 1;
 }
 
+/* Họa tiết vòng tròn xoắn ốc màu trắng trong suốt */
+.mc-quiz-card::before {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    repeating-conic-gradient(
+      from 0deg at 50% 50%,
+      rgba(255, 255, 255, 0.16) 0deg 12deg,
+      transparent 12deg 24deg
+    );
+  -webkit-mask-image: radial-gradient(
+    circle at 50% 50%,
+    rgba(0, 0, 0, 0.9) 0%,
+    rgba(0, 0, 0, 0.55) 45%,
+    rgba(0, 0, 0, 0.08) 78%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle at 50% 50%,
+    rgba(0, 0, 0, 0.9) 0%,
+    rgba(0, 0, 0, 0.55) 45%,
+    rgba(0, 0, 0, 0.08) 78%,
+    transparent 100%
+  );
+  transform: rotate(0deg) scale(1.25);
+  opacity: 0.55;
+  transition: opacity 0.25s ease;
+}
+
+/* Chế độ tối kính mờ: tăng nhẹ độ rõ của vòng xoắn trắng trên nền tối */
 body.dark-mode .mc-quiz-card {
   background: rgba(20, 24, 30, 0.58);
   border-color: rgba(255, 255, 255, 0.18);
@@ -937,18 +935,13 @@ body.dark-mode .mc-quiz-card {
 }
 
 body.dark-mode .mc-quiz-card::before {
-  opacity: 0.23;
-  filter: none;
+  opacity: 0.72;
 }
 
 @media (max-width: 768px) {
   .mc-quiz-grid {
     grid-template-columns: 1fr;
     gap: 14px;
-  }
-
-  .mc-quiz-card > div[style*="display:flex"] {
-    flex-wrap: wrap !important;
   }
 }
 
