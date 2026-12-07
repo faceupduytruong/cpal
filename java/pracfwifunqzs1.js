@@ -482,7 +482,7 @@ function startQuizFillBlank() {
 // ====================================
 function getFlashcardDecorHTML() {
   return `
-    <!-- Bong bóng đã dời theo đúng mũi tên, tránh đè chữ; thêm vòng tròn to/nhỏ mờ -->
+    <!-- Bong bóng đã dời theo đúng mũi tên; thêm vòng tròn to/nhỏ mờ -->
     <svg class="fc-bg-bubbles" viewBox="0 0 650 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
         <radialGradient id="fcBubbleSoftGrad" cx="45%" cy="40%" r="55%">
@@ -497,15 +497,15 @@ function getFlashcardDecorHTML() {
         </radialGradient>
 
         <clipPath id="fcClipLinesLeft">
-          <circle cx="128" cy="128" r="28" />
+          <circle cx="132" cy="130" r="28" />
         </clipPath>
 
         <clipPath id="fcClipLinesRight">
-          <circle cx="516" cy="156" r="30" />
+          <circle cx="506" cy="162" r="30" />
         </clipPath>
 
         <clipPath id="fcClipLinesSmall">
-          <circle cx="512" cy="96" r="22" />
+          <circle cx="504" cy="84" r="22" />
         </clipPath>
       </defs>
 
@@ -518,115 +518,122 @@ function getFlashcardDecorHTML() {
       <circle cx="84" cy="196" r="36" fill="url(#fcBubbleSoftGrad)" />
       <circle cx="576" cy="54" r="38" fill="url(#fcBubbleSoftGrad)" />
 
-      <!-- Vòng tròn viền mờ mảnh -->
-      <circle cx="210" cy="168" r="30" class="fc-bubble-ring-faint" />
+      <!-- Vòng tròn viền mờ (đã dời vòng trên xuống dưới theo mũi tên vàng dài) -->
+      <circle cx="382" cy="182" r="24" class="fc-bubble-ring-faint" />
+      <circle cx="224" cy="168" r="30" class="fc-bubble-ring-faint" />
       <circle cx="445" cy="86" r="28" class="fc-bubble-ring-faint" />
-      <circle cx="256" cy="54" r="20" class="fc-bubble-ring-faint" />
 
-      <!-- Bong bóng gradient đậm vòng trong, nhạt dần ra ngoài (đã dời vòng trên xuống dưới theo mũi tên) -->
-      <circle cx="412" cy="176" r="24" fill="url(#fcBubbleCoreGrad)" />
+      <!-- Bong bóng gradient đậm vòng trong, nhạt dần ra ngoài -->
       <circle cx="226" cy="112" r="24" fill="url(#fcBubbleCoreGrad)" />
+      <circle cx="426" cy="132" r="24" fill="url(#fcBubbleCoreGrad)" />
 
       <!-- Bong bóng nhỏ mờ li ti -->
       <circle cx="164" cy="44" r="8.5" class="fc-bubble-tiny-fill" />
-      <circle cx="268" cy="184" r="7" class="fc-bubble-tiny-fill" />
+      <circle cx="274" cy="184" r="7" class="fc-bubble-tiny-fill" />
       <circle cx="386" cy="54" r="7.5" class="fc-bubble-tiny-fill" />
       <circle cx="468" cy="124" r="6.5" class="fc-bubble-tiny-fill" />
-      <circle cx="168" cy="168" r="5.5" class="fc-bubble-tiny-fill" />
+      <circle cx="172" cy="168" r="5.5" class="fc-bubble-tiny-fill" />
       <circle cx="578" cy="114" r="7.5" class="fc-bubble-tiny-fill" />
       <circle cx="325" cy="208" r="5.5" class="fc-bubble-tiny-fill" />
       <circle cx="360" cy="34" r="6" class="fc-bubble-tiny-fill" />
       <circle cx="96" cy="96" r="5" class="fc-bubble-tiny-fill" />
       <circle cx="556" cy="198" r="6" class="fc-bubble-tiny-fill" />
 
-      <!-- Bong bóng nét kẻ 1 (dời chếch lên theo mũi tên trái dưới) -->
-      <circle cx="128" cy="128" r="28" fill="url(#fcBubbleCoreGrad)" class="fc-bubble-outline" />
+      <!-- Bong bóng nét kẻ bên trái -->
+      <circle cx="132" cy="130" r="28" fill="url(#fcBubbleCoreGrad)" class="fc-bubble-outline" />
       <g clip-path="url(#fcClipLinesLeft)" class="fc-bubble-lines">
-        <path d="M 98 105 Q 128 96 158 105" />
-        <path d="M 96 111 Q 128 103 160 111" />
-        <path d="M 96 117 Q 128 110 160 117" />
-        <path d="M 96 123 Q 128 117 160 123" />
-        <path d="M 96 129 Q 128 124 160 129" />
-        <path d="M 96 135 Q 128 131 160 135" />
-        <path d="M 98 141 Q 128 138 158 141" />
-        <path d="M 101 147 Q 128 145 155 147" />
+        <path d="M 102 107 Q 132 98 162 107" />
+        <path d="M 100 113 Q 132 105 164 113" />
+        <path d="M 100 119 Q 132 112 164 119" />
+        <path d="M 100 125 Q 132 119 164 125" />
+        <path d="M 100 131 Q 132 126 164 131" />
+        <path d="M 100 137 Q 132 133 164 137" />
+        <path d="M 102 143 Q 132 140 162 143" />
+        <path d="M 105 149 Q 132 147 159 149" />
       </g>
 
-      <!-- Bong bóng nét kẻ 2 (dời chếch xuống trái theo mũi tên phải trên) -->
-      <circle cx="512" cy="96" r="22" fill="url(#fcBubbleCoreGrad)" class="fc-bubble-outline" />
+      <!-- Bong bóng nét kẻ phải trên (dời chếch lên theo mũi tên) -->
+      <circle cx="504" cy="84" r="22" fill="url(#fcBubbleCoreGrad)" class="fc-bubble-outline" />
       <g clip-path="url(#fcClipLinesSmall)" class="fc-bubble-lines">
-        <path d="M 488 77 Q 512 70 536 77" />
-        <path d="M 488 83 Q 512 77 536 83" />
-        <path d="M 488 89 Q 512 84 536 89" />
-        <path d="M 488 95 Q 512 91 536 95" />
-        <path d="M 488 101 Q 512 98 536 101" />
-        <path d="M 490 107 Q 512 105 534 107" />
-        <path d="M 493 113 Q 512 111 531 113" />
+        <path d="M 480 65 Q 504 58 528 65" />
+        <path d="M 480 71 Q 504 65 528 71" />
+        <path d="M 480 77 Q 504 72 528 77" />
+        <path d="M 480 83 Q 504 79 528 83" />
+        <path d="M 480 89 Q 504 86 528 89" />
+        <path d="M 482 95 Q 504 93 526 95" />
+        <path d="M 485 101 Q 504 99 523 101" />
       </g>
 
-      <!-- Bong bóng nét kẻ 3 (dời sang trái theo mũi tên phải dưới) -->
-      <circle cx="516" cy="156" r="30" fill="url(#fcBubbleCoreGrad)" class="fc-bubble-outline" />
+      <!-- Bong bóng nét kẻ phải dưới (dời chếch xuống trái theo mũi tên) -->
+      <circle cx="506" cy="162" r="30" fill="url(#fcBubbleCoreGrad)" class="fc-bubble-outline" />
       <g clip-path="url(#fcClipLinesRight)" class="fc-bubble-lines">
-        <path d="M 484 131 Q 516 122 548 131" />
-        <path d="M 482 138 Q 516 130 550 138" />
-        <path d="M 482 145 Q 516 138 550 145" />
-        <path d="M 482 152 Q 516 146 550 152" />
-        <path d="M 482 159 Q 516 154 550 159" />
-        <path d="M 482 166 Q 516 162 550 166" />
-        <path d="M 484 173 Q 516 170 548 173" />
-        <path d="M 488 180 Q 516 178 544 180" />
+        <path d="M 474 137 Q 506 128 538 137" />
+        <path d="M 472 144 Q 506 136 540 144" />
+        <path d="M 472 151 Q 506 144 540 151" />
+        <path d="M 472 158 Q 506 152 540 158" />
+        <path d="M 472 165 Q 506 160 540 165" />
+        <path d="M 472 172 Q 506 168 540 172" />
+        <path d="M 474 179 Q 506 176 538 179" />
+        <path d="M 478 186 Q 506 184 534 186" />
       </g>
     </svg>
 
-    <!-- Hoa văn lá cành liền mạch từ 1 gốc tại mỗi góc, lá bám sát thân & thêm hoa 6 cánh mờ -->
+    <!-- Hoa văn 4 góc: mỗi thân chính có >= 5 lá nằm ngay trên thân (nhiều cỡ), hoa không đè nhau -->
     <svg class="fc-edge-ornaments" viewBox="0 0 650 240" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <g id="fcCornerSpray">
-          <!-- Thân chính xuất phát từ gốc (0, 0) -->
-          <path class="fc-corner-vine" d="M 0 0 C 16 1, 24 18, 42 15 C 56 12, 58 -1, 46 -1 C 36 -1, 36 10, 46 11" />
-          <path class="fc-corner-vine" d="M 0 0 C 1 16, 18 24, 15 42 C 12 56, -1 58, -1 46 C -1 36, 10 36, 11 46" />
+          <!-- Thân chính ngang (chạy từ gốc 0,0 sang phải) -->
+          <path class="fc-corner-vine" d="M 0 0 C 18 2, 30 22, 50 18 C 68 14, 78 6, 94 12" />
+          <path class="fc-corner-vine-thin" d="M 24 8 C 38 22, 54 32, 74 28" />
 
-          <!-- Các nhánh phụ nối liền trực tiếp vào thân chính -->
-          <path class="fc-corner-vine-thin" d="M 14 10 C 26 24, 42 32, 58 28 C 70 25, 74 15, 65 12" />
-          <path class="fc-corner-vine-thin" d="M 10 14 C 24 26, 32 42, 28 58 C 25 70, 15 74, 12 65" />
-          <path class="fc-corner-vine-thin" d="M 6 24 C 14 38, 10 54, 18 66" />
-          <path class="fc-corner-vine-thin" d="M 24 6 C 38 14, 54 10, 66 18" />
+          <!-- Thân chính dọc (chạy từ gốc 0,0 xuống dưới) -->
+          <path class="fc-corner-vine" d="M 0 0 C 2 18, 22 30, 18 50 C 14 68, 6 78, 12 94" />
+          <path class="fc-corner-vine-thin" d="M 8 24 C 22 38, 32 54, 28 74" />
 
-          <!-- Lá bám sát thân cây và nhánh phụ (không bị hụt tách rời) -->
-          <g transform="translate(42, 15) rotate(6)">
-            <path class="fc-corner-leaf" d="M 0 0 C 9 -6, 20 -4, 25 0 C 20 4, 9 6, 0 0 Z" />
-            <path class="fc-corner-vine-thin" d="M 2 0 L 22 0 M 8 -2.5 L 11 0 L 8 2.5" />
+          <!-- >= 5 lá nằm trực tiếp trên thân chính ngang (đa dạng kích cỡ: lớn, vừa, nhỏ) -->
+          <g transform="translate(14, 4) rotate(14) scale(1.2)">
+            <path class="fc-corner-leaf" d="M 0 0 C 10 -7, 22 -5, 28 0 C 22 5, 10 7, 0 0 Z" />
+            <path class="fc-corner-vine-thin" d="M 2 0 L 25 0 M 10 -3 L 13 0 L 10 3" />
           </g>
-          <g transform="translate(15, 42) rotate(84)">
-            <path class="fc-corner-leaf" d="M 0 0 C 9 -6, 20 -4, 25 0 C 20 4, 9 6, 0 0 Z" />
-            <path class="fc-corner-vine-thin" d="M 2 0 L 22 0 M 8 -2.5 L 11 0 L 8 2.5" />
+          <g transform="translate(32, 14) rotate(24) scale(0.85)">
+            <path class="fc-corner-leaf" d="M 0 0 C 9 -6, 19 -5, 24 0 C 19 5, 9 6, 0 0 Z" />
+            <path class="fc-corner-vine-thin" d="M 2 0 L 21 0" />
           </g>
-          <g transform="translate(58, 28) rotate(14)">
-            <path class="fc-corner-leaf" d="M 0 0 C 9 -6, 19 -4, 24 0 C 19 4, 9 6, 0 0 Z" />
-            <path class="fc-corner-vine-thin" d="M 2 0 L 21 0 M 8 -2.5 L 11 0 L 8 2.5" />
+          <g transform="translate(50, 18) rotate(-8) scale(1.1)">
+            <path class="fc-corner-leaf" d="M 0 0 C 10 -7, 22 -5, 28 0 C 22 5, 10 7, 0 0 Z" />
+            <path class="fc-corner-vine-thin" d="M 2 0 L 25 0 M 11 -3 L 14 0 L 11 3" />
           </g>
-          <g transform="translate(28, 58) rotate(76)">
-            <path class="fc-corner-leaf" d="M 0 0 C 9 -6, 19 -4, 24 0 C 19 4, 9 6, 0 0 Z" />
-            <path class="fc-corner-vine-thin" d="M 2 0 L 21 0 M 8 -2.5 L 11 0 L 8 2.5" />
+          <g transform="translate(70, 11) rotate(10) scale(0.78)">
+            <path class="fc-corner-leaf" d="M 0 0 C 9 -6, 18 -4, 23 0 C 18 4, 9 6, 0 0 Z" />
           </g>
-          <g transform="translate(24, 6) rotate(-12)">
-            <path class="fc-corner-leaf" d="M 0 0 C 8 -5, 17 -4, 22 0 C 17 4, 8 5, 0 0 Z" />
-          </g>
-          <g transform="translate(6, 24) rotate(78)">
-            <path class="fc-corner-leaf" d="M 0 0 C 8 -5, 17 -4, 22 0 C 17 4, 8 5, 0 0 Z" />
+          <g transform="translate(56, 28) rotate(18) scale(1.0)">
+            <path class="fc-corner-leaf" d="M 0 0 C 9 -6, 20 -5, 25 0 C 20 5, 9 6, 0 0 Z" />
+            <path class="fc-corner-vine-thin" d="M 2 0 L 22 0" />
           </g>
 
-          <!-- Hoa 6 cánh mờ mờ đặt trên các điểm giao nhánh -->
-          <g transform="translate(34, 24)">
-            <ellipse class="fc-corner-flower-hex" cx="0" cy="-4.5" rx="2.2" ry="4.5" />
-            <ellipse class="fc-corner-flower-hex" cx="0" cy="-4.5" rx="2.2" ry="4.5" transform="rotate(60)" />
-            <ellipse class="fc-corner-flower-hex" cx="0" cy="-4.5" rx="2.2" ry="4.5" transform="rotate(120)" />
-            <ellipse class="fc-corner-flower-hex" cx="0" cy="-4.5" rx="2.2" ry="4.5" transform="rotate(180)" />
-            <ellipse class="fc-corner-flower-hex" cx="0" cy="-4.5" rx="2.2" ry="4.5" transform="rotate(240)" />
-            <ellipse class="fc-corner-flower-hex" cx="0" cy="-4.5" rx="2.2" ry="4.5" transform="rotate(300)" />
-            <circle cx="0" cy="0" r="1.4" class="fc-corner-flower-hex" />
+          <!-- >= 5 lá nằm trực tiếp trên thân chính dọc (đa dạng kích cỡ: lớn, vừa, nhỏ) -->
+          <g transform="translate(4, 14) rotate(76) scale(1.2)">
+            <path class="fc-corner-leaf" d="M 0 0 C 10 -7, 22 -5, 28 0 C 22 5, 10 7, 0 0 Z" />
+            <path class="fc-corner-vine-thin" d="M 2 0 L 25 0 M 10 -3 L 13 0 L 10 3" />
           </g>
-          <g transform="translate(18, 66)">
+          <g transform="translate(14, 32) rotate(66) scale(0.85)">
+            <path class="fc-corner-leaf" d="M 0 0 C 9 -6, 19 -5, 24 0 C 19 5, 9 6, 0 0 Z" />
+            <path class="fc-corner-vine-thin" d="M 2 0 L 21 0" />
+          </g>
+          <g transform="translate(18, 50) rotate(96) scale(1.12)">
+            <path class="fc-corner-leaf" d="M 0 0 C 10 -7, 22 -5, 28 0 C 22 5, 10 7, 0 0 Z" />
+            <path class="fc-corner-vine-thin" d="M 2 0 L 25 0 M 11 -3 L 14 0 L 11 3" />
+          </g>
+          <g transform="translate(11, 70) rotate(82) scale(0.78)">
+            <path class="fc-corner-leaf" d="M 0 0 C 9 -6, 18 -4, 23 0 C 18 4, 9 6, 0 0 Z" />
+          </g>
+          <g transform="translate(28, 56) rotate(72) scale(1.0)">
+            <path class="fc-corner-leaf" d="M 0 0 C 9 -6, 20 -5, 25 0 C 20 5, 9 6, 0 0 Z" />
+            <path class="fc-corner-vine-thin" d="M 2 0 L 22 0" />
+          </g>
+
+          <!-- Hoa 6 cánh & 5 cánh cách xa nhau, không đè lên nhau (phủ vùng khoanh tím) -->
+          <g transform="translate(94, 12)">
             <ellipse class="fc-corner-flower-hex" cx="0" cy="-4.8" rx="2.3" ry="4.8" />
             <ellipse class="fc-corner-flower-hex" cx="0" cy="-4.8" rx="2.3" ry="4.8" transform="rotate(60)" />
             <ellipse class="fc-corner-flower-hex" cx="0" cy="-4.8" rx="2.3" ry="4.8" transform="rotate(120)" />
@@ -635,7 +642,7 @@ function getFlashcardDecorHTML() {
             <ellipse class="fc-corner-flower-hex" cx="0" cy="-4.8" rx="2.3" ry="4.8" transform="rotate(300)" />
             <circle cx="0" cy="0" r="1.4" class="fc-corner-flower-hex" />
           </g>
-          <g transform="translate(66, 18)">
+          <g transform="translate(12, 94)">
             <ellipse class="fc-corner-flower-hex" cx="0" cy="-4.8" rx="2.3" ry="4.8" />
             <ellipse class="fc-corner-flower-hex" cx="0" cy="-4.8" rx="2.3" ry="4.8" transform="rotate(60)" />
             <ellipse class="fc-corner-flower-hex" cx="0" cy="-4.8" rx="2.3" ry="4.8" transform="rotate(120)" />
@@ -644,21 +651,12 @@ function getFlashcardDecorHTML() {
             <ellipse class="fc-corner-flower-hex" cx="0" cy="-4.8" rx="2.3" ry="4.8" transform="rotate(300)" />
             <circle cx="0" cy="0" r="1.4" class="fc-corner-flower-hex" />
           </g>
-
-          <!-- Hoa 5 cánh nhỏ điểm đầu nhánh -->
-          <g transform="translate(65, 12)">
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4.5" rx="2.4" ry="4.5" />
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4.5" rx="2.4" ry="4.5" transform="rotate(72)" />
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4.5" rx="2.4" ry="4.5" transform="rotate(144)" />
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4.5" rx="2.4" ry="4.5" transform="rotate(216)" />
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4.5" rx="2.4" ry="4.5" transform="rotate(288)" />
-          </g>
-          <g transform="translate(12, 65)">
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4.5" rx="2.4" ry="4.5" />
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4.5" rx="2.4" ry="4.5" transform="rotate(72)" />
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4.5" rx="2.4" ry="4.5" transform="rotate(144)" />
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4.5" rx="2.4" ry="4.5" transform="rotate(216)" />
-            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4.5" rx="2.4" ry="4.5" transform="rotate(288)" />
+          <g transform="translate(46, 46)">
+            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4.6" rx="2.4" ry="4.6" />
+            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4.6" rx="2.4" ry="4.6" transform="rotate(72)" />
+            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4.6" rx="2.4" ry="4.6" transform="rotate(144)" />
+            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4.6" rx="2.4" ry="4.6" transform="rotate(216)" />
+            <ellipse class="fc-corner-flower-petal" cx="0" cy="-4.6" rx="2.4" ry="4.6" transform="rotate(288)" />
           </g>
         </g>
       </defs>
