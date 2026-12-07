@@ -3405,19 +3405,19 @@ body.dark-mode .card.fc-card {
 
 /* Bong bóng to mờ, nhỏ mờ & gradient */
 .fc-bubble-soft-stop1 {
-  stop-color: rgba(255, 255, 255, 0.44);
+  stop-color: rgba(255, 255, 255, 0.42);
 }
 
 .fc-bubble-soft-stop2 {
-  stop-color: rgba(255, 255, 255, 0.04);
+  stop-color: rgba(255, 255, 255, 0.03);
 }
 
 .fc-bubble-grad-stop1 {
-  stop-color: rgba(255, 255, 255, 0.36);
+  stop-color: rgba(255, 255, 255, 0.34);
 }
 
 .fc-bubble-grad-stop2 {
-  stop-color: rgba(215, 225, 235, 0.10);
+  stop-color: rgba(215, 225, 235, 0.09);
 }
 
 .fc-bubble-grad-stop3 {
@@ -3425,33 +3425,34 @@ body.dark-mode .card.fc-card {
 }
 
 .fc-bubble-tiny-fill {
-  fill: rgba(255, 255, 255, 0.34);
+  fill: rgba(255, 255, 255, 0.32);
   transition: fill 0.25s ease;
 }
 
 .fc-bubble-ring-faint {
-  stroke: rgba(110, 118, 128, 0.24);
-  stroke-width: 1.1;
+  stroke: rgba(110, 118, 128, 0.20);
+  stroke-width: 1.05;
   fill: none;
   transition: stroke 0.25s ease;
 }
 
+/* Bong bóng có nét kẻ: mảnh, dịu & đặt lệch hẳn về 2 rìa để không đè chữ giữa */
 .fc-bubble-lines {
-  stroke: rgba(90, 96, 106, 0.36);
-  stroke-width: 1.1;
+  stroke: rgba(95, 102, 112, 0.26);
+  stroke-width: 1.0;
   stroke-linecap: round;
   fill: none;
   transition: stroke 0.25s ease;
 }
 
 .fc-bubble-outline {
-  stroke: rgba(90, 96, 106, 0.30);
-  stroke-width: 1.05;
+  stroke: rgba(95, 102, 112, 0.22);
+  stroke-width: 1.0;
   fill: none;
   transition: stroke 0.25s ease;
 }
 
-/* Hoa văn lá cành 4 góc: bán trong suốt dịu mắt giống hình 2, bám sát góc */
+/* Hoa văn lá cành 4 góc: liền mạch cùng 1 gốc, bán trong suốt dịu mắt */
 .fc-corner-vine {
   stroke: rgba(255, 255, 255, 0.48);
   stroke-width: 1.75;
@@ -3463,8 +3464,9 @@ body.dark-mode .card.fc-card {
 
 .fc-corner-vine-thin {
   stroke: rgba(255, 255, 255, 0.38);
-  stroke-width: 1.05;
+  stroke-width: 1.1;
   stroke-linecap: round;
+  stroke-linejoin: round;
   fill: none;
   transition: stroke 0.25s ease;
 }
@@ -3485,7 +3487,7 @@ body.dark-mode .card.fc-card {
 }
 
 body.dark-mode .fc-bubble-soft-stop1 {
-  stop-color: rgba(255, 255, 255, 0.14);
+  stop-color: rgba(255, 255, 255, 0.13);
 }
 
 body.dark-mode .fc-bubble-soft-stop2 {
@@ -3493,11 +3495,11 @@ body.dark-mode .fc-bubble-soft-stop2 {
 }
 
 body.dark-mode .fc-bubble-grad-stop1 {
-  stop-color: rgba(255, 255, 255, 0.20);
+  stop-color: rgba(255, 255, 255, 0.18);
 }
 
 body.dark-mode .fc-bubble-grad-stop2 {
-  stop-color: rgba(255, 255, 255, 0.06);
+  stop-color: rgba(255, 255, 255, 0.05);
 }
 
 body.dark-mode .fc-bubble-grad-stop3 {
@@ -3505,19 +3507,19 @@ body.dark-mode .fc-bubble-grad-stop3 {
 }
 
 body.dark-mode .fc-bubble-tiny-fill {
-  fill: rgba(255, 255, 255, 0.16);
+  fill: rgba(255, 255, 255, 0.15);
 }
 
 body.dark-mode .fc-bubble-ring-faint {
-  stroke: rgba(255, 255, 255, 0.16);
+  stroke: rgba(255, 255, 255, 0.14);
 }
 
 body.dark-mode .fc-bubble-lines {
-  stroke: rgba(255, 255, 255, 0.25);
+  stroke: rgba(255, 255, 255, 0.18);
 }
 
 body.dark-mode .fc-bubble-outline {
-  stroke: rgba(255, 255, 255, 0.20);
+  stroke: rgba(255, 255, 255, 0.15);
 }
 
 body.dark-mode .fc-corner-vine {
