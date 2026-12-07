@@ -21,291 +21,123 @@ document.getElementById("fileInput").addEventListener("change", function (event)
 });
 
 // ==============================================================
-// 1. TRÒ CHƠI 1: NGHĨA TIẾNG VIỆT (DÙNG CARD + ALERTBOX + CUỘN)
+// PHÁT ÂM KHI ĐOÁN ĐÚNG / SAI TRONG TRÒ CHƠI NGHĨA TIẾNG VIỆT
 // ==============================================================
-let currentUtter = null;
-let currentItem = null;
+function speakTextsSequentially(texts, defaultLang = "zh-CN") {
+  const queueList = (Array.isArray(texts) ? texts : [texts])
+    .map((t) => String(t || "").trim())
+    .filter(Boolean);
 
-function normalizeAnswer(str) {
-  return String(str || "")
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, " ");
-}
+  if (queueList.length === 0) return;
 
-function triggerScrollToGame(targetEl) {
-  if (typeof scrollToVnMeaningView === "function") {
-    scrollToVnMeaningView(targetEl);
-    return;
-  }
-  const el = targetEl || document.getElementById("game");
-  if (el) {
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
-  } else {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-}
-
-function showAlertBox(htmlContent, fallbackItem) {
-  if (typeof showAlert === "function") {
-    showAlert(htmlContent);
-    return;
-  }
-
-  // Fallback nếu trang chưa có hàm showAlert()
-  const box = document.getElementById("messageBox") || document.getElementById("alertBox");
-  const overlay = document.getElementById("overlay");
-  if (box) {
-    box.innerHTML = `
-      ${htmlContent}
-      <div style="text-align:center; margin-top:14px; display:flex; justify-content:center; gap:10px;">
-        <button2 type="button" onclick="repeatUtter()">Nói lại</button2>
-        <button2 type="button" onclick="closeMessage()">Đóng</button2>
-      </div>
-    `;
-    if (overlay) overlay.style.display = "block";
-    box.style.display = "block";
-  } else if (fallbackItem) {
-    alert(`${fallbackItem.word}: ${fallbackItem.meaning}`);
-  }
-}
-
-function showMessage(item) {
-  currentItem = item;
-  const content = `
-    <div style="text-align:center;">
-      <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác!</p>
-      <p style="margin:5px 0;">
-        Từ: <b style="font-size:2.5em;">${item.word}</b>
-        <b style="font-size:1.8em;color:cyan;">(${item.pronounce || "chưa có pronounce"})</b>
-      </p>
-      <p style="margin:5px 0;">Nghĩa từ: <b style="color:green;">${item.meaning}</b></p>
-      <p style="margin:5px 0;">
-        Câu ví dụ: <b style="font-size:2.5em;">${item.example || ""}</b><br>
-        <b style="font-size:1.8em;color:cyan;">(${item.examplePronounce || "chưa có pronounce"})</b>
-      </p>
-      <p style="margin:5px 0;">Dịch câu ví dụ: ${item.translation || "(chưa có dịch)"}</p>
-    </div>
-  `;
-  showAlertBox(content, item);
-}
-
-function closeMessage() {
-  const overlay = document.getElementById("overlay");
-  const box = document.getElementById("messageBox") || document.getElementById("alertBox");
-  if (overlay) overlay.style.display = "none";
-  if (box) box.style.display = "none";
-  if ("speechSynthesis" in window) {
-    speechSynthesis.cancel();
-  }
-}
-
-function repeatUtter() {
-  if (!currentItem) return;
-
-  if (typeof repeatVnMeaningSpeech === "function" &&
-      (currentItem.resultType === "quiz_correct" || currentItem.resultType === "quiz_wrong")) {
-    repeatVnMeaningSpeech();
+  if (typeof speakQueue === "function") {
+    speakQueue(queueList);
     return;
   }
 
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
-  currentUtter = null;
 
-  const speakExample = () => {
-    if (currentItem && currentItem.example) {
-      const utterExample = new SpeechSynthesisUtterance(currentItem.example);
-      utterExample.lang = "zh-CN";
-      currentUtter = utterExample;
-      speechSynthesis.speak(utterExample);
+  let index = 0;
+  const playNext = () => {
+    if (index >= queueList.length) return;
+    const text = queueList[index++];
+    const utter = new SpeechSynthesisUtterance(text);
+
+    // Tự nhận diện tiếng Anh cho câu thông báo sai, mặc định tiếng Trung cho từ/ví dụ
+    const isEnglish = /^[a-zA-Z0-9\s.,!?'’"—-]+$/.test(text);
+    utter.lang = isEnglish ? "en-US" : defaultLang;
+
+    utter.onend = playNext;
+    utter.onerror = playNext;
+    currentUtter = utter;
+    speechSynthesis.speak(utter);
+  };
+
+  playNext();
+}
+
+function speakQuizCorrect(item) {
+  const parts = [item?.word, item?.example].filter(Boolean);
+  speakTextsSequentially(parts, "zh-CN");
+}
+
+function speakQuizWrong() {
+  const wrongMsg = "Not quite—that's not the right answer. Try picking another word!";
+  speakTextsSequentially([wrongMsg], "en-US");
+}
+
+// ==============================================================
+// TRONG HÀM runCheck() CỦA TỪNG CARD (DÁN / ĐỐI CHIẾU PHẦN NÀY)
+// ==============================================================
+function bindQuizCardCheck(card, item, inputEl, checkBtn) {
+  const runCheck = () => {
+    const userValue = inputEl.value.trim();
+
+    if (normalizeAnswer(userValue) === normalizeAnswer(item.meaning)) {
+      const content = `
+        <div style="text-align:center;">
+          <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác!</p>
+          <p style="margin:5px 0;">
+            Từ: <b style="font-size:2.5em;">${item.word}</b>
+            <b style="font-size:1.8em;color:cyan;">(${item.pronounce || "chưa có pronounce"})</b>
+          </p>
+          <p style="margin:5px 0;">Nghĩa từ: <b style="color:green;">${item.meaning}</b></p>
+          <p style="margin:5px 0;">
+            Câu ví dụ: <b style="font-size:2.5em;">${item.example || ""}</b><br>
+            <b style="font-size:1.8em;color:cyan;">(${item.examplePronounce || "chưa có pronounce"})</b>
+          </p>
+          <p style="margin:5px 0;">Dịch câu ví dụ: ${item.translation || "(chưa có dịch)"}</p>
+        </div>
+      `;
+
+      showAlertBox(content, item);
+
+      if (typeof addPoint === "function") {
+        addPoint(item.word);
+      }
+
+      // Phát âm từ (word) và câu ví dụ (example) khi đoán đúng
+      speakQuizCorrect(item);
+
+      currentItem = { ...item, resultType: "quiz_correct" };
+    } else {
+      const content = `
+        <div style="text-align:center;">
+          <p style="margin:5px 0;color:red;font-size:2em;">❌ Sai!</p>
+          <p style="margin:5px 0;">Bạn gõ: <b style="font-size:3em;">${userValue || "(trống)"}</b></p>
+          <p style="margin:5px 0;">Đáp án đúng: <b style="font-size:2em;color:green;">${item.meaning}</b></p>
+          <p style="margin:5px 0;">
+            Từ: <b style="font-size:2.5em;">${item.word}</b>
+            <b style="font-size:1.8em;color:cyan;">(${item.pronounce || "chưa có pronounce"})</b>
+          </p>
+          <p style="margin:5px 0;">
+            Câu ví dụ: <b style="font-size:2.5em;">${item.example || ""}</b><br>
+            <b style="font-size:1.8em;color:cyan;">(${item.examplePronounce || "chưa có pronounce"})</b>
+          </p>
+          <p style="margin:5px 0;">Dịch câu ví dụ: ${item.translation || "(chưa có dịch)"}</p>
+          <p style="margin:5px 0;font-size:1.7em;color:orange;">(Hãy gõ lại theo đáp án đúng nhé!)</p>
+        </div>
+      `;
+
+      showAlertBox(content, item);
+
+      // Phát âm câu thông báo sai khi đoán sai
+      speakQuizWrong();
+
+      currentItem = { ...item, resultType: "quiz_wrong", wrongChoice: userValue };
     }
   };
 
-  if (currentItem.word) {
-    const utterWord = new SpeechSynthesisUtterance(currentItem.word);
-    utterWord.lang = "zh-CN";
-    currentUtter = utterWord;
-    utterWord.onend = speakExample;
-    utterWord.onerror = speakExample;
-    speechSynthesis.speak(utterWord);
-  } else {
-    speakExample();
-  }
-}
-
-function syncLadybugCards(root = document) {
-  const cards = root.querySelectorAll(".vn-meaning-card, .card");
-  cards.forEach((card) => {
-    card.classList.add("has-ladybug-glass");
-  });
-}
-
-function startVietnameseMeaning() {
-  if (!Array.isArray(words) || words.length === 0) {
-    alert("⚠️ Bạn chưa nhập file JSON!");
-    return;
-  }
-
-  const validWords = words.filter(item => item && item.word && item.meaning);
-  if (validWords.length === 0) {
-    alert("⚠️ Không có dữ liệu hợp lệ trong file JSON!");
-    return;
-  }
-
-  const shuffled = [...validWords].sort(() => Math.random() - 0.5);
-  const selected = shuffled.slice(0, 100);
-
-  const container = document.getElementById("game");
-  container.style.paddingTop = "20px";
-  container.innerHTML = "";
-
-  selected.forEach(item => {
-    const card = document.createElement("div");
-    card.className = "card has-ladybug-glass";
-
-    card.innerHTML = `
-      <p><b>${item.word}</b> (${item.type || ""})</p>
-      <p><i>${item.example || ""}</i></p>
-      <input type="text" class="quiz-input" placeholder="Nghĩa tiếng Việt ?">
-      <button2 type="button">Check</button2>
-    `;
-
-    const inputEl = card.querySelector("input");
-    const checkBtn = card.querySelector("button2");
-
-    const runCheck = () => {
-      const userValue = inputEl.value.trim();
-
-      if (normalizeAnswer(userValue) === normalizeAnswer(item.meaning)) {
-        const content = `
-          <div style="text-align:center;">
-            <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác!</p>
-            <p style="margin:5px 0;">
-              Từ: <b style="font-size:2.5em;">${item.word}</b>
-              <b style="font-size:1.8em;color:cyan;">(${item.pronounce || "chưa có pronounce"})</b>
-            </p>
-            <p style="margin:5px 0;">Nghĩa từ: <b style="color:green;">${item.meaning}</b></p>
-            <p style="margin:5px 0;">
-              Câu ví dụ: <b style="font-size:2.5em;">${item.example || ""}</b><br>
-              <b style="font-size:1.8em;color:cyan;">(${item.examplePronounce || "chưa có pronounce"})</b>
-            </p>
-            <p style="margin:5px 0;">Dịch câu ví dụ: ${item.translation || "(chưa có dịch)"}</p>
-          </div>
-        `;
-
-        showAlertBox(content, item);
-
-        if (typeof addPoint === "function") {
-          addPoint(item.word);
-        }
-
-        if ("speechSynthesis" in window) {
-          speechSynthesis.cancel();
-        }
-        if (typeof speakQueue === "function") {
-          speakQueue([item.word, item.example || ""]);
-        } else if (typeof speakResult === "function") {
-          speakResult(item);
-        }
-
-        currentItem = { ...item, resultType: "quiz_correct" };
-      } else {
-        const content = `
-          <div style="text-align:center;">
-            <p style="margin:5px 0;color:red;font-size:2em;">❌ Sai!</p>
-            <p style="margin:5px 0;">Bạn gõ: <b style="font-size:3em;">${userValue || "(trống)"}</b></p>
-            <p style="margin:5px 0;">Đáp án đúng: <b style="font-size:2em;color:green;">${item.meaning}</b></p>
-            <p style="margin:5px 0;">
-              Từ: <b style="font-size:2.5em;">${item.word}</b>
-              <b style="font-size:1.8em;color:cyan;">(${item.pronounce || "chưa có pronounce"})</b>
-            </p>
-            <p style="margin:5px 0;">
-              Câu ví dụ: <b style="font-size:2.5em;">${item.example || ""}</b><br>
-              <b style="font-size:1.8em;color:cyan;">(${item.examplePronounce || "chưa có pronounce"})</b>
-            </p>
-            <p style="margin:5px 0;">Dịch câu ví dụ: ${item.translation || "(chưa có dịch)"}</p>
-            <p style="margin:5px 0;font-size:1.7em;color:orange;">(Hãy gõ lại theo đáp án đúng nhé!)</p>
-          </div>
-        `;
-
-        showAlertBox(content, item);
-
-        if ("speechSynthesis" in window) {
-          speechSynthesis.cancel();
-        }
-        if (typeof speakQueue === "function") {
-          speakQueue([userValue, item.example || ""]);
-        }
-
-        currentItem = { ...item, resultType: "quiz_wrong", wrongChoice: userValue };
-      }
-    };
-
-    checkBtn.onclick = runCheck;
-    inputEl.addEventListener("keydown", e => {
-      if (e.key === "Enter") {
-        runCheck();
-      }
-    });
-
-    container.appendChild(card);
-  });
-
-  syncLadybugCards(container);
-  triggerScrollToGame(container);
-}
-
-// Khớp với nút "Nghĩa tiếng Việt" đang gọi startQuiz()
-function startQuiz() {
-  return startVietnameseMeaning();
-}
-window.startQuiz = startVietnameseMeaning;
-
-// Tự động bắt nút "Nghĩa tiếng Việt", nút "Nói Lại" và theo dõi card mới
-document.addEventListener("DOMContentLoaded", () => {
-  syncLadybugCards(document);
-
-  const observer = new MutationObserver((mutations) => {
-    mutations.forEach((mutation) => {
-      mutation.addedNodes.forEach((node) => {
-        if (node.nodeType === 1) {
-          if (node.matches?.(".vn-meaning-card, .card")) {
-            node.classList.add("has-ladybug-glass");
-          }
-          syncLadybugCards(node);
-        }
-      });
-    });
-  });
-
-  observer.observe(document.body, {
-    childList: true,
-    subtree: true,
-  });
-
-  const candidates = document.querySelectorAll("button, button2, a, div, span");
-  candidates.forEach(el => {
-    const label = el.textContent ? el.textContent.trim().toLowerCase() : "";
-    if (el.children.length === 0 && label === "nghĩa tiếng việt") {
-      el.addEventListener("click", () => {
-        startVietnameseMeaning();
-      });
-    }
-    if (el.children.length === 0 && label === "nói lại") {
-      el.addEventListener("click", (e) => {
-        if (currentItem && (currentItem.resultType === "quiz_correct" || currentItem.resultType === "quiz_wrong")) {
-          e.stopImmediatePropagation();
-          if (typeof repeatVnMeaningSpeech === "function") {
-            repeatVnMeaningSpeech();
-          } else {
-            repeatUtter();
-          }
-        }
-      }, true);
+  checkBtn.onclick = runCheck;
+  inputEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      runCheck();
     }
   });
-});
+
+  container.appendChild(card);
+}
 
 // =========================================================
 // 2. TRÒ CHƠI 2: MULTIPLE CHOICE (TRẮC NGHIỆM - DÙNG CARD)
