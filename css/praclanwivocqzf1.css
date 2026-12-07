@@ -867,91 +867,23 @@ body.dark-mode .vn-meaning-card.has-ladybug-glass::before {
   padding-bottom: 48px;
 }
 
-/* Lưới các card giống Hình 2 */
-#game.mc2-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-  gap: 22px;
-  width: 100%;
-  max-width: 1280px;
-  margin: 22px auto 32px auto;
-  padding: 0 16px;
-  box-sizing: border-box;
-}
-
-/* Card kính mờ + họa tiết vòng xoáy đỏ-đen (Hình 1) ở nền */
-#game.mc2-grid,
 .card.mc2-card {
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-  min-height: 290px;
-  margin: 0;
-  padding: 24px 26px;
+  width: 1080px;
+  max-width: 95vw;
+  min-height: 350px;
+  margin: 22px auto 32px auto;
+  padding: 32px 36px;
   border-radius: 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  box-sizing: border-box;
+  gap: 18px;
   color: #111;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
-  backdrop-filter: blur(10px) saturate(130%);
-  -webkit-backdrop-filter: blur(10px) saturate(130%);
-  /* Lớp 1: kính mờ trắng trong suốt | Lớp 2: vòng xoáy đỏ-đen */
-  background:
-    linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.74) 0%,
-      rgba(245, 248, 250, 0.66) 100%
-    ),
-    repeating-conic-gradient(
-      from 0deg at 50% 50%,
-      #d91e18 0deg 15deg,
-      #140909 15deg 30deg
-    );
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.25s ease;
 }
 
-/* Nếu muốn vòng xoáy rõ hoặc mờ hơn, chỉnh độ mờ (alpha) của lớp linear-gradient ở trên */
-#game.mc2-grid .card:hover,
-.card.mc2-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
-}
-
-/* Chế độ tối (kính mờ đen trong suốt) */
-body.dark-mode #game.mc2-grid .card,
 body.dark-mode .card.mc2-card {
   color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.48);
-  background:
-    linear-gradient(
-      135deg,
-      rgba(16, 18, 24, 0.74) 0%,
-      rgba(28, 16, 18, 0.68) 100%
-    ),
-    repeating-conic-gradient(
-      from 0deg at 50% 50%,
-      #c61c16 0deg 15deg,
-      #0c0606 15deg 30deg
-    );
-}
-
-/* Đảm bảo nội dung nằm trên nền */
-#game.mc2-grid .card > *,
-.card.mc2-card > * {
-  position: relative;
-  z-index: 1;
-}
-
-#game.mc2-grid .card p {
-  margin: 2px 0;
-  text-align: center;
-  line-height: 1.4;
 }
 
 .mc2-title {
@@ -991,29 +923,27 @@ body.dark-mode .card.mc2-card {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
-  margin-top: 6px;
-  width: 100%;
+  gap: 14px;
+  margin-top: 4px;
 }
 
 .mc2-option-btn {
-  padding: 11px 18px;
-  font-size: 19px;
+  padding: 14px 24px;
+  font-size: 24px;
   font-weight: 700;
   color: #ffffff;
-  background: linear-gradient(135deg, rgba(165, 214, 167, 0.92) 0%, rgba(67, 160, 71, 0.94) 55%, rgba(27, 94, 32, 0.96) 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  background: linear-gradient(135deg, #a5d6a7 0%, #43a047 55%, #1b5e20 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
   border-radius: 10px;
   cursor: pointer;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
-  backdrop-filter: blur(4px);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
   transition: transform 0.18s ease, filter 0.18s ease;
 }
 
 .mc2-option-btn:hover:not(:disabled) {
-  transform: translateY(-2px) scale(1.02);
-  filter: brightness(1.07);
+  transform: translateY(-3px) scale(1.02);
+  filter: brightness(1.06);
 }
 
 .mc2-option-btn.correct {
@@ -1079,11 +1009,6 @@ body.dark-mode .card.mc2-card {
 }
 
 @media (max-width: 640px) {
-  #game.mc2-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    padding: 0 10px;
-  }
   .mc2-title {
     font-size: 30px;
   }
@@ -1094,8 +1019,8 @@ body.dark-mode .card.mc2-card {
     font-size: 28px;
   }
   .mc2-option-btn {
-    font-size: 17px;
-    padding: 10px 14px;
+    font-size: 20px;
+    padding: 12px 18px;
   }
 }
 
