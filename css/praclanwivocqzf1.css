@@ -863,9 +863,6 @@ body.dark-mode .vn-meaning-card.has-ladybug-glass::before {
 
 /* ==================== TRÒ CHƠI 2: MULTIPLE CHOICE ==================== */
 /* Khung card chứa lớp xoắn ốc cuộn mịn bên trong, giữ nguyên style gốc */
-#game .card.mc-swirl-card {
-  position: relative;
-  overflow: hidden;
   isolation: isolate;
 }
 
