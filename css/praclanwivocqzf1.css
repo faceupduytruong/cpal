@@ -894,21 +894,21 @@ body.dark-mode .vn-meaning-card.has-ladybug-glass::before {
   z-index: 1;
 }
 
-/* Lớp nền xoắn ốc mờ trong suốt cho chế độ trắng kính mờ */
+/* Lớp nền xoắn ốc trắng trong suốt cho chế độ trắng kính mờ */
 .mc-quiz-card::before {
   content: "";
   position: absolute;
   inset: -25%;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.22;
+  opacity: 0.32;
   background-repeat: no-repeat;
   background-position: center center;
   background-size: cover;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'%3E%3Cg fill='none' stroke='%23d91e2a' stroke-linecap='round'%3E%3Cpath stroke-width='26' d='M300,200 m-8,0 a8,8 0 1,1 16,0 a15,15 0 1,1 -30,0 a22,22 0 1,1 44,0 a30,30 0 1,1 -60,0 a38,38 0 1,1 76,0 a46,46 0 1,1 -92,0 a55,55 0 1,1 110,0 a64,64 0 1,1 -128,0 a74,74 0 1,1 148,0 a84,84 0 1,1 -168,0 a95,95 0 1,1 190,0 a106,106 0 1,1 -212,0 a118,118 0 1,1 236,0 a130,130 0 1,1 -260,0 a143,143 0 1,1 286,0 a156,156 0 1,1 -312,0 a170,170 0 1,1 340,0 a185,185 0 1,1 -370,0 a200,200 0 1,1 400,0 a216,216 0 1,1 -432,0 a232,232 0 1,1 464,0 a248,248 0 1,1 -496,0'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'%3E%3Cg fill='none' stroke='%23ffffff' stroke-linecap='round'%3E%3Cpath stroke-width='26' d='M300,200 m-8,0 a8,8 0 1,1 16,0 a15,15 0 1,1 -30,0 a22,22 0 1,1 44,0 a30,30 0 1,1 -60,0 a38,38 0 1,1 76,0 a46,46 0 1,1 -92,0 a55,55 0 1,1 110,0 a64,64 0 1,1 -128,0 a74,74 0 1,1 148,0 a84,84 0 1,1 -168,0 a95,95 0 1,1 190,0 a106,106 0 1,1 -212,0 a118,118 0 1,1 236,0 a130,130 0 1,1 -260,0 a143,143 0 1,1 286,0 a156,156 0 1,1 -312,0 a170,170 0 1,1 340,0 a185,185 0 1,1 -370,0 a200,200 0 1,1 400,0 a216,216 0 1,1 -432,0 a232,232 0 1,1 464,0 a248,248 0 1,1 -496,0'/%3E%3C/g%3E%3C/svg%3E");
   -webkit-mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 1) 18%, rgba(0, 0, 0, 0.55) 68%, rgba(0, 0, 0, 0) 98%);
   mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 1) 18%, rgba(0, 0, 0, 0.55) 68%, rgba(0, 0, 0, 0) 98%);
-  transition: opacity 0.25s ease, filter 0.25s ease;
+  transition: opacity 0.25s ease;
 }
 
 /* Chế độ đen kính mờ (dark-mode) */
@@ -919,10 +919,9 @@ body.dark-mode .mc-quiz-card {
   color: #ffffff;
 }
 
-/* Khi chuyển sang dark-mode, tăng nhẹ độ nổi để thấy rõ trên nền tối kính mờ */
+/* Khi chuyển sang dark-mode, giảm nhẹ độ trong suốt của xoắn ốc trắng để không chói trên nền tối */
 body.dark-mode .mc-quiz-card::before {
-  opacity: 0.3;
-  filter: brightness(1.18) saturate(1.15);
+  opacity: 0.18;
 }
 
 @media (max-width: 768px) {
