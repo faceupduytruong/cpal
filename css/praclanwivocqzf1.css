@@ -861,42 +861,241 @@ body.dark-mode .vn-meaning-card.has-ladybug-glass::before {
   filter: invert(1) brightness(1.4);
 }
 
-/* ==================== TRÒ CHƠI 2: MULTIPLE CHOICE ==================== */
-.mc-quiz-grid {
+/* ==================== MULTIPLE CHOICE QUIZ (TRẮC NGHIỆM) ==================== */
+.mc2-wrapper {
+  width: 100%;
+  padding-bottom: 48px;
+}
+
+/* Lưới các card giống Hình 2 */
+#game.mc2-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 22px;
   width: 100%;
   max-width: 1280px;
-  margin: 12px auto 32px auto;
-  padding: 8px 14px 28px 14px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(320px, 1fr));
-  gap: 20px;
-  scroll-margin-top: 14px;
+  margin: 22px auto 32px auto;
+  padding: 0 16px;
+  box-sizing: border-box;
 }
 
-.mc-quiz- {
+/* Card kính mờ + họa tiết vòng xoáy đỏ-đen (Hình 1) ở nền */
+#game.mc2-grid .card,
+.card.mc2-card {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 290px;
+  margin: 0;
+  padding: 24px 26px;
   border-radius: 14px;
-  padding: 22px 24px;
-  background: rgba(255, 255, 255, 0.28);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1.5px solid rgba(255, 255, 255, 0.45);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
-  color: #111111;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  box-sizing: border-box;
+  color: #111;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(10px) saturate(130%);
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
+  /* Lớp 1: kính mờ trắng trong suốt | Lớp 2: vòng xoáy đỏ-đen */
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.74) 0%,
+      rgba(245, 248, 250, 0.66) 100%
+    ),
+    repeating-conic-gradient(
+      from 0deg at 50% 50%,
+      #d91e18 0deg 15deg,
+      #140909 15deg 30deg
+    );
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.25s ease;
+}
+
+/* Nếu muốn vòng xoáy rõ hoặc mờ hơn, chỉnh độ mờ (alpha) của lớp linear-gradient ở trên */
+#game.mc2-grid .card:hover,
+.card.mc2-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+}
+
+/* Chế độ tối (kính mờ đen trong suốt) */
+body.dark-mode #game.mc2-grid .card,
+body.dark-mode .card.mc2-card {
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.48);
+  background:
+    linear-gradient(
+      135deg,
+      rgba(16, 18, 24, 0.74) 0%,
+      rgba(28, 16, 18, 0.68) 100%
+    ),
+    repeating-conic-gradient(
+      from 0deg at 50% 50%,
+      #c61c16 0deg 15deg,
+      #0c0606 15deg 30deg
+    );
+}
+
+/* Đảm bảo nội dung nằm trên nền */
+#game.mc2-grid .card > *,
+.card.mc2-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+#game.mc2-grid .card p {
+  margin: 2px 0;
   text-align: center;
-  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  line-height: 1.4;
 }
 
-body.dark-mode .mc-quiz-card {
-  background: rgba(20, 24, 30, 0.58);
-  border-color: rgba(255, 255, 255, 0.18);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+.mc2-title {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 800;
+}
+
+.mc2-mode-badge {
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 19px;
+  font-weight: 700;
+  background: rgba(66, 165, 245, 0.22);
+  border: 1px solid rgba(66, 165, 245, 0.6);
+}
+
+.mc2-prompt {
+  margin: 0;
+  font-size: 26px;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.mc2-question-text {
+  display: inline-block;
+  padding: 4px 16px;
+  margin: 4px 6px;
+  font-size: 60px;
+  font-weight: 790;
+  border-radius: 10px;
+  background: rgba(76, 175, 80, 0.22);
+  border: 1.5px solid rgba(76, 175, 80, 0.55);
+}
+
+.mc2-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+  width: 100%;
+}
+
+.mc2-option-btn {
+  padding: 11px 18px;
+  font-size: 19px;
+  font-weight: 700;
   color: #ffffff;
+  background: linear-gradient(135deg, rgba(165, 214, 167, 0.92) 0%, rgba(67, 160, 71, 0.94) 55%, rgba(27, 94, 32, 0.96) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.42);
+  border-radius: 10px;
+  cursor: pointer;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(4px);
+  transition: transform 0.18s ease, filter 0.18s ease;
 }
 
-@media (max-width: 768px) {
-  .mc-quiz-grid {
+.mc2-option-btn:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.07);
+}
+
+.mc2-option-btn.correct {
+  background: linear-gradient(135deg, #69f0ae 0%, #00c853 100%);
+}
+
+.mc2-option-btn.wrong {
+  background: linear-gradient(135deg, #ef9a9a 0%, #e53935 100%);
+}
+
+.mc2-hint-box {
+  font-size: 21px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: rgba(255, 193, 7, 0.22);
+  border: 1px solid rgba(255, 160, 0, 0.65);
+  text-align: center;
+  display: none;
+}
+
+.mc2-footer {
+  width: 100%;
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.mc2-speak-btn,
+.mc2-hint-btn,
+.mc2-next-btn {
+  padding: 11px 18px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.mc2-speak-btn {
+  background: linear-gradient(180deg, #26a69a, #00796b);
+}
+
+.mc2-hint-btn {
+  background: linear-gradient(180deg, #ffa726, #ef6c00);
+}
+
+.mc2-next-btn {
+  background: linear-gradient(180deg, #42a5f5, #1976d2);
+}
+
+.mc2-speak-btn:hover,
+.mc2-hint-btn:hover,
+.mc2-next-btn:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+  #game.mc2-grid {
     grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 16px;
+    padding: 0 10px;
+  }
+  .mc2-title {
+    font-size: 30px;
+  }
+  .mc2-prompt {
+    font-size: 20px;
+  }
+  .mc2-question-text {
+    font-size: 28px;
+  }
+  .mc2-option-btn {
+    font-size: 17px;
+    padding: 10px 14px;
   }
 }
 
