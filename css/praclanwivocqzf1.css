@@ -874,57 +874,56 @@ body.dark-mode .vn-meaning-card.has-ladybug-glass::before {
 }
 
 .mc-quiz-card {
-  position: relative;
-  overflow: hidden;
-  z-index: 1;
-  width: 100%; /* Để tự co giãn vừa vặn 2 cột của grid */
   border-radius: 14px;
   padding: 22px 24px;
   background: rgba(255, 255, 255, 0.28);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 2px solid #333; /* Giữ nguyên khung bao viền đen như Trò chơi 1 */
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
   color: #111111;
   text-align: center;
   transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
-/* Đảm bảo chữ và nút bấm luôn nổi lên trên lớp xoắn ốc */
-.mc-quiz-card > * {
-  position: relative;
-  z-index: 2;
-}
-
-/* Lớp nền vòng xoắn ốc chìm (giống hình 2) */
-.mc-quiz-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background-repeat: no-repeat;
-  background-position: center center;
-  background-size: cover;
-  /* Ở nền trắng kính mờ: dùng tông xám trắng viền mảnh để nổi khối nhẹ nhàng, không làm rối chữ */
-  opacity: 0.32;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'%3E%3Cdefs%3E%3CradialGradient id='fade' cx='50%25' cy='50%25' r='55%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.25'/%3E%3Cstop offset='65%25' stop-color='%23ffffff' stop-opacity='0.85'/%3E%3Cstop offset='100%25' stop-color='%23ffffff' stop-opacity='1'/%3E%3C/radialGradient%3E%3Cmask id='m'%3E%3Crect width='600' height='400' fill='url(%23fade)'/%3E%3C/mask%3E%3C/defs%3E%3Cg mask='url(%23m)' fill='none' stroke='%23ffffff' stroke-linecap='round'%3E%3Cpath d='M300,200 C302,198 304,202 300,204 C294,206 292,196 300,192 C311,188 315,205 302,212 C285,220 278,195 297,183 C321,170 331,207 306,223 C276,240 261,197 291,172 C328,144 352,202 314,235 C270,268 238,205 280,162 C331,112 378,191 327,248 C268,308 209,221 264,154 C330,76 410,174 345,261 C271,353 175,244 242,147 C321,36 447,151 368,274 C279,403 137,274 216,141 C307,-8 489,122 396,287 C292,457 94,309 185,137 C288,-56 536,88 429,300 C310,515 47,349 149,134 C264,-107 588,50 467,312' stroke-width='11' stroke-opacity='0.75'/%3E%3Cpath d='M300,200 C298,202 296,198 300,196 C306,194 308,204 300,208 C289,212 285,195 298,188 C315,180 322,205 303,217 C279,230 269,193 294,177 C324,160 339,203 309,228 C272,256 248,198 286,165 C330,132 362,195 320,238 C269,288 222,209 273,152 C332,92 391,179 336,246 C270,324 190,226 255,139 C329,47 425,156 358,253 C279,364 153,249 232,126 C321,-3 463,126 384,259 C293,408 111,278 204,113 C308,-57 506,91 415,263' stroke-width='9' stroke-opacity='0.5'/%3E%3C/g%3E%3C/svg%3E");
-  /* Tạo viền bóng nhẹ quanh đường xoắn ốc trắng để nổi rõ trên nền kính trắng */
-  filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.38));
-}
-
-/* Chế độ Đen kính mờ */
 body.dark-mode .mc-quiz-card {
   background: rgba(20, 24, 30, 0.58);
-  border: 2px solid #333; /* Giữ nguyên khung bao đen đồng bộ */
+  border-color: rgba(255, 255, 255, 0.18);
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
   color: #ffffff;
 }
 
-/* Vòng xoắn ốc trắng trong suốt trên nền đen kính mờ */
-body.dark-mode .mc-quiz-card::before {
-  opacity: 0.24;
-  filter: none;
+/* ==================== HIỆU ỨNG XOẮN ỐC KÍNH MỜ CHO MC-QUIZ-CARD ==================== */
+.mc-quiz-card.has-spiral-glass {
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.mc-quiz-card.has-spiral-glass > * {
+  position: relative;
+  z-index: 2;
+}
+
+.mc-quiz-card.has-spiral-glass::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.45;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  /* Vòng xoắn ốc trắng mờ trong suốt + viền mảnh giúp rõ cả khi toggle kính trắng lẫn kính đen */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath id='swirl' d='M400,250 m0,0 a4,4 0 1,1 8,0 a9,9 0 1,1 -18,0 a15,15 0 1,1 30,0 a22,22 0 1,1 -44,0 a30,30 0 1,1 60,0 a39,39 0 1,1 -78,0 a49,49 0 1,1 98,0 a60,60 0 1,1 -120,0 a72,72 0 1,1 144,0 a85,85 0 1,1 -170,0 a99,99 0 1,1 198,0 a114,114 0 1,1 -228,0 a130,130 0 1,1 260,0 a147,147 0 1,1 -294,0 a165,165 0 1,1 330,0 a184,184 0 1,1 -368,0 a204,204 0 1,1 408,0 a225,225 0 1,1 -450,0 a247,247 0 1,1 494,0 a270,270 0 1,1 -540,0' stroke='%23ffffff' stroke-opacity='0.55' stroke-width='9'/%3E%3Cuse href='%23swirl' transform='rotate(24 400 250)' stroke='%23ffffff' stroke-opacity='0.28' stroke-width='5'/%3E%3Cuse href='%23swirl' transform='rotate(12 400 250)' stroke='%23000000' stroke-opacity='0.10' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E");
+  transition: opacity 0.25s ease, filter 0.25s ease;
+}
+
+/* Chế độ Đen kính mờ */
+body.dark-mode .mc-quiz-card.has-spiral-glass::before {
+  opacity: 0.36;
+  filter: brightness(1.25);
 }
 
 @media (max-width: 768px) {
