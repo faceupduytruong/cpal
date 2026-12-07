@@ -21,119 +21,130 @@ document.getElementById("fileInput").addEventListener("change", function (event)
 });
 
 // ==============================================================
-// 1. TRÒ CHƠI 1: NGHĨA TIẾNG VIỆT (DÙNG CARD + ALERTBOX + CUỘN)
+// TRÒ CHƠI 1: QUIZ (NGHĨA TIẾNG VIỆT)
 // ==============================================================
-let currentUtter = null;
-let currentItem = null;
 
-function normalizeAnswer(str) {
-  return String(str || "")
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, " ");
-}
+// ===================================================================
+// HIỆU ỨNG BỌ RÙA, CHẤM TRÒN & ĐƯỜNG KẺ LÁ TRONG SUỐT (VIỀN & 4 GÓC)
+// ===================================================================
+function getQuizLadybugDecorHTML() {
+  return `
+    <svg class="qz-bug-decor" viewBox="0 0 650 320" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <!-- Đường kẻ uốn lượn tựa gân lá / phiến lá chạy dọc 4 viền -->
+        <path id="qzLeafLineTop" d="M 48 14 Q 185 4 325 13 T 602 12" />
+        <path id="qzLeafLineBottom" d="M 48 306 Q 185 315 325 307 T 602 308" />
+        <path id="qzLeafLineLeft" d="M 14 48 Q 5 110 13 160 T 12 272" />
+        <path id="qzLeafLineRight" d="M 636 48 Q 645 110 637 160 T 638 272" />
 
-function triggerScrollToGame(targetEl) {
-  if (typeof scrollToVnMeaningView === "function") {
-    scrollToVnMeaningView(targetEl);
-    return;
-  }
-  const el = targetEl || document.getElementById("game");
-  if (el) {
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
-  } else {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-}
+        <!-- Mẫu 1 con bọ rùa bán trong suốt (thân, đầu, râu, đường rẽ cánh & chấm lưng) -->
+        <g id="qzLadybug">
+          <path class="qz-bug-limb" d="M -5 -16 Q -10 -23 -14 -24 M 5 -16 Q 10 -23 14 -24" />
+          <path class="qz-bug-limb" d="M -11 -6 L -17 -9 M -12 2 L -18 2 M -10 10 L -16 14" />
+          <path class="qz-bug-limb" d="M 11 -6 L 17 -9 M 12 2 L 18 2 M 10 10 L 16 14" />
+          <path class="qz-bug-head" d="M -7 -12 C -7 -18, 7 -18, 7 -12 C 5 -9, -5 -9, -7 -12 Z" />
+          <ellipse class="qz-bug-shell" cx="0" cy="2" rx="12" ry="14.5" />
+          <path class="qz-bug-seam" d="M 0 -12.5 L 0 16.5" />
+          <circle class="qz-bug-spot" cx="-5.5" cy="-4.5" r="2.1" />
+          <circle class="qz-bug-spot" cx="5.5" cy="-3.5" r="1.9" />
+          <circle class="qz-bug-spot" cx="-6.2" cy="4.5" r="2.3" />
+          <circle class="qz-bug-spot" cx="5.8" cy="5.5" r="2.1" />
+          <circle class="qz-bug-spot" cx="0" cy="9.5" r="1.7" />
+        </g>
+      </defs>
 
-function showAlertBox(htmlContent, fallbackItem) {
-  if (typeof showAlert === "function") {
-    showAlert(htmlContent);
-    return;
-  }
+      <!-- Các đường kẻ cong tựa lá cây sát viền ngoài (tránh vùng giữa) -->
+      <use href="#qzLeafLineTop" class="qz-leaf-vein" />
+      <path class="qz-leaf-vein-sub" d="M 75 24 Q 195 17 325 23 T 575 22" />
 
-  // Fallback nếu trang chưa có hàm showAlert()
-  const box = document.getElementById("messageBox") || document.getElementById("alertBox");
-  const overlay = document.getElementById("overlay");
-  if (box) {
-    box.innerHTML = `
-      ${htmlContent}
-      <div style="text-align:center; margin-top:14px; display:flex; justify-content:center; gap:10px;">
-        <button2 type="button" onclick="repeatUtter()">Nói lại</button2>
-        <button2 type="button" onclick="closeMessage()">Đóng</button2>
-      </div>
-    `;
-    if (overlay) overlay.style.display = "block";
-    box.style.display = "block";
-  } else if (fallbackItem) {
-    alert(`${fallbackItem.word}: ${fallbackItem.meaning}`);
-  }
-}
+      <use href="#qzLeafLineBottom" class="qz-leaf-vein" />
+      <path class="qz-leaf-vein-sub" d="M 75 296 Q 195 303 325 297 T 575 298" />
 
-function showMessage(item) {
-  currentItem = item;
-  const content = `
-    <div style="text-align:center;">
-      <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác!</p>
-      <p style="margin:5px 0;">
-        Từ: <b style="font-size:2.5em;">${item.word}</b>
-        <b style="font-size:1.8em;color:cyan;">(${item.pronounce || "chưa có pronounce"})</b>
-      </p>
-      <p style="margin:5px 0;">Nghĩa từ: <b style="color:green;">${item.meaning}</b></p>
-      <p style="margin:5px 0;">
-        Câu ví dụ: <b style="font-size:2.5em;">${item.example || ""}</b><br>
-        <b style="font-size:1.8em;color:cyan;">(${item.examplePronounce || "chưa có pronounce"})</b>
-      </p>
-      <p style="margin:5px 0;">Dịch câu ví dụ: ${item.translation || "(chưa có dịch)"}</p>
-    </div>
+      <use href="#qzLeafLineLeft" class="qz-leaf-vein" />
+      <path class="qz-leaf-vein-sub" d="M 25 72 Q 18 120 24 160 T 23 248" />
+
+      <use href="#qzLeafLineRight" class="qz-leaf-vein" />
+      <path class="qz-leaf-vein-sub" d="M 625 72 Q 632 120 626 160 T 627 248" />
+
+      <!-- Cụm chấm tròn trong suốt rải dọc 4 góc & 4 viền (chừa trống trung tâm) -->
+      <g class="qz-translucent-dots">
+        <!-- Góc trên-trái -->
+        <circle cx="28" cy="26" r="6.5" />
+        <circle cx="56" cy="20" r="3.5" />
+        <circle cx="22" cy="58" r="4" />
+        <circle cx="84" cy="34" r="5" />
+        <circle cx="38" cy="88" r="3" />
+
+        <!-- Góc trên-phải -->
+        <circle cx="622" cy="26" r="6.5" />
+        <circle cx="594" cy="20" r="3.5" />
+        <circle cx="628" cy="58" r="4" />
+        <circle cx="566" cy="34" r="5" />
+        <circle cx="612" cy="88" r="3" />
+
+        <!-- Góc dưới-trái -->
+        <circle cx="28" cy="294" r="6.5" />
+        <circle cx="56" cy="300" r="3.5" />
+        <circle cx="22" cy="262" r="4" />
+        <circle cx="84" cy="286" r="5" />
+        <circle cx="38" cy="232" r="3" />
+
+        <!-- Góc dưới-phải -->
+        <circle cx="622" cy="294" r="6.5" />
+        <circle cx="594" cy="300" r="3.5" />
+        <circle cx="628" cy="262" r="4" />
+        <circle cx="566" cy="286" r="5" />
+        <circle cx="612" cy="232" r="3" />
+
+        <!-- Viền trên & dưới giữa -->
+        <circle cx="225" cy="18" r="4" />
+        <circle cx="325" cy="16" r="5.5" />
+        <circle cx="425" cy="18" r="4" />
+        <circle cx="225" cy="302" r="4" />
+        <circle cx="325" cy="304" r="5.5" />
+        <circle cx="425" cy="302" r="4" />
+
+        <!-- Viền trái & phải giữa -->
+        <circle cx="18" cy="125" r="3.5" />
+        <circle cx="18" cy="195" r="4.5" />
+        <circle cx="632" cy="125" r="3.5" />
+        <circle cx="632" cy="195" r="4.5" />
+      </g>
+
+      <!-- Các con bọ rùa nhiều kích cỡ tập trung ở 4 góc & 4 viền cạnh, không lấn vào vùng chữ giữa -->
+      <use href="#qzLadybug" transform="translate(36, 36) rotate(38) scale(1.18)" />
+      <use href="#qzLadybug" transform="translate(88, 22) rotate(102) scale(0.72)" />
+      <use href="#qzLadybug" transform="translate(22, 92) rotate(18) scale(0.78)" />
+
+      <use href="#qzLadybug" transform="translate(614, 36) rotate(-38) scale(1.18)" />
+      <use href="#qzLadybug" transform="translate(562, 22) rotate(-102) scale(0.72)" />
+      <use href="#qzLadybug" transform="translate(628, 92) rotate(-18) scale(0.78)" />
+
+      <use href="#qzLadybug" transform="translate(36, 284) rotate(142) scale(1.18)" />
+      <use href="#qzLadybug" transform="translate(88, 298) rotate(78) scale(0.72)" />
+      <use href="#qzLadybug" transform="translate(22, 228) rotate(162) scale(0.78)" />
+
+      <use href="#qzLadybug" transform="translate(614, 284) rotate(-142) scale(1.18)" />
+      <use href="#qzLadybug" transform="translate(562, 298) rotate(-78) scale(0.72)" />
+      <use href="#qzLadybug" transform="translate(628, 228) rotate(-162) scale(0.78)" />
+
+      <use href="#qzLadybug" transform="translate(185, 22) rotate(85) scale(0.68)" />
+      <use href="#qzLadybug" transform="translate(325, 20) rotate(90) scale(0.84)" />
+      <use href="#qzLadybug" transform="translate(465, 22) rotate(95) scale(0.68)" />
+
+      <use href="#qzLadybug" transform="translate(185, 298) rotate(-85) scale(0.68)" />
+      <use href="#qzLadybug" transform="translate(325, 300) rotate(-90) scale(0.84)" />
+      <use href="#qzLadybug" transform="translate(465, 298) rotate(-95) scale(0.68)" />
+
+      <use href="#qzLadybug" transform="translate(22, 160) rotate(6) scale(0.76)" />
+      <use href="#qzLadybug" transform="translate(628, 160) rotate(-6) scale(0.76)" />
+    </svg>
   `;
-  showAlertBox(content, item);
 }
 
-function closeMessage() {
-  const overlay = document.getElementById("overlay");
-  const box = document.getElementById("messageBox") || document.getElementById("alertBox");
-  if (overlay) overlay.style.display = "none";
-  if (box) box.style.display = "none";
-  if ("speechSynthesis" in window) {
-    speechSynthesis.cancel();
-  }
-}
-
-function repeatUtter() {
-  if (!currentItem) return;
-
-  if (typeof repeatVnMeaningSpeech === "function" &&
-      (currentItem.resultType === "quiz_correct" || currentItem.resultType === "quiz_wrong")) {
-    repeatVnMeaningSpeech();
-    return;
-  }
-
-  if (!("speechSynthesis" in window)) return;
-  speechSynthesis.cancel();
-  currentUtter = null;
-
-  const speakExample = () => {
-    if (currentItem && currentItem.example) {
-      const utterExample = new SpeechSynthesisUtterance(currentItem.example);
-      utterExample.lang = "zh-CN";
-      currentUtter = utterExample;
-      speechSynthesis.speak(utterExample);
-    }
-  };
-
-  if (currentItem.word) {
-    const utterWord = new SpeechSynthesisUtterance(currentItem.word);
-    utterWord.lang = "zh-CN";
-    currentUtter = utterWord;
-    utterWord.onend = speakExample;
-    utterWord.onerror = speakExample;
-    speechSynthesis.speak(utterWord);
-  } else {
-    speakExample();
-  }
-}
-
+// ==================================================
+// CODE DÀNH CHO TRÒ CHƠI 1: QUIZ (NGHĨA TIẾNG VIỆT)
+// ==================================================
 function startVietnameseMeaning() {
   if (!Array.isArray(words) || words.length === 0) {
     alert("⚠️ Bạn chưa nhập file JSON!");
@@ -147,38 +158,51 @@ function startVietnameseMeaning() {
   }
 
   const shuffled = [...validWords].sort(() => Math.random() - 0.5);
-  const selected = shuffled.slice(0, 100);
+  const selected = shuffled.slice(0, 10);
 
   const container = document.getElementById("game");
-  container.style.paddingTop = "20px";
   container.innerHTML = "";
 
-  selected.forEach(item => {
+  const decorHTML = getQuizLadybugDecorHTML();
+
+  selected.forEach((item, index) => {
     const card = document.createElement("div");
-    card.className = "card";
+    card.className = "card qz-bug-card";
 
     card.innerHTML = `
-      <p><b>${item.word}</b> (${item.type || ""})</p>
-      <p><i>${item.example || ""}</i></p>
-      <input type="text" class="quiz-input" placeholder="Nghĩa tiếng Việt ?">
-      <button2 type="button">Check</button2>
+      ${decorHTML}
+      <p style="margin:0 0 8px 0;font-size:0.75em;opacity:0.75;">Câu ${index + 1} / ${selected.length}</p>
+      <p style="margin:6px 0;"><b>${item.word}</b></p>
+      <p style="margin:6px 0;color:cyan;font-size:1.1em;">(${item.pronounce || "chưa có pronounce"})</p>
+      <input type="text" class="qz-answer-input" placeholder="Nhập nghĩa tiếng Việt..." autocomplete="off" />
+      <br>
+      <button type="button" class="qz-check-btn">Kiểm tra</button>
     `;
 
-    const inputEl = card.querySelector("input");
-    const checkBtn = card.querySelector("button2");
+    const inputEl = card.querySelector(".qz-answer-input");
+    const checkBtn = card.querySelector(".qz-check-btn");
 
     const runCheck = () => {
-      const userValue = inputEl.value.trim();
+      const userValue = (inputEl ? inputEl.value : "").trim();
+      const expectedList = String(item.meaning)
+        .split(/[\/,;]+/)
+        .map(s => s.trim().toLowerCase())
+        .filter(Boolean);
 
-      if (normalizeAnswer(userValue) === normalizeAnswer(item.meaning)) {
+      const isCorrect =
+        userValue.length > 0 &&
+        (expectedList.includes(userValue.toLowerCase()) ||
+          String(item.meaning).trim().toLowerCase() === userValue.toLowerCase());
+
+      if (isCorrect) {
         const content = `
           <div style="text-align:center;">
-            <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác!</p>
+            <p style="margin:5px 0;color:green;font-size:2em;">✅ Chính xác!</p>
+            <p style="margin:5px 0;">Đáp án: <b style="font-size:2em;color:green;">${item.meaning}</b></p>
             <p style="margin:5px 0;">
               Từ: <b style="font-size:2.5em;">${item.word}</b>
               <b style="font-size:1.8em;color:cyan;">(${item.pronounce || "chưa có pronounce"})</b>
             </p>
-            <p style="margin:5px 0;">Nghĩa từ: <b style="color:green;">${item.meaning}</b></p>
             <p style="margin:5px 0;">
               Câu ví dụ: <b style="font-size:2.5em;">${item.example || ""}</b><br>
               <b style="font-size:1.8em;color:cyan;">(${item.examplePronounce || "chưa có pronounce"})</b>
@@ -189,17 +213,11 @@ function startVietnameseMeaning() {
 
         showAlertBox(content, item);
 
-        if (typeof addPoint === "function") {
-          addPoint(item.word);
-        }
-
         if ("speechSynthesis" in window) {
           speechSynthesis.cancel();
         }
         if (typeof speakQueue === "function") {
           speakQueue([item.word, item.example || ""]);
-        } else if (typeof speakResult === "function") {
-          speakResult(item);
         }
 
         currentItem = { ...item, resultType: "quiz_correct" };
@@ -245,7 +263,9 @@ function startVietnameseMeaning() {
     container.appendChild(card);
   });
 
-  triggerScrollToGame(container);
+  if (typeof triggerScrollToGame === "function") {
+    triggerScrollToGame(container);
+  }
 }
 
 // Khớp với nút "Nghĩa tiếng Việt" đang gọi startQuiz()
@@ -270,7 +290,7 @@ document.addEventListener("DOMContentLoaded", () => {
           e.stopImmediatePropagation();
           if (typeof repeatVnMeaningSpeech === "function") {
             repeatVnMeaningSpeech();
-          } else {
+          } else if (typeof repeatUtter === "function") {
             repeatUtter();
           }
         }
