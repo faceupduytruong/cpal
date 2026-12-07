@@ -373,7 +373,7 @@ function startQuizMultipleChoice() {
   }
 
   const shuffled = [...validWords].sort(() => Math.random() - 0.5);
-  const selected = shuffled.slice(0, 100); // 10 câu trắc nghiệm
+  const selected = shuffled.slice(0, 20); // 10 câu trắc nghiệm
 
   const container = document.getElementById("game");
   container.innerHTML = "";
