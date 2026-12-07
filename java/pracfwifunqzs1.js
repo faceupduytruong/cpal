@@ -683,7 +683,7 @@ function startFlashcards() {
   }
 
   const shuffled = [...validWords].sort(() => Math.random() - 0.5);
-  const selected = shuffled.slice(0, 10);
+  const selected = shuffled.slice(0, 100);
 
   const container = document.getElementById("game");
   container.innerHTML = "";
