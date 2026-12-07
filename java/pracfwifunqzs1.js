@@ -637,6 +637,69 @@ function getFlashcardDecorHTML() {
   `;
 }
 
+function startFlashcards() {
+  if (!Array.isArray(words) || words.length === 0) {
+    alert("⚠️ Bạn chưa nhập file JSON!");
+    return;
+  }
+
+  const validWords = words.filter(item => item && item.word && item.meaning);
+  if (validWords.length === 0) {
+    alert("⚠️ Không có dữ liệu hợp lệ trong file JSON!");
+    return;
+  }
+
+  const shuffled = [...validWords].sort(() => Math.random() - 0.5);
+  const selected = shuffled.slice(0, 10);
+
+  const container = document.getElementById("game");
+  container.innerHTML = "";
+  container.style.setProperty("padding-top", "20px", "important");
+  container.style.boxSizing = "border-box";
+
+  const decorHTML = getFlashcardDecorHTML();
+
+  selected.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "card fc-card";
+    card.innerHTML = `
+      ${decorHTML}
+      <p><b>${item.word}</b></p>
+      <p style="color:cyan;font-size:1.2em;">(${item.pronounce || "chưa có phiên âm"})</p>
+      <p class="fc-flip-hint">🌷</p>
+      <p class="hidden">${item.meaning}</p>
+    `;
+
+    const hint = card.querySelector(".fc-flip-hint");
+    const hidden = card.querySelector(".hidden");
+    hidden.style.display = "none";
+
+    card.onclick = () => {
+      const isHidden = hidden.style.display === "none";
+      // Hiện/ẩn nghĩa & tự động ẩn/hiện dòng mời lật thẻ cho gọn
+      hidden.style.display = isHidden ? "block" : "none";
+      if (hint) {
+        hint.style.display = isHidden ? "none" : "block";
+      }
+
+      // Phát âm từ (tiếng Trung)
+      if (item.word && "speechSynthesis" in window) {
+        speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(item.word);
+        utter.lang = "zh-CN"; // phát âm tiếng Trung
+        speechSynthesis.speak(utter);
+      }
+    };
+
+    container.appendChild(card);
+  });
+
+  // Cuộn lên đầu vùng #game (đã có padding-top: 20px nên thụt xuống đúng 20px)
+  const rect = container.getBoundingClientRect();
+  const targetY = rect.top + window.scrollY;
+  window.scrollTo({ top: targetY, behavior: "smooth" });
+}
+
 // =========================================
 // 5. TRÒ CHƠI 5: MATCHING GAME (GHÉP ĐÔI)
 // =========================================
