@@ -509,11 +509,19 @@ function startQuizMultipleChoice() {
 // 3. TRÒ CHƠI 3: QUIZ FILL BLANK (ĐIỀN CHỖ TRỐNG)
 // =================================================
 function startQuizFillBlank() {
-  const validWords = words.filter(item => item.word && item.example);
-  const shuffled = validWords.sort(() => 0.5 - Math.random());
-  const selected = shuffled.slice(0, 10);
+  const validWords = words.filter(item => item && item.word && item.example);
+  if (validWords.length === 0) {
+    alert("⚠️ Không có từ vựng nào có cả từ và câu ví dụ!");
+    return;
+  }
+
+  const shuffled = [...validWords].sort(() => 0.5 - Math.random());
+  const selected = shuffled.slice(0, Math.min(10, shuffled.length));
 
   const container = document.getElementById("game");
+  if (!container) return;
+
+  container.dataset.activeGame = "fill-blank";
   container.innerHTML = "";
   container.style.setProperty("padding-top", "20px", "important");
   container.style.boxSizing = "border-box";
@@ -532,38 +540,48 @@ function startQuizFillBlank() {
     const sentenceEl = card.querySelector(".sentence");
 
     btn.onclick = () => {
-      if (input.value.trim().toLowerCase() === item.word.toLowerCase()) {
-        // ✅ Đúng thì hiển thị popup bằng showCustomAlert
-        showCustomAlert(item);
-        addPoint(item.word); // cộng điểm ngay khi đúng
-        sentenceEl.textContent = item.example;
+      if (input.value.trim().toLowerCase() === String(item.word).trim().toLowerCase()) {
+        if (typeof showCustomAlert === "function") {
+          showCustomAlert(item);
+        } else {
+          showMessage(item);
+        }
 
-        // Phát âm cả câu ví dụ
-        const utterExample = new SpeechSynthesisUtterance(item.example);
-        utterExample.lang = "zh-CN";
-        speechSynthesis.speak(utterExample);
+        if (typeof addPoint === "function") {
+          addPoint(item.word);
+        }
+
+        sentenceEl.textContent = item.example;
+        currentItem = { ...item, resultType: "quiz_correct" };
+
+        if ("speechSynthesis" in window && item.example) {
+          speechSynthesis.cancel();
+          const utterExample = new SpeechSynthesisUtterance(item.example);
+          utterExample.lang = "zh-CN";
+          speechSynthesis.speak(utterExample);
+        }
       } else {
-        // ❌ Sai! 错误! Cuòwù!, Xo-u-ù! thì hiển thị popup bằng showAlert
         const content = `
           <div style="text-align:center;">
             <p style="margin:5px 0;font-size:2em;color:red;">❌ Sai! 错误! Cuòwù!, Xo-u-ù!</p>
             <p style="margin:5px 0;">Đáp án đúng: <b>${item.word}</b></p>
           </div>
         `;
-        showAlert(content);
+        showAlertBox(content, item);
+        currentItem = { ...item, resultType: "quiz_wrong" };
 
-        // Phát âm từ đúng
-        if (item.word && /^[a-zA-Z\s]+$/.test(item.word)) {
-          const utterWord = new SpeechSynthesisUtterance(item.word);
-          utterWord.lang = "zh-CN";
-          speechSynthesis.speak(utterWord);
-        }
-
-        // Phát âm câu ví dụ
-        if (item.example) {
-          const utterExample = new SpeechSynthesisUtterance(item.example);
-          utterExample.lang = "zh-CN";
-          speechSynthesis.speak(utterExample);
+        if ("speechSynthesis" in window) {
+          speechSynthesis.cancel();
+          if (item.word && /^[a-zA-Z\s]+$/.test(item.word)) {
+            const utterWord = new SpeechSynthesisUtterance(item.word);
+            utterWord.lang = "zh-CN";
+            speechSynthesis.speak(utterWord);
+          }
+          if (item.example) {
+            const utterExample = new SpeechSynthesisUtterance(item.example);
+            utterExample.lang = "zh-CN";
+            speechSynthesis.speak(utterExample);
+          }
         }
       }
     };
@@ -577,7 +595,6 @@ function startQuizFillBlank() {
     container.appendChild(card);
   });
 
-  // Cuộn lên đầu vùng #game (đã có padding-top: 20px nên sẽ thụt xuống đúng 20px)
   const rect = container.getBoundingClientRect();
   const targetY = rect.top + window.scrollY;
   window.scrollTo({ top: targetY, behavior: "smooth" });
