@@ -760,38 +760,64 @@ function startFlashcards() {
     return;
   }
 
-  const shuffled = [...validWords].sort(() => Math.random() - 0.5);
-  const selected = shuffled.slice(0, 100);
+  // Trộn và lấy tối đa 100 từ nhanh
+  const pool = [...validWords];
+  const limit = Math.min(100, pool.length);
+  for (let i = 0; i < limit; i++) {
+    const j = i + Math.floor(Math.random() * (pool.length - i));
+    const tmp = pool[i];
+    pool[i] = pool[j];
+    pool[j] = tmp;
+  }
+  const selected = pool.slice(0, limit);
 
   const container = document.getElementById("game");
-  container.innerHTML = "";
   container.style.setProperty("padding-top", "20px", "important");
   container.style.boxSizing = "border-box";
 
   const decorHTML = getFlashcardDecorHTML();
+  const fragment = document.createDocumentFragment();
+  const pendingDecorSlots = [];
 
-  selected.forEach(item => {
+  selected.forEach((item, index) => {
     const card = document.createElement("div");
     card.className = "card fc-card";
-    card.innerHTML = `
-      ${decorHTML}
-      <p><b>${item.word}</b></p>
-      <p style="color:cyan;font-size:1.2em;">(${item.pronounce || "chưa có phiên âm"})</p>
-      <p class="fc-flip-hint">🌷</p>
-      <p class="hidden">${item.meaning}</p>
-    `;
 
-    const hint = card.querySelector(".fc-flip-hint");
-    const hidden = card.querySelector(".hidden");
-    hidden.style.display = "none";
+    // Gắn trang trí ngay cho 12 thẻ đầu để mở ra đã đẹp liền; các thẻ sau gắn ở nhịp kế tiếp
+    const decorSlot = document.createElement("div");
+    decorSlot.className = "fc-decor-slot";
+    if (index < 12) {
+      decorSlot.innerHTML = decorHTML;
+    } else {
+      pendingDecorSlots.push(decorSlot);
+    }
+
+    const wordEl = document.createElement("p");
+    const boldEl = document.createElement("b");
+    boldEl.textContent = item.word;
+    wordEl.appendChild(boldEl);
+
+    const pronounceEl = document.createElement("p");
+    pronounceEl.style.color = "cyan";
+    pronounceEl.style.fontSize = "1.2em";
+    pronounceEl.textContent = `(${item.pronounce || "chưa có phiên âm"})`;
+
+    const hintEl = document.createElement("p");
+    hintEl.className = "fc-flip-hint";
+    hintEl.textContent = "🌷";
+
+    const hiddenEl = document.createElement("p");
+    hiddenEl.className = "hidden";
+    hiddenEl.style.display = "none";
+    hiddenEl.textContent = item.meaning;
+
+    card.append(decorSlot, wordEl, pronounceEl, hintEl, hiddenEl);
 
     card.onclick = () => {
-      const isHidden = hidden.style.display === "none";
+      const isHidden = hiddenEl.style.display === "none";
       // Hiện/ẩn nghĩa & tự động ẩn/hiện dòng mời lật thẻ cho gọn
-      hidden.style.display = isHidden ? "block" : "none";
-      if (hint) {
-        hint.style.display = isHidden ? "none" : "block";
-      }
+      hiddenEl.style.display = isHidden ? "block" : "none";
+      hintEl.style.display = isHidden ? "none" : "block";
 
       // Phát âm từ (tiếng Trung)
       if (item.word && "speechSynthesis" in window) {
@@ -802,13 +828,34 @@ function startFlashcards() {
       }
     };
 
-    container.appendChild(card);
+    fragment.appendChild(card);
   });
 
-  // Cuộn lên đầu vùng #game (đã có padding-top: 20px nên thụt xuống đúng 20px)
+  container.replaceChildren(fragment);
+
+  // Nhảy ngay lên đầu vùng #game (thụt 20px nhờ padding-top: 20px)
   const rect = container.getBoundingClientRect();
   const targetY = rect.top + window.scrollY;
-  window.scrollTo({ top: targetY, behavior: "smooth" });
+  window.scrollTo({ top: Math.max(0, targetY), behavior: "instant" });
+
+  // Nạp phần SVG trang trí cho các thẻ còn lại theo từng lô nhỏ để không đứng máy
+  if (pendingDecorSlots.length > 0) {
+    let cursor = 0;
+    const batchSize = 22;
+
+    const fillNextBatch = () => {
+      const end = Math.min(cursor + batchSize, pendingDecorSlots.length);
+      for (let i = cursor; i < end; i++) {
+        pendingDecorSlots[i].innerHTML = decorHTML;
+      }
+      cursor = end;
+      if (cursor < pendingDecorSlots.length) {
+        requestAnimationFrame(fillNextBatch);
+      }
+    };
+
+    requestAnimationFrame(fillNextBatch);
+  }
 }
 
 // =========================================
