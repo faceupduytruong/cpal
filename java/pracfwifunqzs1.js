@@ -401,6 +401,7 @@ function startQuizMultipleChoice() {
   const container = document.getElementById("game");
   if (!container) return;
 
+  container.dataset.activeGame = "mc-quiz";
   container.innerHTML = "";
   const grid = document.createElement("div");
   grid.className = "mc-quiz-grid";
@@ -411,7 +412,7 @@ function startQuizMultipleChoice() {
 
     // Tạo tối đa 3 nghĩa sai ngẫu nhiên
     const wrongOptions = validWords
-      .filter(w => w.meaning !== item.meaning)
+      .filter(w => String(w.meaning).trim() !== String(item.meaning).trim())
       .sort(() => 0.5 - Math.random())
       .slice(0, 3)
       .map(w => w.meaning);
@@ -422,13 +423,16 @@ function startQuizMultipleChoice() {
       <p style="margin:0 0 8px 0;font-size:24px;"><b>${item.word}</b> (${item.type || ""})</p>
       <p style="margin:0 0 14px 0;"><i>${item.example || ""}</i></p>
       <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
-        ${options.map(opt => `<button2 class="option">${opt}</button2>`).join("")}
+        ${options.map(opt => `<button2 type="button" class="option">${opt}</button2>`).join("")}
       </div>
     `;
 
     card.querySelectorAll(".option").forEach(btn => {
       btn.onclick = () => {
-        if (btn.textContent === item.meaning) {
+        const selectedMeaning = btn.textContent.trim();
+        const correctMeaning = String(item.meaning).trim();
+
+        if (selectedMeaning === correctMeaning) {
           // ✅ Nếu đúng: Hiện AlertBox chi tiết
           const content = `
             <div style="text-align:center;">
@@ -445,24 +449,25 @@ function startQuizMultipleChoice() {
               <p style="margin:5px 0;">Dịch câu ví dụ: ${item.translation || "(chưa có dịch)"}</p>
             </div>
           `;
-          if (typeof showAlert === "function") {
-            showAlert(content);
-          }
+
+          showAlertBox(content, item);
+
           if (typeof addPoint === "function") {
             addPoint(item.word);
           }
 
-          // Phát âm chuẩn (word + example qua hàng đợi)
           if (typeof speakResult === "function") {
             speakResult(item);
           } else if (typeof speakQueue === "function") {
             speakQueue([item.word, item.example || ""]);
+          } else if (typeof speakWordAndExample === "function") {
+            speakWordAndExample(item);
           }
-          currentItem = { ...item, resultType: "correct" };
+
+          currentItem = { ...item, resultType: "quiz_correct" };
         } else {
           // ❌ Nếu sai: Hiển thị AlertBox báo sai kèm theo Từ tiếng Trung và Phiên âm của nghĩa vừa chọn
-          const wrongMeaning = btn.textContent;
-          const wrongItem = validWords.find(w => w.meaning === wrongMeaning);
+          const wrongItem = validWords.find(w => String(w.meaning).trim() === selectedMeaning);
           const wrongWord = wrongItem ? wrongItem.word : "";
           const wrongPronounce = wrongItem && wrongItem.pronounce ? wrongItem.pronounce : "chưa có pronounce";
 
@@ -470,7 +475,7 @@ function startQuizMultipleChoice() {
             <div style="text-align:center;">
               <p style="margin:5px 0;color:red;font-size:2em;">❌ Sai! 错误! Cuòwù!, Xo-u-ù!</p>
               <p style="margin:5px 0;">
-                Bạn chọn nghĩa: <b style="font-size:3em;">${wrongMeaning}</b>
+                Bạn chọn nghĩa: <b style="font-size:3em;">${selectedMeaning}</b>
               </p>
               <p style="margin:5px 0;">
                 Từ tương ứng: <b style="font-size:3em;">${wrongWord}</b>
@@ -479,12 +484,13 @@ function startQuizMultipleChoice() {
               <p style="margin:5px 0;font-size:1.7em;color:orange;">(Hãy thử chọn lại đáp án khác nhé!)</p>
             </div>
           `;
-          if (typeof showAlert === "function") {
-            showAlert(content);
-          }
+
+          showAlertBox(content, item);
 
           if (typeof speakText === "function") {
             speakText(wrongWord);
+          } else if (wrongWord && typeof speakSequence === "function") {
+            speakSequence([{ text: wrongWord, lang: "zh-CN" }]);
           }
 
           currentItem = { ...item, resultType: "wrong", wrongChoice: wrongWord };
