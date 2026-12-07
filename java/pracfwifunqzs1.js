@@ -358,7 +358,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // =========================================================
-// 2. TRÒ CHƠI 2: MULTIPLE CHOICE (TRẮC NGHIỆM - DÙNG CARD)
+// 2. TRÒ CHƠI 2: MULTIPLE CHOICE (TRẮC NGHIỆM - KÍNH MỜ)
 // =========================================================
 function startQuizMultipleChoice() {
   if (!Array.isArray(words) || words.length === 0) {
@@ -373,14 +373,15 @@ function startQuizMultipleChoice() {
   }
 
   const shuffled = [...validWords].sort(() => Math.random() - 0.5);
-  const selected = shuffled.slice(0, 20); // 10 câu trắc nghiệm
+  const selected = shuffled.slice(0, 20); // 20 câu trắc nghiệm
 
   const container = document.getElementById("game");
   container.innerHTML = "";
 
   selected.forEach(item => {
     const card = document.createElement("div");
-    card.className = "card";
+    // Gắn cả class "card" và "mc2-card" để áp dụng hiệu ứng kính mờ trắng / đen
+    card.className = "card mc2-card";
 
     // Tạo 3 nghĩa sai ngẫu nhiên
     const wrongOptions = validWords
@@ -392,9 +393,11 @@ function startQuizMultipleChoice() {
     const options = [item.meaning, ...wrongOptions].sort(() => Math.random() - 0.5);
 
     card.innerHTML = `
-      <p><b>${item.word}</b> (${item.type || ""})</p>
-      <p><i>${item.example || ""}</i></p>
-      ${options.map(opt => `<button2 type="button" class="option">${opt}</button2>`).join("")}
+      <p class="mc2-question-text">${item.word} <span style="font-size: 0.45em; opacity: 0.85;">(${item.type || ""})</span></p>
+      <p class="mc2-prompt"><i>${item.example || ""}</i></p>
+      <div class="mc2-options">
+        ${options.map(opt => `<button type="button" class="option mc2-option-btn">${opt}</button>`).join("")}
+      </div>
     `;
 
     card.querySelectorAll(".option").forEach(btn => {
@@ -466,7 +469,7 @@ function startQuizMultipleChoice() {
       };
     });
 
-    // Gắn thẳng card vào #game để dùng CSS của .card
+    // Gắn thẳng card vào #game để dùng CSS của .card và .mc2-card
     container.appendChild(card);
   });
 
