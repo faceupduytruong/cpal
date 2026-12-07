@@ -360,6 +360,71 @@ document.addEventListener("DOMContentLoaded", () => {
 // =========================================================
 // 2. TRÒ CHƠI 2: MULTIPLE CHOICE (TRẮC NGHIỆM - DÙNG CARD)
 // =========================================================
+
+// =========================================================
+// VẼ XOẮN ỐC CUỘN TRÒN TỪ TÂM RA NGOÀI (MÀU TRẮNG TRONG SUỐT)
+// =========================================================
+function drawTrueSpiralOnCard(card) {
+  const canvas = document.createElement("canvas");
+  canvas.className = "mc-spiral-canvas";
+  const size = 900;
+  canvas.width = size;
+  canvas.height = size;
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const cx = size / 2;
+  const cy = size / 2;
+  const maxRadius = size * 0.48;
+
+  // Khoảng cách giữa các vòng xoắn mở rộng dần ra ngoài
+  const turns = 11; // Số vòng xoắn cuộn
+  const totalAngle = turns * Math.PI * 2;
+  const steps = 1800;
+
+  ctx.clearRect(0, 0, size, size);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // Vẽ dải xoắn ốc màu trắng trong suốt cuộn từ tâm ra ngoài
+  for (let i = 0; i < steps; i++) {
+    const t1 = i / steps;
+    const t2 = (i + 1) / steps;
+
+    const angle1 = t1 * totalAngle;
+    const angle2 = t2 * totalAngle;
+
+    // Bán kính tăng dần đều từ tâm (0) ra ngoài (maxRadius)
+    const r1 = Math.pow(t1, 0.92) * maxRadius;
+    const r2 = Math.pow(t2, 0.92) * maxRadius;
+
+    const x1 = cx + Math.cos(angle1) * r1;
+    const y1 = cy + Math.sin(angle1) * r1;
+    const x2 = cx + Math.cos(angle2) * r2;
+    const y2 = cy + Math.sin(angle2) * r2;
+
+    // Độ dày nét mảnh ở tâm và dày dần khi ra ngoài
+    ctx.lineWidth = 1.5 + t2 * 16;
+
+    // Mờ dần ở tâm và rìa ngoài để hòa vào nền kính mờ
+    const fadeEdge = Math.sin(Math.min(1, t2 * 1.15) * Math.PI);
+    const alpha = (0.14 + t2 * 0.45) * Math.max(0.25, fadeEdge);
+
+    ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+  }
+
+  card.insertBefore(canvas, card.firstChild);
+}
+
+// ==========================================================
+// BẮT ĐẦU TRÒ CHƠI MULTIPLE CHOICE (TRẮC NGHIỆM - DÙNG CARD)
+// ==========================================================
 function startQuizMultipleChoice() {
   if (!Array.isArray(words) || words.length === 0) {
     alert("⚠️ Bạn chưa nhập file JSON!");
@@ -373,7 +438,7 @@ function startQuizMultipleChoice() {
   }
 
   const shuffled = [...validWords].sort(() => Math.random() - 0.5);
-  const selected = shuffled.slice(0, 100); // 10 câu trắc nghiệm
+  const selected = shuffled.slice(0, 100); // giữ nguyên số lượng như code của bạn
 
   const container = document.getElementById("game");
   container.innerHTML = "";
@@ -396,6 +461,9 @@ function startQuizMultipleChoice() {
       <p><i>${item.example || ""}</i></p>
       ${options.map(opt => `<button2 type="button" class="option">${opt}</button2>`).join("")}
     `;
+
+    // Gắn hiệu ứng xoắn ốc cuộn tròn màu trắng mờ bên trong thẻ
+    drawTrueSpiralOnCard(card);
 
     card.querySelectorAll(".option").forEach(btn => {
       btn.onclick = () => {
