@@ -360,9 +360,6 @@ document.addEventListener("DOMContentLoaded", () => {
 // =========================================================
 // 2. TRÒ CHƠI 2: MULTIPLE CHOICE (TRẮC NGHIỆM - DÙNG CARD)
 // =========================================================
-// =========================================================
-// 2. TRÒ CHƠI 2: MULTIPLE CHOICE (TRẮC NGHIỆM - DÙNG CARD)
-// =========================================================
 function startQuizMultipleChoice() {
   if (!Array.isArray(words) || words.length === 0) {
     alert("⚠️ Bạn chưa nhập file JSON!");
@@ -376,15 +373,14 @@ function startQuizMultipleChoice() {
   }
 
   const shuffled = [...validWords].sort(() => Math.random() - 0.5);
-  const selected = shuffled.slice(0, 100); // Tối đa 100 câu trắc nghiệm
+  const selected = shuffled.slice(0, 100); // 10 câu trắc nghiệm
 
   const container = document.getElementById("game");
   container.innerHTML = "";
 
-  selected.forEach((item, index) => {
+  selected.forEach(item => {
     const card = document.createElement("div");
-    card.className = "card card-enter";
-    card.style.animationDelay = `${Math.min(index * 25, 400)}ms`;
+    card.className = "card";
 
     // Tạo 3 nghĩa sai ngẫu nhiên
     const wrongOptions = validWords
@@ -398,21 +394,12 @@ function startQuizMultipleChoice() {
     card.innerHTML = `
       <p><b>${item.word}</b> (${item.type || ""})</p>
       <p><i>${item.example || ""}</i></p>
-      <div class="options-group">
-        ${options.map(opt => `<button type="button" class="option">${opt}</button>`).join("")}
-      </div>
+      ${options.map(opt => `<button2 type="button" class="option">${opt}</button2>`).join("")}
     `;
 
     card.querySelectorAll(".option").forEach(btn => {
       btn.onclick = () => {
-        // Reset hiệu ứng rung/nháy cũ trước khi kích hoạt lại
-        card.classList.remove("card-correct", "card-wrong");
-        void card.offsetWidth;
-
         if (btn.textContent === item.meaning) {
-          card.classList.add("card-correct");
-          btn.classList.add("is-correct");
-
           // ✅ Nếu đúng: Hiện AlertBox chi tiết
           const content = `
             <div style="text-align:center;">
@@ -446,9 +433,6 @@ function startQuizMultipleChoice() {
 
           currentItem = { ...item, resultType: "correct" };
         } else {
-          card.classList.add("card-wrong");
-          btn.classList.add("is-wrong");
-
           // ❌ Nếu sai: Hiển thị AlertBox báo sai kèm theo Từ tiếng Trung và Phiên âm của nghĩa vừa chọn
           const wrongMeaning = btn.textContent;
           const wrongItem = validWords.find(w => w.meaning === wrongMeaning);
