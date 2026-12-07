@@ -3351,6 +3351,111 @@ body.dark-mode .sq-timer {
 }
 
 /* ==================== FLASHCARDS (LẬT THẺ BÀI) ==================== */
+#game .card.fc-card,
+.card.fc-card {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.6); /* Nền trắng trong suốt 60% */
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+  margin-top: 1px;
+  border: 2px solid #222222; /* Viền đen bao quanh */
+  text-align: center;
+  font-size: 1.5em;
+  min-height: 240px;
+  max-width: 100%;
+  width: 650px;
+  padding: 20px;
+  box-sizing: border-box;
+  word-wrap: break-word;
+  white-space: normal;
+  overflow-wrap: break-word;
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+/* Chuyển sang kính đen mờ nhưng vẫn giữ viền đen bao quanh */
+body.dark-mode #game .card.fc-card,
+body.dark-mode .card.fc-card {
+  background: rgba(18, 22, 28, 0.68);
+  border: 2px solid #0a0a0a;
+  color: #ffffff;
+}
+
+/* Lớp nền bong bóng & hoa văn 4 cạnh vẽ bằng SVG */
+.fc-bg-bubbles,
+.fc-edge-ornaments {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+.fc-bg-bubbles {
+  z-index: 0;
+}
+
+.fc-edge-ornaments {
+  z-index: 1;
+}
+
+/* Màu bong bóng & hoa văn: tương phản rõ khi toggle sáng / tối */
+.fc-bubble-soft {
+  fill: rgba(255, 255, 255, 0.42);
+  transition: fill 0.25s ease;
+}
+
+.fc-bubble-ring {
+  stroke: rgba(120, 125, 135, 0.42);
+  stroke-width: 1.25;
+  fill: none;
+  transition: stroke 0.25s ease;
+}
+
+.fc-vine-stroke {
+  stroke: rgba(255, 255, 255, 0.92);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  fill: none;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.28));
+  transition: stroke 0.25s ease;
+}
+
+.fc-vine-fill {
+  fill: rgba(255, 255, 255, 0.78);
+  stroke: rgba(255, 255, 255, 0.95);
+  stroke-width: 1.3;
+  transition: fill 0.25s ease, stroke 0.25s ease;
+}
+
+body.dark-mode .fc-bubble-soft {
+  fill: rgba(255, 255, 255, 0.08);
+}
+
+body.dark-mode .fc-bubble-ring {
+  stroke: rgba(255, 255, 255, 0.24);
+}
+
+body.dark-mode .fc-vine-stroke {
+  stroke: rgba(245, 248, 255, 0.78);
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.65));
+}
+
+body.dark-mode .fc-vine-fill {
+  fill: rgba(255, 255, 255, 0.32);
+  stroke: rgba(255, 255, 255, 0.82);
+}
+
+/* Nội dung chữ nằm trên lớp trang trí */
+.card.fc-card > *:not(.fc-bg-bubbles):not(.fc-edge-ornaments) {
+  position: relative;
+  z-index: 2;
+}
+
 .fc-flip-hint {
   margin: 6px 0 0;
   font-size: 0.92em;
