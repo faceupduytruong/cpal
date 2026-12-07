@@ -408,7 +408,7 @@ function startQuizMultipleChoice() {
 
   selected.forEach(item => {
     const card = document.createElement("div");
-    card.className = "card mc-quiz-card";
+    card.className = "card mc-quiz-card has-spiral-glass";
 
     // Tạo tối đa 3 nghĩa sai ngẫu nhiên
     const wrongOptions = validWords
