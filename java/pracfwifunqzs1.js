@@ -396,7 +396,7 @@ function startQuizMultipleChoice() {
   }
 
   const shuffled = [...validWords].sort(() => 0.5 - Math.random());
-  const selected = shuffled.slice(0, Math.min(10, shuffled.length)); // 10 câu trắc nghiệm
+  const selected = shuffled.slice(0, Math.min(10, shuffled.length));
 
   const container = document.getElementById("game");
   if (!container) return;
@@ -408,7 +408,7 @@ function startQuizMultipleChoice() {
 
   selected.forEach(item => {
     const card = document.createElement("div");
-    card.className = "card mc-quiz-card has-spiral-glass";
+    card.className = "card mc-quiz-card";
 
     // Tạo tối đa 3 nghĩa sai ngẫu nhiên
     const wrongOptions = validWords
@@ -423,7 +423,7 @@ function startQuizMultipleChoice() {
       <p style="margin:0 0 8px 0;font-size:24px;"><b>${item.word}</b> (${item.type || ""})</p>
       <p style="margin:0 0 14px 0;"><i>${item.example || ""}</i></p>
       <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
-        ${options.map(opt => `<button2 type="button" class="option">${opt}</button2>`).join("")}
+        ${options.map(opt => `<button type="button" class="option">${opt}</button>`).join("")}
       </div>
     `;
 
@@ -433,7 +433,6 @@ function startQuizMultipleChoice() {
         const correctMeaning = String(item.meaning).trim();
 
         if (selectedMeaning === correctMeaning) {
-          // ✅ Nếu đúng: Hiện AlertBox chi tiết
           const content = `
             <div style="text-align:center;">
               <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!</p>
@@ -452,10 +451,7 @@ function startQuizMultipleChoice() {
 
           showAlertBox(content, item);
 
-          if (typeof addPoint === "function") {
-            addPoint(item.word);
-          }
-
+          if (typeof addPoint === "function") addPoint(item.word);
           if (typeof speakResult === "function") {
             speakResult(item);
           } else if (typeof speakQueue === "function") {
@@ -466,7 +462,6 @@ function startQuizMultipleChoice() {
 
           currentItem = { ...item, resultType: "quiz_correct" };
         } else {
-          // ❌ Nếu sai: Hiển thị AlertBox báo sai kèm theo Từ tiếng Trung và Phiên âm của nghĩa vừa chọn
           const wrongItem = validWords.find(w => String(w.meaning).trim() === selectedMeaning);
           const wrongWord = wrongItem ? wrongItem.word : "";
           const wrongPronounce = wrongItem && wrongItem.pronounce ? wrongItem.pronounce : "chưa có pronounce";
