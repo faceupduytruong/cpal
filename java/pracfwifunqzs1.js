@@ -373,11 +373,10 @@ function startQuizMultipleChoice() {
   }
 
   const shuffled = [...validWords].sort(() => Math.random() - 0.5);
-  const selected = shuffled.slice(0, 20);
+  const selected = shuffled.slice(0, 20); // 10 câu trắc nghiệm
 
   const container = document.getElementById("game");
   container.innerHTML = "";
-  container.classList.add("mc2-grid");
 
   selected.forEach(item => {
     const card = document.createElement("div");
@@ -393,18 +392,14 @@ function startQuizMultipleChoice() {
     const options = [item.meaning, ...wrongOptions].sort(() => Math.random() - 0.5);
 
     card.innerHTML = `
-      <p><b style="font-size: 1.35em;">${item.word}</b> ${item.type ? `<span>(${item.type})</span>` : ""}</p>
+      <p><b>${item.word}</b> (${item.type || ""})</p>
       <p><i>${item.example || ""}</i></p>
-      <div class="mc2-options">
-        ${options.map(opt => `<button type="button" class="mc2-option-btn option">${opt}</button>`).join("")}
-      </div>
+      ${options.map(opt => `<button2 type="button" class="option">${opt}</button2>`).join("")}
     `;
 
     card.querySelectorAll(".option").forEach(btn => {
       btn.onclick = () => {
         if (btn.textContent === item.meaning) {
-          btn.classList.add("correct");
-
           // ✅ Nếu đúng: Hiện AlertBox chi tiết
           const content = `
             <div style="text-align:center;">
@@ -438,8 +433,6 @@ function startQuizMultipleChoice() {
 
           currentItem = { ...item, resultType: "correct" };
         } else {
-          btn.classList.add("wrong");
-
           // ❌ Nếu sai: Hiển thị AlertBox báo sai kèm theo Từ tiếng Trung và Phiên âm của nghĩa vừa chọn
           const wrongMeaning = btn.textContent;
           const wrongItem = validWords.find(w => w.meaning === wrongMeaning);
@@ -473,6 +466,7 @@ function startQuizMultipleChoice() {
       };
     });
 
+    // Gắn thẳng card vào #game để dùng CSS của .card
     container.appendChild(card);
   });
 
