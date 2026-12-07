@@ -229,7 +229,7 @@ function startVietnameseMeaning() {
   }
 
   const shuffled = [...validWords].sort(() => Math.random() - 0.5);
-  const selected = shuffled.slice(0, 20);
+  const selected = shuffled.slice(0, 100);
 
   const container = document.getElementById("game");
   container.style.paddingTop = "20px";
@@ -373,7 +373,7 @@ function startQuizMultipleChoice() {
   }
 
   const shuffled = [...validWords].sort(() => Math.random() - 0.5);
-  const selected = shuffled.slice(0, 20); // 10 câu trắc nghiệm
+  const selected = shuffled.slice(0, 100); // 10 câu trắc nghiệm
 
   const container = document.getElementById("game");
   container.innerHTML = "";
@@ -761,14 +761,14 @@ function startFlashcards() {
   }
 
   const shuffled = [...validWords].sort(() => Math.random() - 0.5);
-  const selected = shuffled.slice(0, 20);
+  const selected = shuffled.slice(0, 100);
 
   const container = document.getElementById("game");
+  container.innerHTML = "";
   container.style.setProperty("padding-top", "20px", "important");
   container.style.boxSizing = "border-box";
 
   const decorHTML = getFlashcardDecorHTML();
-  const fragment = document.createDocumentFragment();
 
   selected.forEach(item => {
     const card = document.createElement("div");
@@ -802,18 +802,13 @@ function startFlashcards() {
       }
     };
 
-    fragment.appendChild(card);
+    container.appendChild(card);
   });
 
-  // Thay toàn bộ thẻ cũ bằng 100 thẻ mới trong một lần gắn DOM duy nhất
-  container.replaceChildren(fragment);
-
-  // Cuộn mượt (smooth) lên đầu vùng #game (thụt 20px nhờ padding-top: 20px)
-  requestAnimationFrame(() => {
-    const rect = container.getBoundingClientRect();
-    const targetY = rect.top + window.scrollY;
-    window.scrollTo({ top: targetY, behavior: "smooth" });
-  });
+  // Cuộn lên đầu vùng #game (đã có padding-top: 20px nên thụt xuống đúng 20px)
+  const rect = container.getBoundingClientRect();
+  const targetY = rect.top + window.scrollY;
+  window.scrollTo({ top: targetY, behavior: "smooth" });
 }
 
 // =========================================
