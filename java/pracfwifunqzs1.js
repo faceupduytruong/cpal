@@ -360,37 +360,6 @@ document.addEventListener("DOMContentLoaded", () => {
 // =========================================================
 // 2. TRÒ CHƠI 2: MULTIPLE CHOICE (TRẮC NGHIỆM - DÙNG CARD)
 // =========================================================
-// =========================================================
-// TẠO HTML XOẮN ỐC CUỘN TRÒN MÀU TRẮNG MỜ (ĐẶT PHÍA DƯỚI)
-// =========================================================
-function createSpiralSvgHtml() {
-  const cx = 300;
-  const cy = 300;
-  const turns = 10;
-  const maxR = 285;
-  const points = 360;
-  let d = "";
-
-  for (let i = 0; i <= points; i++) {
-    const t = i / points;
-    const angle = t * turns * Math.PI * 2;
-    const r = t * maxR;
-    const x = (cx + Math.cos(angle) * r).toFixed(1);
-    const y = (cy + Math.sin(angle) * r).toFixed(1);
-    d += (i === 0 ? "M" : "L") + x + "," + y + " ";
-  }
-
-  return `
-    <svg class="mc-spiral-bg" viewBox="0 0 600 600" aria-hidden="true">
-      <path d="${d.trim()}" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="5" stroke-linecap="round"/>
-      <path d="${d.trim()}" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="11" stroke-linecap="round" transform="rotate(180 300 300)"/>
-    </svg>
-  `;
-}
-
-// =========================================================
-// 2. TRÒ CHƠI 2: MULTIPLE CHOICE (TRẮC NGHIỆM - DÙNG CARD)
-// =========================================================
 function startQuizMultipleChoice() {
   if (!Array.isArray(words) || words.length === 0) {
     alert("⚠️ Bạn chưa nhập file JSON!");
@@ -404,16 +373,10 @@ function startQuizMultipleChoice() {
   }
 
   const shuffled = [...validWords].sort(() => Math.random() - 0.5);
-  const selected = shuffled.slice(0, 100); // giữ nguyên số lượng như code của bạn
+  const selected = shuffled.slice(0, 100); // 10 câu trắc nghiệm
 
   const container = document.getElementById("game");
-  if (!container) {
-    alert("⚠️ Không tìm thấy vùng hiển thị #game!");
-    return;
-  }
   container.innerHTML = "";
-
-  const spiralHtml = createSpiralSvgHtml();
 
   selected.forEach(item => {
     const card = document.createElement("div");
@@ -429,7 +392,6 @@ function startQuizMultipleChoice() {
     const options = [item.meaning, ...wrongOptions].sort(() => Math.random() - 0.5);
 
     card.innerHTML = `
-      ${spiralHtml}
       <p><b>${item.word}</b> (${item.type || ""})</p>
       <p><i>${item.example || ""}</i></p>
       ${options.map(opt => `<button2 type="button" class="option">${opt}</button2>`).join("")}
