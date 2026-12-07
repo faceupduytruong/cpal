@@ -861,70 +861,59 @@ body.dark-mode .vn-meaning-card.has-ladybug-glass::before {
   filter: invert(1) brightness(1.4);
 }
 
-/* Đảm bảo card có position & overflow để giữ vòng xoáy gọn trong thẻ và mờ nhẹ */
+/* ==================== TRÒ CHƠI 2: MULTIPLE CHOICE ==================== */
+/* Khung card chứa vòng xoáy cuộn ốc trắng mờ bên trong, giữ nguyên style gốc */
 #game .card.mc-swirl-card {
   position: relative;
   overflow: hidden;
-  isolation: isolate; /* Tạo stacking context riêng cho từng card */
+  isolation: isolate;
 }
 
-/* Đẩy toàn bộ nội dung (chữ, ví dụ, nút) lên trên lớp vòng xoáy */
+/* Giữ toàn bộ chữ, ví dụ và nút nằm trên vòng xoáy */
 #game .card.mc-swirl-card > * {
   position: relative;
   z-index: 2;
 }
 
-/* Lớp vòng xoáy cuộn tròn mờ bên trong card (chế độ kính mờ sáng) */
+/* Vòng xoáy cuộn ốc màu trắng trong suốt xuất phát từ tâm và mở rộng đều ra ngoài */
 #game .card.mc-swirl-card::before {
   content: "";
   position: absolute;
-  /* Phóng to để khi xoay không bị hở góc */
   width: 240%;
   height: 240%;
   top: 50%;
   left: 50%;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.14; /* Mờ nhẹ để thấy rõ chữ và nền kính mờ */
+  opacity: 0.24; /* Độ mờ nhẹ vừa phải cho chế độ kính mờ sáng */
   transform: translate(-50%, -50%) rotate(0deg);
   transform-origin: center center;
   will-change: transform;
 
-  /* Vòng xoáy đỏ - đậm tương tự hình 1 nhưng pha trong suốt nhẹ */
-  background: repeating-conic-gradient(
-    from 0deg at 50% 50%,
-    rgba(220, 20, 20, 0.55) 0deg 12deg,
-    rgba(25, 10, 15, 0.25) 12deg 24deg
-  );
-  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 15%, rgba(0, 0, 0, 0.35) 75%);
-  mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 15%, rgba(0, 0, 0, 0.35) 75%);
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: contain;
 
-  animation: mcCardSwirlSpin 22s linear infinite;
+  /* Đường xoáy ốc nhiều vòng mở rộng dần từ tâm (500,500) ra ngoài */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000'%3E%3Cg fill='none' stroke='rgba(255,255,255,0.75)' stroke-linecap='round'%3E%3Cpath stroke-width='3' d='M500,500 C502,499 504,501 503,504 C500,507 495,505 494,500 C493,493 501,488 508,490 C518,493 522,505 517,515 C510,528 493,532 480,523 C464,512 460,489 472,472 C487,452 517,448 538,464 C563,483 568,521 548,546 C524,576 478,581 448,556 C413,527 409,472 439,437 C474,397 537,393 577,428 C623,468 627,540 587,585 C541,636 460,640 410,594 C353,542 350,451 402,395 C460,332 560,329 622,387 C691,452 694,562 629,630 C557,705 436,708 362,636 C281,557 279,425 358,345 C445,258 588,256 674,343 C768,438 770,592 675,685 C572,785 406,787 307,684 C199,573 198,395 309,288 C428,173 618,172 732,291 C854,418 855,620 728,741'/%3E%3Cpath stroke-width='5' d='M500,500 C504,498 507,502 505,507 C501,512 493,509 491,502 C489,491 501,483 512,486 C526,490 532,507 525,521 C515,539 491,544 473,531 C451,515 446,484 463,461 C484,434 524,429 552,450 C585,475 591,525 565,558 C534,597 474,603 435,570 C390,532 385,462 424,418 C469,367 549,362 599,407 C656,458 661,548 610,604 C553,667 453,672 390,615 C320,551 316,440 380,371 C451,294 572,290 648,361 C732,439 736,571 658,654 C573,745 429,749 339,664 C241,572 238,417 330,320 C430,215 597,211 701,311 C813,419 816,598 708,709'/%3E%3C/g%3E%3C/svg%3E");
+
+  animation: mcSpiralRotate 26s linear infinite;
 }
 
-/* Khi bật chế độ tối kính mờ (body.dark-mode): tinh chỉnh độ tương phản vòng xoáy để vẫn nhìn rõ */
+/* Khi bật chế độ tối kính mờ (body.dark-mode): tăng nhẹ độ nổi để thấy rõ xoáy trắng */
 body.dark-mode #game .card.mc-swirl-card::before {
-  opacity: 0.2;
-  background: repeating-conic-gradient(
-    from 0deg at 50% 50%,
-    rgba(255, 55, 55, 0.5) 0deg 12deg,
-    rgba(10, 12, 18, 0.45) 12deg 24deg
-  );
+  opacity: 0.3;
 }
 
-@keyframes mcCardSwirlSpin {
+@keyframes mcSpiralRotate {
   0% {
-    transform: translate(-50%, -50%) rotate(0deg) scale(1);
-  }
-  50% {
-    transform: translate(-50%, -50%) rotate(180deg) scale(1.06);
+    transform: translate(-50%, -50%) rotate(0deg);
   }
   100% {
-    transform: translate(-50%, -50%) rotate(360deg) scale(1);
+    transform: translate(-50%, -50%) rotate(360deg);
   }
 }
 
-/* Tôn trọng người dùng bật giảm chuyển động */
 @media (prefers-reduced-motion: reduce) {
   #game .card.mc-swirl-card::before {
     animation: none;
