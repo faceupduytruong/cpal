@@ -480,6 +480,78 @@ function startQuizFillBlank() {
 // ====================================
 // 4. TRÒ CHƠI 4: FLASHCARDS (THẺ TỪ)
 // ====================================
+function getFlashcardDecorHTML() {
+  return `
+    <!-- Nền dạng bong bóng & quả cầu sọc mảnh (không có ngôi sao) -->
+    <svg class="fc-bg-bubbles" viewBox="0 0 650 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <circle class="fc-bubble-soft" cx="110" cy="65" r="46" />
+      <circle class="fc-bubble-soft" cx="535" cy="175" r="54" />
+      <circle class="fc-bubble-soft" cx="340" cy="40" r="24" />
+      <circle class="fc-bubble-soft" cx="220" cy="195" r="30" />
+
+      <!-- Quả cầu sọc mảnh góc trái dưới -->
+      <g transform="translate(155, 175)">
+        <circle class="fc-bubble-ring" cx="0" cy="0" r="34" />
+        <path class="fc-bubble-ring" d="M -32 -12 Q 0 -22 32 -12" />
+        <path class="fc-bubble-ring" d="M -34 -2 Q 0 -10 34 -2" />
+        <path class="fc-bubble-ring" d="M -33 8 Q 0 2 33 8" />
+        <path class="fc-bubble-ring" d="M -28 18 Q 0 14 28 18" />
+        <path class="fc-bubble-ring" d="M -18 28 Q 0 25 18 28" />
+      </g>
+
+      <!-- Quả cầu sọc mảnh góc phải trên -->
+      <g transform="translate(495, 62)">
+        <circle class="fc-bubble-ring" cx="0" cy="0" r="30" />
+        <path class="fc-bubble-ring" d="M -28 -10 Q 0 -18 28 -10" />
+        <path class="fc-bubble-ring" d="M -30 0 Q 0 -7 30 0" />
+        <path class="fc-bubble-ring" d="M -28 10 Q 0 5 28 10" />
+        <path class="fc-bubble-ring" d="M -22 20 Q 0 16 22 20" />
+      </g>
+    </svg>
+
+    <!-- Hoa văn uốn lượn & lá/hoa ở 4 cạnh/góc thẻ -->
+    <svg class="fc-edge-ornaments" viewBox="0 0 650 240" preserveAspectRatio="none" aria-hidden="true">
+      <!-- Cạnh trên trái -->
+      <g transform="translate(8, 8)">
+        <path class="fc-vine-stroke" d="M 0 10 C 28 2, 54 22, 74 8 C 90 -2, 108 16, 128 6" />
+        <path class="fc-vine-fill" d="M 36 8 C 42 -4, 56 -2, 52 10 C 48 16, 40 14, 36 8 Z" />
+        <circle class="fc-vine-fill" cx="86" cy="10" r="5" />
+      </g>
+
+      <!-- Cạnh trên phải -->
+      <g transform="translate(642, 8) scale(-1, 1)">
+        <path class="fc-vine-stroke" d="M 0 10 C 28 2, 54 22, 74 8 C 90 -2, 108 16, 128 6" />
+        <path class="fc-vine-fill" d="M 36 8 C 42 -4, 56 -2, 52 10 C 48 16, 40 14, 36 8 Z" />
+        <circle class="fc-vine-fill" cx="86" cy="10" r="5" />
+      </g>
+
+      <!-- Cạnh dưới trái -->
+      <g transform="translate(8, 232) scale(1, -1)">
+        <path class="fc-vine-stroke" d="M 0 10 C 28 2, 54 22, 74 8 C 90 -2, 108 16, 128 6" />
+        <path class="fc-vine-fill" d="M 36 8 C 42 -4, 56 -2, 52 10 C 48 16, 40 14, 36 8 Z" />
+        <circle class="fc-vine-fill" cx="86" cy="10" r="5" />
+      </g>
+
+      <!-- Cạnh dưới phải -->
+      <g transform="translate(642, 232) scale(-1, -1)">
+        <path class="fc-vine-stroke" d="M 0 10 C 28 2, 54 22, 74 8 C 90 -2, 108 16, 128 6" />
+        <path class="fc-vine-fill" d="M 36 8 C 42 -4, 56 -2, 52 10 C 48 16, 40 14, 36 8 Z" />
+        <circle class="fc-vine-fill" cx="86" cy="10" r="5" />
+      </g>
+
+      <!-- Cạnh trái & cạnh phải giữa -->
+      <g transform="translate(8, 120)">
+        <path class="fc-vine-stroke" d="M 2 -28 C 12 -10, 2 10, 12 28" />
+        <circle class="fc-vine-fill" cx="7" cy="0" r="4.5" />
+      </g>
+      <g transform="translate(642, 120) scale(-1, 1)">
+        <path class="fc-vine-stroke" d="M 2 -28 C 12 -10, 2 10, 12 28" />
+        <circle class="fc-vine-fill" cx="7" cy="0" r="4.5" />
+      </g>
+    </svg>
+  `;
+}
+
 function startFlashcards() {
   if (!Array.isArray(words) || words.length === 0) {
     alert("⚠️ Bạn chưa nhập file JSON!");
@@ -500,10 +572,13 @@ function startFlashcards() {
   container.style.setProperty("padding-top", "20px", "important");
   container.style.boxSizing = "border-box";
 
+  const decorHTML = getFlashcardDecorHTML();
+
   selected.forEach(item => {
     const card = document.createElement("div");
-    card.className = "card";
+    card.className = "card fc-card";
     card.innerHTML = `
+      ${decorHTML}
       <p><b>${item.word}</b></p>
       <p style="color:cyan;font-size:1.2em;">(${item.pronounce || "chưa có phiên âm"})</p>
       <p class="fc-flip-hint">🌷</p>
