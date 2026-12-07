@@ -866,7 +866,7 @@ body.dark-mode .vn-meaning-card.has-ladybug-glass::before {
   width: 100%;
   max-width: 100%; /* Hoặc tăng lên 1600px / 1800px nếu muốn giới hạn trên màn hình siêu rộng */
   margin: 12px 0 32px 0;
-  padding: 6px 8px 28px 8px; /* Giảm padding trái/phải để card mở rộng sát 2 bên giống hình 1 */
+  padding: 6px 22px 28px 22px; /* Giảm padding trái/phải để card mở rộng sát 2 bên giống hình 1 */
   box-sizing: border-box;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr)); /* Dùng minmax(0, 1fr) để 2 cột chia đều không bị tràn/co lệch */
