@@ -864,12 +864,13 @@ body.dark-mode .vn-meaning-card.has-ladybug-glass::before {
 /* ==================== TRÒ CHƠI 2: MULTIPLE CHOICE ==================== */
 .mc-quiz-grid {
   width: 100%;
-  max-width: 1280px;
-  margin: 12px auto 32px auto;
-  padding: 8px 14px 28px 14px;
+  max-width: 100%; /* Hoặc tăng lên 1600px / 1800px nếu muốn giới hạn trên màn hình siêu rộng */
+  margin: 12px 0 32px 0;
+  padding: 6px 8px 28px 8px; /* Giảm padding trái/phải để card mở rộng sát 2 bên giống hình 1 */
+  box-sizing: border-box;
   display: grid;
-  grid-template-columns: repeat(2, minmax(320px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* Dùng minmax(0, 1fr) để 2 cột chia đều không bị tràn/co lệch */
+  gap: 16px 20px; /* Khoảng cách dọc 16px, ngang 20px giống hình 1 */
   scroll-margin-top: 14px;
 }
 
@@ -930,6 +931,7 @@ body.dark-mode .mc-quiz-card::before {
   .mc-quiz-grid {
     grid-template-columns: 1fr;
     gap: 14px;
+    padding: 6px 6px 24px 6px;
   }
 }
 
