@@ -1174,15 +1174,15 @@ body.dark-mode .card.hangman-card .hm-bottom-pair img {
 .hm-corner-bottom-left {
   bottom: 10px;
   left: 14px;
-  width: 140px;
-  max-width: 20vw;
+  width: 180px;
+  max-width: 25vw;
 }
 
 .hm-corner-bottom-right {
   bottom: 10px;
   right: 14px;
-  width: 140px;
-  max-width: 20vw;
+  width: 180px;
+  max-width: 25vw;
 }
 
 .hangman-card > *:not(.hm-corner) {
