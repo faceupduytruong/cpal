@@ -862,38 +862,41 @@ body.dark-mode .vn-meaning-card.has-ladybug-glass::before {
 }
 
 /* ==================== TRÒ CHƠI 2: MULTIPLE CHOICE ==================== */
-/* Khung card chứa lớp xoắn ốc cuộn mịn bên trong, giữ nguyên style gốc */
+/* Giữ nguyên style gốc của .card, chỉ tạo khung cắt gọn bên trong */
+#game .card.mc-swirl-card {
+  position: relative;
+  overflow: hidden;
   isolation: isolate;
 }
 
-/* Đảm bảo nội dung (từ vựng, ví dụ, nút) nằm trên lớp xoắn ốc */
-#game .card.mc-swirl-card > * {
+/* Mọi nội dung thật của thẻ (chữ, ví dụ, nút) luôn nằm trên lớp xoắn ốc */
+#game .card.mc-swirl-card > :not(.mc-spiral-bg) {
   position: relative;
   z-index: 2;
 }
 
-/* Canvas vẽ xoắn ốc cuộn tròn từ tâm ra ngoài */
-#game .card.mc-swirl-card .mc-spiral-canvas {
+/* Vòng xoáy cuộn tròn màu trắng mờ nằm ở PHÍA DƯỚI của card */
+#game .card.mc-swirl-card .mc-spiral-bg {
   position: absolute;
-  width: 240%;
-  height: 240%;
-  top: 50%;
+  width: 220%;
+  height: 220%;
+  top: 78%;
   left: 50%;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.28; /* Mờ nhẹ trắng trong suốt cho nền kính mờ sáng */
+  opacity: 0.22; /* Mờ nhẹ trắng trong suốt cho nền kính mờ sáng */
   transform: translate(-50%, -50%) rotate(0deg);
   transform-origin: center center;
   will-change: transform;
-  animation: mcTrueSpiralSpin 28s linear infinite;
+  animation: mcBottomSpiralSpin 28s linear infinite;
 }
 
-/* Chế độ kính mờ tối: tăng nhẹ độ rõ của xoắn ốc trắng */
-body.dark-mode #game .card.mc-swirl-card .mc-spiral-canvas {
-  opacity: 0.34;
+/* Khi bật chế độ tối kính mờ: tăng nhẹ độ rõ của xoắn ốc trắng */
+body.dark-mode #game .card.mc-swirl-card .mc-spiral-bg {
+  opacity: 0.28;
 }
 
-@keyframes mcTrueSpiralSpin {
+@keyframes mcBottomSpiralSpin {
   0% {
     transform: translate(-50%, -50%) rotate(0deg);
   }
@@ -903,7 +906,7 @@ body.dark-mode #game .card.mc-swirl-card .mc-spiral-canvas {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #game .card.mc-swirl-card .mc-spiral-canvas {
+  #game .card.mc-swirl-card .mc-spiral-bg {
     animation: none;
   }
 }
