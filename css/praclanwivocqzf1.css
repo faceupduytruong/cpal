@@ -862,109 +862,41 @@ body.dark-mode .vn-meaning-card.has-ladybug-glass::before {
 }
 
 /* ==================== TRÒ CHƠI 2: MULTIPLE CHOICE ==================== */
-/* Khung card chứa vòng tròn trắng mờ bên trong, không làm đổi style gốc */
-#game .card.mc-swirl-card {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
+.mc-quiz-grid {
+  width: 100%;
+  max-width: 1280px;
+  margin: 12px auto 32px auto;
+  padding: 8px 14px 28px 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(320px, 1fr));
+  gap: 20px;
+  scroll-margin-top: 14px;
 }
 
-/* Giữ toàn bộ chữ, ví dụ và nút nằm trên lớp hiệu ứng */
-#game .card.mc-swirl-card > * {
-  position: relative;
-  z-index: 2;
+.mc-quiz- {
+  border-radius: 14px;
+  padding: 22px 24px;
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  color: #111111;
+  text-align: center;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
-/* Lớp 1: Các vòng tròn đồng tâm màu trắng mờ nhẹ (giống hình 3) */
-#game .card.mc-swirl-card::before {
-  content: "";
-  position: absolute;
-  width: 220%;
-  height: 220%;
-  top: 50%;
-  left: 50%;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.55;
-  transform: translate(-50%, -50%) scale(1);
-  transform-origin: center center;
-  will-change: transform;
-
-  background: repeating-radial-gradient(
-    circle at 50% 50%,
-    rgba(255, 255, 255, 0.22) 0px,
-    rgba(255, 255, 255, 0.22) 14px,
-    rgba(255, 255, 255, 0.03) 14px,
-    rgba(255, 255, 255, 0.03) 34px
-  );
-
-  animation: mcRingsPulse 14s ease-in-out infinite;
+body.dark-mode .mc-quiz-card {
+  background: rgba(20, 24, 30, 0.58);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  color: #ffffff;
 }
 
-/* Lớp 2: Vòng xoáy trắng trong suốt nhẹ cuộn chậm bên trong card */
-#game .card.mc-swirl-card::after {
-  content: "";
-  position: absolute;
-  width: 240%;
-  height: 240%;
-  top: 50%;
-  left: 50%;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.16;
-  transform: translate(-50%, -50%) rotate(0deg);
-  transform-origin: center center;
-  will-change: transform;
-
-  background: repeating-conic-gradient(
-    from 0deg at 50% 50%,
-    rgba(255, 255, 255, 0.45) 0deg 10deg,
-    rgba(255, 255, 255, 0.04) 10deg 26deg
-  );
-  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 10%, rgba(0, 0, 0, 0.25) 75%);
-  mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 10%, rgba(0, 0, 0, 0.25) 75%);
-
-  animation: mcWhiteSwirlSpin 24s linear infinite;
-}
-
-/* Khi bật chế độ tối kính mờ: tăng nhẹ độ sáng của viền tròn trắng để dễ nhìn */
-body.dark-mode #game .card.mc-swirl-card::before {
-  opacity: 0.65;
-  background: repeating-radial-gradient(
-    circle at 50% 50%,
-    rgba(255, 255, 255, 0.18) 0px,
-    rgba(255, 255, 255, 0.18) 14px,
-    rgba(255, 255, 255, 0.02) 14px,
-    rgba(255, 255, 255, 0.02) 34px
-  );
-}
-
-body.dark-mode #game .card.mc-swirl-card::after {
-  opacity: 0.18;
-}
-
-@keyframes mcRingsPulse {
-  0%, 100% {
-    transform: translate(-50%, -50%) scale(1);
-  }
-  50% {
-    transform: translate(-50%, -50%) scale(1.08);
-  }
-}
-
-@keyframes mcWhiteSwirlSpin {
-  0% {
-    transform: translate(-50%, -50%) rotate(0deg);
-  }
-  100% {
-    transform: translate(-50%, -50%) rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #game .card.mc-swirl-card::before,
-  #game .card.mc-swirl-card::after {
-    animation: none;
+@media (max-width: 768px) {
+  .mc-quiz-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
   }
 }
 
