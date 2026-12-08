@@ -229,7 +229,7 @@ function startVietnameseMeaning() {
   }
 
   const shuffled = [...validWords].sort(() => Math.random() - 0.5);
-  const selected = shuffled.slice(0, 30);
+  const selected = shuffled.slice(0, 100);
 
   const container = document.getElementById("game");
   container.style.paddingTop = "20px";
