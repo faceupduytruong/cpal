@@ -386,17 +386,6 @@ function getMcWordsSource() {
   return [];
 }
 
-function syncMcQuizCards(rootEl) {
-  const container = rootEl || document.getElementById("game");
-  if (!container) return;
-
-  const cards = container.querySelectorAll(".mc-quiz-card");
-  cards.forEach(card => {
-    card.classList.add("card");
-    card.classList.add("has-spiral-glass");
-  });
-}
-
 function startQuizMultipleChoice() {
   const allWords = getMcWordsSource();
   const validWords = allWords.filter(item => item && item.word && item.meaning);
@@ -407,7 +396,7 @@ function startQuizMultipleChoice() {
   }
 
   const shuffled = [...validWords].sort(() => 0.5 - Math.random());
-  const selected = shuffled.slice(0, Math.min(30, shuffled.length)); // 20 câu trắc nghiệm
+  const selected = shuffled.slice(0, Math.min(30, shuffled.length));
 
   const container = document.getElementById("game");
   if (!container) return;
@@ -420,7 +409,7 @@ function startQuizMultipleChoice() {
 
   selected.forEach(item => {
     const card = document.createElement("div");
-    card.className = "card mc-quiz-card has-spiral-glass";
+    card.className = "card mc-quiz-card";
 
     // Tạo tối đa 3 nghĩa sai ngẫu nhiên
     const wrongOptions = validWords
@@ -516,19 +505,13 @@ function startQuizMultipleChoice() {
   });
 
   container.appendChild(grid);
-  syncMcQuizCards(container);
   scrollToMcQuizView(grid);
 }
 
 window.startQuizMultipleChoice = startQuizMultipleChoice;
 
-// Đồng bộ trạng thái khi tải trang và bắt nút "Nói Lại" cho Trò chơi 2
+// Bắt nút "Nói Lại" cho Trò chơi 2
 document.addEventListener("DOMContentLoaded", () => {
-  const gameEl = document.getElementById("game");
-  if (gameEl?.dataset.activeGame === "mc-quiz") {
-    syncMcQuizCards(gameEl);
-  }
-
   const candidates = document.querySelectorAll("button, button2, a, div, span");
   candidates.forEach(el => {
     const label = el.textContent ? el.textContent.trim().toLowerCase() : "";
