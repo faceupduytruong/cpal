@@ -811,74 +811,304 @@ body.dark-mode .vn-meaning-card {
   }
 }
 
+/* ==================== STYLE CHUNG CHO .card (CÁC TRÒ CHƠI KHÁC) ==================== */
+.card {
+  background: rgba(255, 255, 255, 0.6); /* nền trắng trong suốt 60% */
+  border-radius: 6px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  margin-top: 1px;
+  border: 2px solid #333;
+  text-align: center;
+  font-size: 1.5em;
+  min-height: 240px;
+  max-width: 100%;
+  width: 650px; /* bạn có thể chỉnh nhỏ hơn nếu muốn */
+  padding: 20px;
+  box-sizing: border-box;
+  word-wrap: break-word;   /* cho phép xuống dòng */
+  white-space: normal;     /* không bị giữ nguyên một dòng */
+  overflow-wrap: break-word;
+  backdrop-filter: blur(15px); /* hiệu ứng kính mờ */
+}
+
+/* ==================== HIỆU ỨNG BỌ RÙA RIÊNG CHO TRÒ CHƠI NÀY ==================== */
+.vn-meaning-card.has-ladybug-glass {
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.vn-meaning-card.has-ladybug-glass > * {
+  position: relative;
+  z-index: 2;
+}
+
+.vn-meaning-card.has-ladybug-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.35;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 400' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cg id='ladybug'%3E%3Cpath d='M-14,-8 Q-22,-12 -24,-6 M-16,0 Q-25,0 -27,6 M-14,8 Q-22,14 -23,20 M14,-8 Q22,-12 24,-6 M16,0 Q25,0 27,6 M14,8 Q22,14 23,20' stroke='%23222' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M-4,-21 Q-8,-28 -12,-27 M4,-21 Q8,-28 12,-27' stroke='%23222' stroke-width='1.3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M-9,-15 C-9,-23 9,-23 9,-15 Z' fill='%23222' fill-opacity='0.45'/%3E%3Cellipse cx='0' cy='2' rx='16' ry='20' fill='%23ffffff' fill-opacity='0.25' stroke='%23222' stroke-width='1.6'/%3E%3Cline x1='0' y1='-17' x2='0' y2='22' stroke='%23222' stroke-width='1.5'/%3E%3Ccircle cx='-7' cy='-6' r='2.8' fill='%23222' fill-opacity='0.55'/%3E%3Ccircle cx='7' cy='-6' r='2.8' fill='%23222' fill-opacity='0.55'/%3E%3Ccircle cx='-8' cy='5' r='3.2' fill='%23222' fill-opacity='0.55'/%3E%3Ccircle cx='8' cy='5' r='3.2' fill='%23222' fill-opacity='0.55'/%3E%3Ccircle cx='-5' cy='14' r='2.2' fill='%23222' fill-opacity='0.55'/%3E%3Ccircle cx='5' cy='14' r='2.2' fill='%23222' fill-opacity='0.55'/%3E%3C/g%3E%3C/defs%3E%3C!-- Đường kẻ gân lá uốn lượn --%3E%3Cg stroke='%23222' stroke-opacity='0.22' stroke-width='1.5' fill='none'%3E%3Cpath d='M 40,0 Q 85,120 35,240 T 65,400'/%3E%3Cpath d='M 110,0 Q 60,150 120,280 T 95,400'/%3E%3Cpath d='M 190,0 Q 230,100 175,220 T 210,400'/%3E%3Cpath d='M 610,0 Q 570,110 625,230 T 590,400'/%3E%3Cpath d='M 690,0 Q 740,140 680,270 T 710,400'/%3E%3Cpath d='M 760,0 Q 715,120 765,240 T 735,400'/%3E%3C/g%3E%3C!-- Các chấm tròn trong suốt --%3E%3Cg fill='%23ffffff' fill-opacity='0.45'%3E%3Ccircle cx='55' cy='45' r='14'/%3E%3Ccircle cx='135' cy='85' r='8'/%3E%3Ccircle cx='90' cy='160' r='18'/%3E%3Ccircle cx='45' cy='260' r='10'/%3E%3Ccircle cx='125' cy='330' r='16'/%3E%3Ccircle cx='280' cy='30' r='9'/%3E%3Ccircle cx='520' cy='35' r='11'/%3E%3Ccircle cx='260' cy='370' r='12'/%3E%3Ccircle cx='540' cy='365' r='9'/%3E%3Ccircle cx='745' cy='50' r='15'/%3E%3Ccircle cx='665' cy='95' r='9'/%3E%3Ccircle cx='710' cy='175' r='19'/%3E%3Ccircle cx='755' cy='275' r='11'/%3E%3Ccircle cx='675' cy='340' r='15'/%3E%3C/g%3E%3C!-- 4 cụm bọ rùa to nhỏ ở 4 góc --%3E%3Cuse href='%23ladybug' transform='translate(48, 52) rotate(135) scale(1.05)'/%3E%3Cuse href='%23ladybug' transform='translate(118, 36) rotate(160) scale(0.58)'/%3E%3Cuse href='%23ladybug' transform='translate(38, 125) rotate(110) scale(0.62)'/%3E%3Cuse href='%23ladybug' transform='translate(98, 108) rotate(145) scale(0.45)'/%3E%3Cuse href='%23ladybug' transform='translate(750, 55) rotate(-135) scale(1.1)'/%3E%3Cuse href='%23ladybug' transform='translate(675, 38) rotate(-155) scale(0.55)'/%3E%3Cuse href='%23ladybug' transform='translate(760, 130) rotate(-105) scale(0.65)'/%3E%3Cuse href='%23ladybug' transform='translate(698, 112) rotate(-140) scale(0.45)'/%3E%3Cuse href='%23ladybug' transform='translate(52, 345) rotate(45) scale(1.05)'/%3E%3Cuse href='%23ladybug' transform='translate(122, 362) rotate(25) scale(0.6)'/%3E%3Cuse href='%23ladybug' transform='translate(36, 272) rotate(70) scale(0.58)'/%3E%3Cuse href='%23ladybug' transform='translate(102, 292) rotate(40) scale(0.42)'/%3E%3Cuse href='%23ladybug' transform='translate(748, 345) rotate(-45) scale(1.08)'/%3E%3Cuse href='%23ladybug' transform='translate(676, 360) rotate(-20) scale(0.56)'/%3E%3Cuse href='%23ladybug' transform='translate(762, 270) rotate(-75) scale(0.64)'/%3E%3Cuse href='%23ladybug' transform='translate(696, 290) rotate(-35) scale(0.44)'/%3E%3C!-- Bọ rải thưa ở 4 viền cạnh --%3E%3Cuse href='%23ladybug' transform='translate(245, 26) rotate(170) scale(0.48)'/%3E%3Cuse href='%23ladybug' transform='translate(555, 26) rotate(-170) scale(0.48)'/%3E%3Cuse href='%23ladybug' transform='translate(245, 374) rotate(10) scale(0.48)'/%3E%3Cuse href='%23ladybug' transform='translate(555, 374) rotate(-10) scale(0.48)'/%3E%3Cuse href='%23ladybug' transform='translate(28, 200) rotate(90) scale(0.52)'/%3E%3Cuse href='%23ladybug' transform='translate(772, 200) rotate(-90) scale(0.52)'/%3E%3C/svg%3E");
+}
+
+/* Chế độ Đen kính mờ - chỉ áp dụng cho card con bọ của trò chơi này */
+body.dark-mode .vn-meaning-card.has-ladybug-glass::before {
+  opacity: 0.42;
+  filter: invert(1) brightness(1.4);
+}
+
 /* ==================== TRÒ CHƠI 2: MULTIPLE CHOICE ==================== */
 .mc-quiz-grid {
   width: 100%;
-  max-width: 1280px;
-  margin: 12px auto 32px auto;
-  padding: 8px 14px 28px 14px;
+  max-width: 100%; /* Hoặc tăng lên 1600px / 1800px nếu muốn giới hạn trên màn hình siêu rộng */
+  margin: 12px 0 32px 0;
+  padding: 6px 22px 28px 22px; /* Giảm padding trái/phải để card mở rộng sát 2 bên giống hình 1 */
+  box-sizing: border-box;
   display: grid;
-  grid-template-columns: repeat(2, minmax(320px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* Dùng minmax(0, 1fr) để 2 cột chia đều không bị tràn/co lệch */
+  gap: 16px 20px; /* Khoảng cách dọc 16px, ngang 20px giống hình 1 */
   scroll-margin-top: 14px;
 }
 
 .mc-quiz-card {
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+  width: 100%; /* Đè lại width: 650px của .card chung để vừa khít cột grid */
   border-radius: 14px;
   padding: 22px 24px;
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.35);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  border: 2px solid #333; /* Khung bao viền đen giống Trò chơi 1 */
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
   color: #111111;
   text-align: center;
   transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
+/* Đảm bảo chữ và các nút bấm luôn nằm nổi lên trên lớp xoắn ốc */
+.mc-quiz-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Lớp nền vòng tròn xoắn ốc (Chế độ Trắng kính mờ - nhạt dịu, dễ đọc chữ) */
+.mc-quiz-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.07; /* Nhạt hơn để không lấn át chữ đen & câu ví dụ */
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'%3E%3Cg transform='translate(300,200)' fill='none' stroke='%23ffffff' stroke-width='7' stroke-linecap='round'%3E%3Cpath d='M0,0 C2,-2 5,-1 5,2 C5,7 -2,10 -7,7 C-14,3 -15,-8 -8,-14 C1,-22 16,-19 22,-8 C29,6 22,25 7,31 C-12,38 -34,26 -40,6 C-47,-18 -30,-44 -5,-50 C25,-57 55,-34 61,-4 C68,32 39,66 3,72 C-39,79 -78,44 -84,2 C-91,-46 -49,-90 -1,-96 C54,-103 103,-54 109,1 C116,62 60,116 -1,122 C-70,129 -130,66 -136,-3 C-143,-79 -72,-144 4,-150 C88,-157 159,-78 165,6 C172,98 84,174 -8,180 C-108,187 -190,90 -196,-10 C-203,-118 -96,-207 12,-213 C129,-220 225,-103 231,14 C238,140 110,243 -16,249 C-151,256 -262,117 -268,-18 C-275,-162 -124,-281 20,-287 C174,-294 301,-131 307,23 C314,186 138,321 -26,327'/%3E%3Cpath transform='rotate(180)' d='M0,0 C2,-2 5,-1 5,2 C5,7 -2,10 -7,7 C-14,3 -15,-8 -8,-14 C1,-22 16,-19 22,-8 C29,6 22,25 7,31 C-12,38 -34,26 -40,6 C-47,-18 -30,-44 -5,-50 C25,-57 55,-34 61,-4 C68,32 39,66 3,72 C-39,79 -78,44 -84,2 C-91,-46 -49,-90 -1,-96 C54,-103 103,-54 109,1 C116,62 60,116 -1,122 C-70,129 -130,66 -136,-3 C-143,-79 -72,-144 4,-150 C88,-157 159,-78 165,6 C172,98 84,174 -8,180 C-108,187 -190,90 -196,-10 C-203,-118 -96,-207 12,-213 C129,-220 225,-103 231,14 C238,140 110,243 -16,249 C-151,256 -262,117 -268,-18 C-275,-162 -124,-281 20,-287 C174,-294 301,-131 307,23 C314,186 138,321 -26,327'/%3E%3C/g%3E%3C/svg%3E");
+  /* Viền bóng tối cực nhẹ giúp đường xoắn trắng hiện rõ trên nền kính trắng */
+  filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.45));
+}
+
+/* ==================== CHẾ ĐỘ ĐEN KÍNH MỜ (DARK MODE) ==================== */
 body.dark-mode .mc-quiz-card {
   background: rgba(20, 24, 30, 0.58);
-  border-color: rgba(255, 255, 255, 0.18);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  border: 2px solid #111; /* Giữ khung viền đen đậm đồng bộ */
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
   color: #ffffff;
+}
+
+/* Chế độ Đen kính mờ: giữ vòng xoắn nhạt dịu nhưng vẫn nhìn rõ trên nền tối */
+body.dark-mode .mc-quiz-card::before {
+  opacity: 0.09;
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.25));
 }
 
 @media (max-width: 768px) {
   .mc-quiz-grid {
     grid-template-columns: 1fr;
     gap: 14px;
+    padding: 6px 6px 24px 6px;
   }
 }
 
-/* ==================== MATCHING GAME (GHÉP ĐÔI SỔ LÒ XO) ==================== */
+/* ==================== MATCHING GAME (KHUNG KÍNH MỜ VIỀN ĐEN CHUẨN HÌNH 2 & 3 + 24 ICON) ==================== */
 .notebook-spread {
   display: flex;
   justify-content: center;
   align-items: stretch;
-  gap: 24px;
+  gap: 34px;
   position: relative;
-  max-width: 1000px;
+  max-width: 1040px;
   margin: 20px auto;
-  padding: 10px;
+  padding: 12px 16px;
 }
 
-.card.notebook-card {
+/* Trạng thái sáng (giống Hình 3: kính mờ trắng trong suốt, viền đen rõ nét, chữ đen) */
+.notebook-spread .card.notebook-card {
   flex: 1;
   width: auto;
-  min-height: auto;
+  min-height: 410px;
   margin-top: 0;
+  padding: 52px 52px;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.26) !important;
+  background-color: rgba(255, 255, 255, 0.26) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 2px solid rgba(25, 25, 25, 0.85) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25) !important;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 12px;
-  color: #111;
+  gap: 8px;
+  color: #111111 !important;
+  position: relative;
+  overflow: hidden;
+
+  --icon-opacity: 0.55;
+  --icon-size: 42px;
+
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-body.dark-mode .card.notebook-card {
-  color: #fff;
+/* Khi bật toggle dark-mode (giống Hình 2: kính mờ tối màu có chiều sâu, viền đen rõ, chữ trắng) */
+body.dark-mode .notebook-spread .card.notebook-card {
+  background: rgba(24, 32, 48, 0.62) !important;
+  background-color: rgba(24, 32, 48, 0.62) !important;
+  border: 2px solid rgba(15, 18, 24, 0.9) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5) !important;
+  color: #ffffff !important;
+
+  --icon-opacity: 0.38;
 }
 
+/* =========================================================================
+ * KHUNG TRÁI (12 ICON KHÔNG TRÙNG):
+ * - Cạnh trên (1/2 bên trái): 3 icon cách đều (12%, 28%, 44%)
+ * - Cạnh trái (phủ kín): 6 icon cách đều (14%, 29%, 44%, 59%, 74%, 89%)
+ * - Cạnh dưới (1/2 bên trái): 3 icon cách đều (12%, 28%, 44%)
+ * ========================================================================= */
+.notebook-spread .card.notebook-card:first-child::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: var(--icon-opacity);
+  background-repeat: no-repeat;
+  background-size: var(--icon-size) var(--icon-size);
+
+  background-image:
+    /* [Trên 1/2 trái - 1] Sách mở */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 14h19a5 5 0 0 1 5 5v31a4 4 0 0 0-4-4H8z' fill='%23ffffff' fill-opacity='0.22'/%3E%3Cpath d='M56 14H37a5 5 0 0 0-5 5v31a4 4 0 0 1 4-4h20z' fill='%23ffffff' fill-opacity='0.22'/%3E%3C/svg%3E"),
+    /* [Trên 1/2 trái - 2] Cọ vẽ */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M46 9l9 9-23 23-9 1 1-9z' fill='%23ffffff' fill-opacity='0.22'/%3E%3Cpath d='M23 42c-6 0-12 3-14 10 7 1 13-2 15-9z' fill='%23ffffff' fill-opacity='0.32'/%3E%3C/svg%3E"),
+    /* [Trên 1/2 trái - 3] Thước thẳng */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'%3E%3Crect x='8' y='22' width='48' height='20' rx='3' fill='%23ffffff' fill-opacity='0.22'/%3E%3Cpath d='M16 22v7M24 22v5M32 22v7M40 22v5M48 22v7'/%3E%3C/svg%3E"),
+
+    /* [Trái phủ kín - 1] Lọ mực */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='23' y='9' width='18' height='9' rx='2' fill='%23ffffff' fill-opacity='0.28'/%3E%3Cpath d='M19 26h26l5 10v16a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V36z' fill='%23ffffff' fill-opacity='0.22'/%3E%3Cpath d='M22 42c5-3 15 3 20 0'/%3E%3C/svg%3E"),
+    /* [Trái phủ kín - 2] Sổ note góc gấp */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 11h38v29L37 54H13z' fill='%23ffffff' fill-opacity='0.22'/%3E%3Cpath d='M37 54V40h14M21 23h22M21 31h14'/%3E%3C/svg%3E"),
+    /* [Trái phủ kín - 3] Bút chì */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M45 9l10 10-30 30-13 3 3-13z' fill='%23ffffff' fill-opacity='0.22'/%3E%3Cpath d='M39 15l10 10'/%3E%3C/svg%3E"),
+    /* [Trái phủ kín - 4] Thước ê-ke tam giác */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round'%3E%3Cpolygon points='12,52 52,52 12,12' fill='%23ffffff' fill-opacity='0.22'/%3E%3Cpolygon points='20,44 36,44 20,28'/%3E%3C/svg%3E"),
+    /* [Trái phủ kín - 5] Kẹp ghim */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M22 20v24a10 10 0 0 0 20 0V16a6 6 0 0 0-12 0v25a2 2 0 0 0 4 0V20'/%3E%3C/svg%3E"),
+    /* [Trái phủ kín - 6] Kính lúp */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='27' cy='27' r='15' fill='%23ffffff' fill-opacity='0.2'/%3E%3Cpath d='M38 38l16 16'/%3E%3C/svg%3E"),
+
+    /* [Dưới 1/2 trái - 1] Bảng màu */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M32 10c-13 0-22 9-22 21 0 11 8 18 16 18 4 0 6-3 6-6 0-3 3-5 6-5h8c5 0 8-4 8-9 0-11-10-18-22-18z' fill='%23ffffff' fill-opacity='0.22'/%3E%3Ccircle cx='22' cy='24' r='2.5' fill='%23ffffff'/%3E%3Ccircle cx='34' cy='20' r='2.5' fill='%23ffffff'/%3E%3Ccircle cx='44' cy='26' r='2.5' fill='%23ffffff'/%3E%3C/svg%3E"),
+    /* [Dưới 1/2 trái - 2] Gôm tẩy */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M12 40L36 16l16 16-18 18H22z' fill='%23ffffff' fill-opacity='0.22'/%3E%3Cpath d='M25 27l14 14'/%3E%3C/svg%3E"),
+    /* [Dưới 1/2 trái - 3] Kéo */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='18' cy='46' r='7' fill='%23ffffff' fill-opacity='0.22'/%3E%3Ccircle cx='46' cy='46' r='7' fill='%23ffffff' fill-opacity='0.22'/%3E%3Cpath d='M23 40L44 12M41 40L20 12'/%3E%3C/svg%3E");
+
+  background-position:
+    12% 10px,
+    28% 10px,
+    44% 10px,
+    10px 14%,
+    10px 29%,
+    10px 44%,
+    10px 59%,
+    10px 74%,
+    10px 89%,
+    12% calc(100% - 10px),
+    28% calc(100% - 10px),
+    44% calc(100% - 10px);
+}
+
+/* =========================================================================
+ * KHUNG PHẢI (12 ICON KHÁC HẲN KHÔNG TRÙNG, ĐỐI XỨNG VỚI KHUNG TRÁI)
+ * ========================================================================= */
+.notebook-spread .card.notebook-card:last-child::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: var(--icon-opacity);
+  background-repeat: no-repeat;
+  background-size: var(--icon-size) var(--icon-size);
+
+  background-image:
+    /* [Trên 1/2 phải - 1] Compa vẽ */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='32' cy='14' r='5' fill='%23ffffff' fill-opacity='0.26'/%3E%3Cpath d='M30 19L16 54M34 19l14 35M20 42h24'/%3E%3C/svg%3E"),
+    /* [Trên 1/2 phải - 2] Ống cắm bút */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 24h32l-3 28H19z' fill='%23ffffff' fill-opacity='0.22'/%3E%3Cpath d='M23 24V11M32 24V9M41 24V13'/%3E%3C/svg%3E"),
+    /* [Trên 1/2 phải - 3] Thước đo độ */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M10 44a22 22 0 0 1 44 0H10z' fill='%23ffffff' fill-opacity='0.22'/%3E%3Cpath d='M32 22v6M20 27l3 4M44 27l-3 4'/%3E%3C/svg%3E"),
+
+    /* [Phải phủ kín - 1] Sổ lò xo */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'%3E%3Crect x='18' y='10' width='32' height='44' rx='4' fill='%23ffffff' fill-opacity='0.22'/%3E%3Cpath d='M12 18h8M12 27h8M12 36h8M12 45h8'/%3E%3C/svg%3E"),
+    /* [Phải phủ kín - 2] Bút máy ngòi nhọn */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M46 10l8 8-18 18-11 3 3-11z' fill='%23ffffff' fill-opacity='0.22'/%3E%3Cpath d='M14 50l11-11M31 27a3 3 0 1 0 6 0 3 3 0 0 0-6 0z'/%3E%3C/svg%3E"),
+    /* [Phải phủ kín - 3] Đèn bàn học */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 52h24M28 52V36l14-14'/%3E%3Cpath d='M34 14l16 16-8 6-14-14z' fill='%23ffffff' fill-opacity='0.24'/%3E%3C/svg%3E"),
+    /* [Phải phủ kín - 4] Bút dạ quang */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M16 42l22-22 10 10-22 22-12 2z' fill='%23ffffff' fill-opacity='0.22'/%3E%3Cpath d='M38 20l8-8 8 8-6 6' fill='%23ffffff' fill-opacity='0.3'/%3E%3C/svg%3E"),
+    /* [Phải phủ kín - 5] Nhãn dán / tem */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round'%3E%3Crect x='12' y='16' width='40' height='32' rx='6' fill='%23ffffff' fill-opacity='0.22'/%3E%3Cpath d='M20 26h24M20 36h14'/%3E%3C/svg%3E"),
+    /* [Phải phủ kín - 6] Trang giấy có dòng kẻ */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'%3E%3Crect x='14' y='10' width='36' height='44' rx='3' fill='%23ffffff' fill-opacity='0.22'/%3E%3Cpath d='M22 22h20M22 32h20M22 42h12'/%3E%3C/svg%3E"),
+
+    /* [Dưới 1/2 phải - 1] Cuốn sách dày */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M14 12h32a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H14z' fill='%23ffffff' fill-opacity='0.22'/%3E%3Cpath d='M14 46h36M22 22h18'/%3E%3C/svg%3E"),
+    /* [Dưới 1/2 phải - 2] Quả địa cầu học tập */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='32' cy='28' r='16' fill='%23ffffff' fill-opacity='0.22'/%3E%3Cpath d='M18 44c5 5 12 8 18 7M32 44v10M22 54h20'/%3E%3C/svg%3E"),
+    /* [Dưới 1/2 phải - 3] Thước cuộn */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='28' cy='34' r='16' fill='%23ffffff' fill-opacity='0.22'/%3E%3Ccircle cx='28' cy='34' r='5'/%3E%3Cpath d='M44 34h12v8H42'/%3E%3C/svg%3E");
+
+  background-position:
+    56% 10px,
+    72% 10px,
+    88% 10px,
+    calc(100% - 10px) 14%,
+    calc(100% - 10px) 29%,
+    calc(100% - 10px) 44%,
+    calc(100% - 10px) 59%,
+    calc(100% - 10px) 74%,
+    calc(100% - 10px) 89%,
+    56% calc(100% - 10px),
+    72% calc(100% - 10px),
+    88% calc(100% - 10px);
+}
+
+.notebook-spread .card.notebook-card::after {
+  display: none !important;
+}
+
+/* Chữ từ vựng & nghĩa */
 .match-word, .match-meaning {
+  position: relative;
+  z-index: 1;
   font-size: 24px;
   padding: 10px 16px;
   border-radius: 8px;
@@ -901,11 +1131,13 @@ body.dark-mode .card.notebook-card {
   transform: scale(1.02);
 }
 
-.match-word.selected {
+.match-word.selected,
+.match-meaning.selected {
   background: rgba(76, 175, 80, 0.45);
   border: 1px solid #2e7d32;
 }
 
+/* ==================== SỔ LÒ XO Ở GIỮA ==================== */
 .notebook-rings {
   position: absolute;
   left: 50%;
@@ -941,64 +1173,148 @@ body.dark-mode .card.notebook-card {
 .ring::before { left: -3px; }
 .ring::after { right: -3px; }
 
+/* Responsive màn hình nhỏ */
+@media (max-width: 768px) {
+  .notebook-spread {
+    gap: 16px;
+    padding: 8px 10px;
+  }
+
+  .notebook-spread .card.notebook-card {
+    padding: 46px 38px;
+    --icon-size: 32px;
+  }
+
+  .match-word, .match-meaning {
+    font-size: 18px;
+    padding: 8px 10px;
+  }
+}
+
 /* ==================== HANGMAN (ĐOÁN CHỮ) ==================== */
+#game .card.hangman-card,
 .card.hangman-card {
+  position: relative;
+  overflow: hidden;
   width: 1080px;
   max-width: 95vw;
-  min-height: 360px;
-  margin: 24px auto;
-  padding: 36px 40px;
+  margin: 22px auto 32px auto;
+  padding: 28px 36px 36px 36px;
   border-radius: 14px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  color: #111;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border: 2px solid #111111;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  color: #111111;
+  text-align: center;
+  box-sizing: border-box;
 }
 
+body.dark-mode #game .card.hangman-card,
 body.dark-mode .card.hangman-card {
-  color: #fff;
+  background: rgba(18, 22, 28, 0.68);
+  border: 2px solid #0a0a0a;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  color: #f5f5f5;
 }
 
+/* Khóa chặt màu gốc cho các ảnh trang trí của Hangman trong mọi chế độ (kể cả kính đen mờ) */
+#game .card.hangman-card .hm-corner,
+body.dark-mode #game .card.hangman-card .hm-corner,
+.card.hangman-card .hm-corner,
+body.dark-mode .card.hangman-card .hm-corner,
+#game .card.hangman-card .hm-bottom-pair img,
+body.dark-mode #game .card.hangman-card .hm-bottom-pair img,
+.card.hangman-card .hm-bottom-pair img,
+body.dark-mode .card.hangman-card .hm-bottom-pair img {
+  filter: none !important;
+  -webkit-filter: none !important;
+  mix-blend-mode: normal !important;
+  opacity: 1 !important;
+  background: transparent !important;
+}
+
+/* Ảnh 4 góc (trên trái, trên phải, dưới trái, dưới phải) */
+.hm-corner {
+  position: absolute;
+  width: 220px;
+  max-width: 24vw;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+
+.hm-corner-left {
+  top: 10px;
+  left: 14px;
+}
+
+.hm-corner-right {
+  top: 10px;
+  right: 14px;
+}
+
+.hm-corner-bottom-left {
+  bottom: 10px;
+  left: 14px;
+  width: 180px;
+  max-width: 25vw;
+}
+
+.hm-corner-bottom-right {
+  bottom: 10px;
+  right: 14px;
+  width: 180px;
+  max-width: 25vw;
+}
+
+.hangman-card > *:not(.hm-corner) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Nội dung bên trong thẻ Hangman */
 .hangman-title {
-  margin: 0;
-  font-size: 38px;
-  font-weight: 700;
+  margin: 0 0 12px 0;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.25;
 }
 
 .hangman-meaning {
-  margin: 0;
-  font-size: 28px;
+  margin: 8px 0;
+  font-size: 25px;
   line-height: 1.4;
 }
 
 .hangman-word {
-  margin: 8px 0;
-  font-size: 56px;
-  font-weight: 700;
-  letter-spacing: 12px;
-  line-height: 1.3;
+  margin: 18px 0;
+  font-size: 50px;
+  font-weight: 800;
+  letter-spacing: 6px;
+  line-height: 1.4;
   word-break: break-word;
 }
 
 .hangman-lives {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 600;
+  margin: 10px 0 18px 0;
+  font-size: 20px;
+  font-weight: 700;
 }
 
 .hangman-controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  margin-top: 8px;
-  flex-wrap: wrap;
+  width: 100%;
 }
 
 .hangman-input {
-  width: 280px;
+  width: 260px;
   max-width: 70vw;
   height: 54px;
   padding: 0 18px;
@@ -1015,6 +1331,7 @@ body.dark-mode .card.hangman-card {
 
 .hangman-input:focus {
   border-color: #2e7d32;
+  box-shadow: 0 0 12px rgba(173, 255, 47, 0.55);
 }
 
 .hangman-btn,
@@ -1043,6 +1360,69 @@ body.dark-mode .card.hangman-card {
 .hangman-next-btn:hover {
   filter: brightness(1.07);
   transform: translateY(-1px);
+}
+
+/* 2 hình liền nhau ngay dưới ô nhập và nút đoán */
+.hm-bottom-pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin-top: 24px;
+  width: fit-content;
+  max-width: 68%;
+  margin-left: auto;
+  margin-right: auto;
+  overflow: hidden;
+}
+
+.hm-bottom-pair img {
+  display: block;
+  height: 180px;
+  max-height: 180px;
+  width: auto;
+  max-width: 34vw;
+  object-fit: contain;
+}
+
+@media (max-width: 640px) {
+  #game .card.hangman-card,
+  .card.hangman-card {
+    padding: 20px 14px 28px 14px;
+  }
+  .hm-corner {
+    width: 84px;
+    top: 8px;
+  }
+  .hm-corner-bottom-left,
+  .hm-corner-bottom-right {
+    top: auto;
+    bottom: 6px;
+    width: 64px;
+  }
+  .hangman-title {
+    font-size: 26px;
+  }
+  .hangman-meaning {
+    font-size: 18px;
+  }
+  .hangman-word {
+    font-size: 30px;
+    letter-spacing: 4px;
+  }
+  .hangman-input,
+  .hangman-btn,
+  .hangman-next-btn {
+    height: 48px;
+    font-size: 20px;
+  }
+  .hm-bottom-pair {
+    max-width: 72%;
+  }
+  .hm-bottom-pair img {
+    height: 60px;
+    max-height: 60px;
+  }
 }
 
 /* ==================== MEMORY CARDS (LẬT THẺ) ==================== */
@@ -1984,166 +2364,109 @@ body.dark-mode .card.qtr-card {
   }
 }
 
-/* ==================== MULTIPLE CHOICE QUIZ (TRẮC NGHIỆM) ==================== */
-.mc2-wrapper {
-  width: 100%;
-  padding-bottom: 48px;
+/* Khung card chứa vòng tròn trắng mờ bên trong, không làm đổi style gốc */
+#game .card.mc-swirl-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
 }
 
-.card.mc2-card {
-  width: 1080px;
-  max-width: 95vw;
-  min-height: 350px;
-  margin: 22px auto 32px auto;
-  padding: 32px 36px;
-  border-radius: 14px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  color: #111;
+/* Giữ toàn bộ chữ, ví dụ và nút nằm trên lớp hiệu ứng */
+#game .card.mc-swirl-card > * {
+  position: relative;
+  z-index: 2;
 }
 
-body.dark-mode .card.mc2-card {
-  color: #fff;
+/* Lớp 1: Các vòng tròn đồng tâm màu trắng mờ nhẹ (giống hình 3) */
+#game .card.mc-swirl-card::before {
+  content: "";
+  position: absolute;
+  width: 220%;
+  height: 220%;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.55;
+  transform: translate(-50%, -50%) scale(1);
+  transform-origin: center center;
+  will-change: transform;
+
+  background: repeating-radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 0.22) 0px,
+    rgba(255, 255, 255, 0.22) 14px,
+    rgba(255, 255, 255, 0.03) 14px,
+    rgba(255, 255, 255, 0.03) 34px
+  );
+
+  animation: mcRingsPulse 14s ease-in-out infinite;
 }
 
-.mc2-title {
-  margin: 0;
-  font-size: 38px;
-  font-weight: 800;
+/* Lớp 2: Vòng xoáy trắng trong suốt nhẹ cuộn chậm bên trong card */
+#game .card.mc-swirl-card::after {
+  content: "";
+  position: absolute;
+  width: 240%;
+  height: 240%;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.16;
+  transform: translate(-50%, -50%) rotate(0deg);
+  transform-origin: center center;
+  will-change: transform;
+
+  background: repeating-conic-gradient(
+    from 0deg at 50% 50%,
+    rgba(255, 255, 255, 0.45) 0deg 10deg,
+    rgba(255, 255, 255, 0.04) 10deg 26deg
+  );
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 10%, rgba(0, 0, 0, 0.25) 75%);
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 10%, rgba(0, 0, 0, 0.25) 75%);
+
+  animation: mcWhiteSwirlSpin 24s linear infinite;
 }
 
-.mc2-mode-badge {
-  padding: 5px 14px;
-  border-radius: 999px;
-  font-size: 19px;
-  font-weight: 700;
-  background: rgba(66, 165, 245, 0.22);
-  border: 1px solid rgba(66, 165, 245, 0.6);
+/* Khi bật chế độ tối kính mờ: tăng nhẹ độ sáng của viền tròn trắng để dễ nhìn */
+body.dark-mode #game .card.mc-swirl-card::before {
+  opacity: 0.65;
+  background: repeating-radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 255, 255, 0.18) 0px,
+    rgba(255, 255, 255, 0.18) 14px,
+    rgba(255, 255, 255, 0.02) 14px,
+    rgba(255, 255, 255, 0.02) 34px
+  );
 }
 
-.mc2-prompt {
-  margin: 0;
-  font-size: 26px;
-  text-align: center;
-  line-height: 1.4;
+body.dark-mode #game .card.mc-swirl-card::after {
+  opacity: 0.18;
 }
 
-.mc2-question-text {
-  display: inline-block;
-  padding: 4px 16px;
-  margin: 4px 6px;
-  font-size: 60px;
-  font-weight: 790;
-  border-radius: 10px;
-  background: rgba(76, 175, 80, 0.22);
-  border: 1.5px solid rgba(76, 175, 80, 0.55);
-}
-
-.mc2-options {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px;
-  margin-top: 4px;
-}
-
-.mc2-option-btn {
-  padding: 14px 24px;
-  font-size: 24px;
-  font-weight: 700;
-  color: #ffffff;
-  background: linear-gradient(135deg, #a5d6a7 0%, #43a047 55%, #1b5e20 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.35);
-  border-radius: 10px;
-  cursor: pointer;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
-  transition: transform 0.18s ease, filter 0.18s ease;
-}
-
-.mc2-option-btn:hover:not(:disabled) {
-  transform: translateY(-3px) scale(1.02);
-  filter: brightness(1.06);
-}
-
-.mc2-option-btn.correct {
-  background: linear-gradient(135deg, #69f0ae 0%, #00c853 100%);
-}
-
-.mc2-option-btn.wrong {
-  background: linear-gradient(135deg, #ef9a9a 0%, #e53935 100%);
-}
-
-.mc2-hint-box {
-  font-size: 21px;
-  font-weight: 600;
-  padding: 8px 16px;
-  border-radius: 8px;
-  background: rgba(255, 193, 7, 0.22);
-  border: 1px solid rgba(255, 160, 0, 0.65);
-  text-align: center;
-  display: none;
-}
-
-.mc2-footer {
-  width: 100%;
-  margin-top: 8px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-}
-
-.mc2-speak-btn,
-.mc2-hint-btn,
-.mc2-next-btn {
-  padding: 11px 18px;
-  font-size: 20px;
-  font-weight: 700;
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
-  transition: transform 0.15s ease, filter 0.15s ease;
-}
-
-.mc2-speak-btn {
-  background: linear-gradient(180deg, #26a69a, #00796b);
-}
-
-.mc2-hint-btn {
-  background: linear-gradient(180deg, #ffa726, #ef6c00);
-}
-
-.mc2-next-btn {
-  background: linear-gradient(180deg, #42a5f5, #1976d2);
-}
-
-.mc2-speak-btn:hover,
-.mc2-hint-btn:hover,
-.mc2-next-btn:hover {
-  filter: brightness(1.07);
-  transform: translateY(-1px);
-}
-
-@media (max-width: 640px) {
-  .mc2-title {
-    font-size: 30px;
+@keyframes mcRingsPulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
   }
-  .mc2-prompt {
-    font-size: 20px;
+  50% {
+    transform: translate(-50%, -50%) scale(1.08);
   }
-  .mc2-question-text {
-    font-size: 28px;
+}
+
+@keyframes mcWhiteSwirlSpin {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
   }
-  .mc2-option-btn {
-    font-size: 20px;
-    padding: 12px 18px;
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #game .card.mc-swirl-card::before,
+  #game .card.mc-swirl-card::after {
+    animation: none;
   }
 }
 
@@ -2811,69 +3134,105 @@ body.dark-mode .cs-dropped-item {
 }
 
 .card.sq-card {
+  position: relative;
+  overflow: hidden;
   width: 840px;
   max-width: 95vw;
-  min-height: 360px;
+  min-height: auto; /* Tránh bị ép chiều cao nhỏ như .card thường */
   margin: 22px auto 32px auto;
-  padding: 32px 36px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.28);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1.5px solid rgba(255, 255, 255, 0.45);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  padding: 28px 36px 32px 36px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border: 2px solid #111111;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
   color: #111111;
+  font-size: 16px; /* Reset để các thành phần bên trong giữ đúng cỡ chữ thiết kế */
+  text-align: center;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 18px;
+  gap: 16px;
   transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
 body.dark-mode .card.sq-card {
-  background: rgba(20, 24, 30, 0.58);
-  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(18, 22, 28, 0.68);
+  border: 2px solid #0a0a0a;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
-  color: #ffffff;
+  color: #f5f5f5;
 }
 
+/* 2 hình ảnh ở góc trên trái & trên phải - luôn giữ màu đỏ gốc */
+.sq-corner {
+  position: absolute;
+  top: 10px;
+  width: 415px;
+  max-width: 32vw;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+  mix-blend-mode: normal;
+  filter: none;
+  opacity: 0.96;
+  transition: opacity 0.25s ease;
+}
+
+.sq-corner-left {
+  left: 14px;
+}
+
+.sq-corner-right {
+  right: 14px;
+}
+
+body.dark-mode .sq-corner {
+  mix-blend-mode: normal;
+  filter: none;
+  opacity: 0.96;
+}
+
+.card.sq-card > *:not(.sq-corner) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Phần giữa: Tiêu đề, thanh tiến độ & đồng hồ, từ vựng, nút Đọc, ô nhập & nút Check */
 .sq-title {
   margin: 0;
-  font-size: 38px;
+  font-size: 36px;
   font-weight: 800;
+  line-height: 1.2;
 }
 
 .sq-top-bar {
   width: 100%;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
+  top: 50px;
 }
 
 .sq-timer {
-  padding: 6px 16px;
+  padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(66, 165, 245, 0.25);
-  border: 1.5px solid rgba(66, 165, 245, 0.75);
-  font-size: 25px;
+  background: rgba(255, 255, 255, 0.55);
   font-weight: 800;
+  white-space: nowrap;
+}
+
+body.dark-mode .sq-timer {
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .sq-timer.urgent {
-  background: rgba(239, 83, 80, 0.28);
-  border-color: #e53935;
-  color: #ff5252;
-  animation: sqPulse 0.6s infinite alternate;
-}
-
-@keyframes sqPulse {
-  from { transform: scale(1); }
-  to { transform: scale(1.06); }
+  color: #d32f2f;
 }
 
 .sq-word-box {
@@ -2882,19 +3241,19 @@ body.dark-mode .card.sq-card {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  margin-top: 6px;
+  margin: 8px 0 14px 0;
 }
 
 .sq-word {
-  font-size: 60px;
-  font-weight: 790;
-  letter-spacing: 0.5px;
+  font-size: 55px;
+  font-weight: 800;
+  line-height: 1.4;
 }
 
 .sq-type {
-  font-size: 24px;
+  font-size: 20px;
   font-style: italic;
-  opacity: 0.9;
+  opacity: 0.85;
 }
 
 .sq-controls {
@@ -2904,50 +3263,48 @@ body.dark-mode .card.sq-card {
   justify-content: center;
   gap: 12px;
   width: 100%;
-  margin-top: 10px;
 }
 
 .sq-input {
   width: 340px;
-  max-width: 85vw;
-  height: 56px;
-  padding: 0 18px;
-  font-size: 24px;
-  font-weight: 600;
+  max-width: 100%;
+  height: 50px;
+  padding: 0 16px;
+  font-size: 20px;
   border-radius: 10px;
-  border: 2px solid #555;
+  border: 2px solid #2e7d32;
   background: rgba(255, 255, 255, 0.92);
-  color: #111;
-  outline: none;
+  color: #111111;
   box-sizing: border-box;
+  box-shadow: 0 0 12px rgba(173, 255, 47, 0.55);
 }
 
-.sq-input:focus {
-  border-color: #2e7d32;
-}
-
-.sq-check-btn,
 .sq-speak-btn,
+.sq-check-btn,
 .sq-restart-btn {
-  height: 56px;
-  padding: 0 24px;
-  font-size: 23px;
+  height: 50px;
+  padding: 0 22px;
+  font-size: 20px;
   font-weight: 700;
   color: #ffffff;
-  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border: none;
   border-radius: 10px;
   cursor: pointer;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
-  transition: transform 0.16s ease, filter 0.16s ease;
-}
-
-.sq-check-btn {
-  background: linear-gradient(135deg, #a5d6a7 0%, #43a047 55%, #1b5e20 100%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  transition: transform 0.15s ease, filter 0.15s ease;
 }
 
 .sq-speak-btn {
-  background: linear-gradient(180deg, #26a69a, #00796b);
+  background: linear-gradient(180deg, #16a085, #0e7c66);
+}
+
+.sq-check-btn {
+  background: linear-gradient(180deg, #43a047, #2e7d32);
 }
 
 .sq-restart-btn {
@@ -2963,26 +3320,310 @@ body.dark-mode .card.sq-card {
 
 .sq-summary {
   text-align: center;
-  font-size: 28px;
+  font-size: 26px;
   font-weight: 700;
   line-height: 1.5;
 }
 
 @media (max-width: 640px) {
   .card.sq-card {
-    padding: 22px 16px;
+    padding: 20px 14px 24px 14px;
+  }
+  .sq-corner {
+    width: 72px;
+    top: 8px;
   }
   .sq-title {
-    font-size: 30px;
+    font-size: 28px;
+  }
+  .sq-top-bar {
+    font-size: 16px;
   }
   .sq-word {
-    font-size: 32px;
+    font-size: 26px;
   }
-  .sq-input,
+  .sq-input {
+    width: 100%;
+    height: 46px;
+    font-size: 18px;
+  }
   .sq-check-btn,
   .sq-speak-btn,
   .sq-restart-btn {
-    font-size: 19px;
-    height: 48px;
+    height: 46px;
+    font-size: 18px;
+    padding: 0 16px;
   }
+}
+
+/* Dải 8 hình nằm ngang 1 hàng ngay dưới ô nhập và nút Check */
+.sq-bottom-stripe {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  margin-top: 32px;
+  width: 99.8%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.sq-bottom-stripe img {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 100%;
+  max-height: 38px;
+  object-fit: contain;
+}
+
+/* ==================== FLASHCARDS (LẬT THẺ BÀI) ==================== */
+#game .card.fc-card,
+.card.fc-card {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.6); /* Nền trắng trong suốt 60% */
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+  margin-top: 1px;
+  border: 2px solid #222222; /* Viền đen bao quanh */
+  text-align: center;
+  font-size: 1.5em;
+  min-height: 240px;
+  max-width: 100%;
+  width: 650px;
+  padding: 20px;
+  box-sizing: border-box;
+  word-wrap: break-word;
+  white-space: normal;
+  overflow-wrap: break-word;
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+/* Chuyển sang kính đen mờ nhưng vẫn giữ viền đen bao quanh */
+body.dark-mode #game .card.fc-card,
+body.dark-mode .card.fc-card {
+  background: rgba(18, 22, 28, 0.68);
+  border: 2px solid #0a0a0a;
+  color: #ffffff;
+}
+
+/* Lớp bong bóng nền & hoa văn lá cành 4 góc */
+.fc-bg-bubbles,
+.fc-edge-ornaments {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+.fc-bg-bubbles {
+  z-index: 0;
+}
+
+.fc-edge-ornaments {
+  z-index: 1;
+}
+
+/* Bong bóng to mờ, nhỏ mờ & gradient */
+.fc-bubble-soft-stop1 {
+  stop-color: rgba(255, 255, 255, 0.42);
+}
+
+.fc-bubble-soft-stop2 {
+  stop-color: rgba(255, 255, 255, 0.03);
+}
+
+.fc-bubble-grad-stop1 {
+  stop-color: rgba(255, 255, 255, 0.34);
+}
+
+.fc-bubble-grad-stop2 {
+  stop-color: rgba(215, 225, 235, 0.09);
+}
+
+.fc-bubble-grad-stop3 {
+  stop-color: rgba(255, 255, 255, 0);
+}
+
+.fc-bubble-tiny-fill {
+  fill: rgba(255, 255, 255, 0.34);
+  transition: fill 0.25s ease;
+}
+
+.fc-bubble-ring-faint {
+  stroke: rgba(110, 118, 128, 0.22);
+  stroke-width: 1.1;
+  fill: none;
+  transition: stroke 0.25s ease;
+}
+
+/* Bong bóng có nét kẻ: mảnh, dịu & đúng vị trí mũi tên */
+.fc-bubble-lines {
+  stroke: rgba(95, 102, 112, 0.28);
+  stroke-width: 1.05;
+  stroke-linecap: round;
+  fill: none;
+  transition: stroke 0.25s ease;
+}
+
+.fc-bubble-outline {
+  stroke: rgba(95, 102, 112, 0.24);
+  stroke-width: 1.05;
+  fill: none;
+  transition: stroke 0.25s ease;
+}
+
+/* Hoa văn lá cành 4 góc: liền mạch cùng 1 gốc, bán trong suốt dịu mắt */
+.fc-corner-vine {
+  stroke: rgba(255, 255, 255, 0.50);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  transition: stroke 0.25s ease;
+}
+
+.fc-corner-vine-thin {
+  stroke: rgba(255, 255, 255, 0.40);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  transition: stroke 0.25s ease;
+}
+
+.fc-corner-leaf {
+  fill: rgba(255, 255, 255, 0.24);
+  stroke: rgba(255, 255, 255, 0.50);
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+  transition: fill 0.25s ease, stroke 0.25s ease;
+}
+
+.fc-corner-flower-petal {
+  fill: rgba(255, 255, 255, 0.34);
+  stroke: rgba(255, 255, 255, 0.52);
+  stroke-width: 1;
+  transition: fill 0.25s ease, stroke 0.25s ease;
+}
+
+.fc-corner-flower-hex {
+  fill: rgba(255, 255, 255, 0.26);
+  stroke: rgba(255, 255, 255, 0.46);
+  stroke-width: 0.95;
+  transition: fill 0.25s ease, stroke 0.25s ease;
+}
+
+body.dark-mode .fc-bubble-soft-stop1 {
+  stop-color: rgba(255, 255, 255, 0.13);
+}
+
+body.dark-mode .fc-bubble-soft-stop2 {
+  stop-color: rgba(255, 255, 255, 0.01);
+}
+
+body.dark-mode .fc-bubble-grad-stop1 {
+  stop-color: rgba(255, 255, 255, 0.18);
+}
+
+body.dark-mode .fc-bubble-grad-stop2 {
+  stop-color: rgba(255, 255, 255, 0.05);
+}
+
+body.dark-mode .fc-bubble-grad-stop3 {
+  stop-color: rgba(255, 255, 255, 0);
+}
+
+body.dark-mode .fc-bubble-tiny-fill {
+  fill: rgba(255, 255, 255, 0.15);
+}
+
+body.dark-mode .fc-bubble-ring-faint {
+  stroke: rgba(255, 255, 255, 0.15);
+}
+
+body.dark-mode .fc-bubble-lines {
+  stroke: rgba(255, 255, 255, 0.20);
+}
+
+body.dark-mode .fc-bubble-outline {
+  stroke: rgba(255, 255, 255, 0.16);
+}
+
+body.dark-mode .fc-corner-vine {
+  stroke: rgba(255, 255, 255, 0.38);
+}
+
+body.dark-mode .fc-corner-vine-thin {
+  stroke: rgba(255, 255, 255, 0.30);
+}
+
+body.dark-mode .fc-corner-leaf {
+  fill: rgba(255, 255, 255, 0.16);
+  stroke: rgba(255, 255, 255, 0.38);
+}
+
+body.dark-mode .fc-corner-flower-petal {
+  fill: rgba(255, 255, 255, 0.24);
+  stroke: rgba(255, 255, 255, 0.40);
+}
+
+body.dark-mode .fc-corner-flower-hex {
+  fill: rgba(255, 255, 255, 0.18);
+  stroke: rgba(255, 255, 255, 0.34);
+}
+
+/* Nội dung chữ nằm trên lớp trang trí */
+.card.fc-card > *:not(.fc-bg-bubbles):not(.fc-edge-ornaments) {
+  position: relative;
+  z-index: 2;
+}
+
+.fc-flip-hint {
+  margin: 6px 0 0;
+  font-size: 0.92em;
+  font-style: normal;
+  color: rgba(17, 17, 17, 1);
+  user-select: none;
+}
+
+body.dark-mode .fc-flip-hint {
+  color: rgba(255, 255, 255, 1);
+}
+
+/* ==================== TRÒ CHƠI ĐIỀN CHỖ TRỚNG (QUIZ FILL BLANK) ==================== */
+/* ==================== HIỆU ỨNG 50 TUYẾT + 50 VÒNG TRÒN (MỖI KIỂU LẶP 3 LẦN) ==================== */
+.card.has-snow-glass {
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.card.has-snow-glass > * {
+  position: relative;
+  z-index: 2;
+}
+
+.card.has-snow-glass .snow-glass-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.56;
+  transition: opacity 0.25s ease, filter 0.25s ease;
+}
+
+/* Chế độ Đen kính mờ: giữ tuyết & vòng tròn trắng trong suốt nổi bật rõ */
+body.dark-mode .card.has-snow-glass .snow-glass-overlay {
+  opacity: 0.62;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.35));
 }
