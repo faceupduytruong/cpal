@@ -553,12 +553,12 @@ document.addEventListener("DOMContentLoaded", () => {
 // 3. TRÒ CHƠI 3: QUIZ FILL BLANK (ĐIỀN CHỖ TRỐNG)
 // =================================================
 
-// =================================================
-// HỖ TRỢ TẠO 500 BÔNG TUYẾT + 500 VÒNG TRÒN (167 KIỂU, MỖI KIỂU LẶP <= 3 LẦN, ĐÈ <= 60%, VÙNG DƯỚI GẤP 3 LẦN)
-// =================================================
+// =================================================================
+// HỖ TRỢ TẠO NỀN 50 BÔNG TUYẾT + 50 VÒNG TRÒN (MỖI KIỂU LẶP 3 LẦN)
+// =================================================================
 function createSnowGlassSVG(cardWidth = 650, cardHeight = 260) {
   const w = Math.max(320, Math.round(cardWidth));
-  const h = Math.max(240, Math.round(cardHeight));
+  const h = Math.max(220, Math.round(cardHeight));
   const ns = "http://www.w3.org/2000/svg";
 
   const svg = document.createElementNS(ns, "svg");
@@ -568,426 +568,279 @@ function createSnowGlassSVG(cardWidth = 650, cardHeight = 260) {
 
   const defs = document.createElementNS(ns, "defs");
 
-  const snowStyleCount = 167; // 167 * 3 = 501 -> cắt còn đúng 500 bông tuyết
-  const circleStyleCount = 167; // 167 * 3 = 501 -> cắt còn đúng 500 vòng tròn
+  // --- 17 KIỂU BÔNG TUYẾT (gradient, mờ ảo, nhạt mờ, ánh nổi, bóng bẩy...) ---
+  const snowStyleConfigs = [
+    { id: "sn0",  stroke: "#ffffff", op: 0.92, sw: 2.1, type: 1, glow: true  }, // Ánh nổi sắc nét
+    { id: "sn1",  stroke: "#f4fbff", op: 0.42, sw: 1.8, type: 2, glow: false }, // Nhạt mờ tinh thể
+    { id: "sn2",  stroke: "#ffffff", op: 0.78, sw: 2.0, type: 3, glow: true  }, // Bóng bẩy sao tuyết
+    { id: "sn3",  stroke: "#eaf6ff", op: 0.34, sw: 1.6, type: 4, glow: false }, // Mờ ảo bông 6 cánh
+    { id: "sn4",  stroke: "#ffffff", op: 0.88, sw: 2.2, type: 5, glow: true  }, // Ánh nổi hoa tuyết
+    { id: "sn5",  stroke: "#f0f9ff", op: 0.48, sw: 1.7, type: 6, glow: false }, // Gradient nhạt
+    { id: "sn6",  stroke: "#ffffff", op: 0.84, sw: 1.9, type: 7, glow: true  }, // Bóng bẩy nhiều nhánh
+    { id: "sn7",  stroke: "#e6f4ff", op: 0.30, sw: 1.5, type: 8, glow: false }, // Rất nhạt mờ
+    { id: "sn8",  stroke: "#ffffff", op: 0.90, sw: 2.0, type: 9, glow: true  }, // Ánh nổi tròn đều
+    { id: "sn9",  stroke: "#f8fcff", op: 0.54, sw: 1.8, type: 10, glow: false }, // Mờ ảo vừa
+    { id: "sn10", stroke: "#ffffff", op: 0.82, sw: 2.1, type: 11, glow: true }, // Bóng bẩy viền sáng
+    { id: "sn11", stroke: "#edf8ff", op: 0.38, sw: 1.6, type: 12, glow: false }, // Nhạt mờ tinh tế
+    { id: "sn12", stroke: "#ffffff", op: 0.86, sw: 1.9, type: 13, glow: true }, // Ánh nổi cánh kép
+    { id: "sn13", stroke: "#e8f5ff", op: 0.32, sw: 1.5, type: 14, glow: false }, // Mờ ảo sâu
+    { id: "sn14", stroke: "#ffffff", op: 0.94, sw: 2.2, type: 15, glow: true }, // Bóng bẩy rực rỡ
+    { id: "sn15", stroke: "#f5fbff", op: 0.50, sw: 1.7, type: 16, glow: false }, // Nhạt mờ dịu nhẹ
+    { id: "sn16", stroke: "#ffffff", op: 0.80, sw: 1.9, type: 17, glow: true }  // Ánh nổi hoa băng
+  ];
 
-  // --- 167 KIỂU BÔNG TUYẾT (gradient, mờ ảo, nhạt mờ, ánh nổi, bóng bẩy, nhiều hình dạng cánh) ---
-  for (let i = 0; i < snowStyleCount; i++) {
+  // --- 17 KIỂU VÒNG TRÒN (gradient, mờ ảo, nhạt mờ, ánh nổi, bóng bẩy...) ---
+  const circleStyleConfigs = [
+    { id: "ci0",  mode: "bokeh-soft",  op: 0.45 }, // Mờ ảo tỏa đều
+    { id: "ci1",  mode: "ring-glow",   op: 0.72 }, // Ánh nổi viền sáng
+    { id: "ci2",  mode: "glossy-orb",  op: 0.82 }, // Bóng bẩy có điểm highlight
+    { id: "ci3",  mode: "faint-mist",  op: 0.28 }, // Nhạt mờ sương tuyết
+    { id: "ci4",  mode: "grad-halo",   op: 0.62 }, // Gradient vòng hào quang
+    { id: "ci5",  mode: "double-ring", op: 0.68 }, // Ánh nổi vòng đôi
+    { id: "ci6",  mode: "pearl-shine", op: 0.85 }, // Bóng bẩy ngọc trai
+    { id: "ci7",  mode: "soft-blur",   op: 0.35 }, // Mờ ảo nhẹ
+    { id: "ci8",  mode: "grad-core",   op: 0.65 }, // Gradient tâm sáng
+    { id: "ci9",  mode: "faint-ring",  op: 0.32 }, // Nhạt mờ viền mỏng
+    { id: "ci10", mode: "glow-orb",    op: 0.78 }, // Ánh nổi cầu sáng
+    { id: "ci11", mode: "glossy-ring", op: 0.80 }, // Bóng bẩy viền bóng
+    { id: "ci12", mode: "mist-orb",    op: 0.26 }, // Nhạt mờ sâu
+    { id: "ci13", mode: "grad-frost",  op: 0.58 }, // Gradient băng giá
+    { id: "ci14", mode: "spark-ring",  op: 0.86 }, // Bóng bẩy lấp lánh
+    { id: "ci15", mode: "halo-soft",   op: 0.42 }, // Mờ ảo vòng rộng
+    { id: "ci16", mode: "ice-glow",    op: 0.74 }  // Ánh nổi băng trắng
+  ];
+
+  // Tạo defs cho 17 kiểu bông tuyết
+  snowStyleConfigs.forEach(cfg => {
     const g = document.createElementNS(ns, "g");
-    g.setAttribute("id", `sn_${i}`);
-
-    const styleMod = i % 6; // 0: ánh nổi, 1: nhạt mờ, 2: mờ ảo, 3: gradient tuyến tính, 4: bóng bẩy, 5: gradient tỏa băng
-    let op = 0.78;
-    let sw = 1.55;
-    let strokeColor = "#ffffff";
-
-    if (styleMod === 0) {
-      // Ánh nổi sắc nét
-      op = 0.86 + ((i * 7) % 12) * 0.01;
-      sw = 1.7 + (i % 3) * 0.18;
-      strokeColor = "#ffffff";
-    } else if (styleMod === 1) {
-      // Nhạt mờ tinh tế
-      op = 0.24 + ((i * 5) % 15) * 0.01;
-      sw = 1.25 + (i % 2) * 0.2;
-      strokeColor = "#eef8ff";
-    } else if (styleMod === 2) {
-      // Mờ ảo sương tuyết
-      op = 0.34 + ((i * 11) % 16) * 0.01;
-      sw = 1.45 + (i % 3) * 0.12;
-      strokeColor = "#e6f4ff";
-    } else if (styleMod === 3) {
-      // Gradient băng trắng -> xanh nhạt
-      const grad = document.createElementNS(ns, "linearGradient");
-      grad.setAttribute("id", `sng_l_${i}`);
-      grad.setAttribute("x1", "0%");
-      grad.setAttribute("y1", "0%");
-      grad.setAttribute("x2", "100%");
-      grad.setAttribute("y2", "100%");
-
-      const st1 = document.createElementNS(ns, "stop");
-      st1.setAttribute("offset", "0%");
-      st1.setAttribute("stop-color", "#ffffff");
-      st1.setAttribute("stop-opacity", "0.95");
-
-      const st2 = document.createElementNS(ns, "stop");
-      st2.setAttribute("offset", "100%");
-      st2.setAttribute("stop-color", "#cfeaff");
-      st2.setAttribute("stop-opacity", "0.38");
-
-      grad.appendChild(st1);
-      grad.appendChild(st2);
-      defs.appendChild(grad);
-
-      strokeColor = `url(#sng_l_${i})`;
-      op = 0.84;
-      sw = 1.65;
-    } else if (styleMod === 4) {
-      // Bóng bẩy có đầu sáng
-      op = 0.85 + ((i * 3) % 13) * 0.01;
-      sw = 1.72;
-      strokeColor = "#ffffff";
-    } else {
-      // Gradient tâm sáng ra rìa mờ
-      const rgrad = document.createElementNS(ns, "radialGradient");
-      rgrad.setAttribute("id", `sng_r_${i}`);
-      rgrad.setAttribute("cx", "50%");
-      rgrad.setAttribute("cy", "50%");
-      rgrad.setAttribute("r", "50%");
-
-      const rs1 = document.createElementNS(ns, "stop");
-      rs1.setAttribute("offset", "0%");
-      rs1.setAttribute("stop-color", "#ffffff");
-      rs1.setAttribute("stop-opacity", "0.95");
-
-      const rs2 = document.createElementNS(ns, "stop");
-      rs2.setAttribute("offset", "100%");
-      rs2.setAttribute("stop-color", "#ffffff");
-      rs2.setAttribute("stop-opacity", "0.35");
-
-      rgrad.appendChild(rs1);
-      rgrad.appendChild(rs2);
-      defs.appendChild(rgrad);
-
-      strokeColor = `url(#sng_r_${i})`;
-      op = 0.82;
-      sw = 1.6;
-    }
-
-    g.setAttribute("stroke", strokeColor);
-    g.setAttribute("stroke-opacity", op.toFixed(2));
-    g.setAttribute("stroke-width", sw.toFixed(2));
+    g.setAttribute("id", cfg.id);
+    g.setAttribute("stroke", cfg.stroke);
+    g.setAttribute("stroke-opacity", cfg.op);
+    g.setAttribute("stroke-width", cfg.sw);
     g.setAttribute("stroke-linecap", "round");
     g.setAttribute("fill", "none");
 
-    // 3 hoặc 4 trục đối xứng (nhiều kiểu bông tuyết khác nhau)
-    const symmetryCount = (i % 7 === 0) ? 4 : 3;
-    const stepDeg = 180 / symmetryCount;
-    const armLen = 9.5 + (i % 4) * 0.7;
+    const variant = cfg.type % 4;
+    // 3 trục chính 60 độ (hình bông tuyết tròn cân đối)
+    for (let a = 0; a < 3; a++) {
+      const ang = (a * 60 * Math.PI) / 180;
+      const dx = Math.cos(ang) * 14;
+      const dy = Math.sin(ang) * 14;
+      const line = document.createElementNS(ns, "line");
+      line.setAttribute("x1", (-dx).toFixed(2));
+      line.setAttribute("y1", (-dy).toFixed(2));
+      line.setAttribute("x2", dx.toFixed(2));
+      line.setAttribute("y2", dy.toFixed(2));
+      g.appendChild(line);
 
-    for (let a = 0; a < symmetryCount; a++) {
-      const ang = (a * stepDeg * Math.PI) / 180;
-      const dx = Math.cos(ang) * armLen;
-      const dy = Math.sin(ang) * armLen;
+      // Nhánh phụ trên mỗi trục
+      const nx = Math.cos(ang) * 8;
+      const ny = Math.sin(ang) * 8;
+      const perpX = -Math.sin(ang) * 4.5;
+      const perpY = Math.cos(ang) * 4.5;
 
-      const mainLine = document.createElementNS(ns, "line");
-      mainLine.setAttribute("x1", (-dx).toFixed(2));
-      mainLine.setAttribute("y1", (-dy).toFixed(2));
-      mainLine.setAttribute("x2", dx.toFixed(2));
-      mainLine.setAttribute("y2", dy.toFixed(2));
-      g.appendChild(mainLine);
+      const b1 = document.createElementNS(ns, "line");
+      b1.setAttribute("x1", nx.toFixed(2));
+      b1.setAttribute("y1", ny.toFixed(2));
+      b1.setAttribute("x2", (nx + Math.cos(ang - 0.65) * 5.2).toFixed(2));
+      b1.setAttribute("y2", (ny + Math.sin(ang - 0.65) * 5.2).toFixed(2));
+      g.appendChild(b1);
 
-      // 1 hoặc 2 tầng nhánh phụ mỗi cánh
-      const tiers = (i % 3 === 0) ? 2 : 1;
-      for (let t = 0; t < tiers; t++) {
-        const bPos = 0.42 + t * 0.3 + ((i + t) % 2) * 0.08;
-        const bLen = (3.4 - t * 0.8) + (i % 3) * 0.65;
-        const sp = 0.48 + ((i + t) % 4) * 0.14;
+      const b2 = document.createElementNS(ns, "line");
+      b2.setAttribute("x1", (-nx).toFixed(2));
+      b2.setAttribute("y1", (-ny).toFixed(2));
+      b2.setAttribute("x2", (-nx - Math.cos(ang - 0.65) * 5.2).toFixed(2));
+      b2.setAttribute("y2", (-ny - Math.sin(ang - 0.65) * 5.2).toFixed(2));
+      g.appendChild(b2);
 
-        [1, -1].forEach(dir => {
-          const bx = Math.cos(ang) * armLen * bPos * dir;
-          const by = Math.sin(ang) * armLen * bPos * dir;
-
-          const b1 = document.createElementNS(ns, "line");
-          b1.setAttribute("x1", bx.toFixed(2));
-          b1.setAttribute("y1", by.toFixed(2));
-          b1.setAttribute("x2", (bx + Math.cos(ang + sp) * bLen * dir).toFixed(2));
-          b1.setAttribute("y2", (by + Math.sin(ang + sp) * bLen * dir).toFixed(2));
-          g.appendChild(b1);
-
-          const b2 = document.createElementNS(ns, "line");
-          b2.setAttribute("x1", bx.toFixed(2));
-          b2.setAttribute("y1", by.toFixed(2));
-          b2.setAttribute("x2", (bx + Math.cos(ang - sp) * bLen * dir).toFixed(2));
-          b2.setAttribute("y2", (by + Math.sin(ang - sp) * bLen * dir).toFixed(2));
-          g.appendChild(b2);
-        });
-      }
-
-      // Hạt tuyết đầu cánh hoặc bóng bẩy
-      if (i % 2 === 0 || styleMod === 4) {
+      if (variant === 0 || variant === 2) {
         const dot = document.createElementNS(ns, "circle");
         dot.setAttribute("cx", dx.toFixed(2));
         dot.setAttribute("cy", dy.toFixed(2));
-        dot.setAttribute("r", styleMod === 4 ? "1.55" : "1.05");
-        dot.setAttribute("fill", "#ffffff");
-        dot.setAttribute("fill-opacity", styleMod === 4 ? "0.92" : "0.68");
+        dot.setAttribute("r", cfg.glow ? "1.8" : "1.3");
+        dot.setAttribute("fill", cfg.stroke);
+        dot.setAttribute("fill-opacity", cfg.op);
         g.appendChild(dot);
+      }
+
+      if (variant === 1 || variant === 3) {
+        const tip = document.createElementNS(ns, "line");
+        tip.setAttribute("x1", (nx + perpX * 0.5).toFixed(2));
+        tip.setAttribute("y1", (ny + perpY * 0.5).toFixed(2));
+        tip.setAttribute("x2", (nx + Math.cos(ang + 0.7) * 4.2).toFixed(2));
+        tip.setAttribute("y2", (ny + Math.sin(ang + 0.7) * 4.2).toFixed(2));
+        g.appendChild(tip);
       }
     }
 
-    // Vòng lục giác hoặc nhụy sao ở giữa cho các kiểu chẵn
-    if (i % 2 === 0) {
-      const poly = document.createElementNS(ns, "polygon");
-      const sides = (i % 4 === 0) ? 6 : 8;
-      const pr = 3.5 + (i % 3) * 0.9;
+    if (variant === 2 || variant === 3) {
+      const hex = document.createElementNS(ns, "polygon");
       const pts = [];
-      for (let k = 0; k < sides; k++) {
-        const ka = (k * (360 / sides) * Math.PI) / 180;
-        pts.push(`${(Math.cos(ka) * pr).toFixed(1)},${(Math.sin(ka) * pr).toFixed(1)}`);
+      for (let k = 0; k < 6; k++) {
+        const ka = (k * 60 * Math.PI) / 180;
+        pts.push(`${(Math.cos(ka) * 5.5).toFixed(1)},${(Math.sin(ka) * 5.5).toFixed(1)}`);
       }
-      poly.setAttribute("points", pts.join(" "));
-      poly.setAttribute("stroke-width", "1.0");
-      g.appendChild(poly);
+      hex.setAttribute("points", pts.join(" "));
+      hex.setAttribute("stroke-width", "1.1");
+      g.appendChild(hex);
     }
 
     defs.appendChild(g);
-  }
+  });
 
-  // --- 167 KIỂU VÒNG TRÒN (gradient, mờ ảo, nhạt mờ, ánh nổi, bóng bẩy, vòng đôi...) ---
-  for (let i = 0; i < circleStyleCount; i++) {
+  // Tạo defs cho 17 kiểu vòng tròn (dùng r = 16 làm chuẩn để scale tròn đều)
+  circleStyleConfigs.forEach(cfg => {
     const g = document.createElementNS(ns, "g");
-    g.setAttribute("id", `ci_${i}`);
+    g.setAttribute("id", cfg.id);
+    g.setAttribute("opacity", cfg.op);
 
-    const cType = i % 6; // 0: mờ ảo, 1: nhạt mờ, 2: gradient tỏa sáng, 3: ánh nổi viền, 4: bóng bẩy highlight, 5: gradient vòng băng
-    const baseOp = cType === 1
-      ? 0.22 + ((i * 5) % 13) * 0.01
-      : cType === 0
-      ? 0.32 + ((i * 7) % 16) * 0.01
-      : 0.68 + ((i * 9) % 24) * 0.01;
+    if (cfg.mode.includes("bokeh") || cfg.mode.includes("mist") || cfg.mode.includes("blur") || cfg.mode.includes("halo")) {
+      const c = document.createElementNS(ns, "circle");
+      c.setAttribute("cx", "0");
+      c.setAttribute("cy", "0");
+      c.setAttribute("r", "16");
+      c.setAttribute("fill", "#ffffff");
+      c.setAttribute("fill-opacity", "0.24");
+      c.setAttribute("stroke", "#ffffff");
+      c.setAttribute("stroke-width", "1");
+      c.setAttribute("stroke-opacity", "0.45");
+      g.appendChild(c);
+    } else if (cfg.mode.includes("grad") || cfg.mode.includes("ice")) {
+      const c1 = document.createElementNS(ns, "circle");
+      c1.setAttribute("cx", "0");
+      c1.setAttribute("cy", "0");
+      c1.setAttribute("r", "16");
+      c1.setAttribute("fill", "#ffffff");
+      c1.setAttribute("fill-opacity", "0.14");
+      c1.setAttribute("stroke", "#ffffff");
+      c1.setAttribute("stroke-width", "1.6");
+      c1.setAttribute("stroke-opacity", "0.75");
+      g.appendChild(c1);
 
-    g.setAttribute("opacity", Math.min(0.92, baseOp).toFixed(2));
+      const c2 = document.createElementNS(ns, "circle");
+      c2.setAttribute("cx", "0");
+      c2.setAttribute("cy", "0");
+      c2.setAttribute("r", "9");
+      c2.setAttribute("fill", "#ffffff");
+      c2.setAttribute("fill-opacity", "0.22");
+      g.appendChild(c2);
+    } else if (cfg.mode.includes("glossy") || cfg.mode.includes("pearl") || cfg.mode.includes("spark")) {
+      const base = document.createElementNS(ns, "circle");
+      base.setAttribute("cx", "0");
+      base.setAttribute("cy", "0");
+      base.setAttribute("r", "16");
+      base.setAttribute("fill", "#ffffff");
+      base.setAttribute("fill-opacity", "0.22");
+      base.setAttribute("stroke", "#ffffff");
+      base.setAttribute("stroke-width", "1.5");
+      base.setAttribute("stroke-opacity", "0.85");
+      g.appendChild(base);
 
-    if (cType === 2 || cType === 5) {
-      const rGrad = document.createElementNS(ns, "radialGradient");
-      rGrad.setAttribute("id", `cig_${i}`);
-      rGrad.setAttribute("cx", cType === 5 ? "30%" : "50%");
-      rGrad.setAttribute("cy", cType === 5 ? "30%" : "50%");
-      rGrad.setAttribute("r", "65%");
-
-      const s0 = document.createElementNS(ns, "stop");
-      s0.setAttribute("offset", "0%");
-      s0.setAttribute("stop-color", "#ffffff");
-      s0.setAttribute("stop-opacity", cType === 5 ? "0.85" : "0.18");
-
-      const s1 = document.createElementNS(ns, "stop");
-      s1.setAttribute("offset", "65%");
-      s1.setAttribute("stop-color", "#ffffff");
-      s1.setAttribute("stop-opacity", cType === 5 ? "0.26" : "0.52");
-
-      const s2 = document.createElementNS(ns, "stop");
-      s2.setAttribute("offset", "100%");
-      s2.setAttribute("stop-color", "#ffffff");
-      s2.setAttribute("stop-opacity", "0.04");
-
-      rGrad.appendChild(s0);
-      rGrad.appendChild(s1);
-      rGrad.appendChild(s2);
-      defs.appendChild(rGrad);
-
-      const cMain = document.createElementNS(ns, "circle");
-      cMain.setAttribute("cx", "0");
-      cMain.setAttribute("cy", "0");
-      cMain.setAttribute("r", "11");
-      cMain.setAttribute("fill", `url(#cig_${i})`);
-      cMain.setAttribute("stroke", "#ffffff");
-      cMain.setAttribute("stroke-width", "1.1");
-      cMain.setAttribute("stroke-opacity", "0.65");
-      g.appendChild(cMain);
-    } else if (cType === 4) {
-      // Vòng tròn bóng bẩy có highlight + viền sáng
-      const orb = document.createElementNS(ns, "circle");
-      orb.setAttribute("cx", "0");
-      orb.setAttribute("cy", "0");
-      orb.setAttribute("r", "11");
-      orb.setAttribute("fill", "#ffffff");
-      orb.setAttribute("fill-opacity", "0.24");
-      orb.setAttribute("stroke", "#ffffff");
-      orb.setAttribute("stroke-width", "1.4");
-      orb.setAttribute("stroke-opacity", "0.9");
-      g.appendChild(orb);
-
-      const shine = document.createElementNS(ns, "circle");
-      shine.setAttribute("cx", "-3.8");
-      shine.setAttribute("cy", "-3.8");
-      shine.setAttribute("r", "3.1");
-      shine.setAttribute("fill", "#ffffff");
-      shine.setAttribute("fill-opacity", "0.86");
-      g.appendChild(shine);
-    } else if (cType === 3) {
+      // Điểm sáng bóng bẩy trên mặt vòng tròn
+      const hi = document.createElementNS(ns, "circle");
+      hi.setAttribute("cx", "-5");
+      hi.setAttribute("cy", "-5");
+      hi.setAttribute("r", "4.2");
+      hi.setAttribute("fill", "#ffffff");
+      hi.setAttribute("fill-opacity", "0.78");
+      g.appendChild(hi);
+    } else {
       // Ánh nổi viền sáng / vòng đôi
       const outer = document.createElementNS(ns, "circle");
       outer.setAttribute("cx", "0");
       outer.setAttribute("cy", "0");
-      outer.setAttribute("r", "11");
-      outer.setAttribute("fill", "#ffffff");
-      outer.setAttribute("fill-opacity", "0.1");
+      outer.setAttribute("r", "16");
+      outer.setAttribute("fill", "none");
       outer.setAttribute("stroke", "#ffffff");
-      outer.setAttribute("stroke-width", "1.55");
+      outer.setAttribute("stroke-width", "1.8");
       g.appendChild(outer);
 
       const inner = document.createElementNS(ns, "circle");
       inner.setAttribute("cx", "0");
       inner.setAttribute("cy", "0");
-      inner.setAttribute("r", (6.5 + (i % 3) * 1.1).toFixed(1));
-      inner.setAttribute("fill", "none");
+      inner.setAttribute("r", "11");
+      inner.setAttribute("fill", "#ffffff");
+      inner.setAttribute("fill-opacity", "0.15");
       inner.setAttribute("stroke", "#ffffff");
       inner.setAttribute("stroke-width", "0.9");
-      inner.setAttribute("stroke-opacity", "0.72");
+      inner.setAttribute("stroke-opacity", "0.65");
       g.appendChild(inner);
-    } else {
-      // Mờ ảo / nhạt mờ
-      const soft = document.createElementNS(ns, "circle");
-      soft.setAttribute("cx", "0");
-      soft.setAttribute("cy", "0");
-      soft.setAttribute("r", "11");
-      soft.setAttribute("fill", "#ffffff");
-      soft.setAttribute("fill-opacity", cType === 1 ? "0.13" : "0.23");
-      soft.setAttribute("stroke", "#ffffff");
-      soft.setAttribute("stroke-width", "0.95");
-      soft.setAttribute("stroke-opacity", cType === 1 ? "0.34" : "0.52");
-      g.appendChild(soft);
     }
 
     defs.appendChild(g);
-  }
+  });
 
   svg.appendChild(defs);
 
-  // Mỗi kiểu lặp tối đa 3 lần (167 * 3 = 501 -> lấy đúng 500)
+  // Danh sách 51 item -> lặp mỗi kiểu đúng 3 lần, rồi cắt còn đúng 50 item
   const snowPool = [];
-  for (let i = 0; i < snowStyleCount; i++) {
-    snowPool.push(`sn_${i}`, `sn_${i}`, `sn_${i}`);
-  }
-  snowPool.length = 500;
+  snowStyleConfigs.forEach(cfg => {
+    snowPool.push(cfg.id, cfg.id, cfg.id);
+  });
+  snowPool.pop(); // Tổng = 50 bông tuyết (16 kiểu x 3 + 1 kiểu x 2 = 50)
 
   const circlePool = [];
-  for (let i = 0; i < circleStyleCount; i++) {
-    circlePool.push(`ci_${i}`, `ci_${i}`, `ci_${i}`);
-  }
-  circlePool.length = 500;
+  circleStyleConfigs.forEach(cfg => {
+    circlePool.push(cfg.id, cfg.id, cfg.id);
+  });
+  circlePool.pop(); // Tổng = 50 vòng tròn (16 kiểu x 3 + 1 kiểu x 2 = 50)
 
-  // Sinh 500 điểm tập trung nhiều ở 4 góc & 4 cạnh, lan ra ngoài,
-  // và VÙNG BÊN DƯỚI MỞ RỘNG GẤP 3 LẦN phạm vi cũ (khoảng ~210px tính từ đáy lên)
-  function generate500EdgePoints(baseRadius, scaleRange, isSnow) {
-    const count = 500;
-    const placed = [];
-    const candidates = [];
+  // Tọa độ tập trung nhiều ở 4 góc & 4 cạnh, lan dần từ mép ra ngoài, dày đặc nhất ở cạnh dưới + trái/phải
+  const snowPoints = [
+    // --- CẠNH DƯỚI (dày đặc nhất, lan từ mép đáy lên) ---
+    [14, h - 12, 1.15, 10], [42, h - 18, 0.9, -15], [72, h - 10, 1.25, 22], [105, h - 24, 0.8, 8],
+    [138, h - 14, 1.1, -20], [172, h - 28, 0.78, 14], [206, h - 12, 1.2, -8], [242, h - 22, 0.88, 25],
+    [278, h - 14, 1.05, -14], [314, h - 26, 0.82, 12], [352, h - 12, 1.18, -24], [390, h - 20, 0.92, 16],
+    [428, h - 14, 1.12, -10], [466, h - 26, 0.84, 19], [504, h - 12, 1.22, -18], [542, h - 22, 0.9, 11],
+    [578, h - 14, 1.08, -22], [614, h - 25, 0.82, 15], [w - 16, h - 12, 1.2, -12], [w - 46, h - 18, 0.92, 20],
+    // --- CẠNH TRÁI & GÓC TRÁI (chạy full dọc, lan từ mép trái vào) ---
+    [12, 14, 1.2, 15], [34, 34, 0.9, -12], [10, 62, 1.08, 25], [44, 78, 0.78, -18],
+    [14, 105, 1.15, 10], [48, 125, 0.82, -22], [12, 152, 1.1, 18], [42, 175, 0.85, -10],
+    [14, 202, 1.18, 22], [46, 225, 0.8, -16], [18, h - 42, 0.95, 14],
+    // --- CẠNH PHẢI & GÓC PHẢI (chạy full dọc, lan từ mép phải vào) ---
+    [w - 12, 14, 1.2, -15], [w - 34, 34, 0.9, 12], [w - 10, 62, 1.08, -25], [w - 44, 78, 0.78, 18],
+    [w - 14, 105, 1.15, -10], [w - 48, 125, 0.82, 22], [w - 12, 152, 1.1, -18], [w - 42, 175, 0.85, 10],
+    [w - 14, 202, 1.18, -22], [w - 46, 225, 0.8, 16], [w - 20, h - 42, 0.95, -14],
+    // --- CẠNH TRÊN & GÓC TRÊN (vừa phải, không che chữ) ---
+    [72, 14, 0.95, 12], [155, 12, 0.82, -15], [275, 12, 0.78, 18],
+    [w - 72, 14, 0.95, -12], [w - 155, 12, 0.82, 15], [w - 275, 12, 0.78, -18], [w * 0.5, 10, 0.75, 8]
+  ];
 
-    // 1. VÙNG BÊN DƯỚI (mở rộng gấp 3 lần phạm vi cũ: lan từ mép đáy lên ~210px, dày đặc & phủ rộng)
-    const bottomReach = Math.min(h - 24, Math.max(165, Math.round(h * 0.78)));
-    const bottomBands = 12;
-    const bottomCols = 68;
-    for (let b = 0; b < bottomBands; b++) {
-      // Mật độ dày hơn ở gần đáy, lan rộng lên trên
-      const bandRatio = b / (bottomBands - 1);
-      const y = h - 7 - bandRatio * bottomReach;
-      for (let c = 0; c < bottomCols; c++) {
-        const t = c / (bottomCols - 1);
-        const x = 6 + t * (w - 12) + (((b + c) % 3) - 1) * 3.5;
-        const sc = scaleRange[0] + ((b * 5 + c * 3) % 7) * ((scaleRange[1] - scaleRange[0]) / 6);
-        // Ưu tiên cao cho vùng sát mép dưới và mở rộng xuống
-        const prio = b < 6 ? 0 : 1;
-        candidates.push({ x, y, sc, prio });
-      }
-    }
+  // 50 vị trí vòng tròn tập trung ở 4 góc & 4 cạnh, lan ra ngoài
+  const circlePoints = [
+    // --- CẠNH DƯỚI (dày đặc) ---
+    [24, h - 22, 1.15], [58, h - 12, 0.72], [92, h - 28, 0.95], [126, h - 14, 0.68],
+    [160, h - 24, 1.1], [195, h - 12, 0.76], [230, h - 26, 0.92], [266, h - 14, 0.7],
+    [302, h - 22, 1.05], [338, h - 12, 0.74], [375, h - 26, 0.98], [412, h - 14, 0.68],
+    [450, h - 24, 1.12], [488, h - 12, 0.75], [526, h - 26, 0.94], [564, h - 14, 0.72],
+    [602, h - 22, 1.05], [w - 24, h - 22, 1.15], [w - 58, h - 12, 0.74], [w - 94, h - 26, 0.96],
+    // --- CẠNH TRÁI & GÓC TRÁI ---
+    [22, 22, 1.12], [54, 48, 0.72], [18, 84, 0.96], [52, 108, 0.66],
+    [20, 136, 1.05], [56, 162, 0.72], [20, 188, 0.98], [54, 214, 0.68],
+    [24, h - 54, 0.85], [58, h - 42, 0.65],
+    // --- CẠNH PHẢI & GÓC PHẢI ---
+    [w - 22, 22, 1.12], [w - 54, 48, 0.72], [w - 18, 84, 0.96], [w - 52, 108, 0.66],
+    [w - 20, 136, 1.05], [w - 56, 162, 0.72], [w - 20, 188, 0.98], [w - 54, 214, 0.68],
+    [w - 24, h - 54, 0.85], [w - 58, h - 42, 0.65],
+    // --- CẠNH TRÊN & GÓC TRÊN ---
+    [96, 18, 0.88], [136, 10, 0.62], [220, 14, 0.75], [330, 12, 0.64],
+    [w * 0.5, 14, 0.7], [w - 96, 18, 0.88], [w - 136, 10, 0.62], [w - 220, 14, 0.75],
+    [w - 330, 12, 0.64], [w * 0.38, 10, 0.58]
+  ];
 
-    // 2. CẠNH TRÁI & CẠNH PHẢI (chạy full chiều cao từ trên xuống dưới, lan từ mép vào ~92px)
-    const sideRows = 56;
-    const sideBands = 6;
-    for (let r = 0; r < sideRows; r++) {
-      const t = r / (sideRows - 1);
-      const y = 6 + t * (h - 12);
-      for (let b = 0; b < sideBands; b++) {
-        const offset = 7 + b * 15 + (((r + b) % 3) - 1) * 3;
-        const sc = scaleRange[0] + ((r * 2 + b * 3) % 7) * ((scaleRange[1] - scaleRange[0]) / 6);
-        const prio = b < 3 ? 0 : 1;
-        // Cạnh trái
-        candidates.push({ x: offset, y, sc, prio });
-        // Cạnh phải
-        candidates.push({ x: w - offset, y, sc, prio });
-      }
-    }
-
-    // 3. CẠNH TRÊN & 4 GÓC (lan từ mép trên xuống ~52px, chừa phần chữ giữa)
-    const topCols = 60;
-    const topBands = 4;
-    for (let b = 0; b < topBands; b++) {
-      const y = 7 + b * 13 + ((b % 2) * 2.5 - 1.2);
-      for (let c = 0; c < topCols; c++) {
-        const t = c / (topCols - 1);
-        const x = 6 + t * (w - 12) + (((b + c) % 2) * 3 - 1.5);
-        const sc = scaleRange[0] + ((c + b * 2) % 6) * ((scaleRange[1] - scaleRange[0]) / 5);
-        candidates.push({ x, y, sc, prio: b < 2 ? 0 : 2 });
-      }
-    }
-
-    // 4. TĂNG CƯỜNG 4 GÓC (lan chéo từ 4 góc ra ngoài)
-    const corners = [
-      [8, 8], [w - 8, 8], [8, h - 8], [w - 8, h - 8]
-    ];
-    corners.forEach(([cx, cy], cIdx) => {
-      const dirX = cx < w / 2 ? 1 : -1;
-      const dirY = cy < h / 2 ? 1 : -1;
-      for (let gx = 0; gx < 9; gx++) {
-        for (let gy = 0; gy < 9; gy++) {
-          const sc = scaleRange[0] + ((gx * 2 + gy + cIdx) % 7) * ((scaleRange[1] - scaleRange[0]) / 6);
-          candidates.push({
-            x: cx + dirX * (gx * 11 + 3),
-            y: cy + dirY * (gy * 11 + 3),
-            sc,
-            prio: 0
-          });
-        }
-      }
-    });
-
-    candidates.sort((a, b) => a.prio - b.prio);
-
-    // Đảm bảo không trùng lặp và không đè nhau > 60%:
-    // Khoảng cách d >= 0.45 * (r1 + r2) giữ diện tích giao nhau < 60%
-    function canPlace(pt, minFactor) {
-      const r1 = baseRadius * pt.sc;
-      for (let i = 0; i < placed.length; i++) {
-        const p = placed[i];
-        const r2 = baseRadius * p.sc;
-        const dist = Math.hypot(pt.x - p.x, pt.y - p.y);
-        if (dist < minFactor * (r1 + r2)) {
-          return false;
-        }
-      }
-      return true;
-    }
-
-    const thresholds = [0.58, 0.50, 0.45];
-    for (let tIdx = 0; tIdx < thresholds.length && placed.length < count; tIdx++) {
-      const factor = thresholds[tIdx];
-      for (let i = 0; i < candidates.length && placed.length < count; i++) {
-        const pt = candidates[i];
-        const isDuplicate = placed.some(p => Math.hypot(p.x - pt.x, p.y - pt.y) < 2.5);
-        if (!isDuplicate && canPlace(pt, factor)) {
-          placed.push(pt);
-        }
-      }
-    }
-
-    return placed.slice(0, count).map((pt, idx) => {
-      const rot = isSnow ? (((idx * 43 + Math.round(pt.x * 1.3 + pt.y)) % 360) - 180) : 0;
-      return {
-        x: Math.max(3, Math.min(w - 3, pt.x)),
-        y: Math.max(3, Math.min(h - 3, pt.y)),
-        sc: Number(pt.sc.toFixed(2)),
-        rot
-      };
-    });
-  }
-
-  const circlePoints = generate500EdgePoints(11, [0.46, 1.05], false);
-  const snowPoints = generate500EdgePoints(10.5, [0.48, 1.08], true);
-
-  // Vẽ 500 vòng tròn trước
-  circlePoints.forEach((pt, idx) => {
+  // Vẽ 50 vòng tròn trước (nằm dưới bông tuyết)
+  circlePoints.slice(0, 50).forEach(([cx, cy, sc], idx) => {
     const useEl = document.createElementNS(ns, "use");
     useEl.setAttribute("href", `#${circlePool[idx]}`);
-    useEl.setAttribute("transform", `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) scale(${pt.sc})`);
+    useEl.setAttribute("transform", `translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) scale(${sc})`);
     svg.appendChild(useEl);
   });
 
-  // Vẽ 500 bông tuyết lên trên (scale đều 2 chiều để luôn tròn đều)
-  snowPoints.forEach((pt, idx) => {
+  // Vẽ 50 bông tuyết lên trên (giữ tỷ lệ scale đều 2 chiều để bông tuyết luôn tròn)
+  snowPoints.slice(0, 50).forEach(([sx, sy, sc, rot], idx) => {
     const useEl = document.createElementNS(ns, "use");
     useEl.setAttribute("href", `#${snowPool[idx]}`);
-    useEl.setAttribute("transform", `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${pt.rot}) scale(${pt.sc})`);
+    useEl.setAttribute("transform", `translate(${sx.toFixed(1)}, ${sy.toFixed(1)}) rotate(${rot}) scale(${sc})`);
     svg.appendChild(useEl);
   });
 
@@ -1005,7 +858,7 @@ function startQuizFillBlank() {
   }
 
   const shuffled = [...validWords].sort(() => 0.5 - Math.random());
-  const selected = shuffled.slice(0, Math.min(30, shuffled.length));
+  const selected = shuffled.slice(0, Math.min(20, shuffled.length));
 
   const container = document.getElementById("game");
   if (!container) return;
@@ -1025,7 +878,7 @@ function startQuizFillBlank() {
       <button2 type="button">Check</button2>
     `;
 
-    // Gắn SVG 500 bông tuyết + 500 vòng tròn theo kích thước thật của card
+    // Gắn SVG 50 bông tuyết + 50 vòng tròn (mỗi kiểu lặp 3 lần) theo kích thước thật của card
     const cardWidth = card.getBoundingClientRect().width || 650;
     const cardHeight = card.getBoundingClientRect().height || 260;
     card.prepend(createSnowGlassSVG(cardWidth, cardHeight));
@@ -1059,7 +912,7 @@ function startQuizFillBlank() {
         const content = `
           <div style="text-align:center;">
             <p style="margin:5px 0;font-size:2em;color:red;">❌ Sai! 错误! Cuòwù!, Xo-u-ù!</p>
-            <p style="margin:5px 0;">Đáp án đúng: <b style="font-size:3em;">${item.word}</b></p>
+            <p style="margin:5px 0;">Đáp án đúng: <b>${item.word}</b></p>
           </div>
         `;
         showAlertBox(content, item);
