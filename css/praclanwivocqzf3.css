@@ -127,10 +127,11 @@ body {
       animation: yellowPulse100 17s ease-in-out infinite;
     }
 
-    .card {
+  .card {
       background: rgba(255, 255, 255, 0.6); /* nền trắng trong suốt 60% */
+      padding: 1rem;
       border-radius: 6px;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
       margin-top: 1px;
       border: 2px solid #333;
       text-align: center;
