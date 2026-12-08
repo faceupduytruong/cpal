@@ -841,7 +841,7 @@ function startQuizFillBlank() {
   }
 
   const shuffled = [...validWords].sort(() => 0.5 - Math.random());
-  const selected = shuffled.slice(0, Math.min(20, shuffled.length));
+  const selected = shuffled.slice(0, Math.min(100, shuffled.length));
 
   const container = document.getElementById("game");
   if (!container) return;
@@ -1132,7 +1132,7 @@ function startFlashcards() {
   }
 
   const shuffled = [...validWords].sort(() => Math.random() - 0.5);
-  const selected = shuffled.slice(0, 30);
+  const selected = shuffled.slice(0, 100);
 
   const container = document.getElementById("game");
   container.innerHTML = "";
