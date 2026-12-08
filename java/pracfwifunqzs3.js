@@ -396,7 +396,7 @@ function startQuizMultipleChoice() {
   }
 
   const shuffled = [...validWords].sort(() => 0.5 - Math.random());
-  const selected = shuffled.slice(0, Math.min(30, shuffled.length));
+  const selected = shuffled.slice(0, Math.min(100, shuffled.length));
 
   const container = document.getElementById("game");
   if (!container) return;
