@@ -854,17 +854,12 @@ function startQuizFillBlank() {
   selected.forEach(item => {
     const sentenceWithBlank = item.example.replace(item.word, "_____");
     const card = document.createElement("div");
-    card.className = "card has-snow-glass";
+    card.className = "card fill-blank-card";
     card.innerHTML = `
       <p class="sentence">${sentenceWithBlank}</p>
       <input type="text" class="quiz-input" placeholder="Điền từ tiếng Trung">
       <button2 type="button">Check</button2>
     `;
-
-    // Gắn SVG 50 bông tuyết + 50 vòng tròn (mỗi kiểu lặp 3 lần) theo kích thước thật của card
-    const cardWidth = card.getBoundingClientRect().width || 650;
-    const cardHeight = card.getBoundingClientRect().height || 260;
-    card.prepend(createSnowGlassSVG(cardWidth, cardHeight));
 
     const input = card.querySelector("input");
     const btn = card.querySelector("button2");
