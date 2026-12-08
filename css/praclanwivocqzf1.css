@@ -3599,7 +3599,7 @@ body.dark-mode .fc-flip-hint {
 }
 
 /* ==================== TRÒ CHƠI ĐIỀN CHỖ TRỚNG (QUIZ FILL BLANK) ==================== */
-/* ==================== HIỆU ỨNG 500 TUYẾT + 500 VÒNG TRÒN (MỖI KIỂU LẶP <= 3 LẦN) ==================== */
+/* ==================== HIỆU ỨNG 250 TUYẾT + 250 VÒNG TRÒN (MỖI KIỂU LẶP <= 3 LẦN) ==================== */
 .card.has-snow-glass {
   position: relative;
   overflow: hidden;
@@ -3619,12 +3619,12 @@ body.dark-mode .fc-flip-hint {
   height: 100%;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.64;
-  transition: opacity 0.25s ease, filter 0.25s ease;
+  opacity: 0.66;
+  transition: opacity 0.2s ease, filter 0.2s ease;
 }
 
 /* Chế độ Đen kính mờ: giữ tuyết & vòng tròn trắng trong suốt nổi bật rõ */
 body.dark-mode .card.has-snow-glass .snow-glass-overlay {
-  opacity: 0.7;
-  filter: drop-shadow(0 0 2.5px rgba(255, 255, 255, 0.35));
+  opacity: 0.72;
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.35));
 }
