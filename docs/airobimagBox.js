@@ -620,6 +620,13 @@ container.innerHTML = `
         <div class="caption">Google Gemini</div>
       </div>
 
+<div class="image-box">
+  <div onclick="openRightHalfPopup('https://aistudio.google.com/apps', 'SmartApp Popup', window.innerWidth, 745)">
+          <img src="https://www.dropbox.com/scl/fi/bcvyywjktjo3x3ox04sks/AI-Google-Studio.webp?rlkey=lh8umkq3jo6dxgp59pj9yio72&st=obsphlt5&raw=1">
+</div>
+        <div class="caption">AI Google Studio</div>
+      </div>
+
 </div>
 
 
@@ -1080,7 +1087,7 @@ container.innerHTML = `
 
   <div class="image-box">
   <div onclick="openRightHalfPopup('https://www.aippt.com/workspace', 'SmartApp Popup', window.innerWidth, 745)">
-          <img src="https://deepgram.com/_next/image?url=https%3A%2F%2Fasset.brandfetch.io%2FidWNDQEJNX%2FidsEl7oNb8.png&w=640&q=75" alt="Ảnh 2">
+          <img src="https://www.dropbox.com/scl/fi/xjtat23s14wja5c33nx4g/AIppt.webp?rlkey=kctui2dny9i58n799ltqt5dv7&st=nzcfsuhq&raw=1" alt="Ảnh 2">
 </div>
         <div class="caption">AIppt</div>
       </div>
@@ -1578,7 +1585,7 @@ container.innerHTML = `
 
             <div class="image-box">
   <div onclick="openRightHalfPopup('https://www.facebook.com/linhthaiofficial', 'SmartApp Popup', window.innerWidth, 745)">
-          <img src="https://www.dropbox.com/scl/fi/5xtnxmc6qi58d18akalco/Captione.png?rlkey=pqunvsakdz44abqcw4vt1se3w&st=szjtdvxg&raw=1">
+          <img src="https://www.dropbox.com/scl/fi/4o9fd791etgmsasbogi8e/Th-i-V-n-Linh.webp?rlkey=7r6e7ippt9rce4ul9i4rtg9n5&st=nccm6iea&raw=1">
 </div>
         <div class="caption">Thái Vân Linh</div>
       </div>
