@@ -1,0 +1,3246 @@
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f4f4f4;
+      overflow-x: hidden;
+    }
+    
+    /* Dark mode */
+    body.dark-mode {
+      background-color: #121212;
+      color: #ffffff;
+    }
+    
+    @font-face {
+      font-family: 'FC Coldwell Bridges Regular';
+      src: url('https://raw.githubusercontent.com/faceupduytruong/cpal/main/fonts/FCColdwellBridges-Regular.woff2') format('woff2');
+      font-weight: normal;
+      font-style: normal;
+    }
+    
+    header {
+      background: rgba(0, 0, 0, 0.2);
+      text-align: center;
+      padding: 0.5rem 1rem;
+      display: flex;              /* dùng flexbox */
+      justify-content: space-between; /* h1 bên trái, search-box bên phải */
+      align-items: center;        
+    }
+
+    .header {
+      display: flex;
+      flex-direction: column; /* xếp theo cột: h1 trên, controls dưới */
+      align-items: center;    /* căn giữa theo chiều ngang */
+      gap: 10px;              /* khoảng cách giữa h1 và controls */
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap; /* Cho phép xuống dòng */
+      gap: 10px;              /* khoảng cách giữa nút Choose File và Start Quiz */
+      justify-content: center;
+    }
+    .controls button { 
+      margin: 5px; 
+    }
+    #game {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+    
+    header h1 {
+      font-family: 'FC Coldwell Bridges Regular', sans-serif;
+      font-weight: bold;
+      font-size: 2.2rem;
+      color: white;
+      text-shadow: 15px 0px 25px rgba(0,0,0,1.5);
+      margin: 0; /* bỏ margin mặc định */
+    }
+    
+    h1 {
+      font-family: 'Pacifico', cursive;
+      text-align: center;
+      color: #ffffff;
+      text-shadow: 15px 0px 25px rgba(0, 0, 255, 1.5);     /* xanh dương với độ trong suốt 50% */
+      margin-top: 4.0vh;
+      margin-bottom: 1.9vh;
+    }
+
+    h2 {
+      font-family: 'Gwendolyn', cursive;
+      font-weight: bold;
+      font-size: 2.2rem;
+      text-align: center;
+      color: #ffffff;
+      text-shadow: 15px 0px 25px rgba(0,0,0,1.5);
+      margin-top: 2vh;
+      margin-bottom: 2vh;
+    }
+    
+    h3a {
+      font-family: 'Quicksand', cursive;
+      font-weight: bold;
+      font-size: 1.1rem;
+      text-align: center;
+      color: #ffffff;
+      text-shadow: 15px 4px 25px rgba(0,0,0,1.5);
+      margin-top: 2vh;
+      margin-bottom: 2vh;
+      animation: greenPulse100 17s ease-in-out infinite;
+    }
+    
+    h3b {
+      font-family: 'Quicksand', cursive;
+      font-weight: bold;
+      font-size: 1.1rem;
+      text-align: center;
+      color: #ffffff;
+      text-shadow: 15px 4px 25px rgba(0,0,0,1.5);
+      margin-top: 2vh;
+      margin-bottom: 2vh;
+      animation: glowPulse100 17s ease-in-out infinite;
+    }
+    
+    h4a {
+      font-family: 'Quicksand', cursive;
+      font-weight: bold;
+      font-size: 1.1rem;
+      text-align: center;
+      color: #ffffff;
+      text-shadow: 15px 4px 25px rgba(0,0,0,1.5);
+      margin-top: -10vh;
+      margin-bottom: 2.5vh;
+      animation: bluePulse100 17s ease-in-out infinite;
+    }
+    
+    h4b {
+      font-family: 'Quicksand', cursive;
+      font-weight: bold;
+      font-size: 1.1rem;
+      text-align: center;
+      color: #ffffff;
+      text-shadow: 15px 4px 25px rgba(0,0,0,1.5);
+      margin-top: -10vh;
+      margin-bottom: 2.5vh;
+      animation: yellowPulse100 17s ease-in-out infinite;
+    }
+
+   .card {
+      background: rgba(255, 255, 255, 0.6); /* nền trắng trong suốt 60% */
+      padding: 1rem;
+      border-radius: 6px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      margin-top: 1px;
+      border: 2px solid #333;
+      text-align: center;
+      font-size: 1.5em;
+      min-height: 240px;
+      max-width: 100%;
+      width: 650px; /* bạn có thể chỉnh nhỏ hơn nếu muốn */
+      padding: 20px;
+      box-sizing: border-box;
+      word-wrap: break-word;   /* cho phép xuống dòng */
+      white-space: normal;     /* không bị giữ nguyên một dòng */
+      overflow-wrap: break-word;
+      backdrop-filter: blur(15px); /* hiệu ứng kính mờ */
+    }
+       
+    .search-box {
+      display: flex;
+      gap: 0.5rem; /* khoảng cách giữa input và button */
+    }
+    
+    .search-box input {
+      width: 193px;   /* tăng chiều rộng input */
+      padding: 0.3rem 0.5rem;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      box-shadow: 0 4px 30px rgba(0, 128, 0, 0.3);
+    }
+    
+    .search-box button {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 18px;
+      padding: 0.3rem 0.7rem;
+      border: none;
+      border-radius: 4px;
+      background: #0366d6;
+      color: white;
+      cursor: pointer;
+    }
+    
+    .search-box button:hover {
+      background: #ff69b4;
+    }
+    
+    .text-area  {
+      font-family: 'Quicksand', sans-serif;
+      height: 20px;
+      font-size: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 15px;
+      background-color: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.3); /* shadow mặc định */
+      resize: none;
+      transition: box-shadow 0.3s ease-in-out;
+    }
+    /* Placeholder màu nhẹ */
+    .text-area::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+    /* Hiệu ứng phát sáng khi focus */
+    .text-area:focus {
+      outline: none; /* bỏ viền mặc định */
+      animation: rainbowGlow 20s infinite;
+    }
+   
+    .text-area2  {
+      font-family: 'Quicksand', sans-serif;
+      height: 90px;
+      font-size: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 15px;
+      background-color: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.3); /* shadow mặc định */
+      resize: none;
+      transition: box-shadow 0.3s ease-in-out;
+    }
+    /* Placeholder màu nhẹ */
+    .text-area2::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+    /* Hiệu ứng phát sáng khi focus */
+    .text-area2:focus {
+      outline: none; /* bỏ viền mặc định */
+      animation: rainbowGlow 20s infinite;
+    }
+    
+    #tag-btn {
+      background-color: rgba(255, 215, 0, 0.7);  /* vàng nhạt (Gold) */
+      border: 2px solid royalblue;
+      color: black;
+    }
+    
+    #tag-btn:hover {
+      background-color: royalblue;   /* khi hover nền xanh dương đậm */
+      color: yellow;                 /* chữ vàng để nổi bật */
+    }
+    
+    #search-btn {
+      background-color: rgba(0, 128, 0, 0.6); /* xanh lá nhạt */
+      border: 2px solid green;
+      color: white;
+    }
+    
+    #search-btn:hover {
+       background-color: green;   /* khi hover nền xanh lá đậm */
+       color: yellow;             /* chữ vàng để nổi bật */
+    }
+    
+    /* Nút Google */
+    #google-btn {
+       background-color: rgba(128, 0, 128, 0.6); /* tím nhạt */
+       border: 2px solid purple;
+       color: white;
+    }
+    
+    #google-btn:hover {
+       background-color: purple;   /* khi hover nền tím đậm */
+       color: pink;              /* chữ vàng để nổi bật */
+    }
+    
+    /* Nút AI Playlist */
+    #ai-btn {
+       background-color: rgba(199, 21, 133, 0.6); /* hồng sen đậm nhạt (MediumVioletRed) */
+       border: 2px solid deeppink;
+       color: white;
+    }
+    
+    #ai-btn:hover {
+       background-color: deeppink;   /* khi hover nền hồng sen đậm */
+       color: black;                /* chữ vàng để nổi bật */
+    }
+    
+    /* Nút AI Playlist (Gemini) */
+    #ai-btn1 {
+       background: linear-gradient(
+         to right,
+         rgba(0, 0, 139, 0.7),   /* xanh chàm (DarkBlue) */
+         rgba(0, 255, 255, 0.7)  /* cyan */
+       );
+       border: 2px solid cyan;  /* viền trắng */
+       color: white;
+    }
+    
+    #ai-btn1:hover {
+       background-color: cyan;   /* khi hover nền cyan */
+       color: darkblue;          /* chữ xanh chàm để nổi bật */
+       border: 2px solid lightcyan; /* viền cyan nhạt khi hover */
+    }
+    
+    /* Nút AI Playlist (Copilot) */
+    #ai-btn2 {
+       background: linear-gradient(
+          to right,
+          rgba(142, 0, 75, 0.7),   /* hồng củ dền (beetroot pink) */
+          rgba(216, 191, 216, 0.7) /* tím nhạt (thistle) */
+        );
+        border: 2px solid purple;   /* viền tím */
+        color: white;
+    }
+    
+    #ai-btn2:hover {
+       background: white;          /* khi hover nền trắng */
+       color: purple;              /* chữ tím để nổi bật */
+       border: 2px solid violet;   /* viền tím nhạt khi hover */
+    }
+    
+    /* Nút AI Playlist (ChatGPT) */
+    #ai-btn3 {
+       background-color: rgba(0, 128, 128, 0.6); /* xanh teal nhạt (pha xanh lá + xanh dương) */
+       border: 2px solid teal;
+       color: white;
+    }
+    
+    #ai-btn3:hover {
+      background-color: teal;     /* khi hover nền xanh teal đậm */
+      color: cyan;              /* chữ vàng để nổi bật */
+    }
+    
+    /* Nút AI Playlist (DeepSeek) */
+    #ai-btn4 {
+      background-color: rgba(255, 182, 193, 0.6); /* hồng nhạt (LightPink) */
+      border: 2px solid pink;
+      color: black;
+    }
+    
+    #ai-btn4:hover {
+      background-color: pink;     /* khi hover nền hồng đậm hơn */
+      color: white;               /* chữ trắng để nổi bật */
+    }
+    
+    /* Nút AI Playlist (DeepSeek) */
+    #ai-btn5 {
+      background: linear-gradient(
+        to right,
+        rgba(5, 205, 5, 0.7),   /* xanh RoyalBlue */
+        rgba(200, 52, 0, 0.7)     /* xanh LawnGreen */
+      );
+      border: 2px solid royalblue;
+      color: white;
+    }
+    
+    #ai-btn5:hover {
+      background-color: mediumseagreen;
+      color: black;
+      border: 2px solid limegreen;
+    }
+    
+    /* Nhóm nút trong header */
+    .header-buttons {
+      display: flex;
+      gap: 8px; /* khoảng cách nhỏ giữa các nút */
+      align-items: center;
+    }
+    
+    /* Nút Mode 🥭 và Tools 🍉 giống nhau */
+    #toggleTheme,
+    #toolsBtn,
+    #showprogress,
+    #btn-station {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 18px;
+      padding: 0.3rem 0.7rem;
+      border: none;
+      border-radius: 4px;
+      background-color: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+    }
+    
+    /* Khi bật dark mode */
+    body.dark-mode .card {
+      background: rgba(0, 0, 0, 0.3); /* đen mờ */
+      color: #fff;
+    }
+    
+    /* Khi click (dark mode) */
+    body.dark-mode #toggleTheme,
+    body.dark-mode #toolsBtn,
+    body.dark-mode #showprogress,
+    body.dark-mode #btn-station {
+      background-color: rgba(0, 0, 0, 0.3);
+      color: #fff;
+    }
+    
+    /* Nút Discover - mặc định (light mode) */
+    .discover-btn,
+    .btn-desc {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 18px;
+      padding: 0.3rem 0.7rem;
+      border: none;
+      border-radius: 4px;
+      background-color: rgba(0, 0, 0, 0.3); /* đen mờ mặc định */
+      color: #000;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+    }
+    
+    /* Hover: xanh đọt chuối trong suốt (light mode) */
+    .discover-btn:hover,
+    .btn-desc:hover {
+      background-color: rgba(154, 205, 50, 0.4); /* xanh đọt chuối */
+    }
+    
+    /* Khi bật dark mode */
+    body.dark-mode .discover-btn,
+    body.dark-mode .btn-desc {
+      background-color: rgba(255, 255, 255, 0.3); /* trắng mờ */
+      color: #fff;
+    }
+    
+    /* Hover trong dark mode: cam trong suốt */
+    body.dark-mode .discover-btn:hover,
+    body.dark-mode .btn-desc:hover {
+      background-color: rgba(255, 165, 0, 0.4); /* cam trong suốt */
+    }
+    
+    /* Css viền màu vàng bao quanh cho Audioplayback */
+    #recordPlayback {
+      padding: 14px;
+      background: linear-gradient(135deg, #fceabb, #f8b500); /* vàng gradient */
+      border-radius: 12px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.25);
+    }
+    
+    .circle-button {
+      width: 35px;              /* chiều rộng */
+      height: 35px;             /* chiều cao */
+      border-radius: 50%;       /* bo tròn thành hình tròn */
+      border: 2px solid rgba(255,255,255,0.4); /* viền trắng mờ */
+      background-color: transparent;           /* nền trong suốt */
+      color: #fff;              /* màu icon */
+      font-size: 22px;          /* kích thước icon */
+      display: inline-flex;     /* căn giữa icon */
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin: 3px;
+      transition: all 0.3s ease;
+    }
+    
+    /* Hiệu ứng hover */
+    .circle-button:hover {
+      border-color: #f8b500;    /* viền vàng khi hover */
+      box-shadow: 0 0 8px rgba(248,181,0,0.7);
+    }
+           
+    .playlist-description {
+      margin-top: 8px;
+      padding: 10px;
+      border-left: 3px solid #ff5500;
+    }
+    
+    // Quản lý các nhóm nút QQmusic, Netease Music, Kugou Music...
+    
+    button {
+      background-color: rgba(70, 130, 180, 0.5); /* SteelBlue với độ mờ 50% */
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      font-weight: bold;
+      width: auto;         /* Chiều rộng cố định */
+      height: auto;        /* Chiều cao bằng chiều rộng */
+      border-radius: 50%;  /* Bo tròn hoàn toàn */
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s, color 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      padding: 0;          /* Loại bỏ padding để không phá vỡ hình tròn */
+    }
+    
+    button1 {
+      background-color: rgba(70, 130, 180, 0.5); /* SteelBlue với độ mờ 50% */
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      font-weight: bold;
+      width: auto;         /* Chiều rộng cố định */
+      height: auto;        /* Chiều cao bằng chiều rộng */
+      border-radius: 50%;  /* Bo tròn hoàn toàn */
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s, color 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      padding: 0;          /* Loại bỏ padding để không phá vỡ hình tròn */
+    }
+    
+    button2 {
+      display: inline-flex; /* hoặc flex */
+      align-items: center;
+      justify-content: center;
+      width: auto; /* tránh full width */
+      font-size: 16px; /* hoặc lớn hơn nếu cần */
+      padding: 12px 20px;
+      transition: transform 0.3s ease;
+      border: none;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #FFFFFF, #228B22); /* trắng → xanh lá cây */
+      color: #ffffff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    
+    .file-btn {
+      background-color: rgba(70, 130, 180, 0.5); /* SteelBlue mờ 50% */  
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s, color 0.3s;
+      padding: 10px 20px;
+      margin-bottom: 10px;
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .file-btn:hover {
+      background-color: rgba(70, 130, 180, 0.5); /* SteelBlue mờ 50% */  
+      transform: scale(1.05);
+    }
+    
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+      overflow: visible; /* Cho phép nút phóng to vượt ra ngoài */
+    }
+    
+    .button-group button {
+      display: inline-flex; /* hoặc flex */
+      align-items: center;
+      justify-content: center;
+      width: auto; /* tránh full width */
+      font-size: 16px; /* hoặc lớn hơn nếu cần */
+      padding: 12px 20px;
+      transition: transform 0.3s ease;
+      border: none;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #FFFFFF, #228B22); /* trắng → xanh lá cây */
+      color: #ffffff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    
+    .button-group button:hover {
+      transform: scale(1.2);
+    }
+    
+    .icon-img {
+      width: 41.5px;   // Chỉnh kích cỡ của các icon trong button group Music Station
+      height: 50px;
+      object-fit: contain;
+      border-radius: 8px;
+      transition: transform 0.2s ease;
+    }
+    
+    /* Ẩn hiện popup */
+      #stationPopup {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        padding: 20px;
+        z-index: 9999;
+      }
+      .popup-hidden {
+        display: none !important;
+      }
+    
+    .popup-content {
+      background: linear-gradient(135deg, #A3CBEF, #445577, #6A89A0); /* xanh lam → xám xanh */
+      padding: 23px; /* giảm padding để tiết kiệm không gian */
+      border-radius: 16px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.3);
+      color: white;
+      width: 380px;
+      text-align: center;
+      max-height: 380px;  /* Giới hạn chiều cao popup màu tím hường */
+      scroll-behavior: smooth; /* Cuộn mượt */
+      scrollbar-width: thin;              /* Firefox */
+      scrollbar-color: #FFA500 #f0f0f0;   /* thanh cuộn cam */
+      overflow-y: scroll;  /* Cho phép cuộn */
+    }
+    
+    .popup-content::-webkit-scrollbar {
+      width: 4px;
+    }
+    
+    .popup-content::-webkit-scrollbar-track {
+      background: #f0f0f0;                /* Màu nền track */
+      border-radius: 4px;
+    }
+    
+    .popup-content::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, #00BFFF, #4B6A88); /* Màu thanh cuộn */
+      border-radius: 4px;
+    }
+    
+    /* Style riêng cho input popup */
+    .input-content {
+      background: linear-gradient(135deg, #A3CBEF, #445577, #6A89A0); /* xanh lam → xám xanh */
+      /* vàng cam → cam hồng → hồng tím */
+      padding: 25px;
+      width: 300px;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+    
+    .popup-content button {
+      padding: 10px 20px;    /* Quản lý style của nút Close */
+      border: none;
+      border-radius: 8px;
+      background-color: white;
+      color: #6a11cb;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      color: white;
+      cursor: pointer;
+      z-index: 1000;
+    }
+    
+    .popup-content h3 {
+      font-family: 'Great Vibes', cursive;
+      font-size: 32px;
+      font-weight: bold;
+      margin-bottom: 18px;
+      color: white;
+      animation: greenPulse 7s infinite;
+      text-shadow:
+        0 0 6px #006400,     /* ánh sáng xanh lá cây đậm gần chữ */
+        0 0 12px #228B22,    /* ánh sáng lan rộng hơn */
+        1px 1px 4px rgba(0,0,0,0.3); /* bóng nhẹ màu đen */
+    }
+    
+    /* Khi bật dark mode: hoán đổi màu */
+    body.dark-mode .button-group button {
+      background: linear-gradient(135deg, #A3CBEF, #445577, #6A89A0); /* xanh lam → xám xanh */
+    }
+    
+    body.dark-mode .input-content,
+    body.dark-mode .popup-content {
+      background: linear-gradient(135deg, #FFFFFF, #228B22); /* trắng → xanh lá cây */
+    }
+    
+    body.dark-mode .popup-content h3 {
+      animation: bluePulse 7s infinite;
+      text-shadow:
+        0 0 6px #00008B,     /* ánh sáng xanh lam đậm gần chữ (DarkBlue) */
+        0 0 12px #1E90FF,    /* ánh sáng xanh lam sáng hơn (DodgerBlue) */
+        1px 1px 4px rgba(0,0,0,0.3); /* bóng nhẹ màu đen */
+    }
+
+  /* Lớp phủ mờ */
+  #overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(20,100,0,0.4); /* màu đen mờ */
+    z-index: 998; /* thấp hơn AlertBox */
+  }
+
+/* AlertBox */
+#alertBox {
+  display: none;
+  position: fixed;
+  top: 6%; 
+  left: 50%;
+  margin-top: 10px;
+  transform: translateX(-50%);
+  border-radius: 8px;
+  border: 2px solid rgba(255,255,255,0.4);
+  padding: 20px;
+  height: 600px; 
+  width: 1100px;
+  z-index: 999; /* cao hơn overlay */
+  overflow-y: auto; /* cho phép cuộn dọc */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0,128,0,1) rgba(30,30,30,0.3);
+}
+
+/* Scrollbar cho AlertBox */
+#alertBox::-webkit-scrollbar {
+  width: 8px; /* độ rộng thanh cuộn */
+}
+
+#alertBox::-webkit-scrollbar-track {
+  background: rgba(30, 30, 30, 0.3);
+  backdrop-filter: blur(10px);
+  border-radius: 10px;
+}
+
+#alertBox::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    to bottom right,
+    rgba(255, 255, 255, 0.4),
+    rgba(173, 255, 47, 0.6),
+    rgba(60, 179, 113, 0.8),
+    rgba(0, 128, 0, 1)
+  );
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 30px rgba(0, 128, 0, 0.3);
+}
+
+  /* Khung thông báo nổi */
+  #messageBox {
+    display: none;
+    position: fixed;
+    top: 6%;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 8px;
+    border: 2px solid rgba(255,255,255,0.4);
+    padding: 20px;
+    text-align: center;
+    font-size: 2em;
+    line-height: 1.2;
+    height: 585px;
+    width: 1250px;
+    max-height: 150%;       /* giới hạn chiều cao */
+    max-width: 200%;       /* giới hạn chiều cao */
+    overflow-y: auto;      /* cho phép cuộn */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0,128,0,1) rgba(30,30,30,0.3);
+    z-index:999;
+  }
+  #messageBox p {
+    margin-top: 1px;   /* giảm khoảng trống phía trên */
+    margin-bottom: 5px; /* giảm khoảng trống phía dưới */
+  }
+  #messageBox button {
+    font-size: 1.5em;
+    margin: 10px;
+  }
+
+.quiz-input {
+  height: 39px;
+  font-size: 20px;
+  /*flex: 1;*/
+  min-width: 0;
+  /*padding: 9px 14px;*/
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+  color: #111827;
+  /*font-size: 0.95rem;*/
+  outline: none;
+  /*box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);*/
+  transition: border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+/* Mở rộng tự nhiên & cho phép cuộn hết nội dung khi trò chơi lấn xuống dưới */
+html, body {
+  min-height: 100%;
+  height: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+
+#game {    
+  overflow: visible;
+  min-height: auto;
+  padding-bottom: 10px; /* Tạo khoảng trống phía dưới để kéo xuống hết trò chơi */
+}
+
+/* ==================== TRÒ CHƠI 1: QUIZ (NGHĨA TIẾNG VIỆT) ==================== */
+.vn-meaning-grid {
+  width: 100%;
+  max-width: 1280px;
+  margin: 12px auto 32px auto;
+  padding: 8px 14px 28px 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(320px, 1fr));
+  gap: 20px;
+  scroll-margin-top: 20px;
+}
+
+.vn-meaning-card {
+  border-radius: 14px;
+  padding: 22px 24px;
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  color: #111111;
+  text-align: center;
+  scroll-margin-top: 20px;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+body.dark-mode .vn-meaning-card {
+  background: rgba(20, 24, 30, 0.58);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+}
+
+/* Đảm bảo ô input và placeholder "Nghĩa tiếng Việt ?" luôn rõ nét */
+.vn-meaning-card input,
+.vn-meaning-card input[type="text"],
+.vn-meaning-card .quiz-input {
+  background: rgba(255, 255, 255, 0.92);
+  color: #111827;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 8px;
+  /*padding: 9px 14px;*/
+  font-size: 1.2rem;
+  outline: none;
+}
+
+.vn-meaning-card input::placeholder,
+.vn-meaning-card input[type="text"]::placeholder,
+.vn-meaning-card .quiz-input::placeholder {
+  color: #6b7280;
+  opacity: 1;
+}
+
+body.dark-mode .vn-meaning-card input,
+body.dark-mode .vn-meaning-card input[type="text"],
+body.dark-mode .vn-meaning-card .quiz-input {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+body.dark-mode .vn-meaning-card input::placeholder,
+body.dark-mode .vn-meaning-card input[type="text"]::placeholder,
+body.dark-mode .vn-meaning-card .quiz-input::placeholder {
+  color: rgba(255, 255, 255, 0.72);
+  opacity: 1;
+}
+
+@media (max-width: 768px) {
+  .vn-meaning-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+/* ==================== TRÒ CHƠI 2: MULTIPLE CHOICE ==================== */
+.mc-quiz-grid {
+  width: 100%;
+  max-width: 1280px;
+  margin: 12px auto 32px auto;
+  padding: 8px 14px 28px 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(320px, 1fr));
+  gap: 20px;
+  scroll-margin-top: 14px;
+}
+
+.mc-quiz-card {
+  border-radius: 14px;
+  padding: 22px 24px;
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  color: #111111;
+  text-align: center;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+body.dark-mode .mc-quiz-card {
+  background: rgba(20, 24, 30, 0.58);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+}
+
+@media (max-width: 768px) {
+  .mc-quiz-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+/* ==================== TRÒ CHƠI 3: QUIZ FILL BLANK (KIỂU HÌNH 1) ==================== */
+.fb-quiz-grid {
+  width: 100%;
+  max-width: 1280px;
+  margin: 12px auto 32px auto;
+  padding: 8px 14px 28px 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(320px, 1fr)); /* Chia 2 cột giống hình 1 */
+  gap: 20px; /* Tạo khoảng cách giữa các thẻ */
+  scroll-margin-top: 20px;
+}
+
+.fb-quiz-card {
+  border-radius: 14px;
+  padding: 22px 24px;
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  color: #111111;
+  font-weight: bold;
+  text-align: center;
+  scroll-margin-top: 20px;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+body.dark-mode .fb-quiz-card {
+  background: rgba(20, 24, 30, 0.58);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+}
+
+/* Định dạng ô input giống Hình 1 + giữ lại hiệu ứng chuyển động */
+.fb-quiz-card input,
+.fb-quiz-card input[type="text"],
+.fb-quiz-card .quiz-input {
+  background: rgba(255, 255, 255, 0.92);
+  color: #111827;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 8px;
+  /*padding: 9px 14px;*/
+  font-size: 1.2rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+
+.fb-quiz-card input::placeholder,
+.fb-quiz-card input[type="text"]::placeholder,
+.fb-quiz-card .quiz-input::placeholder {
+  color: #6b7280;
+  opacity: 1;
+}
+
+/* Quầng sáng cam/vàng ấm khi focus hoặc có .glow-warm */
+.fb-quiz-card input:focus,
+.fb-quiz-card input[type="text"]:focus,
+.fb-quiz-card .quiz-input:focus,
+.fb-quiz-card .quiz-input.glow-warm {
+  border-color: #fbbf24;
+  box-shadow:
+    0 0 14px 4px rgba(251, 191, 36, 0.65),
+    0 0 28px 8px rgba(249, 115, 22, 0.35);
+}
+
+body.dark-mode .fb-quiz-card input,
+body.dark-mode .fb-quiz-card input[type="text"],
+body.dark-mode .fb-quiz-card .quiz-input {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+body.dark-mode .fb-quiz-card input::placeholder,
+body.dark-mode .fb-quiz-card input[type="text"]::placeholder,
+body.dark-mode .fb-quiz-card .quiz-input::placeholder {
+  color: rgba(255, 255, 255, 0.72);
+  opacity: 1;
+}
+
+/* Giữ quầng sáng nổi bật kể cả trong dark-mode */
+body.dark-mode .fb-quiz-card input:focus,
+body.dark-mode .fb-quiz-card input[type="text"]:focus,
+body.dark-mode .fb-quiz-card .quiz-input:focus,
+body.dark-mode .fb-quiz-card .quiz-input.glow-warm {
+  border-color: #fbbf24;
+  box-shadow:
+    0 0 14px 4px rgba(251, 191, 36, 0.65),
+    0 0 28px 8px rgba(249, 115, 22, 0.35);
+}
+
+@media (max-width: 768px) {
+  .fb-quiz-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 8px 10px 24px 10px;
+  }
+
+  .fb-quiz-card {
+    padding: 18px 16px;
+  }
+}
+
+/* ==================== TRÒ CHƠI 4: FLASHCARDS (KIỂU HÌNH 1) ==================== */
+.fc-flashcard-grid {
+  width: 100%;
+  max-width: 1280px;
+  margin: 12px auto 32px auto;
+  padding: 8px 14px 28px 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(320px, 1fr));
+  gap: 20px;
+  scroll-margin-top: 20px;
+}
+
+.fc-flashcard-card {
+  border-radius: 14px;
+  padding: 22px 24px;
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  color: #111111;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  scroll-margin-top: 20px;
+  transition: transform 0.2s ease, background 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.fc-flashcard-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
+}
+
+.fc-flashcard-card.is-revealed {
+  border-color: #fbbf24;
+  box-shadow:
+    0 0 14px 3px rgba(251, 191, 36, 0.45),
+    0 10px 26px rgba(0, 0, 0, 0.25);
+}
+
+body.dark-mode .fc-flashcard-card {
+  background: rgba(20, 24, 30, 0.58);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+}
+
+body.dark-mode .fc-flashcard-card.is-revealed {
+  border-color: #fbbf24;
+  box-shadow:
+    0 0 14px 3px rgba(251, 191, 36, 0.5),
+    0 10px 26px rgba(0, 0, 0, 0.55);
+}
+
+.fc-word {
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.fc-pronounce {
+  margin-top: 6px;
+  font-size: 1.1rem;
+  font-style: italic;
+  color: #0284c7;
+}
+
+body.dark-mode .fc-pronounce {
+  color: #67e8f9;
+}
+
+.fc-meaning {
+  display: none;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(17, 17, 17, 0.22);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #15803d;
+}
+
+body.dark-mode .fc-meaning {
+  border-top-color: rgba(255, 255, 255, 0.22);
+  color: #4ade80;
+}
+
+.fc-flashcard-card.is-revealed .fc-meaning {
+  display: block;
+}
+
+.fc-hint {
+  margin-top: 10px;
+  font-size: 0.88rem;
+  opacity: 0.72;
+}
+
+@media (max-width: 768px) {
+  .fc-flashcard-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 8px 10px 24px 10px;
+  }
+
+  .fc-flashcard-card {
+    padding: 18px 16px;
+  }
+}
+
+/* ==================== MATCHING GAME (GHÉP ĐÔI SỔ LÒ XO) ==================== */
+.notebook-spread {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 24px;
+  position: relative;
+  max-width: 1000px;
+  margin: 20px auto;
+  padding: 10px;
+}
+
+.card.notebook-card {
+  flex: 1;
+  width: auto;
+  min-height: auto;
+  margin-top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  color: #111;
+}
+
+body.dark-mode .card.notebook-card {
+  color: #fff;
+}
+
+.match-word, .match-meaning {
+  font-size: 24px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.match-word {
+  font-weight: bold;
+  text-align: right;
+}
+
+.match-meaning {
+  text-align: left;
+}
+
+.match-word:hover, .match-meaning:hover {
+  background: rgba(128, 128, 128, 0.2);
+  transform: scale(1.02);
+}
+
+.match-word.selected {
+  background: rgba(76, 175, 80, 0.45);
+  border: 1px solid #2e7d32;
+}
+
+.notebook-rings {
+  position: absolute;
+  left: 50%;
+  top: 25px;
+  bottom: 25px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.ring {
+  width: 44px;
+  height: 14px;
+  background: linear-gradient(to bottom, #d0d0d0, #ffffff 45%, #7a7a7a);
+  border-radius: 20px;
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.5);
+  position: relative;
+}
+
+.ring::before, .ring::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 9px;
+  height: 9px;
+  background: #222;
+  border-radius: 50%;
+}
+.ring::before { left: -3px; }
+.ring::after { right: -3px; }
+
+/* ==================== HANGMAN (ĐOÁN CHỮ) ==================== */
+.card.hangman-card {
+  width: 1080px;
+  max-width: 95vw;
+  min-height: 360px;
+  margin: 24px auto;
+  padding: 36px 40px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  color: #111;
+}
+
+body.dark-mode .card.hangman-card {
+  color: #fff;
+}
+
+.hangman-title {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 700;
+}
+
+.hangman-meaning {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.4;
+}
+
+.hangman-word {
+  margin: 8px 0;
+  font-size: 56px;
+  font-weight: 700;
+  letter-spacing: 12px;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.hangman-lives {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.hangman-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.hangman-input {
+  width: 280px;
+  max-width: 70vw;
+  height: 54px;
+  padding: 0 18px;
+  font-size: 24px;
+  text-align: center;
+  text-transform: uppercase;
+  border-radius: 8px;
+  border: 2px solid #555;
+  background: #ffffff;
+  color: #111;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.hangman-input:focus {
+  border-color: #2e7d32;
+}
+
+.hangman-btn,
+.hangman-next-btn {
+  height: 54px;
+  padding: 0 28px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.hangman-btn {
+  background: linear-gradient(180deg, #57b85b, #388e3c);
+}
+
+.hangman-next-btn {
+  background: linear-gradient(180deg, #42a5f5, #1976d2);
+}
+
+.hangman-btn:hover,
+.hangman-next-btn:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+/* ==================== MEMORY CARDS (LẬT THẺ) ==================== */
+.memory-wrapper {
+  width: 100%;
+  padding-bottom: 48px;
+}
+
+.card.mc-card {
+  width: 1280px;
+  max-width: 95vw;
+  margin: 22px auto 32px auto;
+  padding: 28px 32px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  color: #111111;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+body.dark-mode .card.mc-card {
+  background: rgba(20, 24, 30, 0.58);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+}
+
+.mc-title {
+  text-align: center;
+  font-size: 36px;
+  font-weight: 800;
+  margin: 0 0 6px 0;
+}
+
+.mc-subtitle {
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 14px 0;
+}
+
+.memory-board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(130px, 1fr));
+  gap: 16px;
+  max-width: 1200px;
+  margin: 14px auto 8px auto;
+  padding: 10px;
+}
+
+.memory-card {
+  position: relative;
+  height: 130px;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: linear-gradient(135deg, #c8e6c9 0%, #66bb6a 45%, #2e7d32 100%);
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+  user-select: none;
+  word-break: break-word;
+}
+
+.memory-card:hover:not(:disabled) {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+  filter: brightness(1.05);
+}
+
+.memory-card.face-down {
+  font-size: 40px;
+  background: linear-gradient(135deg, #a5d6a7 0%, #43a047 55%, #1b5e20 100%);
+}
+
+.memory-card.flipped {
+  background: linear-gradient(135deg, #81c784 0%, #388e3c 60%, #1b5e20 100%);
+  border-color: #ffffff;
+  transform: scale(1.02);
+}
+
+.memory-card.matched {
+  background: linear-gradient(135deg, #69f0ae 0%, #00c853 100%);
+  border-color: #e8f5e9;
+  opacity: 0.92;
+  cursor: default;
+}
+
+.memory-card.wrong-shake {
+  animation: cardShake 0.35s ease;
+  background: linear-gradient(135deg, #ef9a9a 0%, #e53935 100%);
+}
+
+@keyframes cardShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+@media (max-width: 640px) {
+  .card.mc-card {
+    padding: 18px 14px;
+  }
+  .mc-title {
+    font-size: 28px;
+  }
+  .mc-subtitle {
+    font-size: 18px;
+  }
+  .memory-board {
+    grid-template-columns: repeat(2, minmax(120px, 1fr));
+    gap: 12px;
+  }
+  .memory-card {
+    height: 112px;
+    font-size: 21px;
+  }
+}
+
+/* ==================== SENTENCE BUILDER (XÂY DỰNG CÂU) ==================== */
+.sb-wrapper {
+  width: 100%;
+  padding-bottom: 48px;
+}
+
+.card.sb-card {
+  width: 1280px;
+  max-width: 95vw;
+  min-height: 340px;
+  margin: 22px auto 32px auto;
+  padding: 32px 36px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  color: #111;
+}
+
+body.dark-mode .card.sb-card {
+  color: #fff;
+}
+
+.sb-title {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 800;
+}
+
+.sb-sentence {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.sb-blank {
+  display: inline-block;
+  min-width: 120px;
+  padding: 0 10px;
+  border-bottom: 3px dashed currentColor;
+  color: #2e7d32;
+}
+
+body.dark-mode .sb-blank {
+  color: #81c784;
+}
+
+.sb-blank.filled {
+  border-bottom-style: solid;
+  color: #1b5e20;
+  background: rgba(105, 240, 174, 0.35);
+  border-radius: 6px;
+}
+
+.sb-translation {
+  margin: 0;
+  font-size: 24px;
+  font-style: italic;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.sb-hint-box {
+  font-size: 21px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: rgba(255, 193, 7, 0.22);
+  border: 1px solid rgba(255, 160, 0, 0.6);
+  display: none;
+}
+
+.sb-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.sb-option-btn {
+  padding: 14px 24px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, #a5d6a7 0%, #43a047 55%, #1b5e20 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  cursor: pointer;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.sb-option-btn:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.02);
+  filter: brightness(1.06);
+}
+
+.sb-footer {
+  width: 100%;
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sb-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sb-hint-btn,
+.sb-next-btn {
+  padding: 11px 20px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.sb-hint-btn {
+  background: linear-gradient(180deg, #ffa726, #ef6c00);
+}
+
+.sb-next-btn {
+  background: linear-gradient(180deg, #42a5f5, #1976d2);
+}
+
+.sb-hint-btn:hover,
+.sb-next-btn:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+  .sb-sentence {
+    font-size: 26px;
+  }
+  .sb-translation,
+  .sb-option-btn {
+    font-size: 20px;
+  }
+}
+
+/* ==================== LISTENING QUIZ (NGHE VÀ ĐOÁN) ==================== */
+.card.lq-card {
+  width: 820px;
+  max-width: 95vw;
+  min-height: 330px;
+  margin: 22px auto 32px auto;
+  padding: 34px 38px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  color: #111;
+}
+
+body.dark-mode .card.lq-card {
+  color: #fff;
+}
+
+.lq-title {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 800;
+}
+
+.lq-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.lq-play-btn,
+.lq-slow-btn,
+.lq-check-btn,
+.lq-hint-btn,
+.lq-next-btn {
+  height: 56px;
+  padding: 0 24px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  cursor: pointer;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.lq-play-btn,
+.lq-check-btn {
+  background: linear-gradient(135deg, #a5d6a7 0%, #43a047 55%, #1b5e20 100%);
+}
+
+.lq-slow-btn {
+  background: linear-gradient(180deg, #42a5f5, #1976d2);
+}
+
+.lq-hint-btn {
+  background: linear-gradient(180deg, #ffa726, #ef6c00);
+}
+
+.lq-next-btn {
+  background: linear-gradient(180deg, #78909c, #455a64);
+}
+
+.lq-play-btn:hover,
+.lq-slow-btn:hover,
+.lq-check-btn:hover,
+.lq-hint-btn:hover,
+.lq-next-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.07);
+}
+
+.lq-input {
+  width: 340px;
+  max-width: 85vw;
+  height: 56px;
+  padding: 0 18px;
+  font-size: 24px;
+  font-weight: 600;
+  border-radius: 10px;
+  border: 2px solid #555;
+  background: rgba(255, 255, 255, 0.92);
+  color: #111;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.lq-input:focus {
+  border-color: #2e7d32;
+}
+
+.lq-hint-box {
+  font-size: 22px;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: rgba(255, 193, 7, 0.22);
+  border: 1px solid rgba(255, 160, 0, 0.65);
+  text-align: center;
+  display: none;
+}
+
+.lq-result {
+  margin: 0;
+  min-height: 34px;
+  font-size: 26px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.4;
+}
+
+@media (max-width: 640px) {
+  .lq-title {
+    font-size: 30px;
+  }
+  .lq-play-btn,
+  .lq-slow-btn,
+  .lq-check-btn,
+  .lq-hint-btn,
+  .lq-next-btn,
+  .lq-input {
+    font-size: 20px;
+    height: 50px;
+  }
+  .lq-result {
+    font-size: 21px;
+  }
+}
+
+.lq-input:disabled,
+.lq-check-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+}
+
+.lq-input.passed,
+.lq-check-btn.passed {
+  border-color: #2e7d32;
+  background: rgba(165, 214, 167, 0.92);
+}
+
+/* ==================== ANTONYM BATTLE (ĐOÁN TỪ TRÁI NGHĨA) ==================== */
+.ab-wrapper {
+  width: 100%;
+  padding-bottom: 48px;
+}
+
+.card.ab-card {
+  width: 1080px;
+  max-width: 95vw;
+  min-height: 350px;
+  margin: 22px auto 32px auto;
+  padding: 32px 36px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  color: #111;
+}
+
+body.dark-mode .card.ab-card {
+  color: #fff;
+}
+
+.ab-title {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 800;
+}
+
+.ab-prompt {
+  margin: 0;
+  font-size: 26px;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.ab-target-word {
+  display: inline-block;
+  padding: 4px 16px;
+  margin: 0 6px;
+  font-size: 60px;
+  font-weight: 790;
+  border-radius: 10px;
+  background: rgba(76, 175, 80, 0.22);
+  border: 1.5px solid rgba(76, 175, 80, 0.55);
+}
+
+.ab-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.ab-option-btn {
+  padding: 14px 24px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, #a5d6a7 0%, #43a047 55%, #1b5e20 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  cursor: pointer;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.ab-option-btn:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.02);
+  filter: brightness(1.06);
+}
+
+.ab-option-btn.correct {
+  background: linear-gradient(135deg, #69f0ae 0%, #00c853 100%);
+}
+
+.ab-option-btn.wrong {
+  background: linear-gradient(135deg, #ef9a9a 0%, #e53935 100%);
+}
+
+.ab-hint-box {
+  font-size: 21px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: rgba(255, 193, 7, 0.22);
+  border: 1px solid rgba(255, 160, 0, 0.65);
+  text-align: center;
+  display: none;
+}
+
+.ab-footer {
+  width: 100%;
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.ab-meaning {
+  margin: 0;
+  font-size: 24px;
+  font-style: italic;
+}
+
+.ab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ab-speak-btn,
+.ab-hint-btn,
+.ab-next-btn {
+  padding: 11px 18px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.ab-speak-btn {
+  background: linear-gradient(180deg, #26a69a, #00796b);
+}
+
+.ab-hint-btn {
+  background: linear-gradient(180deg, #ffa726, #ef6c00);
+}
+
+.ab-next-btn {
+  background: linear-gradient(180deg, #42a5f5, #1976d2);
+}
+
+.ab-speak-btn:hover,
+.ab-hint-btn:hover,
+.ab-next-btn:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+  .ab-title {
+    font-size: 30px;
+  }
+  .ab-prompt,
+  .ab-meaning {
+    font-size: 20px;
+  }
+  .ab-target-word {
+    font-size: 30px;
+  }
+  .ab-option-btn {
+    font-size: 20px;
+    padding: 12px 18px;
+  }
+}
+
+/* ==================== SYNONYM CHALLENGE (ĐOÁN TỪ ĐỒNG NGHĨA) ==================== */
+.sc-wrapper {
+  width: 100%;
+  padding-bottom: 48px;
+}
+
+.card.sc-card {
+  width: 1080px;
+  max-width: 95vw;
+  min-height: 350px;
+  margin: 22px auto 32px auto;
+  padding: 32px 36px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  color: #111;
+}
+
+body.dark-mode .card.sc-card {
+  color: #fff;
+}
+
+.sc-title {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 800;
+}
+
+.sc-prompt {
+  margin: 0;
+  font-size: 26px;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.sc-target-word {
+  display: inline-block;
+  padding: 4px 16px;
+  margin: 0 6px;
+  font-size: 60px;
+  font-weight: 790;
+  border-radius: 10px;
+  background: rgba(76, 175, 80, 0.22);
+  border: 1.5px solid rgba(76, 175, 80, 0.55);
+}
+
+.sc-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.sc-option-btn {
+  padding: 14px 24px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, #a5d6a7 0%, #43a047 55%, #1b5e20 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  cursor: pointer;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.sc-option-btn:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.02);
+  filter: brightness(1.06);
+}
+
+.sc-option-btn.correct {
+  background: linear-gradient(135deg, #69f0ae 0%, #00c853 100%);
+}
+
+.sc-option-btn.wrong {
+  background: linear-gradient(135deg, #ef9a9a 0%, #e53935 100%);
+}
+
+.sc-hint-box {
+  font-size: 21px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: rgba(255, 193, 7, 0.22);
+  border: 1px solid rgba(255, 160, 0, 0.65);
+  text-align: center;
+  display: none;
+}
+
+.sc-footer {
+  width: 100%;
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.sc-meaning {
+  margin: 0;
+  font-size: 24px;
+  font-style: italic;
+}
+
+.sc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.sc-speak-btn,
+.sc-hint-btn,
+.sc-next-btn {
+  padding: 11px 18px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.sc-speak-btn {
+  background: linear-gradient(180deg, #26a69a, #00796b);
+}
+
+.sc-hint-btn {
+  background: linear-gradient(180deg, #ffa726, #ef6c00);
+}
+
+.sc-next-btn {
+  background: linear-gradient(180deg, #42a5f5, #1976d2);
+}
+
+.sc-speak-btn:hover,
+.sc-hint-btn:hover,
+.sc-next-btn:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+  .sc-title {
+    font-size: 30px;
+  }
+  .sc-prompt,
+  .sc-meaning {
+    font-size: 20px;
+  }
+  .sc-target-word {
+    font-size: 30px;
+  }
+  .sc-option-btn {
+    font-size: 20px;
+    padding: 12px 18px;
+  }
+}
+
+/* ==================== QUICK TRANSLATION RACE (ĐUA DỊCH NHANH) ==================== */
+.qtr-wrapper {
+  width: 100%;
+  padding-bottom: 48px;
+}
+
+.card.qtr-card {
+  width: 1080px;
+  max-width: 95vw;
+  min-height: 350px;
+  margin: 22px auto 32px auto;
+  padding: 32px 36px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  color: #111;
+}
+
+body.dark-mode .card.qtr-card {
+  color: #fff;
+}
+
+.qtr-title {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 800;
+}
+
+.qtr-top-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.qtr-timer {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(66, 165, 245, 0.25);
+  border: 1.5px solid rgba(66, 165, 245, 0.7);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.qtr-timer.urgent {
+  background: rgba(239, 83, 80, 0.28);
+  border-color: #e53935;
+  color: #ff5252;
+  animation: qtrPulse 0.6s infinite alternate;
+}
+
+@keyframes qtrPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
+.qtr-word-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.qtr-word {
+  font-size: 60px;
+  font-weight: 790;
+  letter-spacing: 0.5px;
+}
+
+.qtr-type {
+  font-size: 24px;
+  font-style: italic;
+  opacity: 0.9;
+}
+
+.qtr-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.qtr-input {
+  width: 340px;
+  max-width: 85vw;
+  height: 56px;
+  padding: 0 18px;
+  font-size: 24px;
+  font-weight: 600;
+  border-radius: 10px;
+  border: 2px solid #555;
+  background: rgba(255, 255, 255, 0.92);
+  color: #111;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.qtr-input:focus {
+  border-color: #2e7d32;
+}
+
+.qtr-check-btn,
+.qtr-speak-btn,
+.qtr-restart-btn {
+  height: 56px;
+  padding: 0 24px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  cursor: pointer;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.qtr-check-btn {
+  background: linear-gradient(135deg, #a5d6a7 0%, #43a047 55%, #1b5e20 100%);
+}
+
+.qtr-speak-btn {
+  background: linear-gradient(180deg, #26a69a, #00796b);
+}
+
+.qtr-restart-btn {
+  background: linear-gradient(180deg, #42a5f5, #1976d2);
+}
+
+.qtr-check-btn:hover,
+.qtr-speak-btn:hover,
+.qtr-restart-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.07);
+}
+
+.qtr-summary {
+  text-align: center;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .qtr-title {
+    font-size: 30px;
+  }
+  .qtr-word {
+    font-size: 32px;
+  }
+  .qtr-input,
+  .qtr-check-btn,
+  .qtr-speak-btn,
+  .qtr-restart-btn {
+    font-size: 20px;
+    height: 50px;
+  }
+}
+
+/* ==================== MULTIPLE CHOICE QUIZ (TRẮC NGHIỆM) ==================== */
+.mc2-wrapper {
+  width: 100%;
+  padding-bottom: 48px;
+}
+
+.card.mc2-card {
+  width: 1080px;
+  max-width: 95vw;
+  min-height: 350px;
+  margin: 22px auto 32px auto;
+  padding: 32px 36px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  color: #111;
+}
+
+body.dark-mode .card.mc2-card {
+  color: #fff;
+}
+
+.mc2-title {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 800;
+}
+
+.mc2-mode-badge {
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 19px;
+  font-weight: 700;
+  background: rgba(66, 165, 245, 0.22);
+  border: 1px solid rgba(66, 165, 245, 0.6);
+}
+
+.mc2-prompt {
+  margin: 0;
+  font-size: 26px;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.mc2-question-text {
+  display: inline-block;
+  padding: 4px 16px;
+  margin: 4px 6px;
+  font-size: 60px;
+  font-weight: 790;
+  border-radius: 10px;
+  background: rgba(76, 175, 80, 0.22);
+  border: 1.5px solid rgba(76, 175, 80, 0.55);
+}
+
+.mc2-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.mc2-option-btn {
+  padding: 14px 24px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, #a5d6a7 0%, #43a047 55%, #1b5e20 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  cursor: pointer;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.mc2-option-btn:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.02);
+  filter: brightness(1.06);
+}
+
+.mc2-option-btn.correct {
+  background: linear-gradient(135deg, #69f0ae 0%, #00c853 100%);
+}
+
+.mc2-option-btn.wrong {
+  background: linear-gradient(135deg, #ef9a9a 0%, #e53935 100%);
+}
+
+.mc2-hint-box {
+  font-size: 21px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: rgba(255, 193, 7, 0.22);
+  border: 1px solid rgba(255, 160, 0, 0.65);
+  text-align: center;
+  display: none;
+}
+
+.mc2-footer {
+  width: 100%;
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.mc2-speak-btn,
+.mc2-hint-btn,
+.mc2-next-btn {
+  padding: 11px 18px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.mc2-speak-btn {
+  background: linear-gradient(180deg, #26a69a, #00796b);
+}
+
+.mc2-hint-btn {
+  background: linear-gradient(180deg, #ffa726, #ef6c00);
+}
+
+.mc2-next-btn {
+  background: linear-gradient(180deg, #42a5f5, #1976d2);
+}
+
+.mc2-speak-btn:hover,
+.mc2-hint-btn:hover,
+.mc2-next-btn:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+  .mc2-title {
+    font-size: 30px;
+  }
+  .mc2-prompt {
+    font-size: 20px;
+  }
+  .mc2-question-text {
+    font-size: 28px;
+  }
+  .mc2-option-btn {
+    font-size: 20px;
+    padding: 12px 18px;
+  }
+}
+
+/* ==================== SPELLING BEE (ĐÁNH VẦN) ==================== */
+.sb-bee-wrapper {
+  width: 100%;
+  padding-bottom: 48px;
+}
+
+.card.sb-bee-card {
+  width: 840px;
+  max-width: 95vw;
+  min-height: 360px;
+  margin: 22px auto 32px auto;
+  padding: 32px 36px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  color: #111111;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+body.dark-mode .card.sb-bee-card {
+  background: rgba(20, 24, 30, 0.58);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+}
+
+.sb-bee-title {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 800;
+}
+
+.sb-bee-badge {
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 19px;
+  font-weight: 700;
+  background: rgba(76, 175, 80, 0.22);
+  border: 1px solid rgba(76, 175, 80, 0.6);
+}
+
+.sb-bee-prompt {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.sb-bee-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.sb-bee-input {
+  width: 340px;
+  max-width: 85vw;
+  height: 56px;
+  padding: 0 18px;
+  font-size: 24px;
+  font-weight: 600;
+  border-radius: 10px;
+  border: 2px solid #555;
+  background: rgba(255, 255, 255, 0.92);
+  color: #111;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.sb-bee-input:focus {
+  border-color: #2e7d32;
+}
+
+.sb-bee-play-btn,
+.sb-bee-slow-btn,
+.sb-bee-check-btn,
+.sb-bee-hint-btn,
+.sb-bee-next-btn {
+  height: 56px;
+  padding: 0 22px;
+  font-size: 23px;
+  font-weight: 700;
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  cursor: pointer;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.sb-bee-play-btn,
+.sb-bee-check-btn {
+  background: linear-gradient(135deg, #a5d6a7 0%, #43a047 55%, #1b5e20 100%);
+}
+
+.sb-bee-slow-btn {
+  background: linear-gradient(180deg, #26a69a, #00796b);
+}
+
+.sb-bee-hint-btn {
+  background: linear-gradient(180deg, #ffa726, #ef6c00);
+}
+
+.sb-bee-next-btn {
+  background: linear-gradient(180deg, #42a5f5, #1976d2);
+}
+
+.sb-bee-play-btn:hover,
+.sb-bee-slow-btn:hover,
+.sb-bee-check-btn:hover,
+.sb-bee-hint-btn:hover,
+.sb-bee-next-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.07);
+}
+
+.sb-bee-hint-box {
+  font-size: 21px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: rgba(255, 193, 7, 0.22);
+  border: 1px solid rgba(255, 160, 0, 0.65);
+  text-align: center;
+  display: none;
+}
+
+.sb-bee-result {
+  margin: 0;
+  min-height: 36px;
+  font-size: 25px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .card.sb-bee-card {
+    padding: 22px 16px;
+  }
+  .sb-bee-title {
+    font-size: 30px;
+  }
+  .sb-bee-prompt {
+    font-size: 20px;
+  }
+  .sb-bee-input,
+  .sb-bee-play-btn,
+  .sb-bee-slow-btn,
+  .sb-bee-check-btn,
+  .sb-bee-hint-btn,
+  .sb-bee-next-btn {
+    font-size: 19px;
+    height: 48px;
+  }
+  .sb-bee-result {
+    font-size: 20px;
+  }
+}
+
+/* ==================== WORD SCRAMBLE (XẾP CHỮ) ==================== */
+.ws-wrapper {
+  width: 100%;
+  padding-bottom: 48px;
+}
+
+.card.ws-card {
+  width: 860px;
+  max-width: 95vw;
+  min-height: 360px;
+  margin: 22px auto 32px auto;
+  padding: 32px 36px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  color: #111111;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+body.dark-mode .card.ws-card {
+  background: rgba(20, 24, 30, 0.58);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+}
+
+.ws-title {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 800;
+}
+
+.ws-meaning {
+  margin: 0;
+  font-size: 24px;
+  font-style: italic;
+  text-align: center;
+}
+
+.ws-scrambled-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: rgba(76, 175, 80, 0.16);
+  border: 1.5px solid rgba(76, 175, 80, 0.45);
+}
+
+/* Các ô chữ cái xáo trộn phía trên dạng button: xanh lá mặc định, xám nếu chữ đã đoán đúng */
+.ws-letter-tile {
+  min-width: 50px;
+  height: 56px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(135deg, #66bb6a 0%, #388e3c 60%, #1b5e20 100%);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s ease;
+}
+
+.ws-letter-tile:hover {
+  transform: translateY(-2px);
+}
+
+.ws-letter-tile.solved-char {
+  background: linear-gradient(135deg, #cfd8dc 0%, #90a4ae 60%, #78909c 100%);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #37474f;
+  text-shadow: none;
+  opacity: 0.85;
+}
+
+body.dark-mode .ws-letter-tile.solved-char {
+  background: linear-gradient(135deg, #607d8b 0%, #455a64 60%, #37474f 100%);
+  color: #eceff1;
+}
+
+.ws-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.ws-input {
+  width: 340px;
+  max-width: 85vw;
+  height: 56px;
+  padding: 0 18px;
+  font-size: 24px;
+  font-weight: 600;
+  border-radius: 10px;
+  border: 2px solid #555;
+  background: rgba(255, 255, 255, 0.92);
+  color: #111;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.ws-input:focus {
+  border-color: #2e7d32;
+}
+
+.ws-check-btn,
+.ws-shuffle-btn,
+.ws-hint-btn,
+.ws-answer-btn,
+.ws-next-btn {
+  height: 56px;
+  padding: 0 20px;
+  font-size: 21px;
+  font-weight: 700;
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  cursor: pointer;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.ws-check-btn {
+  background: linear-gradient(135deg, #a5d6a7 0%, #43a047 55%, #1b5e20 100%);
+}
+
+.ws-shuffle-btn {
+  background: linear-gradient(180deg, #26a69a, #00796b);
+}
+
+.ws-hint-btn {
+  background: linear-gradient(180deg, #ffa726, #ef6c00);
+}
+
+.ws-answer-btn {
+  background: linear-gradient(180deg, #7e57c2, #512da8);
+}
+
+.ws-next-btn {
+  background: linear-gradient(180deg, #42a5f5, #1976d2);
+}
+
+.ws-check-btn:hover,
+.ws-shuffle-btn:hover,
+.ws-hint-btn:hover,
+.ws-answer-btn:hover,
+.ws-next-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.07);
+}
+
+.ws-hint-box {
+  font-size: 21px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: rgba(255, 193, 7, 0.22);
+  border: 1px solid rgba(255, 160, 0, 0.65);
+  text-align: center;
+  display: none;
+}
+
+/* Bảng danh sách từ gợi ý (ẩn mặc định, chỉ hiện khi bấm nút "Đáp án") */
+.ws-word-board {
+  width: 100%;
+  margin-top: 6px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  display: none;
+}
+
+.ws-word-board.visible {
+  display: block;
+}
+
+body.dark-mode .ws-word-board {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.ws-board-label {
+  margin: 0 0 10px 0;
+  font-size: 19px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.ws-board-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.ws-board-item {
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 19px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, #1a8d11 10%, #8ddf1a 100%);
+  /* background: linear-gradient(135deg, #66bb6a 0%, #2e7d32 100%);*/
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+}
+
+.ws-board-item.solved {
+  background: #b0bec5;
+  border-color: #90a4ae;
+  color: #37474f;
+  opacity: 0.85;
+}
+
+body.dark-mode .ws-board-item.solved {
+  background: #546e7a;
+  border-color: #607d8b;
+  color: #eceff1;
+}
+
+@media (max-width: 640px) {
+  .card.ws-card {
+    padding: 22px 16px;
+  }
+  .ws-title {
+    font-size: 30px;
+  }
+  .ws-meaning {
+    font-size: 20px;
+  }
+  .ws-letter-tile {
+    min-width: 40px;
+    height: 46px;
+    font-size: 24px;
+  }
+  .ws-input,
+  .ws-check-btn,
+  .ws-shuffle-btn,
+  .ws-hint-btn,
+  .ws-answer-btn,
+  .ws-next-btn {
+    font-size: 18px;
+    height: 48px;
+    padding: 0 14px;
+  }
+  .ws-board-item {
+    font-size: 17px;
+  }
+}
+
+/* ==================== CATEGORY SORT (PHÂN LOẠI TỪ) ==================== */
+.cs-wrapper {
+  width: 100%;
+  padding-bottom: 48px;
+}
+
+.card.cs-card {
+  width: 1080px;
+  max-width: 95vw;
+  min-height: 400px;
+  margin: 22px auto 32px auto;
+  padding: 28px 32px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  color: #111111;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+body.dark-mode .card.cs-card {
+  background: rgba(20, 24, 30, 0.58);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+}
+
+.cs-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cs-title {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 800;
+}
+
+.cs-status {
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.cs-guide {
+  margin: 0;
+  font-size: 23px;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.cs-board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(170px, 1fr));
+  gap: 16px;
+  width: 100%;
+  align-items: stretch;
+}
+
+.cs-column {
+  border-radius: 12px;
+  padding: 14px;
+  min-height: 220px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+body.dark-mode .cs-column {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.cs-col-title {
+  margin: 0 0 4px 0;
+  font-size: 24px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.cs-word-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, #81c784 0%, #388e3c 60%, #1b5e20 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+  cursor: grab;
+  user-select: none;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.cs-word-chip:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+.cs-word-chip.selected {
+  outline: 3px solid #ffd54f;
+  transform: scale(1.03);
+}
+
+.cs-mini-speak {
+  padding: 4px 8px;
+  font-size: 16px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.25);
+  color: #fff;
+  cursor: pointer;
+}
+
+.dropBox {
+  flex: 1;
+  border: 2px dashed rgba(100, 120, 110, 0.7);
+  border-radius: 10px;
+  padding: 10px;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+body.dark-mode .dropBox {
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.dropBox.drag-over {
+  background: rgba(105, 240, 174, 0.25);
+  border-color: #00c853;
+  transform: scale(1.02);
+}
+
+.cs-dropped-item {
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 20px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  word-break: break-word;
+}
+
+body.dark-mode .cs-dropped-item {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.cs-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cs-next-btn {
+  padding: 11px 22px;
+  font-size: 21px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(180deg, #42a5f5, #1976d2);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.cs-next-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.07);
+}
+
+@media (max-width: 900px) {
+  .cs-board {
+    grid-template-columns: repeat(2, minmax(150px, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .card.cs-card {
+    padding: 20px 14px;
+  }
+  .cs-title {
+    font-size: 28px;
+  }
+  .cs-guide,
+  .cs-col-title,
+  .cs-word-chip,
+  .cs-dropped-item {
+    font-size: 18px;
+  }
+  .cs-board {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==================== SPEED QUIZ (ĐUA THỜI GIAN) ==================== */
+.sq-wrapper {
+  width: 100%;
+  padding-bottom: 48px;
+}
+
+.card.sq-card {
+  width: 840px;
+  max-width: 95vw;
+  min-height: 360px;
+  margin: 22px auto 32px auto;
+  padding: 32px 36px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  color: #111111;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+body.dark-mode .card.sq-card {
+  background: rgba(20, 24, 30, 0.58);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+}
+
+.sq-title {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 800;
+}
+
+.sq-top-bar {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.sq-timer {
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(66, 165, 245, 0.25);
+  border: 1.5px solid rgba(66, 165, 245, 0.75);
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.sq-timer.urgent {
+  background: rgba(239, 83, 80, 0.28);
+  border-color: #e53935;
+  color: #ff5252;
+  animation: sqPulse 0.6s infinite alternate;
+}
+
+@keyframes sqPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
+.sq-word-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.sq-word {
+  font-size: 60px;
+  font-weight: 790;
+  letter-spacing: 0.5px;
+}
+
+.sq-type {
+  font-size: 24px;
+  font-style: italic;
+  opacity: 0.9;
+}
+
+.sq-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.sq-input {
+  width: 340px;
+  max-width: 85vw;
+  height: 56px;
+  padding: 0 18px;
+  font-size: 24px;
+  font-weight: 600;
+  border-radius: 10px;
+  border: 2px solid #555;
+  background: rgba(255, 255, 255, 0.92);
+  color: #111;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.sq-input:focus {
+  border-color: #2e7d32;
+}
+
+.sq-check-btn,
+.sq-speak-btn,
+.sq-restart-btn {
+  height: 56px;
+  padding: 0 24px;
+  font-size: 23px;
+  font-weight: 700;
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  cursor: pointer;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.sq-check-btn {
+  background: linear-gradient(135deg, #a5d6a7 0%, #43a047 55%, #1b5e20 100%);
+}
+
+.sq-speak-btn {
+  background: linear-gradient(180deg, #26a69a, #00796b);
+}
+
+.sq-restart-btn {
+  background: linear-gradient(180deg, #42a5f5, #1976d2);
+}
+
+.sq-check-btn:hover,
+.sq-speak-btn:hover,
+.sq-restart-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.07);
+}
+
+.sq-summary {
+  text-align: center;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .card.sq-card {
+    padding: 22px 16px;
+  }
+  .sq-title {
+    font-size: 30px;
+  }
+  .sq-word {
+    font-size: 32px;
+  }
+  .sq-input,
+  .sq-check-btn,
+  .sq-speak-btn,
+  .sq-restart-btn {
+    font-size: 19px;
+    height: 48px;
+  }
+}
