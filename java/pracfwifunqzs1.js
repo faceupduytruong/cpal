@@ -573,7 +573,7 @@ function startQuizFillBlank() {
   selected.forEach(item => {
     const sentenceWithBlank = item.example.replace(item.word, "_____");
     const card = document.createElement("div");
-    card.className = "card";
+    card.className = "card has-snow-glass";
     card.innerHTML = `
       <p class="sentence">${sentenceWithBlank}</p>
       <input type="text" class="quiz-input" placeholder="Điền từ tiếng Trung">
