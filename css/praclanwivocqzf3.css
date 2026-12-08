@@ -773,7 +773,6 @@ html, body {
 }
 
 /* ==================== TRÒ CHƠI 1: QUIZ (NGHĨA TIẾNG VIỆT) ==================== */
-/* ==================== TRÒ CHƠI 1: QUIZ (NGHĨA TIẾNG VIỆT) ==================== */
 .vn-meaning-grid {
   width: 100%;
   max-width: 1280px;
@@ -815,67 +814,36 @@ body.dark-mode .vn-meaning-card {
 /* ==================== TRÒ CHƠI 2: MULTIPLE CHOICE ==================== */
 .mc-quiz-grid {
   width: 100%;
-  max-width: 100%; /* Hoặc tăng lên 1600px / 1800px nếu muốn giới hạn trên màn hình siêu rộng */
+  max-width: 100%;
   margin: 12px 0 32px 0;
-  padding: 6px 22px 28px 22px; /* Giảm padding trái/phải để card mở rộng sát 2 bên giống hình 1 */
+  padding: 6px 22px 28px 22px;
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)); /* Dùng minmax(0, 1fr) để 2 cột chia đều không bị tràn/co lệch */
-  gap: 16px 20px; /* Khoảng cách dọc 16px, ngang 20px giống hình 1 */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
   scroll-margin-top: 14px;
 }
 
 .mc-quiz-card {
-  position: relative;
-  overflow: hidden;
-  z-index: 1;
-  width: 100%; /* Đè lại width: 650px của .card chung để vừa khít cột grid */
+  width: 100%;
   border-radius: 14px;
   padding: 22px 24px;
   background: rgba(255, 255, 255, 0.35);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 2px solid #333; /* Khung bao viền đen giống Trò chơi 1 */
+  border: 2px solid #333;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
   color: #111111;
   text-align: center;
   transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
-/* Đảm bảo chữ và các nút bấm luôn nằm nổi lên trên lớp xoắn ốc */
-.mc-quiz-card > * {
-  position: relative;
-  z-index: 2;
-}
-
-/* Lớp nền vòng tròn xoắn ốc (Chế độ Trắng kính mờ - nhạt dịu, dễ đọc chữ) */
-.mc-quiz-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.07; /* Nhạt hơn để không lấn át chữ đen & câu ví dụ */
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: cover;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'%3E%3Cg transform='translate(300,200)' fill='none' stroke='%23ffffff' stroke-width='7' stroke-linecap='round'%3E%3Cpath d='M0,0 C2,-2 5,-1 5,2 C5,7 -2,10 -7,7 C-14,3 -15,-8 -8,-14 C1,-22 16,-19 22,-8 C29,6 22,25 7,31 C-12,38 -34,26 -40,6 C-47,-18 -30,-44 -5,-50 C25,-57 55,-34 61,-4 C68,32 39,66 3,72 C-39,79 -78,44 -84,2 C-91,-46 -49,-90 -1,-96 C54,-103 103,-54 109,1 C116,62 60,116 -1,122 C-70,129 -130,66 -136,-3 C-143,-79 -72,-144 4,-150 C88,-157 159,-78 165,6 C172,98 84,174 -8,180 C-108,187 -190,90 -196,-10 C-203,-118 -96,-207 12,-213 C129,-220 225,-103 231,14 C238,140 110,243 -16,249 C-151,256 -262,117 -268,-18 C-275,-162 -124,-281 20,-287 C174,-294 301,-131 307,23 C314,186 138,321 -26,327'/%3E%3Cpath transform='rotate(180)' d='M0,0 C2,-2 5,-1 5,2 C5,7 -2,10 -7,7 C-14,3 -15,-8 -8,-14 C1,-22 16,-19 22,-8 C29,6 22,25 7,31 C-12,38 -34,26 -40,6 C-47,-18 -30,-44 -5,-50 C25,-57 55,-34 61,-4 C68,32 39,66 3,72 C-39,79 -78,44 -84,2 C-91,-46 -49,-90 -1,-96 C54,-103 103,-54 109,1 C116,62 60,116 -1,122 C-70,129 -130,66 -136,-3 C-143,-79 -72,-144 4,-150 C88,-157 159,-78 165,6 C172,98 84,174 -8,180 C-108,187 -190,90 -196,-10 C-203,-118 -96,-207 12,-213 C129,-220 225,-103 231,14 C238,140 110,243 -16,249 C-151,256 -262,117 -268,-18 C-275,-162 -124,-281 20,-287 C174,-294 301,-131 307,23 C314,186 138,321 -26,327'/%3E%3C/g%3E%3C/svg%3E");
-  /* Viền bóng tối cực nhẹ giúp đường xoắn trắng hiện rõ trên nền kính trắng */
-  filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.45));
-}
-
 /* ==================== CHẾ ĐỘ ĐEN KÍNH MỜ (DARK MODE) ==================== */
 body.dark-mode .mc-quiz-card {
   background: rgba(20, 24, 30, 0.58);
-  border: 2px solid #111; /* Giữ khung viền đen đậm đồng bộ */
+  border: 2px solid #111;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
   color: #ffffff;
-}
-
-/* Chế độ Đen kính mờ: giữ vòng xoắn nhạt dịu nhưng vẫn nhìn rõ trên nền tối */
-body.dark-mode .mc-quiz-card::before {
-  opacity: 0.09;
-  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.25));
 }
 
 @media (max-width: 768px) {
