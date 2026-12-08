@@ -3599,51 +3599,31 @@ body.dark-mode .fc-flip-hint {
 }
 
 /* ==================== TRÒ CHƠI ĐIỀN CHỖ TRỚNG (QUIZ FILL BLANK) ==================== */
-/* ==================== HIỆU ỨNG TUYẾT TRÒN ĐỀU & VÒNG TRÒN 4 CẠNH ==================== */
+/* ==================== HIỆU ỨNG 50 TUYẾT + 50 VÒNG TRÒN (MỖI KIỂU LẶP 3 LẦN) ==================== */
 .card.has-snow-glass {
   position: relative;
   overflow: hidden;
   z-index: 1;
 }
 
-/* Đưa nội dung thẻ card lên trên lớp hiệu ứng */
 .card.has-snow-glass > * {
   position: relative;
   z-index: 2;
 }
 
-/* 4 lớp nền riêng biệt: Trái (full dọc), Phải (full dọc), Dưới (dày đặc), Trên (nhẹ) */
-.card.has-snow-glass::before {
-  content: "";
+.card.has-snow-glass .snow-glass-overlay {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.52;
-  background-repeat: no-repeat;
-  background-position:
-    left center,
-    right center,
-    center bottom,
-    center top;
-  background-size:
-    96px 100%,
-    96px 100%,
-    100% 78px,
-    100% 46px;
-  background-image:
-    /* 1. CẠNH TRÁI (full chiều cao, bông tuyết tròn đều + vòng tròn mờ) */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 480' preserveAspectRatio='xMidYMid meet'%3E%3Cdefs%3E%3CradialGradient id='b1' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.12'/%3E%3Cstop offset='72%25' stop-color='%23ffffff' stop-opacity='0.34'/%3E%3Cstop offset='100%25' stop-color='%23ffffff' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cg id='sA' stroke='%23ffffff' stroke-linecap='round' fill='none'%3E%3Cline x1='0' y1='-18' x2='0' y2='18' stroke-width='2'/%3E%3Cline x1='-15.6' y1='-9' x2='15.6' y2='9' stroke-width='2'/%3E%3Cline x1='-15.6' y1='9' x2='15.6' y2='-9' stroke-width='2'/%3E%3Cpath d='M-4.5,-11.5 L0,-7.5 L4.5,-11.5 M-4.5,11.5 L0,7.5 L4.5,11.5' stroke-width='1.4'/%3E%3Cpath d='M-10.5,-2.5 L-6.5,0 L-10,4 M10.5,-2.5 L6.5,0 L10,4' stroke-width='1.4'/%3E%3Cpath d='M-10,-4 L-6.5,0 L-10.5,2.5 M10,-4 L6.5,0 L10.5,2.5' stroke-width='1.4'/%3E%3Ccircle cx='0' cy='0' r='3' fill='%23ffffff' fill-opacity='0.55'/%3E%3C/g%3E%3Cg id='sB' stroke='%23ffffff' stroke-linecap='round' fill='none'%3E%3Cline x1='0' y1='-14' x2='0' y2='14' stroke-width='1.7'/%3E%3Cline x1='-12.1' y1='-7' x2='12.1' y2='7' stroke-width='1.7'/%3E%3Cline x1='-12.1' y1='7' x2='12.1' y2='-7' stroke-width='1.7'/%3E%3Ccircle cx='0' cy='-14' r='2' fill='%23ffffff'/%3E%3Ccircle cx='0' cy='14' r='2' fill='%23ffffff'/%3E%3Ccircle cx='12.1' cy='-7' r='2' fill='%23ffffff'/%3E%3Ccircle cx='-12.1' cy='7' r='2' fill='%23ffffff'/%3E%3Ccircle cx='12.1' cy='7' r='2' fill='%23ffffff'/%3E%3Ccircle cx='-12.1' cy='-7' r='2' fill='%23ffffff'/%3E%3C/g%3E%3C/defs%3E%3Ccircle cx='38' cy='42' r='24' fill='url(%23b1)' stroke='%23ffffff' stroke-opacity='0.28' stroke-width='1'/%3E%3Ccircle cx='78' cy='115' r='17' fill='url(%23b1)'/%3E%3Ccircle cx='34' cy='195' r='26' fill='url(%23b1)' stroke='%23ffffff' stroke-opacity='0.24' stroke-width='1'/%3E%3Ccircle cx='82' cy='275' r='19' fill='url(%23b1)'/%3E%3Ccircle cx='40' cy='355' r='25' fill='url(%23b1)' stroke='%23ffffff' stroke-opacity='0.28' stroke-width='1'/%3E%3Ccircle cx='76' cy='430' r='21' fill='url(%23b1)'/%3E%3Cuse href='%23sA' x='28' y='32' opacity='0.9'/%3E%3Cuse href='%23sB' x='74' y='68' opacity='0.82'/%3E%3Cuse href='%23sB' x='26' y='108' opacity='0.85'/%3E%3Cuse href='%23sA' x='68' y='152' opacity='0.88'/%3E%3Cuse href='%23sA' x='28' y='198' opacity='0.9'/%3E%3Cuse href='%23sB' x='76' y='238' opacity='0.8'/%3E%3Cuse href='%23sB' x='26' y='282' opacity='0.85'/%3E%3Cuse href='%23sA' x='70' y='325' opacity='0.88'/%3E%3Cuse href='%23sA' x='28' y='372' opacity='0.9'/%3E%3Cuse href='%23sB' x='74' y='412' opacity='0.84'/%3E%3Cuse href='%23sB' x='32' y='448' opacity='0.86'/%3E%3C/svg%3E"),
-    /* 2. CẠNH PHẢI (full chiều cao, bông tuyết tròn đều + vòng tròn mờ) */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 480' preserveAspectRatio='xMidYMid meet'%3E%3Cdefs%3E%3CradialGradient id='b2' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.12'/%3E%3Cstop offset='72%25' stop-color='%23ffffff' stop-opacity='0.34'/%3E%3Cstop offset='100%25' stop-color='%23ffffff' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cg id='sC' stroke='%23ffffff' stroke-linecap='round' fill='none'%3E%3Cline x1='0' y1='-18' x2='0' y2='18' stroke-width='2'/%3E%3Cline x1='-15.6' y1='-9' x2='15.6' y2='9' stroke-width='2'/%3E%3Cline x1='-15.6' y1='9' x2='15.6' y2='-9' stroke-width='2'/%3E%3Cpolygon points='0,-6 5,0 0,6 -5,0' stroke-width='1.3'/%3E%3Cpath d='M-4.5,-12 L0,-8 L4.5,-12 M-4.5,12 L0,8 L4.5,12' stroke-width='1.3'/%3E%3C/g%3E%3Cg id='sD' stroke='%23ffffff' stroke-linecap='round' fill='none'%3E%3Cline x1='0' y1='-13' x2='0' y2='13' stroke-width='1.7'/%3E%3Cline x1='-11.3' y1='-6.5' x2='11.3' y2='6.5' stroke-width='1.7'/%3E%3Cline x1='-11.3' y1='6.5' x2='11.3' y2='-6.5' stroke-width='1.7'/%3E%3Ccircle cx='0' cy='-13' r='1.9' fill='%23ffffff'/%3E%3Ccircle cx='0' cy='13' r='1.9' fill='%23ffffff'/%3E%3Ccircle cx='11.3' cy='-6.5' r='1.9' fill='%23ffffff'/%3E%3Ccircle cx='-11.3' cy='6.5' r='1.9' fill='%23ffffff'/%3E%3Ccircle cx='11.3' cy='6.5' r='1.9' fill='%23ffffff'/%3E%3Ccircle cx='-11.3' cy='-6.5' r='1.9' fill='%23ffffff'/%3E%3C/g%3E%3C/defs%3E%3Ccircle cx='82' cy='45' r='24' fill='url(%23b2)' stroke='%23ffffff' stroke-opacity='0.28' stroke-width='1'/%3E%3Ccircle cx='42' cy='120' r='18' fill='url(%23b2)'/%3E%3Ccircle cx='86' cy='198' r='26' fill='url(%23b2)' stroke='%23ffffff' stroke-opacity='0.24' stroke-width='1'/%3E%3Ccircle cx='38' cy='278' r='19' fill='url(%23b2)'/%3E%3Ccircle cx='80' cy='358' r='25' fill='url(%23b2)' stroke='%23ffffff' stroke-opacity='0.28' stroke-width='1'/%3E%3Ccircle cx='44' cy='432' r='21' fill='url(%23b2)'/%3E%3Cuse href='%23sC' x='92' y='34' opacity='0.9'/%3E%3Cuse href='%23sD' x='46' y='72' opacity='0.82'/%3E%3Cuse href='%23sD' x='94' y='112' opacity='0.85'/%3E%3Cuse href='%23sC' x='52' y='156' opacity='0.88'/%3E%3Cuse href='%23sC' x='92' y='200' opacity='0.9'/%3E%3Cuse href='%23sD' x='44' y='242' opacity='0.8'/%3E%3Cuse href='%23sD' x='94' y='286' opacity='0.85'/%3E%3Cuse href='%23sC' x='50' y='328' opacity='0.88'/%3E%3Cuse href='%23sC' x='92' y='374' opacity='0.9'/%3E%3Cuse href='%23sD' x='46' y='414' opacity='0.84'/%3E%3Cuse href='%23sD' x='88' y='448' opacity='0.86'/%3E%3C/svg%3E"),
-    /* 3. CẠNH DƯỚI (dày đặc nhất, không đè lên chữ, tròn đều) */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 110' preserveAspectRatio='xMidYMid meet'%3E%3Cdefs%3E%3CradialGradient id='b3' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.14'/%3E%3Cstop offset='72%25' stop-color='%23ffffff' stop-opacity='0.36'/%3E%3Cstop offset='100%25' stop-color='%23ffffff' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cg id='sBot1' stroke='%23ffffff' stroke-linecap='round' fill='none'%3E%3Cline x1='0' y1='-18' x2='0' y2='18' stroke-width='2'/%3E%3Cline x1='-15.6' y1='-9' x2='15.6' y2='9' stroke-width='2'/%3E%3Cline x1='-15.6' y1='9' x2='15.6' y2='-9' stroke-width='2'/%3E%3Cpath d='M-4.5,-11.5 L0,-7.5 L4.5,-11.5 M-4.5,11.5 L0,7.5 L4.5,11.5' stroke-width='1.4'/%3E%3Cpath d='M-10.5,-2.5 L-6.5,0 L-10,4 M10.5,-2.5 L6.5,0 L10,4' stroke-width='1.4'/%3E%3Ccircle cx='0' cy='0' r='3' fill='%23ffffff' fill-opacity='0.5'/%3E%3C/g%3E%3Cg id='sBot2' stroke='%23ffffff' stroke-linecap='round' fill='none'%3E%3Cline x1='0' y1='-13' x2='0' y2='13' stroke-width='1.7'/%3E%3Cline x1='-11.3' y1='-6.5' x2='11.3' y2='6.5' stroke-width='1.7'/%3E%3Cline x1='-11.3' y1='6.5' x2='11.3' y2='-6.5' stroke-width='1.7'/%3E%3Ccircle cx='0' cy='-13' r='1.9' fill='%23ffffff'/%3E%3Ccircle cx='0' cy='13' r='1.9' fill='%23ffffff'/%3E%3Ccircle cx='11.3' cy='-6.5' r='1.9' fill='%23ffffff'/%3E%3Ccircle cx='-11.3' cy='6.5' r='1.9' fill='%23ffffff'/%3E%3Ccircle cx='11.3' cy='6.5' r='1.9' fill='%23ffffff'/%3E%3Ccircle cx='-11.3' cy='-6.5' r='1.9' fill='%23ffffff'/%3E%3C/g%3E%3C/defs%3E%3Ccircle cx='55' cy='65' r='28' fill='url(%23b3)' stroke='%23ffffff' stroke-opacity='0.28' stroke-width='1'/%3E%3Ccircle cx='155' cy='52' r='20' fill='url(%23b3)'/%3E%3Ccircle cx='265' cy='70' r='26' fill='url(%23b3)' stroke='%23ffffff' stroke-opacity='0.25' stroke-width='1'/%3E%3Ccircle cx='380' cy='56' r='22' fill='url(%23b3)'/%3E%3Ccircle cx='490' cy='68' r='27' fill='url(%23b3)' stroke='%23ffffff' stroke-opacity='0.25' stroke-width='1'/%3E%3Ccircle cx='605' cy='54' r='21' fill='url(%23b3)'/%3E%3Ccircle cx='715' cy='70' r='26' fill='url(%23b3)' stroke='%23ffffff' stroke-opacity='0.25' stroke-width='1'/%3E%3Ccircle cx='830' cy='56' r='22' fill='url(%23b3)'/%3E%3Ccircle cx='915' cy='66' r='28' fill='url(%23b3)' stroke='%23ffffff' stroke-opacity='0.28' stroke-width='1'/%3E%3Cuse href='%23sBot1' x='45' y='62' opacity='0.92'/%3E%3Cuse href='%23sBot2' x='98' y='42' opacity='0.82'/%3E%3Cuse href='%23sBot2' x='145' y='74' opacity='0.88'/%3E%3Cuse href='%23sBot1' x='198' y='46' opacity='0.84'/%3E%3Cuse href='%23sBot1' x='250' y='72' opacity='0.92'/%3E%3Cuse href='%23sBot2' x='305' y='44' opacity='0.82'/%3E%3Cuse href='%23sBot2' x='355' y='74' opacity='0.88'/%3E%3Cuse href='%23sBot1' x='412' y='48' opacity='0.85'/%3E%3Cuse href='%23sBot1' x='475' y='72' opacity='0.92'/%3E%3Cuse href='%23sBot2' x='532' y='44' opacity='0.82'/%3E%3Cuse href='%23sBot2' x='585' y='74' opacity='0.88'/%3E%3Cuse href='%23sBot1' x='642' y='46' opacity='0.84'/%3E%3Cuse href='%23sBot1' x='698' y='72' opacity='0.92'/%3E%3Cuse href='%23sBot2' x='755' y='44' opacity='0.82'/%3E%3Cuse href='%23sBot2' x='808' y='74' opacity='0.88'/%3E%3Cuse href='%23sBot1' x='865' y='48' opacity='0.86'/%3E%3Cuse href='%23sBot1' x='918' y='64' opacity='0.92'/%3E%3C/svg%3E"),
-    /* 4. CẠNH TRÊN (nhẹ nhàng, tròn đều, không che câu hỏi) */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 64' preserveAspectRatio='xMidYMid meet'%3E%3Cdefs%3E%3CradialGradient id='b4' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.12'/%3E%3Cstop offset='72%25' stop-color='%23ffffff' stop-opacity='0.32'/%3E%3Cstop offset='100%25' stop-color='%23ffffff' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cg id='sTop' stroke='%23ffffff' stroke-linecap='round' fill='none'%3E%3Cline x1='0' y1='-13' x2='0' y2='13' stroke-width='1.7'/%3E%3Cline x1='-11.3' y1='-6.5' x2='11.3' y2='6.5' stroke-width='1.7'/%3E%3Cline x1='-11.3' y1='6.5' x2='11.3' y2='-6.5' stroke-width='1.7'/%3E%3Ccircle cx='0' cy='-13' r='1.8' fill='%23ffffff'/%3E%3Ccircle cx='0' cy='13' r='1.8' fill='%23ffffff'/%3E%3Ccircle cx='11.3' cy='-6.5' r='1.8' fill='%23ffffff'/%3E%3Ccircle cx='-11.3' cy='6.5' r='1.8' fill='%23ffffff'/%3E%3Ccircle cx='11.3' cy='6.5' r='1.8' fill='%23ffffff'/%3E%3Ccircle cx='-11.3' cy='-6.5' r='1.8' fill='%23ffffff'/%3E%3C/g%3E%3C/defs%3E%3Ccircle cx='90' cy='32' r='22' fill='url(%23b4)'/%3E%3Ccircle cx='280' cy='28' r='18' fill='url(%23b4)'/%3E%3Ccircle cx='480' cy='26' r='20' fill='url(%23b4)'/%3E%3Ccircle cx='680' cy='28' r='18' fill='url(%23b4)'/%3E%3Ccircle cx='870' cy='32' r='22' fill='url(%23b4)'/%3E%3Cuse href='%23sTop' x='65' y='28' opacity='0.82'/%3E%3Cuse href='%23sTop' x='185' y='24' opacity='0.72'/%3E%3Cuse href='%23sTop' x='325' y='26' opacity='0.72'/%3E%3Cuse href='%23sTop' x='480' y='22' opacity='0.68'/%3E%3Cuse href='%23sTop' x='635' y='26' opacity='0.72'/%3E%3Cuse href='%23sTop' x='775' y='24' opacity='0.72'/%3E%3Cuse href='%23sTop' x='895' y='28' opacity='0.82'/%3E%3C/svg%3E");
+  opacity: 0.56;
+  transition: opacity 0.25s ease, filter 0.25s ease;
 }
 
-/* Chế độ Đen kính mờ: giữ tuyết & vòng tròn trắng trong suốt rõ nét */
-body.dark-mode .card.has-snow-glass::before {
-  opacity: 0.56;
+/* Chế độ Đen kính mờ: giữ tuyết & vòng tròn trắng trong suốt nổi bật rõ */
+body.dark-mode .card.has-snow-glass .snow-glass-overlay {
+  opacity: 0.62;
   filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.35));
 }
