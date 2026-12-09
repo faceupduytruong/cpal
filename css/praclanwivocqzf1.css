@@ -942,6 +942,59 @@ body.dark-mode #alertBox.has-ladybug-glass::before {
   filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.45));
 }
 
+/* ==================== HIỆU ỨNG XOẮN ỐC CHO ALERTBOX / MESSAGEBOX (CHỈ KHI CÓ CLASS) ==================== */
+#messageBox.has-spiral-glass,
+#alertBox.has-spiral-glass {
+  position: fixed;
+  z-index: 999;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+#messageBox.has-spiral-glass > *,
+#alertBox.has-spiral-glass > * {
+  position: relative;
+  z-index: 2;
+}
+
+#messageBox.has-spiral-glass::before,
+#alertBox.has-spiral-glass::before {
+  content: "";
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.07;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'%3E%3Cg transform='translate(300,200)' fill='none' stroke='%23ffffff' stroke-width='7' stroke-linecap='round'%3E%3Cpath d='M0,0 C2,-2 5,-1 5,2 C5,7 -2,10 -7,7 C-14,3 -15,-8 -8,-14 C1,-22 16,-19 22,-8 C29,6 22,25 7,31 C-12,38 -34,26 -40,6 C-47,-18 -30,-44 -5,-50 C25,-57 55,-34 61,-4 C68,32 39,66 3,72 C-39,79 -78,44 -84,2 C-91,-46 -49,-90 -1,-96 C54,-103 103,-54 109,1 C116,62 60,116 -1,122 C-70,129 -130,66 -136,-3 C-143,-79 -72,-144 4,-150 C88,-157 159,-78 165,6 C172,98 84,174 -8,180 C-108,187 -190,90 -196,-10 C-203,-118 -96,-207 12,-213 C129,-220 225,-103 231,14 C238,140 110,243 -16,249 C-151,256 -262,117 -268,-18 C-275,-162 -124,-281 20,-287 C174,-294 301,-131 307,23 C314,186 138,321 -26,327'/%3E%3Cpath transform='rotate(180)' d='M0,0 C2,-2 5,-1 5,2 C5,7 -2,10 -7,7 C-14,3 -15,-8 -8,-14 C1,-22 16,-19 22,-8 C29,6 22,25 7,31 C-12,38 -34,26 -40,6 C-47,-18 -30,-44 -5,-50 C25,-57 55,-34 61,-4 C68,32 39,66 3,72 C-39,79 -78,44 -84,2 C-91,-46 -49,-90 -1,-96 C54,-103 103,-54 109,1 C116,62 60,116 -1,122 C-70,129 -130,66 -136,-3 C-143,-79 -72,-144 4,-150 C88,-157 159,-78 165,6 C172,98 84,174 -8,180 C-108,187 -190,90 -196,-10 C-203,-118 -96,-207 12,-213 C129,-220 225,-103 231,14 C238,140 110,243 -16,249 C-151,256 -262,117 -268,-18 C-275,-162 -124,-281 20,-287 C174,-294 301,-131 307,23 C314,186 138,321 -26,327'/%3E%3C/g%3E%3C/svg%3E");
+  filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.45));
+}
+
+#messageBox.has-spiral-glass::before {
+  position: fixed;
+  top: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1250px;
+  max-width: calc(100vw - 32px);
+  height: 585px;
+  max-height: 85vh;
+  border-radius: 8px;
+}
+
+#alertBox.has-spiral-glass::before {
+  position: fixed;
+  top: 6%;
+  left: 50%;
+  margin-top: 10px;
+  transform: translateX(-50%);
+  width: 1100px;
+  max-width: calc(100vw - 32px);
+  height: 600px;
+  max-height: 85vh;
+  border-radius: 8px;
+}
+
 /* ==================== CHẾ ĐỘ ĐEN KÍNH MỜ (DARK MODE) ==================== */
 body.dark-mode .mc-quiz-card {
   background: rgba(20, 24, 30, 0.58);
@@ -951,7 +1004,9 @@ body.dark-mode .mc-quiz-card {
 }
 
 /* Chế độ Đen kính mờ: giữ vòng xoắn nhạt dịu nhưng vẫn nhìn rõ trên nền tối */
-body.dark-mode .mc-quiz-card::before {
+body.dark-mode .mc-quiz-card::before,
+body.dark-mode #messageBox.has-spiral-glass::before,
+body.dark-mode #alertBox.has-spiral-glass::before {
   opacity: 0.09;
   filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.25));
 }
