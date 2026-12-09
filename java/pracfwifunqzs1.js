@@ -726,6 +726,8 @@ document.addEventListener("DOMContentLoaded", () => {
 // =================================================
 // 3. TRÒ CHƠI 3: QUIZ FILL BLANK (ĐIỀN CHỖ TRỐNG)
 // =================================================
+let fillBlankObserver = null;
+let fillBlankBoxObserver = null;
 
 // =================================================================
 // HỖ TRỢ TẠO NỀN 50 BÔNG TUYẾT + 50 VÒNG TRÒN (MỖI KIỂU LẶP 3 LẦN)
@@ -795,7 +797,6 @@ function createSnowGlassSVG(cardWidth = 650, cardHeight = 260) {
     g.setAttribute("fill", "none");
 
     const variant = cfg.type % 4;
-    // 3 trục chính 60 độ (hình bông tuyết tròn cân đối)
     for (let a = 0; a < 3; a++) {
       const ang = (a * 60 * Math.PI) / 180;
       const dx = Math.cos(ang) * 14;
@@ -807,7 +808,6 @@ function createSnowGlassSVG(cardWidth = 650, cardHeight = 260) {
       line.setAttribute("y2", dy.toFixed(2));
       g.appendChild(line);
 
-      // Nhánh phụ trên mỗi trục
       const nx = Math.cos(ang) * 8;
       const ny = Math.sin(ang) * 8;
       const perpX = -Math.sin(ang) * 4.5;
@@ -862,7 +862,7 @@ function createSnowGlassSVG(cardWidth = 650, cardHeight = 260) {
     defs.appendChild(g);
   });
 
-  // Tạo defs cho 17 kiểu vòng tròn (dùng r = 16 làm chuẩn để scale tròn đều)
+  // Tạo defs cho 17 kiểu vòng tròn
   circleStyleConfigs.forEach(cfg => {
     const g = document.createElementNS(ns, "g");
     g.setAttribute("id", cfg.id);
@@ -910,7 +910,6 @@ function createSnowGlassSVG(cardWidth = 650, cardHeight = 260) {
       base.setAttribute("stroke-opacity", "0.85");
       g.appendChild(base);
 
-      // Điểm sáng bóng bẩy trên mặt vòng tròn
       const hi = document.createElementNS(ns, "circle");
       hi.setAttribute("cx", "-5");
       hi.setAttribute("cy", "-5");
@@ -919,7 +918,6 @@ function createSnowGlassSVG(cardWidth = 650, cardHeight = 260) {
       hi.setAttribute("fill-opacity", "0.78");
       g.appendChild(hi);
     } else {
-      // Ánh nổi viền sáng / vòng đôi
       const outer = document.createElementNS(ns, "circle");
       outer.setAttribute("cx", "0");
       outer.setAttribute("cy", "0");
@@ -946,63 +944,52 @@ function createSnowGlassSVG(cardWidth = 650, cardHeight = 260) {
 
   svg.appendChild(defs);
 
-  // Danh sách 51 item -> lặp mỗi kiểu đúng 3 lần, rồi cắt còn đúng 50 item
   const snowPool = [];
   snowStyleConfigs.forEach(cfg => {
     snowPool.push(cfg.id, cfg.id, cfg.id);
   });
-  snowPool.pop(); // Tổng = 50 bông tuyết (16 kiểu x 3 + 1 kiểu x 2 = 50)
+  snowPool.pop();
 
   const circlePool = [];
   circleStyleConfigs.forEach(cfg => {
     circlePool.push(cfg.id, cfg.id, cfg.id);
   });
-  circlePool.pop(); // Tổng = 50 vòng tròn (16 kiểu x 3 + 1 kiểu x 2 = 50)
+  circlePool.pop();
 
-  // Tọa độ tập trung nhiều ở 4 góc & 4 cạnh, lan dần từ mép ra ngoài, dày đặc nhất ở cạnh dưới + trái/phải
   const snowPoints = [
-    // --- CẠNH DƯỚI (dày đặc nhất, lan từ mép đáy lên) ---
     [14, h - 12, 1.15, 10], [42, h - 18, 0.9, -15], [72, h - 10, 1.25, 22], [105, h - 24, 0.8, 8],
     [138, h - 14, 1.1, -20], [172, h - 28, 0.78, 14], [206, h - 12, 1.2, -8], [242, h - 22, 0.88, 25],
     [278, h - 14, 1.05, -14], [314, h - 26, 0.82, 12], [352, h - 12, 1.18, -24], [390, h - 20, 0.92, 16],
     [428, h - 14, 1.12, -10], [466, h - 26, 0.84, 19], [504, h - 12, 1.22, -18], [542, h - 22, 0.9, 11],
     [578, h - 14, 1.08, -22], [614, h - 25, 0.82, 15], [w - 16, h - 12, 1.2, -12], [w - 46, h - 18, 0.92, 20],
-    // --- CẠNH TRÁI & GÓC TRÁI (chạy full dọc, lan từ mép trái vào) ---
     [12, 14, 1.2, 15], [34, 34, 0.9, -12], [10, 62, 1.08, 25], [44, 78, 0.78, -18],
     [14, 105, 1.15, 10], [48, 125, 0.82, -22], [12, 152, 1.1, 18], [42, 175, 0.85, -10],
     [14, 202, 1.18, 22], [46, 225, 0.8, -16], [18, h - 42, 0.95, 14],
-    // --- CẠNH PHẢI & GÓC PHẢI (chạy full dọc, lan từ mép phải vào) ---
     [w - 12, 14, 1.2, -15], [w - 34, 34, 0.9, 12], [w - 10, 62, 1.08, -25], [w - 44, 78, 0.78, 18],
     [w - 14, 105, 1.15, -10], [w - 48, 125, 0.82, 22], [w - 12, 152, 1.1, -18], [w - 42, 175, 0.85, 10],
     [w - 14, 202, 1.18, -22], [w - 46, 225, 0.8, 16], [w - 20, h - 42, 0.95, -14],
-    // --- CẠNH TRÊN & GÓC TRÊN (vừa phải, không che chữ) ---
     [72, 14, 0.95, 12], [155, 12, 0.82, -15], [275, 12, 0.78, 18],
-    [w - 72, 14, 0.95, -12], [w - 155, 12, 0.82, 15], [w - 275, 12, 0.78, -18], [w * 0.5, 10, 0.75, 8]
+    [w - 72, 14, 0.95, -12], [w - 155, 12, 0.82, 15], [w - 275, 12, 0.78, -18], [w * 0.5, 10, 0.75, 8],
+    [w * 0.25, h - 16, 0.95, 14]
   ];
 
-  // 50 vị trí vòng tròn tập trung ở 4 góc & 4 cạnh, lan ra ngoài
   const circlePoints = [
-    // --- CẠNH DƯỚI (dày đặc) ---
     [24, h - 22, 1.15], [58, h - 12, 0.72], [92, h - 28, 0.95], [126, h - 14, 0.68],
     [160, h - 24, 1.1], [195, h - 12, 0.76], [230, h - 26, 0.92], [266, h - 14, 0.7],
     [302, h - 22, 1.05], [338, h - 12, 0.74], [375, h - 26, 0.98], [412, h - 14, 0.68],
     [450, h - 24, 1.12], [488, h - 12, 0.75], [526, h - 26, 0.94], [564, h - 14, 0.72],
     [602, h - 22, 1.05], [w - 24, h - 22, 1.15], [w - 58, h - 12, 0.74], [w - 94, h - 26, 0.96],
-    // --- CẠNH TRÁI & GÓC TRÁI ---
     [22, 22, 1.12], [54, 48, 0.72], [18, 84, 0.96], [52, 108, 0.66],
     [20, 136, 1.05], [56, 162, 0.72], [20, 188, 0.98], [54, 214, 0.68],
     [24, h - 54, 0.85], [58, h - 42, 0.65],
-    // --- CẠNH PHẢI & GÓC PHẢI ---
     [w - 22, 22, 1.12], [w - 54, 48, 0.72], [w - 18, 84, 0.96], [w - 52, 108, 0.66],
     [w - 20, 136, 1.05], [w - 56, 162, 0.72], [w - 20, 188, 0.98], [w - 54, 214, 0.68],
     [w - 24, h - 54, 0.85], [w - 58, h - 42, 0.65],
-    // --- CẠNH TRÊN & GÓC TRÊN ---
     [96, 18, 0.88], [136, 10, 0.62], [220, 14, 0.75], [330, 12, 0.64],
     [w * 0.5, 14, 0.7], [w - 96, 18, 0.88], [w - 136, 10, 0.62], [w - 220, 14, 0.75],
     [w - 330, 12, 0.64], [w * 0.38, 10, 0.58]
   ];
 
-  // Vẽ 50 vòng tròn trước (nằm dưới bông tuyết)
   circlePoints.slice(0, 50).forEach(([cx, cy, sc], idx) => {
     const useEl = document.createElementNS(ns, "use");
     useEl.setAttribute("href", `#${circlePool[idx]}`);
@@ -1010,7 +997,6 @@ function createSnowGlassSVG(cardWidth = 650, cardHeight = 260) {
     svg.appendChild(useEl);
   });
 
-  // Vẽ 50 bông tuyết lên trên (giữ tỷ lệ scale đều 2 chiều để bông tuyết luôn tròn)
   snowPoints.slice(0, 50).forEach(([sx, sy, sc, rot], idx) => {
     const useEl = document.createElementNS(ns, "use");
     useEl.setAttribute("href", `#${snowPool[idx]}`);
@@ -1019,6 +1005,89 @@ function createSnowGlassSVG(cardWidth = 650, cardHeight = 260) {
   });
 
   return svg;
+}
+
+// Kiểm tra xem hiện tại có đang ở đúng Trò chơi 3 (Điền chỗ trống) không
+function isFillBlankActive() {
+  const gameEl = document.getElementById("game");
+  if (!gameEl) return false;
+  return (
+    gameEl.dataset.activeGame === "fill-blank" &&
+    gameEl.querySelector(".card.has-snow-glass") !== null
+  );
+}
+
+// Gắn hoặc gỡ SVG tuyết + vòng tròn trên #messageBox và #alertBox theo trạng thái Trò chơi 3
+function syncSnowAlertBoxes() {
+  const active = isFillBlankActive();
+  ["messageBox", "alertBox"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+
+    const existingSvg = el.querySelector(":scope > .snow-glass-overlay");
+    if (!active) {
+      el.classList.remove("has-snow-glass");
+      if (existingSvg) existingSvg.remove();
+      return;
+    }
+
+    el.classList.add("has-snow-glass");
+    const rect = el.getBoundingClientRect();
+    const w = Math.round(rect.width) || (id === "alertBox" ? 1100 : 1250);
+    const h = Math.round(rect.height) || (id === "alertBox" ? 600 : 585);
+
+    if (!existingSvg) {
+      el.prepend(createSnowGlassSVG(w, h));
+    } else if (existingSvg.getAttribute("viewBox") !== `0 0 ${w} ${h}`) {
+      existingSvg.remove();
+      el.prepend(createSnowGlassSVG(w, h));
+    }
+  });
+}
+
+// Theo dõi khi #messageBox hoặc #alertBox hiển thị/đổi class để đồng bộ tuyết + vòng tròn
+function attachFillBlankBoxObserver() {
+  if (fillBlankBoxObserver) {
+    fillBlankBoxObserver.disconnect();
+    fillBlankBoxObserver = null;
+  }
+
+  fillBlankBoxObserver = new MutationObserver(() => {
+    syncSnowAlertBoxes();
+  });
+
+  ["messageBox", "alertBox"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      fillBlankBoxObserver.observe(el, {
+        attributes: true,
+        attributeFilter: ["style", "class"]
+      });
+    }
+  });
+}
+
+// Theo dõi #game; nếu người dùng bấm sang trò chơi khác thì gỡ ngay hiệu ứng tuyết ở hộp thoại
+function attachFillBlankGameObserver(container) {
+  if (fillBlankObserver) {
+    fillBlankObserver.disconnect();
+    fillBlankObserver = null;
+  }
+  if (!container) return;
+
+  fillBlankObserver = new MutationObserver(() => {
+    if (!isFillBlankActive()) {
+      container.dataset.activeGame = "";
+      syncSnowAlertBoxes();
+      fillBlankObserver.disconnect();
+      fillBlankObserver = null;
+    }
+  });
+
+  fillBlankObserver.observe(container, {
+    childList: true,
+    subtree: true
+  });
 }
 
 // =====================================================
@@ -1032,7 +1101,7 @@ function startQuizFillBlank() {
   }
 
   const shuffled = [...validWords].sort(() => 0.5 - Math.random());
-  const selected = shuffled.slice(0, Math.min(30, shuffled.length)); // 20 câu trắc nghiệm
+  const selected = shuffled.slice(0, Math.min(30, shuffled.length));
 
   const container = document.getElementById("game");
   if (!container) return;
@@ -1052,7 +1121,6 @@ function startQuizFillBlank() {
       <button2 type="button">Check</button2>
     `;
 
-    // Gắn SVG 50 bông tuyết + 50 vòng tròn (mỗi kiểu lặp 3 lần) theo kích thước thật của card
     const cardWidth = card.getBoundingClientRect().width || 650;
     const cardHeight = card.getBoundingClientRect().height || 260;
     card.prepend(createSnowGlassSVG(cardWidth, cardHeight));
@@ -1068,6 +1136,7 @@ function startQuizFillBlank() {
         } else {
           showMessage(item);
         }
+        setTimeout(syncSnowAlertBoxes, 0);
 
         if (typeof addPoint === "function") {
           addPoint(item.word);
@@ -1090,6 +1159,7 @@ function startQuizFillBlank() {
           </div>
         `;
         showAlertBox(content, item);
+        setTimeout(syncSnowAlertBoxes, 0);
         currentItem = { ...item, resultType: "quiz_wrong" };
 
         if ("speechSynthesis" in window) {
@@ -1117,10 +1187,31 @@ function startQuizFillBlank() {
     container.appendChild(card);
   });
 
+  syncSnowAlertBoxes();
+  attachFillBlankGameObserver(container);
+  attachFillBlankBoxObserver();
+
   const rect = container.getBoundingClientRect();
   const targetY = rect.top + window.scrollY;
   window.scrollTo({ top: targetY, behavior: "smooth" });
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+  attachFillBlankBoxObserver();
+  const gameEl = document.getElementById("game");
+  if (gameEl) {
+    if (isFillBlankActive()) {
+      attachFillBlankGameObserver(gameEl);
+      syncSnowAlertBoxes();
+    } else {
+      syncSnowAlertBoxes();
+    }
+  }
+
+  document.addEventListener("click", () => {
+    setTimeout(syncSnowAlertBoxes, 0);
+  });
+});
 
 // ====================================
 // 4. TRÒ CHƠI 4: FLASHCARDS (THẺ TỪ)
