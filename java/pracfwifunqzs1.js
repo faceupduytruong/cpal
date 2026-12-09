@@ -1775,6 +1775,9 @@ function startHangman(item) {
 // =================================================
 // 8. TRÒ CHƠI 8: SENTENCE BUILDER (XÂY DỰNG CÂU)
 // =================================================
+const SB_LEFT_IMG = "https://www.dropbox.com/scl/fi/qpqj2i3gs7e4r9c17zrxc/SB_LEFT_IMG.png?rlkey=6jswd33mys6gis3n2adlxy92a&st=ou2b1tah&raw=1";  // <-- Đổi thành đường dẫn ảnh góc trái của bạn
+const SB_RIGHT_IMG = "https://www.dropbox.com/scl/fi/ads70q803ngn9hjjhavss/SB_RIGHT_IMG.png?rlkey=7xxgwvft4bryeetpeystc8sjm&st=mk2k2f5a&raw=1"; // <-- Đổi thành đường dẫn ảnh góc phải của bạn
+
 function scrollSentenceBuilderIntoView(targetEl) {
   const el = targetEl || document.getElementById("game");
   if (!el) return;
@@ -1817,6 +1820,9 @@ function startSentenceBuilder() {
   container.innerHTML = `
     <div class="sb-wrapper" style="display:flex; justify-content:center; width:100%;">
       <div class="card sb-card" style="width:min(1080px, 92vw); margin:0 auto;">
+        <img src="${SB_LEFT_IMG}" alt="" class="sb-corner-img sb-corner-left" aria-hidden="true" onerror="this.style.display='none'">
+        <img src="${SB_RIGHT_IMG}" alt="" class="sb-corner-img sb-corner-right" aria-hidden="true" onerror="this.style.display='none'">
+
         <h2 class="sb-title">Sentence Builder</h2>
         <p id="sentence" class="sb-sentence">${sentenceWithBlank}</p>
         <div id="sb-hint-box" class="sb-hint-box"></div>
