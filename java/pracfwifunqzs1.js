@@ -229,7 +229,7 @@ function startVietnameseMeaning() {
   }
 
   const shuffled = [...validWords].sort(() => Math.random() - 0.5);
-  const selected = shuffled.slice(0, 20);
+  const selected = shuffled.slice(0, 30);  // 20 câu trắc nghiệm
 
   const container = document.getElementById("game");
   container.style.paddingTop = "20px";
@@ -859,7 +859,7 @@ function startQuizFillBlank() {
   }
 
   const shuffled = [...validWords].sort(() => 0.5 - Math.random());
-  const selected = shuffled.slice(0, Math.min(20, shuffled.length));
+  const selected = shuffled.slice(0, Math.min(30, shuffled.length)); // 20 câu trắc nghiệm
 
   const container = document.getElementById("game");
   if (!container) return;
