@@ -504,13 +504,13 @@ function showMcAlertBox(htmlContent, fallbackItem) {
 
   if (typeof showAlertBox === "function") {
     showAlertBox(htmlContent, fallbackItem);
-    syncSpiralAlertBoxes();
+    setTimeout(syncSpiralAlertBoxes, 0);
     return;
   }
 
   if (typeof showAlert === "function") {
     showAlert(htmlContent);
-    syncSpiralAlertBoxes();
+    setTimeout(syncSpiralAlertBoxes, 0);
     return;
   }
 
@@ -542,7 +542,7 @@ function startQuizMultipleChoice() {
   }
 
   const shuffled = [...validWords].sort(() => 0.5 - Math.random());
-  const selected = shuffled.slice(0, Math.min(30, shuffled.length)); // 20 câu trắc nghiệm
+  const selected = shuffled.slice(0, Math.min(30, shuffled.length));
 
   const container = document.getElementById("game");
   if (!container) return;
@@ -557,7 +557,6 @@ function startQuizMultipleChoice() {
     const card = document.createElement("div");
     card.className = "card mc-quiz-card has-spiral-glass";
 
-    // Tạo tối đa 3 nghĩa sai ngẫu nhiên
     const wrongOptions = validWords
       .filter(w => String(w.meaning).trim() !== String(item.meaning).trim())
       .sort(() => 0.5 - Math.random())
@@ -654,7 +653,6 @@ function startQuizMultipleChoice() {
 
 window.startQuizMultipleChoice = startQuizMultipleChoice;
 
-// Đồng bộ trạng thái khi tải trang, bắt nút "Nói Lại" và tắt xoắn ốc khi sang game khác
 document.addEventListener("DOMContentLoaded", () => {
   const gameEl = document.getElementById("game");
   if (gameEl) {
