@@ -3722,20 +3722,34 @@ body.dark-mode .fc-flip-hint {
   color: rgba(255, 255, 255, 1);
 }
 
-/* ==================== TRÒ CHƠI ĐIỀN CHỖ TRỚNG (QUIZ FILL BLANK) ==================== */
+/* ==================== TRÒ CHƠI ĐIỀN CHỖ TRỐNG (QUIZ FILL BLANK) ==================== */
 /* ==================== HIỆU ỨNG 50 TUYẾT + 50 VÒNG TRÒN (MỖI KIỂU LẶP 3 LẦN) ==================== */
-.card.has-snow-glass {
+.card.has-snow-glass,
+#messageBox.has-snow-glass,
+#alertBox.has-snow-glass {
   position: relative;
   overflow: hidden;
   z-index: 1;
 }
 
-.card.has-snow-glass > * {
+#messageBox.has-snow-glass,
+#alertBox.has-snow-glass {
+  position: fixed;
+  z-index: 999;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.card.has-snow-glass > *,
+#messageBox.has-snow-glass > *,
+#alertBox.has-snow-glass > * {
   position: relative;
   z-index: 2;
 }
 
-.card.has-snow-glass .snow-glass-overlay {
+.card.has-snow-glass .snow-glass-overlay,
+#messageBox.has-snow-glass .snow-glass-overlay,
+#alertBox.has-snow-glass .snow-glass-overlay {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -3747,7 +3761,9 @@ body.dark-mode .fc-flip-hint {
 }
 
 /* Chế độ Đen kính mờ: giữ tuyết & vòng tròn trắng trong suốt nổi bật rõ */
-body.dark-mode .card.has-snow-glass .snow-glass-overlay {
+body.dark-mode .card.has-snow-glass .snow-glass-overlay,
+body.dark-mode #messageBox.has-snow-glass .snow-glass-overlay,
+body.dark-mode #alertBox.has-snow-glass .snow-glass-overlay {
   opacity: 0.62;
   filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.35));
 }
