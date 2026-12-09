@@ -1596,7 +1596,7 @@ body.dark-mode .card.sb-card {
 }
 
 .sb-sentence {
-  margin: 0;
+  margin: 25px;
   font-size: 34px;
   font-weight: 700;
   line-height: 1.45;
