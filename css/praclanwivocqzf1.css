@@ -1541,6 +1541,8 @@ body.dark-mode .card.mc-card {
 }
 
 .card.sb-card {
+  position: relative;
+  overflow: hidden;
   width: 1280px;
   max-width: 95vw;
   min-height: 340px;
@@ -1553,6 +1555,34 @@ body.dark-mode .card.mc-card {
   justify-content: center;
   gap: 18px;
   color: #111;
+}
+
+.sb-corner-img {
+  position: absolute;
+  top: 10px;
+  max-height: 115px;
+  max-width: 240px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.28));
+}
+
+.sb-corner-left {
+  left: 14px;
+}
+
+.sb-corner-right {
+  right: 14px;
+}
+
+/* Đưa nội dung chính lên trên ảnh trang trí nếu bị chạm */
+.card.sb-card > *:not(.sb-corner-img) {
+  position: relative;
+  z-index: 2;
 }
 
 body.dark-mode .card.sb-card {
@@ -1680,7 +1710,17 @@ body.dark-mode .sb-blank {
   transform: translateY(-1px);
 }
 
+@media (max-width: 900px) {
+  .sb-corner-img {
+    max-height: 75px;
+    max-width: 150px;
+  }
+}
+
 @media (max-width: 640px) {
+  .sb-corner-img {
+    display: none;
+  }
   .sb-sentence {
     font-size: 26px;
   }
