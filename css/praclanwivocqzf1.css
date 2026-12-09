@@ -841,6 +841,51 @@ body.dark-mode .vn-meaning-card.has-ladybug-glass::before {
   filter: invert(1) brightness(1.4);
 }
 
+/* ==================== HIỆU ỨNG BỌ RÙA CHO ALERTBOX / MESSAGEBOX (CHỈ KHI CÓ CLASS) ==================== */
+#messageBox.has-ladybug-glass,
+#alertBox.has-ladybug-glass {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+#messageBox.has-ladybug-glass > *,
+#alertBox.has-ladybug-glass > * {
+  position: relative;
+  z-index: 1;
+}
+
+#messageBox.has-ladybug-glass::before,
+#alertBox.has-ladybug-glass::before {
+  content: "";
+  position: fixed;
+  top: 6%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1250px;
+  max-width: calc(100vw - 32px);
+  height: 585px;
+  max-height: 85vh;
+  border-radius: 8px;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 400' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cg id='ladybug'%3E%3Cpath d='M-14,-8 Q-22,-12 -24,-6 M-16,0 Q-25,0 -27,6 M-14,8 Q-22,14 -23,20 M14,-8 Q22,-12 24,-6 M16,0 Q25,0 27,6 M14,8 Q22,14 23,20' stroke='%23222' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M-4,-21 Q-8,-28 -12,-27 M4,-21 Q8,-28 12,-27' stroke='%23222' stroke-width='1.3' fill='none' stroke-linecap='round'/%3E%3Cpath d='M-9,-15 C-9,-23 9,-23 9,-15 Z' fill='%23222' fill-opacity='0.45'/%3E%3Cellipse cx='0' cy='2' rx='16' ry='20' fill='%23ffffff' fill-opacity='0.25' stroke='%23222' stroke-width='1.6'/%3E%3Cline x1='0' y1='-17' x2='0' y2='22' stroke='%23222' stroke-width='1.5'/%3E%3Ccircle cx='-7' cy='-6' r='2.8' fill='%23222' fill-opacity='0.55'/%3E%3Ccircle cx='7' cy='-6' r='2.8' fill='%23222' fill-opacity='0.55'/%3E%3Ccircle cx='-8' cy='5' r='3.2' fill='%23222' fill-opacity='0.55'/%3E%3Ccircle cx='8' cy='5' r='3.2' fill='%23222' fill-opacity='0.55'/%3E%3Ccircle cx='-5' cy='14' r='2.2' fill='%23222' fill-opacity='0.55'/%3E%3Ccircle cx='5' cy='14' r='2.2' fill='%23222' fill-opacity='0.55'/%3E%3C/g%3E%3C/defs%3E%3C!-- Đường kẻ gân lá uốn lượn --%3E%3Cg stroke='%23222' stroke-opacity='0.22' stroke-width='1.5' fill='none'%3E%3Cpath d='M 40,0 Q 85,120 35,240 T 65,400'/%3E%3Cpath d='M 110,0 Q 60,150 120,280 T 95,400'/%3E%3Cpath d='M 190,0 Q 230,100 175,220 T 210,400'/%3E%3Cpath d='M 610,0 Q 570,110 625,230 T 590,400'/%3E%3Cpath d='M 690,0 Q 740,140 680,270 T 710,400'/%3E%3Cpath d='M 760,0 Q 715,120 765,240 T 735,400'/%3E%3C/g%3E%3C!-- Các chấm tròn trong suốt --%3E%3Cg fill='%23ffffff' fill-opacity='0.45'%3E%3Ccircle cx='55' cy='45' r='14'/%3E%3Ccircle cx='135' cy='85' r='8'/%3E%3Ccircle cx='90' cy='160' r='18'/%3E%3Ccircle cx='45' cy='260' r='10'/%3E%3Ccircle cx='125' cy='330' r='16'/%3E%3Ccircle cx='280' cy='30' r='9'/%3E%3Ccircle cx='520' cy='35' r='11'/%3E%3Ccircle cx='260' cy='370' r='12'/%3E%3Ccircle cx='540' cy='365' r='9'/%3E%3Ccircle cx='745' cy='50' r='15'/%3E%3Ccircle cx='665' cy='95' r='9'/%3E%3Ccircle cx='710' cy='175' r='19'/%3E%3Ccircle cx='755' cy='275' r='11'/%3E%3Ccircle cx='675' cy='340' r='15'/%3E%3C/g%3E%3C!-- 4 cụm bọ rùa to nhỏ ở 4 góc --%3E%3Cuse href='%23ladybug' transform='translate(48, 52) rotate(135) scale(1.05)'/%3E%3Cuse href='%23ladybug' transform='translate(118, 36) rotate(160) scale(0.58)'/%3E%3Cuse href='%23ladybug' transform='translate(38, 125) rotate(110) scale(0.62)'/%3E%3Cuse href='%23ladybug' transform='translate(98, 108) rotate(145) scale(0.45)'/%3E%3Cuse href='%23ladybug' transform='translate(750, 55) rotate(-135) scale(1.1)'/%3E%3Cuse href='%23ladybug' transform='translate(675, 38) rotate(-155) scale(0.55)'/%3E%3Cuse href='%23ladybug' transform='translate(760, 130) rotate(-105) scale(0.65)'/%3E%3Cuse href='%23ladybug' transform='translate(698, 112) rotate(-140) scale(0.45)'/%3E%3Cuse href='%23ladybug' transform='translate(52, 345) rotate(45) scale(1.05)'/%3E%3Cuse href='%23ladybug' transform='translate(122, 362) rotate(25) scale(0.6)'/%3E%3Cuse href='%23ladybug' transform='translate(36, 272) rotate(70) scale(0.58)'/%3E%3Cuse href='%23ladybug' transform='translate(102, 292) rotate(40) scale(0.42)'/%3E%3Cuse href='%23ladybug' transform='translate(748, 345) rotate(-45) scale(1.08)'/%3E%3Cuse href='%23ladybug' transform='translate(676, 360) rotate(-20) scale(0.56)'/%3E%3Cuse href='%23ladybug' transform='translate(762, 270) rotate(-75) scale(0.64)'/%3E%3Cuse href='%23ladybug' transform='translate(696, 290) rotate(-35) scale(0.44)'/%3E%3C!-- Bọ rải thưa ở 4 viền cạnh --%3E%3Cuse href='%23ladybug' transform='translate(245, 26) rotate(170) scale(0.48)'/%3E%3Cuse href='%23ladybug' transform='translate(555, 26) rotate(-170) scale(0.48)'/%3E%3Cuse href='%23ladybug' transform='translate(245, 374) rotate(10) scale(0.48)'/%3E%3Cuse href='%23ladybug' transform='translate(555, 374) rotate(-10) scale(0.48)'/%3E%3Cuse href='%23ladybug' transform='translate(28, 200) rotate(90) scale(0.52)'/%3E%3Cuse href='%23ladybug' transform='translate(772, 200) rotate(-90) scale(0.52)'/%3E%3C/svg%3E");
+}
+
+#alertBox.has-ladybug-glass::before {
+  margin-top: 10px;
+  width: 1100px;
+  height: 600px;
+}
+
+body.dark-mode #messageBox.has-ladybug-glass::before,
+body.dark-mode #alertBox.has-ladybug-glass::before {
+  opacity: 0.42;
+  filter: invert(1) brightness(1.4);
+}
+
 /* ==================== TRÒ CHƠI 2: MULTIPLE CHOICE ==================== */
 .mc-quiz-grid {
   width: 100%;
