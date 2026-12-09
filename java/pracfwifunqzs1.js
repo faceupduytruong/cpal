@@ -409,6 +409,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // 2. TRÒ CHƠI 2: MULTIPLE CHOICE (TRẮC NGHIỆM)
 // =================================================
 let mcQuizObserver = null;
+let mcBoxVisibilityObserver = null;
 
 function scrollToMcQuizView(targetEl) {
   const el = targetEl || document.getElementById("game");
@@ -436,7 +437,7 @@ function getMcWordsSource() {
   return [];
 }
 
-// Kiểm tra hiện tại có đang ở đúng Trò chơi 2 (Multiple Choice) không
+// Kiểm tra xem hiện tại có đang ở đúng Trò chơi 2 không
 function isMcQuizActive() {
   const gameEl = document.getElementById("game");
   if (!gameEl) return false;
@@ -446,7 +447,7 @@ function isMcQuizActive() {
   );
 }
 
-// Bật hoặc tắt style xoắn ốc của Trò chơi 2 trên #messageBox và #alertBox
+// Bật hoặc tắt style xoắn ốc trên #messageBox và #alertBox theo trạng thái trò chơi
 function syncSpiralAlertBoxes() {
   const shouldShow = isMcQuizActive();
   ["messageBox", "alertBox"].forEach((id) => {
@@ -474,7 +475,29 @@ function syncMcQuizCards(rootEl) {
   syncSpiralAlertBoxes();
 }
 
-// Theo dõi khi Trò chơi 2 đang mở; tự tắt xoắn ốc ở hộp thoại nếu chuyển sang trò chơi khác
+// Theo dõi khi #messageBox hoặc #alertBox đổi style/hiển thị để luôn đồng bộ class xoắn ốc
+function attachMcBoxVisibilityObserver() {
+  if (mcBoxVisibilityObserver) {
+    mcBoxVisibilityObserver.disconnect();
+    mcBoxVisibilityObserver = null;
+  }
+
+  mcBoxVisibilityObserver = new MutationObserver(() => {
+    syncSpiralAlertBoxes();
+  });
+
+  ["messageBox", "alertBox"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      mcBoxVisibilityObserver.observe(el, {
+        attributes: true,
+        attributeFilter: ["style", "class"]
+      });
+    }
+  });
+}
+
+// Theo dõi riêng bên trong #game khi Trò chơi 2 đang mở; tự tắt xoắn ốc nếu chuyển sang game khác
 function attachMcQuizObserver(container) {
   if (mcQuizObserver) {
     mcQuizObserver.disconnect();
@@ -504,13 +527,13 @@ function showMcAlertBox(htmlContent, fallbackItem) {
 
   if (typeof showAlertBox === "function") {
     showAlertBox(htmlContent, fallbackItem);
-    setTimeout(syncSpiralAlertBoxes, 0);
+    syncSpiralAlertBoxes();
     return;
   }
 
   if (typeof showAlert === "function") {
     showAlert(htmlContent);
-    setTimeout(syncSpiralAlertBoxes, 0);
+    syncSpiralAlertBoxes();
     return;
   }
 
@@ -527,6 +550,7 @@ function showMcAlertBox(htmlContent, fallbackItem) {
     `;
     if (overlay) overlay.style.display = "block";
     box.style.display = "block";
+    syncSpiralAlertBoxes();
   } else if (fallbackItem) {
     alert(`${fallbackItem.word}: ${fallbackItem.meaning}`);
   }
@@ -648,12 +672,15 @@ function startQuizMultipleChoice() {
   container.appendChild(grid);
   syncMcQuizCards(container);
   attachMcQuizObserver(container);
+  attachMcBoxVisibilityObserver();
   scrollToMcQuizView(grid);
 }
 
 window.startQuizMultipleChoice = startQuizMultipleChoice;
 
 document.addEventListener("DOMContentLoaded", () => {
+  attachMcBoxVisibilityObserver();
+
   const gameEl = document.getElementById("game");
   if (gameEl) {
     if (isMcQuizActive()) {
