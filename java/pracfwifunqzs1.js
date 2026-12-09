@@ -408,6 +408,8 @@ document.addEventListener("DOMContentLoaded", () => {
 // =================================================
 // 2. TRÒ CHƠI 2: MULTIPLE CHOICE (TRẮC NGHIỆM)
 // =================================================
+let mcQuizObserver = null;
+
 function scrollToMcQuizView(targetEl) {
   const el = targetEl || document.getElementById("game");
   if (!el) return;
@@ -434,7 +436,32 @@ function getMcWordsSource() {
   return [];
 }
 
+// Kiểm tra hiện tại có đang ở đúng Trò chơi 2 (Multiple Choice) không
+function isMcQuizActive() {
+  const gameEl = document.getElementById("game");
+  if (!gameEl) return false;
+  return (
+    gameEl.dataset.activeGame === "mc-quiz" &&
+    gameEl.querySelector(".mc-quiz-card") !== null
+  );
+}
+
+// Bật hoặc tắt style xoắn ốc của Trò chơi 2 trên #messageBox và #alertBox
+function syncSpiralAlertBoxes() {
+  const shouldShow = isMcQuizActive();
+  ["messageBox", "alertBox"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle("has-spiral-glass", shouldShow);
+  });
+}
+
 function syncMcQuizCards(rootEl) {
+  if (!isMcQuizActive()) {
+    syncSpiralAlertBoxes();
+    return;
+  }
+
   const container = rootEl || document.getElementById("game");
   if (!container) return;
 
@@ -443,6 +470,66 @@ function syncMcQuizCards(rootEl) {
     card.classList.add("card");
     card.classList.add("has-spiral-glass");
   });
+
+  syncSpiralAlertBoxes();
+}
+
+// Theo dõi khi Trò chơi 2 đang mở; tự tắt xoắn ốc ở hộp thoại nếu chuyển sang trò chơi khác
+function attachMcQuizObserver(container) {
+  if (mcQuizObserver) {
+    mcQuizObserver.disconnect();
+    mcQuizObserver = null;
+  }
+  if (!container) return;
+
+  mcQuizObserver = new MutationObserver(() => {
+    if (!isMcQuizActive()) {
+      container.dataset.activeGame = "";
+      syncSpiralAlertBoxes();
+      mcQuizObserver.disconnect();
+      mcQuizObserver = null;
+      return;
+    }
+    syncMcQuizCards(container);
+  });
+
+  mcQuizObserver.observe(container, {
+    childList: true,
+    subtree: true,
+  });
+}
+
+function showMcAlertBox(htmlContent, fallbackItem) {
+  syncSpiralAlertBoxes();
+
+  if (typeof showAlertBox === "function") {
+    showAlertBox(htmlContent, fallbackItem);
+    syncSpiralAlertBoxes();
+    return;
+  }
+
+  if (typeof showAlert === "function") {
+    showAlert(htmlContent);
+    syncSpiralAlertBoxes();
+    return;
+  }
+
+  const box = document.getElementById("messageBox") || document.getElementById("alertBox");
+  const overlay = document.getElementById("overlay");
+  if (box) {
+    box.classList.toggle("has-spiral-glass", isMcQuizActive());
+    box.innerHTML = `
+      ${htmlContent}
+      <div style="text-align:center; margin-top:14px; display:flex; justify-content:center; gap:10px;">
+        <button2 type="button" onclick="repeatUtter()">Nói lại</button2>
+        <button2 type="button" onclick="closeMessage()">Đóng</button2>
+      </div>
+    `;
+    if (overlay) overlay.style.display = "block";
+    box.style.display = "block";
+  } else if (fallbackItem) {
+    alert(`${fallbackItem.word}: ${fallbackItem.meaning}`);
+  }
 }
 
 function startQuizMultipleChoice() {
@@ -509,9 +596,7 @@ function startQuizMultipleChoice() {
             </div>
           `;
 
-          if (typeof showAlertBox === "function") {
-            showAlertBox(content, item);
-          }
+          showMcAlertBox(content, item);
 
           if (typeof addPoint === "function") {
             addPoint(item.word);
@@ -545,9 +630,7 @@ function startQuizMultipleChoice() {
             </div>
           `;
 
-          if (typeof showAlertBox === "function") {
-            showAlertBox(content, item);
-          }
+          showMcAlertBox(content, item);
 
           if (typeof speakText === "function") {
             speakText(wrongWord);
@@ -565,16 +648,22 @@ function startQuizMultipleChoice() {
 
   container.appendChild(grid);
   syncMcQuizCards(container);
+  attachMcQuizObserver(container);
   scrollToMcQuizView(grid);
 }
 
 window.startQuizMultipleChoice = startQuizMultipleChoice;
 
-// Đồng bộ trạng thái khi tải trang và bắt nút "Nói Lại" cho Trò chơi 2
+// Đồng bộ trạng thái khi tải trang, bắt nút "Nói Lại" và tắt xoắn ốc khi sang game khác
 document.addEventListener("DOMContentLoaded", () => {
   const gameEl = document.getElementById("game");
-  if (gameEl?.dataset.activeGame === "mc-quiz") {
-    syncMcQuizCards(gameEl);
+  if (gameEl) {
+    if (isMcQuizActive()) {
+      syncMcQuizCards(gameEl);
+      attachMcQuizObserver(gameEl);
+    } else {
+      syncSpiralAlertBoxes();
+    }
   }
 
   const candidates = document.querySelectorAll("button, button2, a, div, span");
@@ -593,6 +682,18 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }
       }, true);
+    } else if (el.children.length === 0 && label !== "") {
+      el.addEventListener("click", () => {
+        setTimeout(() => {
+          if (!isMcQuizActive()) {
+            const currentGame = document.getElementById("game");
+            if (currentGame && currentGame.dataset.activeGame === "mc-quiz") {
+              currentGame.dataset.activeGame = "";
+            }
+            syncSpiralAlertBoxes();
+          }
+        }, 0);
+      });
     }
   });
 });
