@@ -99,9 +99,32 @@ function speakWordAndExample(item) {
   speakSequence(list);
 }
 
+// Kiểm tra xem hiện tại có đang ở đúng trò chơi Nghĩa tiếng Việt không
+function isVnMeaningActive() {
+  const gameEl = document.getElementById("game");
+  if (!gameEl) return false;
+  return (
+    gameEl.dataset.activeGame === "vn-meaning" &&
+    gameEl.querySelector(".vn-meaning-card") !== null
+  );
+}
+
+// Bật hoặc tắt hiệu ứng con bọ trên #messageBox và #alertBox theo trạng thái trò chơi
+function syncLadybugAlertBoxes() {
+  const shouldShow = isVnMeaningActive();
+  ["messageBox", "alertBox"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle("has-ladybug-glass", shouldShow);
+  });
+}
+
 function showAlertBox(htmlContent, fallbackItem) {
+  syncLadybugAlertBoxes();
+
   if (typeof showAlert === "function") {
     showAlert(htmlContent);
+    syncLadybugAlertBoxes();
     return;
   }
 
@@ -109,6 +132,7 @@ function showAlertBox(htmlContent, fallbackItem) {
   const box = document.getElementById("messageBox") || document.getElementById("alertBox");
   const overlay = document.getElementById("overlay");
   if (box) {
+    box.classList.toggle("has-ladybug-glass", isVnMeaningActive());
     box.innerHTML = `
       ${htmlContent}
       <div style="text-align:center; margin-top:14px; display:flex; justify-content:center; gap:10px;">
@@ -177,6 +201,10 @@ function repeatUtter() {
 
 // Chỉ gắn class con bọ cho card thuộc trò chơi Nghĩa tiếng Việt
 function syncLadybugCards(root) {
+  if (!isVnMeaningActive()) {
+    syncLadybugAlertBoxes();
+    return;
+  }
   const scope = root || document.getElementById("game");
   if (!scope) return;
   const cards = scope.matches?.(".vn-meaning-card")
@@ -185,9 +213,10 @@ function syncLadybugCards(root) {
   cards.forEach((card) => {
     card.classList.add("has-ladybug-glass");
   });
+  syncLadybugAlertBoxes();
 }
 
-// Theo dõi riêng bên trong #game khi trò chơi này đang mở; tự ngắt nếu chuyển sang game khác
+// Theo dõi riêng bên trong #game khi trò chơi này đang mở; tự ngắt và tắt bọ nếu chuyển sang game khác
 function attachVnMeaningObserver(container) {
   if (vnMeaningObserver) {
     vnMeaningObserver.disconnect();
@@ -196,7 +225,9 @@ function attachVnMeaningObserver(container) {
   if (!container) return;
 
   vnMeaningObserver = new MutationObserver((mutations) => {
-    if (container.dataset.activeGame !== "vn-meaning") {
+    if (!isVnMeaningActive()) {
+      container.dataset.activeGame = "";
+      syncLadybugAlertBoxes();
       vnMeaningObserver.disconnect();
       vnMeaningObserver = null;
       return;
@@ -208,6 +239,7 @@ function attachVnMeaningObserver(container) {
         }
       });
     });
+    syncLadybugAlertBoxes();
   });
 
   vnMeaningObserver.observe(container, {
@@ -330,12 +362,16 @@ function startQuiz() {
 }
 window.startQuiz = startVietnameseMeaning;
 
-// Tự động bắt nút "Nghĩa tiếng Việt" và nút "Nói Lại"
+// Tự động bắt nút "Nghĩa tiếng Việt", nút "Nói Lại" và tắt bọ khi sang game khác
 document.addEventListener("DOMContentLoaded", () => {
   const gameEl = document.getElementById("game");
-  if (gameEl?.dataset.activeGame === "vn-meaning") {
-    syncLadybugCards(gameEl);
-    attachVnMeaningObserver(gameEl);
+  if (gameEl) {
+    if (isVnMeaningActive()) {
+      syncLadybugCards(gameEl);
+      attachVnMeaningObserver(gameEl);
+    } else {
+      syncLadybugAlertBoxes();
+    }
   }
 
   const candidates = document.querySelectorAll("button, button2, a, div, span");
@@ -345,18 +381,29 @@ document.addEventListener("DOMContentLoaded", () => {
       el.addEventListener("click", () => {
         startVietnameseMeaning();
       });
-    }
-    if (el.children.length === 0 && label === "nói lại") {
+    } else if (el.children.length === 0 && label === "nói lại") {
       el.addEventListener("click", (e) => {
         if (currentItem && (currentItem.resultType === "quiz_correct" || currentItem.resultType === "quiz_wrong")) {
           e.stopImmediatePropagation();
           repeatUtter();
         }
       }, true);
+    } else if (el.children.length === 0 && label !== "") {
+      // Nếu bấm vào nút/mục khác không phải "Nghĩa tiếng Việt" hay "Nói lại"
+      el.addEventListener("click", () => {
+        setTimeout(() => {
+          if (!isVnMeaningActive()) {
+            const currentGame = document.getElementById("game");
+            if (currentGame && currentGame.dataset.activeGame === "vn-meaning") {
+              currentGame.dataset.activeGame = "";
+            }
+            syncLadybugAlertBoxes();
+          }
+        }, 0);
+      });
     }
   });
 });
-
 
 // =================================================
 // 2. TRÒ CHƠI 2: MULTIPLE CHOICE (TRẮC NGHIỆM)
