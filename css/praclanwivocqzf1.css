@@ -789,7 +789,7 @@ html, body {
 .vn-meaning-card {
   border-radius: 14px;
   padding: 22px 24px;
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.35);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 2px solid #333; /* Khung bao viền đen giống Trò chơi 1 */
