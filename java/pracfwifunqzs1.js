@@ -4008,10 +4008,10 @@ function startWordScramble() {
 
 // Tự điền đường dẫn 4 hình của bạn vào 4 góc tại đây:
 const SPELLING_BEE_CORNER_IMAGES = {
-  topLeft: "",     // VD: "images/corner-top-left.png"
-  topRight: "",    // VD: "images/corner-top-right.png"
-  bottomLeft: "",  // VD: "images/corner-bottom-left.png"
-  bottomRight: ""  // VD: "images/corner-bottom-right.png"
+  topLeft: "https://www.dropbox.com/scl/fi/1zxz272wb1q1kqbhpun1y/corner-top-left.png?rlkey=0seqtzwznhbley0zz0kd7bc6x&st=ojwasx3e&raw=1",     // VD: "images/corner-top-left.png"
+  topRight: "https://www.dropbox.com/scl/fi/8c64ipeevu78l736ceziu/corner-top-right.png?rlkey=z67l2gw1dc8f9kw1g86ywdw2i&st=4xwlweq9&raw=1",    // VD: "images/corner-top-right.png"
+  bottomLeft: "https://www.dropbox.com/scl/fi/ymq7qeu99v5bx3oqy5ed2/corner-bottom-left.png?rlkey=l2ae3gmull04yfs0znkwenuy0&st=4f2tcmh6&raw=1",  // VD: "images/corner-bottom-left.png"
+  bottomRight: "https://www.dropbox.com/scl/fi/1uz456fc9mggo8fctgjez/corner-bottom-right.png?rlkey=m8wufqw03t5e4ft2q7zo6s17q&st=aks7rfi9&raw=1"  // VD: "images/corner-bottom-right.png"
 };
 
 function speakSpellingBeeWord(word, rate = 1) {
