@@ -3750,19 +3750,19 @@ body.dark-mode .fc-flip-hint {
   }
 }
 
-/* Cụm hình minh họa neo sát đúng 4 góc khung */
+/* 4 hình tự chèn neo sát 4 góc khung */
 .sb-bee-corner-art {
   position: absolute;
   pointer-events: none;
-  z-index: 6;
+  z-index: 20;
   filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
 }
 
-.sb-bee-corner-art svg {
+.sb-bee-corner-art img {
   width: 100%;
   height: 100%;
+  object-fit: contain;
   display: block;
-  overflow: visible;
 }
 
 .sb-corner-tl {
