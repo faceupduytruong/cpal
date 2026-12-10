@@ -4008,11 +4008,23 @@ function startWordScramble() {
 
 // Tự điền đường dẫn 4 hình của bạn vào 4 góc tại đây:
 const SPELLING_BEE_CORNER_IMAGES = {
-  topLeft: "https://www.dropbox.com/scl/fi/1zxz272wb1q1kqbhpun1y/corner-top-left.png?rlkey=0seqtzwznhbley0zz0kd7bc6x&st=ojwasx3e&raw=1",     // VD: "images/corner-top-left.png"
-  topRight: "https://www.dropbox.com/scl/fi/8c64ipeevu78l736ceziu/corner-top-right.png?rlkey=z67l2gw1dc8f9kw1g86ywdw2i&st=4xwlweq9&raw=1",    // VD: "images/corner-top-right.png"
-  bottomLeft: "https://www.dropbox.com/scl/fi/ymq7qeu99v5bx3oqy5ed2/corner-bottom-left.png?rlkey=l2ae3gmull04yfs0znkwenuy0&st=4f2tcmh6&raw=1",  // VD: "images/corner-bottom-left.png"
-  bottomRight: "https://www.dropbox.com/scl/fi/1uz456fc9mggo8fctgjez/corner-bottom-right.png?rlkey=m8wufqw03t5e4ft2q7zo6s17q&st=aks7rfi9&raw=1"  // VD: "images/corner-bottom-right.png"
+  topLeft: "https://www.dropbox.com/scl/fi/1zxz272wb1q1kqbhpun1y/corner-top-left.png?rlkey=0seqtzwznhbley0zz0kd7bc6x&st=ojwasx3e&raw=1",
+  topRight: "https://www.dropbox.com/scl/fi/8c64ipeevu78l736ceziu/corner-top-right.png?rlkey=z67l2gw1dc8f9kw1g86ywdw2i&st=4xwlweq9&raw=1",
+  bottomLeft: "https://www.dropbox.com/scl/fi/ymq7qeu99v5bx3oqy5ed2/corner-bottom-left.png?rlkey=l2ae3gmull04yfs0znkwenuy0&st=4f2tcmh6&raw=1",
+  bottomRight: "https://www.dropbox.com/scl/fi/1uz456fc9mggo8fctgjez/corner-bottom-right.png?rlkey=m8wufqw03t5e4ft2q7zo6s17q&st=aks7rfi9&raw=1"
 };
+
+function normalizeDropboxImageUrl(url) {
+  if (!url) return "";
+  let clean = url.trim();
+  if (clean.includes("dropbox.com")) {
+    clean = clean.replace("www.dropbox.com", "dl.dropboxusercontent.com");
+    clean = clean.replace(/([?&])(raw|dl)=[01]/g, "$1");
+    clean = clean.replace(/[?&]+$/, "");
+    clean += (clean.includes("?") ? "&" : "?") + "raw=1";
+  }
+  return clean;
+}
 
 function speakSpellingBeeWord(word, rate = 1) {
   if (!word) return;
@@ -4154,57 +4166,37 @@ function renderSpellingBeeCrystalLights(layerEl) {
     spark.style.setProperty("--s-glow", pal.glow);
     spark.style.setProperty("--dur", `${(1.2 + Math.random() * 1.5).toFixed(2)}s`);
     spark.style.setProperty("--delay", `${(Math.random() * 1.8).toFixed(2)}s`);
-    lightsEl.appendChild(spark);
+    layerEl.appendChild(spark);
   }
 }
 
 function renderSpellingBeeCornerImages() {
   const corners = [
-    {
-      id: "sb-corner-tl",
-      src: SPELLING_BEE_CORNER_IMAGES.topLeft,
-      box: { top: "-14px", left: "-14px", width: "140px", height: "110px" }
-    },
-    {
-      id: "sb-corner-tr",
-      src: SPELLING_BEE_CORNER_IMAGES.topRight,
-      box: { top: "-14px", right: "-14px", width: "155px", height: "110px" }
-    },
-    {
-      id: "sb-corner-bl",
-      src: SPELLING_BEE_CORNER_IMAGES.bottomLeft,
-      box: { bottom: "-14px", left: "-14px", width: "140px", height: "110px" }
-    },
-    {
-      id: "sb-corner-br",
-      src: SPELLING_BEE_CORNER_IMAGES.bottomRight,
-      box: { bottom: "-14px", right: "-14px", width: "140px", height: "110px" }
-    }
+    { id: "sb-corner-tl", rawSrc: SPELLING_BEE_CORNER_IMAGES.topLeft },
+    { id: "sb-corner-tr", rawSrc: SPELLING_BEE_CORNER_IMAGES.topRight },
+    { id: "sb-corner-bl", rawSrc: SPELLING_BEE_CORNER_IMAGES.bottomLeft },
+    { id: "sb-corner-br", rawSrc: SPELLING_BEE_CORNER_IMAGES.bottomRight }
   ];
 
   corners.forEach(cfg => {
     const el = document.getElementById(cfg.id);
     if (!el) return;
 
-    if (!cfg.src || !cfg.src.trim()) {
+    const src = normalizeDropboxImageUrl(cfg.rawSrc);
+    if (!src) {
       el.innerHTML = "";
       el.style.display = "none";
       return;
     }
 
-    el.style.position = "absolute";
-    el.style.pointerEvents = "none";
-    el.style.zIndex = "99";
     el.style.display = "block";
-    el.style.opacity = "1";
-    el.style.filter = "drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35))";
-    Object.assign(el.style, cfg.box);
-
     el.innerHTML = `
       <img
-        src="${cfg.src}"
+        src="${src}"
         alt=""
+        referrerpolicy="no-referrer"
         style="width:100%;height:100%;object-fit:contain;display:block;"
+        onerror="this.style.display='none'; console.warn('Không tải được ảnh góc:', this.src);"
       >
     `;
   });
