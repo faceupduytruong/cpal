@@ -4218,7 +4218,7 @@ function startSpellingBee() {
   const askEnglish = Math.random() < 0.5;
 
   const container = document.getElementById("game");
-  container.style.setProperty("padding-top", "20px", "important");
+  container.style.setProperty("padding-top", "30px", "important");
   container.style.setProperty("overflow", "visible", "important");
   container.style.boxSizing = "border-box";
 
