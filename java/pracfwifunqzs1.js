@@ -1273,7 +1273,7 @@ function ensureSharedSnowDefs() {
   (document.body || document.documentElement).appendChild(holder);
 }
 
-// Dời toàn bộ 50 vòng tròn + 50 bông tuyết lên sát cạnh trên (và rải nhẹ dọc mép hai bên ngoài vùng chữ), giữ nguyên số lượng
+// Giữ nguyên cạnh dưới có bông tuyết & vòng tròn rải ngang; đẩy phần đụng vùng chữ lên phía cạnh trên
 function createSnowGlassSVG(cardWidth = 650, cardHeight = 260, seed = 101) {
   ensureSharedSnowDefs();
 
@@ -1290,10 +1290,10 @@ function createSnowGlassSVG(cardWidth = 650, cardHeight = 260, seed = 101) {
   const snowBank = document.createElementNS(ns, "path");
   snowBank.setAttribute(
     "d",
-    `M 0 ${h} L 0 ${(h - 18).toFixed(1)} Q ${(w * 0.25).toFixed(1)} ${(h - 28).toFixed(1)} ${(w * 0.5).toFixed(1)} ${(h - 16).toFixed(1)} T ${w} ${(h - 22).toFixed(1)} L ${w} ${h} Z`
+    `M 0 ${h} L 0 ${(h - 22).toFixed(1)} Q ${(w * 0.25).toFixed(1)} ${(h - 34).toFixed(1)} ${(w * 0.5).toFixed(1)} ${(h - 18).toFixed(1)} T ${w} ${(h - 26).toFixed(1)} L ${w} ${h} Z`
   );
   snowBank.setAttribute("fill", "#ffffff");
-  snowBank.setAttribute("fill-opacity", "0.42");
+  snowBank.setAttribute("fill-opacity", "0.44");
   svg.appendChild(snowBank);
 
   const scaleX = (w / 650).toFixed(3);
@@ -1325,35 +1325,50 @@ function createSnowGlassSVG(cardWidth = 650, cardHeight = 260, seed = 101) {
   CIRCLE_STYLE_CONFIGS.forEach(cfg => circlePool.push(cfg.id, cfg.id, cfg.id));
   circlePool.pop();
 
-  // Tạo danh sách 50 tọa độ ưu tiên sát viền cạnh trên (2 hàng sát mép trên) + dải sát hai biên trái/phải
-  function buildRimPoints(count, yOffsetBase) {
+  // Phân bổ 50 điểm:
+  // - 22 điểm rải ngang dọc cạnh dưới (như hình 2 gốc)
+  // - 22 điểm đẩy lên phía cạnh trên / trên hai góc (thay cho các điểm từng rơi trúng vùng chữ ở giữa)
+  // - 6 điểm ở rìa ngoài cùng hai bên trái/phải
+  function buildBalancedPoints(count, topBase, botBase) {
     const pts = [];
-    // 32 điểm chạy dài sát viền trên (y chỉ khoảng 10..34px, gọn như hình mẫu sát viền trên)
-    for (let i = 0; i < 32; i++) {
-      const x = ((i + 0.5) / 32) * w + (rand() - 0.5) * 14;
-      const y = yOffsetBase + (i % 2 === 0 ? rand() * 8 : 9 + rand() * 11);
-      pts.push([Math.max(10, Math.min(w - 10, x)), Math.max(8, Math.min(h * 0.22, y))]);
+    const bottomCount = 22;
+    const topCount = 22;
+    const sideCount = Math.max(0, count - bottomCount - topCount);
+
+    // 1. Cạnh dưới: giữ nguyên hàng bông tuyết & vòng tròn rải đều ngang đáy
+    for (let i = 0; i < bottomCount; i++) {
+      const x = ((i + 0.5) / bottomCount) * w + (rand() - 0.5) * 14;
+      const y = h - botBase - (i % 2 === 0 ? rand() * 9 : 10 + rand() * 12);
+      pts.push([Math.max(12, Math.min(w - 12, x)), Math.max(12, Math.min(h - 8, y))]);
     }
-    // 10 điểm sát biên trái & 10 điểm sát biên phải (cách xa vùng chữ ở giữa)
-    const sideCount = Math.max(0, count - 32);
+
+    // 2. Cạnh trên: dời các điểm từng nằm ở vùng chữ giữa/trên lên dải cạnh trên thoáng gọn
+    for (let i = 0; i < topCount; i++) {
+      const x = ((i + 0.5) / topCount) * w + (rand() - 0.5) * 16;
+      const y = topBase + (i % 2 === 0 ? rand() * 10 : 10 + rand() * 12);
+      pts.push([Math.max(12, Math.min(w - 12, x)), Math.max(10, Math.min(h * 0.22, y))]);
+    }
+
+    // 3. Rìa trái & phải ngoài vùng chữ
     const halfSide = Math.ceil(sideCount / 2);
     for (let i = 0; i < halfSide; i++) {
-      const y = 36 + ((i + 0.5) / halfSide) * (h * 0.52);
-      pts.push([12 + rand() * 24, y]);
+      const y = h * 0.28 + ((i + 0.5) / halfSide) * (h * 0.42);
+      pts.push([12 + rand() * 20, y]);
     }
     for (let i = 0; i < sideCount - halfSide; i++) {
-      const y = 36 + ((i + 0.5) / Math.max(1, sideCount - halfSide)) * (h * 0.52);
-      pts.push([w - 12 - rand() * 24, y]);
+      const y = h * 0.28 + ((i + 0.5) / Math.max(1, sideCount - halfSide)) * (h * 0.42);
+      pts.push([w - 12 - rand() * 20, y]);
     }
+
     return pts.slice(0, count);
   }
 
-  const circleRimPts = buildRimPoints(50, 10);
-  const snowRimPts = buildRimPoints(50, 12);
+  const circlePts = buildBalancedPoints(50, 10, 10);
+  const snowPts = buildBalancedPoints(50, 13, 13);
 
   for (let i = 0; i < 50; i++) {
-    const [cx, cy] = circleRimPts[i];
-    const sc = (0.58 + rand() * 0.85).toFixed(2);
+    const [cx, cy] = circlePts[i];
+    const sc = (0.58 + rand() * 0.9).toFixed(2);
     const cUse = document.createElementNS(ns, "use");
     cUse.setAttribute("href", `#${circlePool[i % circlePool.length]}`);
     cUse.setAttribute("transform", `translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) scale(${sc})`);
@@ -1361,9 +1376,9 @@ function createSnowGlassSVG(cardWidth = 650, cardHeight = 260, seed = 101) {
   }
 
   for (let i = 0; i < 50; i++) {
-    const [sx, sy] = snowRimPts[i];
-    const sc = (0.52 + rand() * 0.72).toFixed(2);
-    const rot = Math.round((rand() - 0.5) * 50);
+    const [sx, sy] = snowPts[i];
+    const sc = (0.52 + rand() * 0.75).toFixed(2);
+    const rot = Math.round((rand() - 0.5) * 55);
     const sUse = document.createElementNS(ns, "use");
     sUse.setAttribute("href", `#${snowPool[i % snowPool.length]}`);
     sUse.setAttribute("transform", `translate(${sx.toFixed(1)}, ${sy.toFixed(1)}) rotate(${rot}) scale(${sc})`);
