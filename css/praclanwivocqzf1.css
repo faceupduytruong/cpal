@@ -1039,7 +1039,7 @@ body.dark-mode #alertBox.has-spiral-glass::before {
   overflow-y: auto;
 }
 
-/* Giữ nội dung chính và nút/input luôn nổi rõ trên lớp tuyết */
+/* Giữ chữ, input, nút button và nội dung popup luôn nằm trên lớp hiệu ứng */
 .card.has-snow-glass > :not(.snow-glass-overlay),
 #messageBox.has-snow-glass > :not(.snow-glass-overlay),
 #alertBox.has-snow-glass > :not(.snow-glass-overlay) {
@@ -1047,7 +1047,7 @@ body.dark-mode #alertBox.has-spiral-glass::before {
   z-index: 2;
 }
 
-/* Lớp hiệu ứng Noel: trong suốt mờ, không che chữ hay làm đục nền kính */
+/* Lớp hiệu ứng Noel giống hình 2: trong suốt mờ, giữ nền kính nhìn xuyên thấu */
 .card.has-snow-glass .snow-glass-overlay,
 #messageBox.has-snow-glass .snow-glass-overlay,
 #alertBox.has-snow-glass .snow-glass-overlay {
@@ -1057,29 +1057,27 @@ body.dark-mode #alertBox.has-spiral-glass::before {
   height: 100%;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.44;
-  mix-blend-mode: screen;
+  opacity: 0.52;
+  mix-blend-mode: normal;
   will-change: opacity;
 }
 
-/* Chế độ tối / Đen kính mờ: tăng nhẹ độ lung linh của tuyết & bokeh */
+/* Chế độ tối / Đen kính mờ: sắc đỏ-vàng-trắng Noel nổi lung linh hơn */
 body.dark-mode .card.has-snow-glass .snow-glass-overlay,
 body.dark-mode #messageBox.has-snow-glass .snow-glass-overlay,
 body.dark-mode #alertBox.has-snow-glass .snow-glass-overlay {
-  opacity: 0.56;
-  mix-blend-mode: screen;
+  opacity: 0.64;
 }
 
-/* Chuyển động trôi nhẹ nhàng tạo cảm giác tuyết rơi mùa đông */
 @keyframes snowDriftFloat {
   0% {
-    transform: translate3d(0, -6px, 0);
+    transform: translate3d(0, -5px, 0);
   }
   50% {
-    transform: translate3d(4px, 6px, 0);
+    transform: translate3d(3px, 5px, 0);
   }
   100% {
-    transform: translate3d(0, -6px, 0);
+    transform: translate3d(0, -5px, 0);
   }
 }
 
