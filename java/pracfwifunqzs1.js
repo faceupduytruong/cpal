@@ -778,7 +778,6 @@ function seededRandom(seed) {
   };
 }
 
-// Cụm 2 góc trên (cành thông, quả đỏ, dây đèn vàng, quả châu, ngôi sao)
 function buildTopCornerGroup(ns, id, flipX = false) {
   const g = document.createElementNS(ns, "g");
   g.setAttribute("id", id);
@@ -944,7 +943,6 @@ function buildTopCornerGroup(ns, id, flipX = false) {
   return g;
 }
 
-// Góc dưới trái: giữ nguyên cây thông, người tuyết và hộp quà
 function buildBottomLeftCorner(ns) {
   const g = document.createElementNS(ns, "g");
   g.setAttribute("id", "noelCornerBottomLeft");
@@ -1099,22 +1097,18 @@ function buildBottomLeftCorner(ns) {
   return g;
 }
 
-// Góc dưới phải: ông già Noel (Santa) + các con tuần lộc (thay vì lấy đối xứng người tuyết & quà)
 function buildBottomRightCorner(ns) {
   const g = document.createElementNS(ns, "g");
   g.setAttribute("id", "noelCornerBottomRight");
 
-  // Ông già Noel (Santa) đứng bên phải
   const santaX = 606;
   const santaY = 216;
 
-  // Áo choàng đỏ của Santa
   const coat = document.createElementNS(ns, "path");
   coat.setAttribute("d", `M ${santaX - 15} ${santaY + 28} L ${santaX - 10} ${santaY + 2} L ${santaX + 10} ${santaY + 2} L ${santaX + 15} ${santaY + 28} Z`);
   coat.setAttribute("fill", "#d90429");
   g.appendChild(coat);
 
-  // Viền trắng áo & thắt lưng vàng
   const coatTrim = document.createElementNS(ns, "rect");
   coatTrim.setAttribute("x", santaX - 15);
   coatTrim.setAttribute("y", santaY + 24);
@@ -1141,7 +1135,6 @@ function buildBottomRightCorner(ns) {
   buckle.setAttribute("fill", "#ffd166");
   g.appendChild(buckle);
 
-  // Đầu Santa
   const sHead = document.createElementNS(ns, "circle");
   sHead.setAttribute("cx", santaX);
   sHead.setAttribute("cy", santaY - 7);
@@ -1149,13 +1142,11 @@ function buildBottomRightCorner(ns) {
   sHead.setAttribute("fill", "#ffd6ba");
   g.appendChild(sHead);
 
-  // Râu trắng Santa
   const beard = document.createElementNS(ns, "path");
   beard.setAttribute("d", `M ${santaX - 9.5} ${santaY - 4} Q ${santaX} ${santaY + 13} ${santaX + 9.5} ${santaY - 4} Q ${santaX} ${santaY + 2} ${santaX - 9.5} ${santaY - 4} Z`);
   beard.setAttribute("fill", "#ffffff");
   g.appendChild(beard);
 
-  // Mũ đỏ viền trắng & quả bông trắng
   const sHat = document.createElementNS(ns, "path");
   sHat.setAttribute("d", `M ${santaX - 10} ${santaY - 12} Q ${santaX - 2} ${santaY - 29} ${santaX + 13} ${santaY - 18} L ${santaX + 9} ${santaY - 12} Z`);
   sHat.setAttribute("fill", "#d90429");
@@ -1177,7 +1168,6 @@ function buildBottomRightCorner(ns) {
   pom.setAttribute("fill", "#ffffff");
   g.appendChild(pom);
 
-  // Mắt & mũi Santa
   [[santaX - 3.5, santaY - 8.5], [santaX + 3.5, santaY - 8.5]].forEach(([ex, ey]) => {
     const eye = document.createElementNS(ns, "circle");
     eye.setAttribute("cx", ex);
@@ -1193,12 +1183,10 @@ function buildBottomRightCorner(ns) {
   sNose.setAttribute("fill", "#f4a261");
   g.appendChild(sNose);
 
-  // Hàm vẽ 1 con tuần lộc (Reindeer)
   function drawReindeer(rx, ry, sc = 1) {
     const rg = document.createElementNS(ns, "g");
     rg.setAttribute("transform", `translate(${rx}, ${ry}) scale(${sc})`);
 
-    // 4 chân mảnh
     [[-10, 6], [-5, 6], [6, 6], [11, 6]].forEach(([lx, ly]) => {
       const leg = document.createElementNS(ns, "line");
       leg.setAttribute("x1", lx);
@@ -1211,7 +1199,6 @@ function buildBottomRightCorner(ns) {
       rg.appendChild(leg);
     });
 
-    // Thân nâu
     const rBody = document.createElementNS(ns, "ellipse");
     rBody.setAttribute("cx", "0");
     rBody.setAttribute("cy", "2");
@@ -1220,7 +1207,6 @@ function buildBottomRightCorner(ns) {
     rBody.setAttribute("fill", "#8d5b4c");
     rg.appendChild(rBody);
 
-    // Đuôi trắng nhỏ
     const tail = document.createElementNS(ns, "circle");
     tail.setAttribute("cx", "14.5");
     tail.setAttribute("cy", "0");
@@ -1228,7 +1214,6 @@ function buildBottomRightCorner(ns) {
     tail.setAttribute("fill", "#ffffff");
     rg.appendChild(tail);
 
-    // Đầu tuần lộc quay sang trái (về phía Santa / trung tâm)
     const rHead = document.createElementNS(ns, "ellipse");
     rHead.setAttribute("cx", "-15");
     rHead.setAttribute("cy", "-7");
@@ -1237,7 +1222,6 @@ function buildBottomRightCorner(ns) {
     rHead.setAttribute("fill", "#8d5b4c");
     rg.appendChild(rHead);
 
-    // Sừng nâu nhánh
     const antler1 = document.createElementNS(ns, "path");
     antler1.setAttribute("d", "M -13 -12 L -16 -20 M -14.5 -16 L -19 -17 M -14 -18 L -12 -21");
     antler1.setAttribute("stroke", "#5d4037");
@@ -1254,7 +1238,6 @@ function buildBottomRightCorner(ns) {
     antler2.setAttribute("fill", "none");
     rg.appendChild(antler2);
 
-    // Mũi đỏ Rudolph
     const rNose = document.createElementNS(ns, "circle");
     rNose.setAttribute("cx", "-22.5");
     rNose.setAttribute("cy", "-6.5");
@@ -1262,7 +1245,6 @@ function buildBottomRightCorner(ns) {
     rNose.setAttribute("fill", "#e63946");
     rg.appendChild(rNose);
 
-    // Mắt
     const rEye = document.createElementNS(ns, "circle");
     rEye.setAttribute("cx", "-16.5");
     rEye.setAttribute("cy", "-8.5");
@@ -1273,7 +1255,6 @@ function buildBottomRightCorner(ns) {
     return rg;
   }
 
-  // Hai con tuần lộc phía góc dưới phải
   g.appendChild(drawReindeer(568, 225, 1.0));
   g.appendChild(drawReindeer(534, 231, 0.84));
 
@@ -1453,7 +1434,7 @@ function ensureSharedSnowDefs() {
   (document.body || document.documentElement).appendChild(holder);
 }
 
-// Bố cục kiểu hình 3: hài hòa hai bên & trên-dưới, bù bông tuyết/vòng tròn vào 2 vùng cạnh ô điền từ/Check và dưới ô điền từ/Check, tránh 4 góc & tránh đè chữ
+// Dàn trải đều tự nhiên theo từng ô phân tán trong 3 vùng khoanh tím + dải trên, với nhiều kích cỡ khác nhau
 function createSnowGlassSVG(cardWidth = 650, cardHeight = 260, seed = 101) {
   ensureSharedSnowDefs();
 
@@ -1505,61 +1486,74 @@ function createSnowGlassSVG(cardWidth = 650, cardHeight = 260, seed = 101) {
   CIRCLE_STYLE_CONFIGS.forEach(cfg => circlePool.push(cfg.id, cfg.id, cfg.id));
   circlePool.pop();
 
-  // Tổng 50 điểm mỗi loại, phân bổ:
-  // - 14 điểm ở vùng trống phía dưới ô điền từ & nút Check (giữa 2 góc dưới)
-  // - 10 điểm ở vùng trống bên trái cạnh ô điền từ + 10 điểm ở vùng trống bên phải cạnh nút Check (2 khung tím ở hình 2)
-  // - 10 điểm ở khoảng trống phía trên giữa 2 góc đèn (tránh che đèn/lá thông)
-  // - 6 điểm ở dải trên/dưới an toàn ngoài 4 góc & vùng chữ câu hỏi
-  function buildRefinedPoints(count, yOffset) {
+  // Tạo lưới phân tán đều trong vùng (xMin..xMax, yMin..yMax) để không bị dồn thành 1 cụm
+  function scatterInZone(xMin, xMax, yMin, yMax, cols, rows, totalCount) {
+    const cells = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        cells.push([c, r]);
+      }
+    }
+    // Trộn thứ tự ô lưới theo seededRandom để mỗi lần/mỗi vùng không bị xếp hàng cứng
+    for (let i = cells.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [cells[i], cells[j]] = [cells[j], cells[i]];
+    }
+
+    const out = [];
+    const cellW = (xMax - xMin) / cols;
+    const cellH = (yMax - yMin) / rows;
+    for (let i = 0; i < totalCount; i++) {
+      const [c, r] = cells[i % cells.length];
+      const jitterX = 0.14 + rand() * 0.72;
+      const jitterY = 0.14 + rand() * 0.72;
+      const px = xMin + (c + jitterX) * cellW;
+      const py = yMin + (r + jitterY) * cellH;
+      out.push([px, py]);
+    }
+    return out;
+  }
+
+  // Kích thước tự nhiên đa dạng: nhỏ li ti, vừa, và hơi lớn để tạo chiều sâu như tuyết rơi thật
+  function pickNaturalScale(isCircle) {
+    const bucket = rand();
+    if (bucket < 0.34) {
+      return (0.34 + rand() * 0.22).toFixed(2); // Hạt nhỏ / bokeh nhỏ
+    }
+    if (bucket < 0.78) {
+      return (0.62 + rand() * 0.32).toFixed(2); // Cỡ vừa
+    }
+    return (isCircle ? 1.02 + rand() * 0.36 : 0.96 + rand() * 0.26).toFixed(2); // Lớn tạo chiều sâu
+  }
+
+  function buildDistributedPoints(count, yShift) {
     const pts = [];
 
-    // 1. Vùng trống phía dưới ô điền từ & nút Check (x: 24%..76%, y: 72%..93%)
-    for (let i = 0; i < 14; i++) {
-      const t = (i + 0.5) / 14;
-      const x = w * (0.24 + t * 0.52) + (rand() - 0.5) * 10;
-      const y = h * (0.73 + (i % 3) * 0.08) + yOffset;
-      pts.push([x, Math.min(h - 8, y)]);
-    }
+    // 1. Dải dưới ô điền từ & nút Check (x: 20%..80%, y: 71%..94%) -> dàn đều 4x3 = 12 ô + rải 18 điểm
+    const lower = scatterInZone(w * 0.20, w * 0.80, h * 0.71, h * 0.94, 4, 3, 18);
+    lower.forEach(([x, y]) => pts.push([x, Math.min(h - 7, y + yShift * 0.4)]));
 
-    // 2. Vùng trống bên trái cạnh ô điền từ (x: 4%..21%, y: 38%..62%)
-    for (let i = 0; i < 10; i++) {
-      const x = w * (0.04 + (i % 3) * 0.055) + (rand() - 0.5) * 6;
-      const y = h * (0.39 + Math.floor(i / 3) * 0.075) + yOffset;
-      pts.push([x, y]);
-    }
+    // 2. Vùng bên trái cạnh ô điền từ (x: 3%..21%, y: 36%..63%) -> dàn đều 2x4 = 8 ô + rải 10 điểm
+    const leftSide = scatterInZone(w * 0.03, w * 0.21, h * 0.36, h * 0.63, 2, 4, 10);
+    leftSide.forEach(([x, y]) => pts.push([x, y + yShift * 0.5]));
 
-    // 3. Vùng trống bên phải cạnh nút Check (x: 79%..96%, y: 38%..62%)
-    for (let i = 0; i < 10; i++) {
-      const x = w * (0.79 + (i % 3) * 0.055) + (rand() - 0.5) * 6;
-      const y = h * (0.39 + Math.floor(i / 3) * 0.075) + yOffset;
-      pts.push([x, y]);
-    }
+    // 3. Vùng bên phải cạnh nút Check (x: 79%..97%, y: 36%..63%) -> dàn đều 2x4 = 8 ô + rải 10 điểm
+    const rightSide = scatterInZone(w * 0.79, w * 0.97, h * 0.36, h * 0.63, 2, 4, 10);
+    rightSide.forEach(([x, y]) => pts.push([x, y + yShift * 0.5]));
 
-    // 4. Dải trên giữa 2 cụm đèn (x: 24%..76%, y: 5%..17% - chừa dòng câu hỏi bên dưới)
-    for (let i = 0; i < 10; i++) {
-      const t = (i + 0.5) / 10;
-      const x = w * (0.24 + t * 0.52) + (rand() - 0.5) * 10;
-      const y = h * (0.05 + (i % 2) * 0.065) + yOffset * 0.5;
-      pts.push([x, Math.max(7, y)]);
-    }
-
-    // 5. Phần còn lại (6 điểm) bổ sung đều vào dải dưới ô điền từ & hai bên mép trống
-    const rem = count - pts.length;
-    for (let i = 0; i < rem; i++) {
-      const x = w * (0.26 + ((i + 0.5) / Math.max(1, rem)) * 0.48) + (rand() - 0.5) * 10;
-      const y = h * (0.76 + (i % 2) * 0.11) + yOffset;
-      pts.push([x, Math.min(h - 8, y)]);
-    }
+    // 4. Dải trên giữa 2 góc đèn (x: 23%..77%, y: 4%..17%) -> dàn đều 4x2 = 8 ô + rải 12 điểm
+    const topMid = scatterInZone(w * 0.23, w * 0.77, h * 0.04, h * 0.17, 4, 2, 12);
+    topMid.forEach(([x, y]) => pts.push([x, Math.max(7, y + yShift * 0.3)]));
 
     return pts.slice(0, count);
   }
 
-  const circlePts = buildRefinedPoints(50, 0);
-  const snowPts = buildRefinedPoints(50, 2);
+  const circlePts = buildDistributedPoints(50, 0);
+  const snowPts = buildDistributedPoints(50, 2.5);
 
   for (let i = 0; i < 50; i++) {
     const [cx, cy] = circlePts[i];
-    const sc = (0.58 + rand() * 0.85).toFixed(2);
+    const sc = pickNaturalScale(true);
     const cUse = document.createElementNS(ns, "use");
     cUse.setAttribute("href", `#${circlePool[i % circlePool.length]}`);
     cUse.setAttribute("transform", `translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) scale(${sc})`);
@@ -1568,8 +1562,8 @@ function createSnowGlassSVG(cardWidth = 650, cardHeight = 260, seed = 101) {
 
   for (let i = 0; i < 50; i++) {
     const [sx, sy] = snowPts[i];
-    const sc = (0.52 + rand() * 0.72).toFixed(2);
-    const rot = Math.round((rand() - 0.5) * 55);
+    const sc = pickNaturalScale(false);
+    const rot = Math.round((rand() - 0.5) * 90);
     const sUse = document.createElementNS(ns, "use");
     sUse.setAttribute("href", `#${snowPool[i % snowPool.length]}`);
     sUse.setAttribute("transform", `translate(${sx.toFixed(1)}, ${sy.toFixed(1)}) rotate(${rot}) scale(${sc})`);
