@@ -1103,12 +1103,9 @@ function buildBottomLeftCorner(ns) {
   return g;
 }
 
-// Góc dưới phải: ông già Noel (Santa) + cây thông Noel bên cạnh + các con tuần lộc
 function buildBottomRightCorner(ns) {
   const g = document.createElementNS(ns, "g");
   g.setAttribute("id", "noelCornerBottomRight");
-
-  // Cây thông Noel đứng sát mép phải bên cạnh ông Santa
   g.appendChild(drawPineTree(ns, 622, 236, 0.92));
 
   const santaX = 590;
@@ -1444,7 +1441,7 @@ function ensureSharedSnowDefs() {
   (document.body || document.documentElement).appendChild(holder);
 }
 
-// isPopupBox = true cho #messageBox / #alertBox: dồn tuyết & vòng tròn ra sát góc/mép để không che chữ "Sai...", đáp án và nút bấm
+// isPopupBox = true: sát mép cạnh trên (tránh đè chữ "Sai...") & tăng dày dải trống phía dưới các nút button
 function createSnowGlassSVG(cardWidth = 650, cardHeight = 260, seed = 101, isPopupBox = false) {
   ensureSharedSnowDefs();
 
@@ -1533,13 +1530,15 @@ function createSnowGlassSVG(cardWidth = 650, cardHeight = 260, seed = 101, isPop
 
   function buildPoints(count, yShift) {
     if (isPopupBox) {
-      // Dồn sát 4 góc & biên trái/phải/dưới để chừa hoàn toàn vùng chữ "Sai...", đáp án và nút bấm ở giữa
+      // 1. Sát mép cạnh trên (y: 1.5%..6.5%) để không che chữ "Sai..." / đáp án
+      // 2. Dày & rải đều ở vùng trống phía dưới các nút button (x: 20%..80%, y: 56%..95%)
+      // 3. Mép trái/phải ngoài vùng chữ giữa
       const pts = [];
-      pts.push(...scatterInZone(w * 0.015, w * 0.16, h * 0.24, h * 0.68, 2, 4, 14));
-      pts.push(...scatterInZone(w * 0.84, w * 0.985, h * 0.24, h * 0.68, 2, 4, 14));
-      pts.push(...scatterInZone(w * 0.24, w * 0.76, h * 0.84, h * 0.96, 4, 2, 12));
-      pts.push(...scatterInZone(w * 0.24, w * 0.76, h * 0.02, h * 0.08, 4, 1, 10));
-      return pts.slice(0, count).map(([x, y]) => [x, Math.min(h - 6, y + yShift * 0.2)]);
+      pts.push(...scatterInZone(w * 0.22, w * 0.78, h * 0.015, h * 0.065, 5, 1, 10));
+      pts.push(...scatterInZone(w * 0.20, w * 0.80, h * 0.56, h * 0.95, 5, 4, 24));
+      pts.push(...scatterInZone(w * 0.02, w * 0.16, h * 0.22, h * 0.68, 2, 4, 8));
+      pts.push(...scatterInZone(w * 0.84, w * 0.98, h * 0.22, h * 0.68, 2, 4, 8));
+      return pts.slice(0, count).map(([x, y]) => [x, Math.min(h - 6, y + yShift * 0.25)]);
     }
 
     const pts = [];
