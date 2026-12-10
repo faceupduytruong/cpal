@@ -4044,13 +4044,121 @@ function scrollSpellingBeeIntoView(targetEl) {
   });
 }
 
+function renderSpellingBeeCrystalLights(layerEl) {
+  if (!layerEl) return;
+  layerEl.innerHTML = "";
+
+  const crystalPalettes = [
+    {
+      core: "#f5d0fe",
+      mid: "#d946ef",
+      edge: "#701a75",
+      glow: "rgba(217, 70, 239, 0.96)"
+    },
+    {
+      core: "#cffafe",
+      mid: "#06b6d4",
+      edge: "#155e75",
+      glow: "rgba(6, 182, 212, 0.96)"
+    },
+    {
+      core: "#fef9c3",
+      mid: "#eab308",
+      edge: "#854d0e",
+      glow: "rgba(234, 179, 8, 0.96)"
+    },
+    {
+      core: "#ffe4e6",
+      mid: "#f43f5e",
+      edge: "#9f1239",
+      glow: "rgba(244, 63, 94, 0.94)"
+    },
+    {
+      core: "#dcfce7",
+      mid: "#22c55e",
+      edge: "#166534",
+      glow: "rgba(34, 197, 94, 0.94)"
+    }
+  ];
+
+  const lightPositions = [
+    // Viền trên
+    { x: 16, y: 3, rot: -22 },
+    { x: 28, y: 2.5, rot: -10 },
+    { x: 40, y: 3, rot: 10 },
+    { x: 52, y: 2.5, rot: 0 },
+    { x: 64, y: 3, rot: -12 },
+    { x: 76, y: 2.5, rot: 14 },
+    // Viền dưới
+    { x: 16, y: 97, rot: 22 },
+    { x: 28, y: 97.5, rot: -10 },
+    { x: 40, y: 97, rot: 8 },
+    { x: 52, y: 97.5, rot: -6 },
+    { x: 64, y: 97, rot: 14 },
+    { x: 76, y: 97.5, rot: -14 },
+    // Viền trái
+    { x: 2, y: 26, rot: -75 },
+    { x: 2.5, y: 48, rot: -88 },
+    { x: 2, y: 70, rot: -70 },
+    // Viền phải
+    { x: 98, y: 26, rot: 75 },
+    { x: 97.5, y: 48, rot: 88 },
+    { x: 98, y: 70, rot: 70 }
+  ];
+
+  lightPositions.forEach((pos, idx) => {
+    const pal = crystalPalettes[idx % crystalPalettes.length];
+    const bulb = document.createElement("span");
+    bulb.className = "sb-crystal-light";
+    bulb.style.left = `${pos.x}%`;
+    bulb.style.top = `${pos.y}%`;
+    bulb.style.setProperty("--rot", `${pos.rot}deg`);
+    bulb.style.setProperty("--c-core", pal.core);
+    bulb.style.setProperty("--c-mid", pal.mid);
+    bulb.style.setProperty("--c-edge", pal.edge);
+    bulb.style.setProperty("--c-glow", pal.glow);
+    bulb.style.setProperty("--dur", `${(1.4 + (idx % 5) * 0.3).toFixed(2)}s`);
+    bulb.style.setProperty("--delay", `${((idx * 0.18) % 1.9).toFixed(2)}s`);
+    layerEl.appendChild(bulb);
+  });
+
+  for (let i = 0; i < 28; i++) {
+    const pal = crystalPalettes[i % crystalPalettes.length];
+    const spark = document.createElement("span");
+    spark.className = "sb-spark-dot";
+
+    let x, y;
+    const edgeMode = i % 4;
+    if (edgeMode === 0) {
+      x = 12 + Math.random() * 76;
+      y = 0.8 + Math.random() * 5;
+    } else if (edgeMode === 1) {
+      x = 12 + Math.random() * 76;
+      y = 94.2 + Math.random() * 5;
+    } else if (edgeMode === 2) {
+      x = 0.6 + Math.random() * 3.5;
+      y = 18 + Math.random() * 64;
+    } else {
+      x = 95.9 + Math.random() * 3.5;
+      y = 18 + Math.random() * 64;
+    }
+
+    spark.style.left = `${x.toFixed(1)}%`;
+    spark.style.top = `${y.toFixed(1)}%`;
+    spark.style.setProperty("--s-color", pal.core);
+    spark.style.setProperty("--s-glow", pal.glow);
+    spark.style.setProperty("--dur", `${(1.2 + Math.random() * 1.5).toFixed(2)}s`);
+    spark.style.setProperty("--delay", `${(Math.random() * 1.8).toFixed(2)}s`);
+    lightsEl.appendChild(spark);
+  }
+}
+
 function renderSpellingBeeCornerArt() {
   const tlEl = document.getElementById("sb-corner-tl");
   const trEl = document.getElementById("sb-corner-tr");
   const blEl = document.getElementById("sb-corner-bl");
   const brEl = document.getElementById("sb-corner-br");
 
-  // Góc trên trái: Bong bóng hội thoại "?" dễ thương + các ngôi sao nhỏ
   if (tlEl) {
     tlEl.innerHTML = `
       <svg viewBox="0 0 180 140" aria-hidden="true">
@@ -4059,7 +4167,6 @@ function renderSpellingBeeCornerArt() {
         <circle cx="136" cy="22" r="6.5" fill="#60a5fa" stroke="#1e1b4b" stroke-width="2.5"/>
         <circle cx="156" cy="64" r="5" fill="#93c5fd" stroke="#1e1b4b" stroke-width="2.5"/>
         <polygon points="134,88 138,97 148,98 140,104 143,114 134,108 125,114 128,104 120,98 130,97" fill="#f472b6" stroke="#1e1b4b" stroke-width="2.5" stroke-linejoin="round"/>
-
         <path
           d="M 48 26 H 116 A 14 14 0 0 1 130 40 V 88 A 14 14 0 0 1 116 102 H 96 L 84 126 L 74 102 H 48 A 14 14 0 0 1 34 88 V 40 A 14 14 0 0 1 48 26 Z"
           fill="#facc15"
@@ -4084,7 +4191,6 @@ function renderSpellingBeeCornerArt() {
     `;
   }
 
-  // Góc trên phải: Quả táo xanh mọng nước + cụm khối chữ ABC
   if (trEl) {
     trEl.innerHTML = `
       <svg viewBox="0 0 200 135" aria-hidden="true">
@@ -4096,7 +4202,6 @@ function renderSpellingBeeCornerArt() {
             <stop offset="100%" stop-color="#14532d"/>
           </radialGradient>
         </defs>
-
         <g transform="translate(22, 16)">
           <path d="M 42 18 Q 45 4 52 2" fill="none" stroke="#451a03" stroke-width="4" stroke-linecap="round"/>
           <ellipse cx="56" cy="12" rx="13" ry="6.5" transform="rotate(-22 56 12)" fill="#4ade80" stroke="#14532d" stroke-width="2"/>
@@ -4109,23 +4214,17 @@ function renderSpellingBeeCornerArt() {
           <ellipse cx="26" cy="40" rx="5.5" ry="12" transform="rotate(-18 26 40)" fill="#ffffff" opacity="0.45"/>
           <circle cx="23" cy="56" r="2.2" fill="#dcfce7" opacity="0.7"/>
         </g>
-
         <g transform="translate(104, 14)">
           <rect x="26" y="4" width="28" height="28" rx="4" fill="#fde047" stroke="#854d0e" stroke-width="2"/>
           <text x="40" y="24" text-anchor="middle" font-size="17" font-weight="800" fill="#713f12">H</text>
-
           <rect x="28" y="32" width="28" height="26" rx="4" fill="#c084fc" stroke="#581c87" stroke-width="2"/>
           <text x="42" y="51" text-anchor="middle" font-size="16" font-weight="800" fill="#3b0764">D</text>
-
           <rect x="4" y="54" width="30" height="30" rx="4" fill="#7dd3fc" stroke="#0369a1" stroke-width="2"/>
           <text x="19" y="75" text-anchor="middle" font-size="17" font-weight="800" fill="#0c4a6e">A</text>
-
           <rect x="34" y="56" width="28" height="28" rx="4" fill="#f9a8d4" stroke="#9d174d" stroke-width="2"/>
           <text x="48" y="76" text-anchor="middle" font-size="16" font-weight="800" fill="#831843">B</text>
-
           <rect x="60" y="48" width="26" height="28" rx="4" fill="#86efac" stroke="#166534" stroke-width="2"/>
           <text x="73" y="68" text-anchor="middle" font-size="16" font-weight="800" fill="#14532d">C</text>
-
           <rect x="42" y="76" width="28" height="28" rx="4" fill="#facc15" stroke="#854d0e" stroke-width="2"/>
           <text x="56" y="96" text-anchor="middle" font-size="17" font-weight="800" fill="#713f12">J</text>
         </g>
@@ -4133,7 +4232,6 @@ function renderSpellingBeeCornerArt() {
     `;
   }
 
-  // Góc dưới trái: Huy hiệu chữ + ngôi sao
   if (blEl) {
     blEl.innerHTML = `
       <svg viewBox="0 0 180 130" aria-hidden="true">
@@ -4145,7 +4243,6 @@ function renderSpellingBeeCornerArt() {
     `;
   }
 
-  // Góc dưới phải: Quyển vở từ vựng + ngôi sao lấp lánh
   if (brEl) {
     brEl.innerHTML = `
       <svg viewBox="0 0 180 130" aria-hidden="true">
@@ -4160,263 +4257,6 @@ function renderSpellingBeeCornerArt() {
         <circle cx="136" cy="86" r="6.5" fill="#f472b6" stroke="#1e1b4b" stroke-width="2.5"/>
       </svg>
     `;
-  }
-}
-
-function renderSpellingBeeOrnateFrame(borderEl, lightsEl) {
-  if (borderEl) {
-    const flowerColors = [
-      "#ff4d8d",
-      "#c084fc",
-      "#38bdf8",
-      "#facc15",
-      "#fb7185",
-      "#f97316"
-    ];
-
-    const leafColors = ["#15803d", "#16a34a", "#22c55e", "#4ade80"];
-
-    const drawFlower = (cx, cy, r, color, rot = 0) => {
-      let petals = "";
-      for (let i = 0; i < 6; i++) {
-        const angle = (i * 60 + rot) * (Math.PI / 180);
-        const px = cx + Math.cos(angle) * (r * 0.72);
-        const py = cy + Math.sin(angle) * (r * 0.72);
-        petals += `<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="${(r * 0.52).toFixed(1)}" ry="${(r * 0.32).toFixed(1)}" transform="rotate(${(i * 60 + rot).toFixed(1)} ${px.toFixed(1)} ${py.toFixed(1)})" fill="${color}" stroke="#fff" stroke-width="0.8"/>`;
-      }
-      return `
-        <g>
-          ${petals}
-          <circle cx="${cx}" cy="${cy}" r="${(r * 0.28).toFixed(1)}" fill="#fef08a" stroke="#b45309" stroke-width="0.9"/>
-        </g>
-      `;
-    };
-
-    const drawLeaf = (cx, cy, len, wid, angleDeg, color) => `
-      <ellipse cx="${cx}" cy="${cy}" rx="${len}" ry="${wid}" transform="rotate(${angleDeg} ${cx} ${cy})" fill="${color}" stroke="#052e16" stroke-width="0.8"/>
-    `;
-
-    const decorItems = [
-      { x: 160, y: 58, fColor: flowerColors[0], lColor: leafColors[0], rot: 12 },
-      { x: 275, y: 42, fColor: flowerColors[1], lColor: leafColors[1], rot: -15 },
-      { x: 500, y: 24, fColor: flowerColors[3], lColor: leafColors[2], rot: 0 },
-      { x: 725, y: 42, fColor: flowerColors[2], lColor: leafColors[1], rot: 18 },
-      { x: 840, y: 58, fColor: flowerColors[4], lColor: leafColors[3], rot: -12 },
-      { x: 48, y: 170, fColor: flowerColors[2], lColor: leafColors[1], rot: -20 },
-      { x: 38, y: 310, fColor: flowerColors[0], lColor: leafColors[2], rot: 14 },
-      { x: 42, y: 450, fColor: flowerColors[3], lColor: leafColors[0], rot: -10 },
-      { x: 56, y: 575, fColor: flowerColors[1], lColor: leafColors[3], rot: 22 },
-      { x: 952, y: 170, fColor: flowerColors[3], lColor: leafColors[2], rot: 20 },
-      { x: 962, y: 310, fColor: flowerColors[1], lColor: leafColors[0], rot: -14 },
-      { x: 958, y: 450, fColor: flowerColors[0], lColor: leafColors[3], rot: 12 },
-      { x: 944, y: 575, fColor: flowerColors[2], lColor: leafColors[1], rot: -20 },
-      { x: 155, y: 635, fColor: flowerColors[1], lColor: leafColors[2], rot: -16 },
-      { x: 310, y: 652, fColor: flowerColors[0], lColor: leafColors[1], rot: 10 },
-      { x: 500, y: 660, fColor: flowerColors[2], lColor: leafColors[3], rot: 0 },
-      { x: 690, y: 652, fColor: flowerColors[5], lColor: leafColors[1], rot: -12 },
-      { x: 845, y: 635, fColor: flowerColors[3], lColor: leafColors[2], rot: 15 }
-    ];
-
-    let floraMarkup = "";
-    decorItems.forEach((d, idx) => {
-      floraMarkup += drawLeaf(d.x - 16, d.y + 4, 15, 6.5, d.rot - 35, leafColors[idx % leafColors.length]);
-      floraMarkup += drawLeaf(d.x + 16, d.y + 4, 15, 6.5, d.rot + 35, d.lColor);
-      floraMarkup += drawLeaf(d.x, d.y - 14, 13, 5.5, d.rot, leafColors[(idx + 1) % leafColors.length]);
-      floraMarkup += drawFlower(d.x, d.y, 13, d.fColor, idx * 25);
-    });
-
-    borderEl.innerHTML = `
-      <svg viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="sbGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#fef08a"/>
-            <stop offset="28%" stop-color="#eab308"/>
-            <stop offset="55%" stop-color="#fde047"/>
-            <stop offset="82%" stop-color="#ca8a04"/>
-            <stop offset="100%" stop-color="#fef9c3"/>
-          </linearGradient>
-          <linearGradient id="sbWaveInnerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#fde047" stop-opacity="0.9"/>
-            <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.75"/>
-            <stop offset="100%" stop-color="#fef08a" stop-opacity="0.9"/>
-          </linearGradient>
-        </defs>
-
-        <path
-          d="M 90 120
-             C 90 55, 190 42, 340 50
-             C 420 54, 455 28, 500 22
-             C 545 28, 580 54, 660 50
-             C 810 42, 910 55, 910 120
-             C 955 180, 965 300, 952 420
-             C 962 520, 930 615, 845 642
-             C 720 672, 590 658, 500 666
-             C 410 658, 280 672, 155 642
-             C 70 615, 38 520, 48 420
-             C 35 300, 45 180, 90 120 Z"
-          fill="none"
-          stroke="url(#sbGoldGrad)"
-          stroke-width="16"
-          stroke-linejoin="round"
-        />
-
-        <path
-          d="M 445 44 L 458 14 L 482 32 L 500 8 L 518 32 L 542 14 L 555 44 Z"
-          fill="url(#sbGoldGrad)"
-          stroke="#92400e"
-          stroke-width="2"
-        />
-        <circle cx="500" cy="28" r="5" fill="#ec4899"/>
-        <circle cx="476" cy="34" r="3.5" fill="#38bdf8"/>
-        <circle cx="524" cy="34" r="3.5" fill="#facc15"/>
-
-        <path d="M 92 122 C 62 96, 118 62, 148 92 C 166 110, 144 134, 126 118" fill="none" stroke="url(#sbGoldGrad)" stroke-width="6" stroke-linecap="round"/>
-        <path d="M 908 122 C 938 96, 882 62, 852 92 C 834 110, 856 134, 874 118" fill="none" stroke="url(#sbGoldGrad)" stroke-width="6" stroke-linecap="round"/>
-        <path d="M 92 578 C 62 604, 118 638, 148 608 C 166 590, 144 566, 126 582" fill="none" stroke="url(#sbGoldGrad)" stroke-width="6" stroke-linecap="round"/>
-        <path d="M 908 578 C 938 604, 882 638, 852 608 C 834 590, 856 566, 874 582" fill="none" stroke="url(#sbGoldGrad)" stroke-width="6" stroke-linecap="round"/>
-
-        <path
-          d="M 118 118
-             Q 210 88, 310 116
-             T 500 106
-             T 690 116
-             Q 790 88, 882 118
-             Q 914 215, 886 350
-             Q 914 485, 882 582
-             Q 790 612, 690 584
-             T 500 594
-             T 310 584
-             Q 210 612, 118 582
-             Q 86 485, 114 350
-             Q 86 215, 118 118 Z"
-          fill="none"
-          stroke="url(#sbWaveInnerGrad)"
-          stroke-width="7"
-          stroke-linejoin="round"
-        />
-
-        ${floraMarkup}
-      </svg>
-    `;
-  }
-
-  if (!lightsEl) return;
-  lightsEl.innerHTML = "";
-
-  const crystalPalettes = [
-    {
-      core: "#f5d0fe",
-      mid: "#d946ef",
-      edge: "#701a75",
-      glow: "rgba(217, 70, 239, 0.98)"
-    },
-    {
-      core: "#cffafe",
-      mid: "#06b6d4",
-      edge: "#155e75",
-      glow: "rgba(6, 182, 212, 0.98)"
-    },
-    {
-      core: "#fef9c3",
-      mid: "#eab308",
-      edge: "#854d0e",
-      glow: "rgba(234, 179, 8, 0.98)"
-    },
-    {
-      core: "#ffe4e6",
-      mid: "#f43f5e",
-      edge: "#9f1239",
-      glow: "rgba(244, 63, 94, 0.95)"
-    },
-    {
-      core: "#dcfce7",
-      mid: "#22c55e",
-      edge: "#166534",
-      glow: "rgba(34, 197, 94, 0.95)"
-    },
-    {
-      core: "#ffedd5",
-      mid: "#f97316",
-      edge: "#9a3412",
-      glow: "rgba(249, 115, 22, 0.95)"
-    }
-  ];
-
-  const lightPositions = [
-    { x: 7, y: 5, rot: -28 },
-    { x: 18, y: 4, rot: -14 },
-    { x: 29, y: 5, rot: 12 },
-    { x: 41, y: 3.5, rot: -8 },
-    { x: 50, y: 2, rot: 0 },
-    { x: 59, y: 3.5, rot: 8 },
-    { x: 71, y: 5, rot: -12 },
-    { x: 82, y: 4, rot: 14 },
-    { x: 93, y: 5, rot: 28 },
-    { x: 7, y: 95, rot: 28 },
-    { x: 19, y: 96, rot: -14 },
-    { x: 31, y: 95, rot: 10 },
-    { x: 43, y: 96.5, rot: -8 },
-    { x: 50, y: 97.5, rot: 0 },
-    { x: 57, y: 96.5, rot: 8 },
-    { x: 69, y: 95, rot: 12 },
-    { x: 81, y: 96, rot: -14 },
-    { x: 93, y: 95, rot: -28 },
-    { x: 2.5, y: 18, rot: -72 },
-    { x: 2, y: 34, rot: -85 },
-    { x: 2.5, y: 50, rot: -90 },
-    { x: 2, y: 66, rot: -82 },
-    { x: 2.5, y: 82, rot: -68 },
-    { x: 97.5, y: 18, rot: 72 },
-    { x: 98, y: 34, rot: 85 },
-    { x: 97.5, y: 50, rot: 90 },
-    { x: 98, y: 66, rot: 82 },
-    { x: 97.5, y: 82, rot: 68 }
-  ];
-
-  lightPositions.forEach((pos, idx) => {
-    const pal = crystalPalettes[idx % crystalPalettes.length];
-    const bulb = document.createElement("span");
-    bulb.className = "sb-crystal-light";
-    bulb.style.left = `${pos.x}%`;
-    bulb.style.top = `${pos.y}%`;
-    bulb.style.setProperty("--rot", `${pos.rot}deg`);
-    bulb.style.setProperty("--c-core", pal.core);
-    bulb.style.setProperty("--c-mid", pal.mid);
-    bulb.style.setProperty("--c-edge", pal.edge);
-    bulb.style.setProperty("--c-glow", pal.glow);
-    bulb.style.setProperty("--dur", `${(1.35 + (idx % 6) * 0.28).toFixed(2)}s`);
-    bulb.style.setProperty("--delay", `${((idx * 0.16) % 1.8).toFixed(2)}s`);
-    lightsEl.appendChild(bulb);
-  });
-
-  for (let i = 0; i < 36; i++) {
-    const pal = crystalPalettes[i % crystalPalettes.length];
-    const spark = document.createElement("span");
-    spark.className = "sb-spark-dot";
-
-    let x, y;
-    const edgeMode = i % 4;
-    if (edgeMode === 0) {
-      x = 4 + Math.random() * 92;
-      y = 1 + Math.random() * 7;
-    } else if (edgeMode === 1) {
-      x = 4 + Math.random() * 92;
-      y = 92 + Math.random() * 7;
-    } else if (edgeMode === 2) {
-      x = 0.8 + Math.random() * 5;
-      y = 8 + Math.random() * 84;
-    } else {
-      x = 94.2 + Math.random() * 5;
-      y = 8 + Math.random() * 84;
-    }
-
-    spark.style.left = `${x.toFixed(1)}%`;
-    spark.style.top = `${y.toFixed(1)}%`;
-    spark.style.setProperty("--s-color", pal.core);
-    spark.style.setProperty("--s-glow", pal.glow);
-    spark.style.setProperty("--dur", `${(1.1 + Math.random() * 1.6).toFixed(2)}s`);
-    spark.style.setProperty("--delay", `${(Math.random() * 1.8).toFixed(2)}s`);
-    lightsEl.appendChild(spark);
   }
 }
 
@@ -4442,7 +4282,6 @@ function startSpellingBee() {
   container.innerHTML = `
     <div class="sb-bee-wrapper">
       <div class="sb-bee-pine-frame">
-        <div id="sb-bee-ornate-border" class="sb-bee-ornate-border"></div>
         <div id="sb-bee-lights-layer" class="sb-bee-lights-layer"></div>
         <div id="sb-corner-tl" class="sb-bee-corner-art sb-corner-tl"></div>
         <div id="sb-corner-tr" class="sb-bee-corner-art sb-corner-tr"></div>
@@ -4484,10 +4323,7 @@ function startSpellingBee() {
     </div>
   `;
 
-  renderSpellingBeeOrnateFrame(
-    document.getElementById("sb-bee-ornate-border"),
-    document.getElementById("sb-bee-lights-layer")
-  );
+  renderSpellingBeeCrystalLights(document.getElementById("sb-bee-lights-layer"));
   renderSpellingBeeCornerArt();
   scrollSpellingBeeIntoView(container.querySelector(".sb-bee-pine-frame"));
 
