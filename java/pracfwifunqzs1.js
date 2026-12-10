@@ -4082,25 +4082,21 @@ function renderSpellingBeeCrystalLights(layerEl) {
   ];
 
   const lightPositions = [
-    // Viền trên
     { x: 16, y: 3, rot: -22 },
     { x: 28, y: 2.5, rot: -10 },
     { x: 40, y: 3, rot: 10 },
     { x: 52, y: 2.5, rot: 0 },
     { x: 64, y: 3, rot: -12 },
     { x: 76, y: 2.5, rot: 14 },
-    // Viền dưới
     { x: 16, y: 97, rot: 22 },
     { x: 28, y: 97.5, rot: -10 },
     { x: 40, y: 97, rot: 8 },
     { x: 52, y: 97.5, rot: -6 },
     { x: 64, y: 97, rot: 14 },
     { x: 76, y: 97.5, rot: -14 },
-    // Viền trái
     { x: 2, y: 26, rot: -75 },
     { x: 2.5, y: 48, rot: -88 },
     { x: 2, y: 70, rot: -70 },
-    // Viền phải
     { x: 98, y: 26, rot: 75 },
     { x: 97.5, y: 48, rot: 88 },
     { x: 98, y: 70, rot: 70 }
@@ -4159,41 +4155,48 @@ function renderSpellingBeeCornerArt() {
   const blEl = document.getElementById("sb-corner-bl");
   const brEl = document.getElementById("sb-corner-br");
 
+  const applyCornerBoxStyle = (el, styles) => {
+    if (!el) return;
+    el.style.position = "absolute";
+    el.style.pointerEvents = "none";
+    el.style.zIndex = "99";
+    el.style.display = "block";
+    el.style.opacity = "1";
+    el.style.filter = "drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35))";
+    Object.assign(el.style, styles);
+  };
+
+  // Neo sát vào 4 góc của .sb-bee-pine-frame
+  applyCornerBoxStyle(tlEl, { top: "-14px", left: "-14px", width: "148px", height: "116px" });
+  applyCornerBoxStyle(trEl, { top: "-14px", right: "-14px", width: "168px", height: "112px" });
+  applyCornerBoxStyle(blEl, { bottom: "-14px", left: "-14px", width: "148px", height: "110px" });
+  applyCornerBoxStyle(brEl, { bottom: "-14px", right: "-14px", width: "152px", height: "110px" });
+
+  // 1. Góc trên trái: Bong bóng dấu hỏi "?" + ngôi sao
   if (tlEl) {
     tlEl.innerHTML = `
-      <svg viewBox="0 0 180 140" aria-hidden="true">
+      <svg viewBox="0 0 180 140" width="100%" height="100%" style="display:block;overflow:visible;">
         <polygon points="24,42 28,51 38,52 30,58 33,68 24,62 15,68 18,58 10,52 20,51" fill="#38bdf8" stroke="#1e1b4b" stroke-width="2.5" stroke-linejoin="round"/>
         <circle cx="14" cy="84" r="5.5" fill="#7dd3fc" stroke="#1e1b4b" stroke-width="2.5"/>
         <circle cx="136" cy="22" r="6.5" fill="#60a5fa" stroke="#1e1b4b" stroke-width="2.5"/>
         <circle cx="156" cy="64" r="5" fill="#93c5fd" stroke="#1e1b4b" stroke-width="2.5"/>
         <polygon points="134,88 138,97 148,98 140,104 143,114 134,108 125,114 128,104 120,98 130,97" fill="#f472b6" stroke="#1e1b4b" stroke-width="2.5" stroke-linejoin="round"/>
-        <path
-          d="M 48 26 H 116 A 14 14 0 0 1 130 40 V 88 A 14 14 0 0 1 116 102 H 96 L 84 126 L 74 102 H 48 A 14 14 0 0 1 34 88 V 40 A 14 14 0 0 1 48 26 Z"
-          fill="#facc15"
-          stroke="#1e1b4b"
-          stroke-width="4.5"
-          stroke-linejoin="round"
-        />
+        <path d="M 48 26 H 116 A 14 14 0 0 1 130 40 V 88 A 14 14 0 0 1 116 102 H 96 L 84 126 L 74 102 H 48 A 14 14 0 0 1 34 88 V 40 A 14 14 0 0 1 48 26 Z" fill="#facc15" stroke="#1e1b4b" stroke-width="4.5" stroke-linejoin="round"/>
         <ellipse cx="56" cy="74" rx="7" ry="4.5" fill="#fb7185" opacity="0.75"/>
         <ellipse cx="108" cy="74" rx="7" ry="4.5" fill="#fb7185" opacity="0.75"/>
         <circle cx="64" cy="64" r="5" fill="#1e1b4b"/>
         <circle cx="100" cy="64" r="5" fill="#1e1b4b"/>
-        <path
-          d="M 75 45 C 75 38, 89 38, 89 45 C 89 50, 82 52, 82 58"
-          fill="none"
-          stroke="#1e1b4b"
-          stroke-width="4.5"
-          stroke-linecap="round"
-        />
+        <path d="M 75 45 C 75 38, 89 38, 89 45 C 89 50, 82 52, 82 58" fill="none" stroke="#1e1b4b" stroke-width="4.5" stroke-linecap="round"/>
         <circle cx="82" cy="66" r="2.8" fill="#1e1b4b"/>
         <path d="M 76 76 Q 82 82 88 76" fill="none" stroke="#1e1b4b" stroke-width="3" stroke-linecap="round"/>
       </svg>
     `;
   }
 
+  // 2. Góc trên phải: Quả táo xanh + khối chữ ABC
   if (trEl) {
     trEl.innerHTML = `
-      <svg viewBox="0 0 200 135" aria-hidden="true">
+      <svg viewBox="0 0 200 135" width="100%" height="100%" style="display:block;overflow:visible;">
         <defs>
           <radialGradient id="sbAppleGrad" cx="35%" cy="30%" r="70%">
             <stop offset="0%" stop-color="#86efac"/>
@@ -4202,19 +4205,14 @@ function renderSpellingBeeCornerArt() {
             <stop offset="100%" stop-color="#14532d"/>
           </radialGradient>
         </defs>
-        <g transform="translate(22, 16)">
+        <g transform="translate(18, 14)">
           <path d="M 42 18 Q 45 4 52 2" fill="none" stroke="#451a03" stroke-width="4" stroke-linecap="round"/>
           <ellipse cx="56" cy="12" rx="13" ry="6.5" transform="rotate(-22 56 12)" fill="#4ade80" stroke="#14532d" stroke-width="2"/>
-          <path
-            d="M 42 20 C 24 14, 6 28, 10 56 C 14 82, 30 98, 42 94 C 54 98, 70 82, 74 56 C 78 28, 60 14, 42 20 Z"
-            fill="url(#sbAppleGrad)"
-            stroke="#14532d"
-            stroke-width="2.5"
-          />
+          <path d="M 42 20 C 24 14, 6 28, 10 56 C 14 82, 30 98, 42 94 C 54 98, 70 82, 74 56 C 78 28, 60 14, 42 20 Z" fill="url(#sbAppleGrad)" stroke="#14532d" stroke-width="2.5"/>
           <ellipse cx="26" cy="40" rx="5.5" ry="12" transform="rotate(-18 26 40)" fill="#ffffff" opacity="0.45"/>
           <circle cx="23" cy="56" r="2.2" fill="#dcfce7" opacity="0.7"/>
         </g>
-        <g transform="translate(104, 14)">
+        <g transform="translate(102, 12)">
           <rect x="26" y="4" width="28" height="28" rx="4" fill="#fde047" stroke="#854d0e" stroke-width="2"/>
           <text x="40" y="24" text-anchor="middle" font-size="17" font-weight="800" fill="#713f12">H</text>
           <rect x="28" y="32" width="28" height="26" rx="4" fill="#c084fc" stroke="#581c87" stroke-width="2"/>
@@ -4232,9 +4230,10 @@ function renderSpellingBeeCornerArt() {
     `;
   }
 
+  // 3. Góc dưới trái: Huy hiệu chữ + ngôi sao
   if (blEl) {
     blEl.innerHTML = `
-      <svg viewBox="0 0 180 130" aria-hidden="true">
+      <svg viewBox="0 0 180 130" width="100%" height="100%" style="display:block;overflow:visible;">
         <circle cx="52" cy="72" r="34" fill="#fef08a" stroke="#1e1b4b" stroke-width="3.5"/>
         <text x="52" y="81" text-anchor="middle" font-size="28" font-weight="900" fill="#1e1b4b">拼</text>
         <polygon points="108,34 114,47 128,49 118,58 121,72 108,65 95,72 98,58 88,49 102,47" fill="#4ade80" stroke="#14532d" stroke-width="2.5" stroke-linejoin="round"/>
@@ -4243,9 +4242,10 @@ function renderSpellingBeeCornerArt() {
     `;
   }
 
+  // 4. Góc dưới phải: Quyển vở từ vựng + ngôi sao
   if (brEl) {
     brEl.innerHTML = `
-      <svg viewBox="0 0 180 130" aria-hidden="true">
+      <svg viewBox="0 0 180 130" width="100%" height="100%" style="display:block;overflow:visible;">
         <g transform="translate(56, 32) rotate(-8)">
           <rect x="0" y="0" width="68" height="54" rx="7" fill="#38bdf8" stroke="#1e1b4b" stroke-width="3.5"/>
           <rect x="8" y="8" width="52" height="38" rx="4" fill="#ffffff" stroke="#1e1b4b" stroke-width="2"/>
@@ -4277,11 +4277,12 @@ function startSpellingBee() {
 
   const container = document.getElementById("game");
   container.style.setProperty("padding-top", "20px", "important");
+  container.style.setProperty("overflow", "visible", "important");
   container.style.boxSizing = "border-box";
 
   container.innerHTML = `
-    <div class="sb-bee-wrapper">
-      <div class="sb-bee-pine-frame">
+    <div class="sb-bee-wrapper" style="overflow:visible;">
+      <div class="sb-bee-pine-frame" style="position:relative;overflow:visible;">
         <div id="sb-bee-lights-layer" class="sb-bee-lights-layer"></div>
         <div id="sb-corner-tl" class="sb-bee-corner-art sb-corner-tl"></div>
         <div id="sb-corner-tr" class="sb-bee-corner-art sb-corner-tr"></div>
