@@ -1003,9 +1003,9 @@ body.dark-mode #alertBox.has-ladybug-glass::before {
 /* ==================== CHẾ ĐỘ ĐEN KÍNH MỜ (DARK MODE) ==================== */
 body.dark-mode .mc-quiz-card {
   background: linear-gradient(135deg, var(--mc-card-bg-dark, rgba(20, 24, 30, 0.58)), var(--mc-card-accent-dark, rgba(255, 255, 255, 0.05)));
-  border: 2px solid var(--mc-card-border-dark, var(--mc-card-border));
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+  border: 2px solid #333; /* Khung bao viền đen giống Trò chơi 1 */
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  color: #ffffff;    
 }
 
 body.dark-mode .mc-quiz-card::before,
