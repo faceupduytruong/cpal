@@ -4044,17 +4044,134 @@ function scrollSpellingBeeIntoView(targetEl) {
   });
 }
 
+function renderSpellingBeeCornerArt() {
+  const tlEl = document.getElementById("sb-corner-tl");
+  const trEl = document.getElementById("sb-corner-tr");
+  const blEl = document.getElementById("sb-corner-bl");
+  const brEl = document.getElementById("sb-corner-br");
+
+  // Góc trên trái: Bong bóng hội thoại "?" dễ thương + các ngôi sao nhỏ
+  if (tlEl) {
+    tlEl.innerHTML = `
+      <svg viewBox="0 0 180 140" aria-hidden="true">
+        <polygon points="24,42 28,51 38,52 30,58 33,68 24,62 15,68 18,58 10,52 20,51" fill="#38bdf8" stroke="#1e1b4b" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="14" cy="84" r="5.5" fill="#7dd3fc" stroke="#1e1b4b" stroke-width="2.5"/>
+        <circle cx="136" cy="22" r="6.5" fill="#60a5fa" stroke="#1e1b4b" stroke-width="2.5"/>
+        <circle cx="156" cy="64" r="5" fill="#93c5fd" stroke="#1e1b4b" stroke-width="2.5"/>
+        <polygon points="134,88 138,97 148,98 140,104 143,114 134,108 125,114 128,104 120,98 130,97" fill="#f472b6" stroke="#1e1b4b" stroke-width="2.5" stroke-linejoin="round"/>
+
+        <path
+          d="M 48 26 H 116 A 14 14 0 0 1 130 40 V 88 A 14 14 0 0 1 116 102 H 96 L 84 126 L 74 102 H 48 A 14 14 0 0 1 34 88 V 40 A 14 14 0 0 1 48 26 Z"
+          fill="#facc15"
+          stroke="#1e1b4b"
+          stroke-width="4.5"
+          stroke-linejoin="round"
+        />
+        <ellipse cx="56" cy="74" rx="7" ry="4.5" fill="#fb7185" opacity="0.75"/>
+        <ellipse cx="108" cy="74" rx="7" ry="4.5" fill="#fb7185" opacity="0.75"/>
+        <circle cx="64" cy="64" r="5" fill="#1e1b4b"/>
+        <circle cx="100" cy="64" r="5" fill="#1e1b4b"/>
+        <path
+          d="M 75 45 C 75 38, 89 38, 89 45 C 89 50, 82 52, 82 58"
+          fill="none"
+          stroke="#1e1b4b"
+          stroke-width="4.5"
+          stroke-linecap="round"
+        />
+        <circle cx="82" cy="66" r="2.8" fill="#1e1b4b"/>
+        <path d="M 76 76 Q 82 82 88 76" fill="none" stroke="#1e1b4b" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    `;
+  }
+
+  // Góc trên phải: Quả táo xanh mọng nước + cụm khối chữ ABC
+  if (trEl) {
+    trEl.innerHTML = `
+      <svg viewBox="0 0 200 135" aria-hidden="true">
+        <defs>
+          <radialGradient id="sbAppleGrad" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#86efac"/>
+            <stop offset="45%" stop-color="#22c55e"/>
+            <stop offset="85%" stop-color="#15803d"/>
+            <stop offset="100%" stop-color="#14532d"/>
+          </radialGradient>
+        </defs>
+
+        <g transform="translate(22, 16)">
+          <path d="M 42 18 Q 45 4 52 2" fill="none" stroke="#451a03" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="56" cy="12" rx="13" ry="6.5" transform="rotate(-22 56 12)" fill="#4ade80" stroke="#14532d" stroke-width="2"/>
+          <path
+            d="M 42 20 C 24 14, 6 28, 10 56 C 14 82, 30 98, 42 94 C 54 98, 70 82, 74 56 C 78 28, 60 14, 42 20 Z"
+            fill="url(#sbAppleGrad)"
+            stroke="#14532d"
+            stroke-width="2.5"
+          />
+          <ellipse cx="26" cy="40" rx="5.5" ry="12" transform="rotate(-18 26 40)" fill="#ffffff" opacity="0.45"/>
+          <circle cx="23" cy="56" r="2.2" fill="#dcfce7" opacity="0.7"/>
+        </g>
+
+        <g transform="translate(104, 14)">
+          <rect x="26" y="4" width="28" height="28" rx="4" fill="#fde047" stroke="#854d0e" stroke-width="2"/>
+          <text x="40" y="24" text-anchor="middle" font-size="17" font-weight="800" fill="#713f12">H</text>
+
+          <rect x="28" y="32" width="28" height="26" rx="4" fill="#c084fc" stroke="#581c87" stroke-width="2"/>
+          <text x="42" y="51" text-anchor="middle" font-size="16" font-weight="800" fill="#3b0764">D</text>
+
+          <rect x="4" y="54" width="30" height="30" rx="4" fill="#7dd3fc" stroke="#0369a1" stroke-width="2"/>
+          <text x="19" y="75" text-anchor="middle" font-size="17" font-weight="800" fill="#0c4a6e">A</text>
+
+          <rect x="34" y="56" width="28" height="28" rx="4" fill="#f9a8d4" stroke="#9d174d" stroke-width="2"/>
+          <text x="48" y="76" text-anchor="middle" font-size="16" font-weight="800" fill="#831843">B</text>
+
+          <rect x="60" y="48" width="26" height="28" rx="4" fill="#86efac" stroke="#166534" stroke-width="2"/>
+          <text x="73" y="68" text-anchor="middle" font-size="16" font-weight="800" fill="#14532d">C</text>
+
+          <rect x="42" y="76" width="28" height="28" rx="4" fill="#facc15" stroke="#854d0e" stroke-width="2"/>
+          <text x="56" y="96" text-anchor="middle" font-size="17" font-weight="800" fill="#713f12">J</text>
+        </g>
+      </svg>
+    `;
+  }
+
+  // Góc dưới trái: Huy hiệu chữ + ngôi sao
+  if (blEl) {
+    blEl.innerHTML = `
+      <svg viewBox="0 0 180 130" aria-hidden="true">
+        <circle cx="52" cy="72" r="34" fill="#fef08a" stroke="#1e1b4b" stroke-width="3.5"/>
+        <text x="52" y="81" text-anchor="middle" font-size="28" font-weight="900" fill="#1e1b4b">拼</text>
+        <polygon points="108,34 114,47 128,49 118,58 121,72 108,65 95,72 98,58 88,49 102,47" fill="#4ade80" stroke="#14532d" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="138" cy="84" r="7" fill="#38bdf8" stroke="#1e1b4b" stroke-width="2.5"/>
+      </svg>
+    `;
+  }
+
+  // Góc dưới phải: Quyển vở từ vựng + ngôi sao lấp lánh
+  if (brEl) {
+    brEl.innerHTML = `
+      <svg viewBox="0 0 180 130" aria-hidden="true">
+        <g transform="translate(56, 32) rotate(-8)">
+          <rect x="0" y="0" width="68" height="54" rx="7" fill="#38bdf8" stroke="#1e1b4b" stroke-width="3.5"/>
+          <rect x="8" y="8" width="52" height="38" rx="4" fill="#ffffff" stroke="#1e1b4b" stroke-width="2"/>
+          <line x1="16" y1="19" x2="50" y2="19" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+          <line x1="16" y1="29" x2="44" y2="29" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+          <line x1="16" y1="38" x2="36" y2="38" stroke="#ec4899" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <polygon points="34,42 38,51 48,52 40,58 43,68 34,62 25,68 28,58 20,52 30,51" fill="#facc15" stroke="#1e1b4b" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="136" cy="86" r="6.5" fill="#f472b6" stroke="#1e1b4b" stroke-width="2.5"/>
+      </svg>
+    `;
+  }
+}
+
 function renderSpellingBeeOrnateFrame(borderEl, lightsEl) {
   if (borderEl) {
-    // Dựng SVG khung viền kiểu hình 2 (cuộn vàng + vương miện + lá xanh + hoa đa sắc)
-    // kết hợp viền trong uốn lượn mềm mại kiểu hình 3
     const flowerColors = [
-      "#ff4d8d", // hồng rực
-      "#c084fc", // tím thạch anh
-      "#38bdf8", // xanh ngọc
-      "#facc15", // vàng tươi
-      "#fb7185", // san hô
-      "#f97316"  // cam ấm
+      "#ff4d8d",
+      "#c084fc",
+      "#38bdf8",
+      "#facc15",
+      "#fb7185",
+      "#f97316"
     ];
 
     const leafColors = ["#15803d", "#16a34a", "#22c55e", "#4ade80"];
@@ -4079,25 +4196,20 @@ function renderSpellingBeeOrnateFrame(borderEl, lightsEl) {
       <ellipse cx="${cx}" cy="${cy}" rx="${len}" ry="${wid}" transform="rotate(${angleDeg} ${cx} ${cy})" fill="${color}" stroke="#052e16" stroke-width="0.8"/>
     `;
 
-    // Vị trí hoa & lá xanh rải quanh viền ngoài kiểu hình 2
     const decorItems = [
-      // Cạnh trên & vương miện
       { x: 160, y: 58, fColor: flowerColors[0], lColor: leafColors[0], rot: 12 },
       { x: 275, y: 42, fColor: flowerColors[1], lColor: leafColors[1], rot: -15 },
       { x: 500, y: 24, fColor: flowerColors[3], lColor: leafColors[2], rot: 0 },
       { x: 725, y: 42, fColor: flowerColors[2], lColor: leafColors[1], rot: 18 },
       { x: 840, y: 58, fColor: flowerColors[4], lColor: leafColors[3], rot: -12 },
-      // Cạnh trái
       { x: 48, y: 170, fColor: flowerColors[2], lColor: leafColors[1], rot: -20 },
       { x: 38, y: 310, fColor: flowerColors[0], lColor: leafColors[2], rot: 14 },
       { x: 42, y: 450, fColor: flowerColors[3], lColor: leafColors[0], rot: -10 },
       { x: 56, y: 575, fColor: flowerColors[1], lColor: leafColors[3], rot: 22 },
-      // Cạnh phải
       { x: 952, y: 170, fColor: flowerColors[3], lColor: leafColors[2], rot: 20 },
       { x: 962, y: 310, fColor: flowerColors[1], lColor: leafColors[0], rot: -14 },
       { x: 958, y: 450, fColor: flowerColors[0], lColor: leafColors[3], rot: 12 },
       { x: 944, y: 575, fColor: flowerColors[2], lColor: leafColors[1], rot: -20 },
-      // Cạnh dưới
       { x: 155, y: 635, fColor: flowerColors[1], lColor: leafColors[2], rot: -16 },
       { x: 310, y: 652, fColor: flowerColors[0], lColor: leafColors[1], rot: 10 },
       { x: 500, y: 660, fColor: flowerColors[2], lColor: leafColors[3], rot: 0 },
@@ -4130,7 +4242,6 @@ function renderSpellingBeeOrnateFrame(borderEl, lightsEl) {
           </linearGradient>
         </defs>
 
-        <!-- Cuộn hoa văn chính bao ngoài kiểu hình 2 -->
         <path
           d="M 90 120
              C 90 55, 190 42, 340 50
@@ -4149,7 +4260,6 @@ function renderSpellingBeeOrnateFrame(borderEl, lightsEl) {
           stroke-linejoin="round"
         />
 
-        <!-- Vương miện đỉnh khung kiểu hình 2 -->
         <path
           d="M 445 44 L 458 14 L 482 32 L 500 8 L 518 32 L 542 14 L 555 44 Z"
           fill="url(#sbGoldGrad)"
@@ -4160,13 +4270,11 @@ function renderSpellingBeeOrnateFrame(borderEl, lightsEl) {
         <circle cx="476" cy="34" r="3.5" fill="#38bdf8"/>
         <circle cx="524" cy="34" r="3.5" fill="#facc15"/>
 
-        <!-- Các đường cuộn xoắn trang trí 4 góc -->
         <path d="M 92 122 C 62 96, 118 62, 148 92 C 166 110, 144 134, 126 118" fill="none" stroke="url(#sbGoldGrad)" stroke-width="6" stroke-linecap="round"/>
         <path d="M 908 122 C 938 96, 882 62, 852 92 C 834 110, 856 134, 874 118" fill="none" stroke="url(#sbGoldGrad)" stroke-width="6" stroke-linecap="round"/>
         <path d="M 92 578 C 62 604, 118 638, 148 608 C 166 590, 144 566, 126 582" fill="none" stroke="url(#sbGoldGrad)" stroke-width="6" stroke-linecap="round"/>
         <path d="M 908 578 C 938 604, 882 638, 852 608 C 834 590, 856 566, 874 582" fill="none" stroke="url(#sbGoldGrad)" stroke-width="6" stroke-linecap="round"/>
 
-        <!-- Đường viền bên trong uốn lượn sóng mềm mại kiểu hình 3 -->
         <path
           d="M 118 118
              Q 210 88, 310 116
@@ -4187,7 +4295,6 @@ function renderSpellingBeeOrnateFrame(borderEl, lightsEl) {
           stroke-linejoin="round"
         />
 
-        <!-- Lá cây xanh lá cây + hoa đủ màu -->
         ${floraMarkup}
       </svg>
     `;
@@ -4235,9 +4342,7 @@ function renderSpellingBeeOrnateFrame(borderEl, lightsEl) {
     }
   ];
 
-  // Các cây đèn đặt ĐÈ LÊN khung viền để nhìn rõ chớp nháy rực rỡ
   const lightPositions = [
-    // Viền trên
     { x: 7, y: 5, rot: -28 },
     { x: 18, y: 4, rot: -14 },
     { x: 29, y: 5, rot: 12 },
@@ -4247,7 +4352,6 @@ function renderSpellingBeeOrnateFrame(borderEl, lightsEl) {
     { x: 71, y: 5, rot: -12 },
     { x: 82, y: 4, rot: 14 },
     { x: 93, y: 5, rot: 28 },
-    // Viền dưới
     { x: 7, y: 95, rot: 28 },
     { x: 19, y: 96, rot: -14 },
     { x: 31, y: 95, rot: 10 },
@@ -4257,13 +4361,11 @@ function renderSpellingBeeOrnateFrame(borderEl, lightsEl) {
     { x: 69, y: 95, rot: 12 },
     { x: 81, y: 96, rot: -14 },
     { x: 93, y: 95, rot: -28 },
-    // Viền trái
     { x: 2.5, y: 18, rot: -72 },
     { x: 2, y: 34, rot: -85 },
     { x: 2.5, y: 50, rot: -90 },
     { x: 2, y: 66, rot: -82 },
     { x: 2.5, y: 82, rot: -68 },
-    // Viền phải
     { x: 97.5, y: 18, rot: 72 },
     { x: 98, y: 34, rot: 85 },
     { x: 97.5, y: 50, rot: 90 },
@@ -4287,7 +4389,6 @@ function renderSpellingBeeOrnateFrame(borderEl, lightsEl) {
     lightsEl.appendChild(bulb);
   });
 
-  // Hạt bụi lấp lánh đa sắc phủ quanh viền
   for (let i = 0; i < 36; i++) {
     const pal = crystalPalettes[i % crystalPalettes.length];
     const spark = document.createElement("span");
@@ -4343,6 +4444,10 @@ function startSpellingBee() {
       <div class="sb-bee-pine-frame">
         <div id="sb-bee-ornate-border" class="sb-bee-ornate-border"></div>
         <div id="sb-bee-lights-layer" class="sb-bee-lights-layer"></div>
+        <div id="sb-corner-tl" class="sb-bee-corner-art sb-corner-tl"></div>
+        <div id="sb-corner-tr" class="sb-bee-corner-art sb-corner-tr"></div>
+        <div id="sb-corner-bl" class="sb-bee-corner-art sb-corner-bl"></div>
+        <div id="sb-corner-br" class="sb-bee-corner-art sb-corner-br"></div>
         <div class="card sb-bee-card">
           <h2 class="sb-bee-title">Spelling Bee</h2>
           <span class="sb-bee-badge">${askEnglish ? "Nghe & Gõ từ" : "Nghe & Gõ nghĩa"}</span>
@@ -4383,6 +4488,7 @@ function startSpellingBee() {
     document.getElementById("sb-bee-ornate-border"),
     document.getElementById("sb-bee-lights-layer")
   );
+  renderSpellingBeeCornerArt();
   scrollSpellingBeeIntoView(container.querySelector(".sb-bee-pine-frame"));
 
   const playBtn = document.getElementById("play");
