@@ -1120,7 +1120,7 @@ function startQuizFillBlank() {
         const content = `
           <div style="text-align:center;">
             <p style="margin:5px 0;font-size:2em;color:red;">❌ Sai! 错误! Cuòwù!, Xo-u-ù!</p>
-            <p style="margin:5px 0;">Đáp án đúng: <b style="font-size:3em;>${item.word}</b></p>
+            <p style="margin:5px 0;">Đáp án đúng: <b style="font-size:3em;">${item.word}</b></p>
           </div>
         `;
         showAlertBox(content, item);
