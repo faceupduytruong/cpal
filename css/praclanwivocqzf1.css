@@ -929,19 +929,19 @@ body.dark-mode #alertBox.has-ladybug-glass::before {
   z-index: 2;
 }
 
-/* Lớp nền vòng tròn trong & ngoài + xoắn ốc (Chế độ Trắng kính mờ) */
+/* Lớp nền vòng tròn & xoắn ốc 2 phần liền mạch (Chế độ Trắng kính mờ) */
 .mc-quiz-card::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.42;
+  opacity: 0.44;
   background-repeat: no-repeat;
   background-position: center;
   background-size: cover;
   background-image: var(--spiral-svg);
-  filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.32));
 }
 
 /* ==================== HIỆU ỨNG XOẮN ỐC CHO ALERTBOX / MESSAGEBOX (CHỈ KHI CÓ CLASS) ==================== */
@@ -964,12 +964,12 @@ body.dark-mode #alertBox.has-ladybug-glass::before {
   content: "";
   z-index: 1;
   pointer-events: none;
-  opacity: 0.42;
+  opacity: 0.44;
   background-repeat: no-repeat;
   background-position: center;
   background-size: cover;
   background-image: var(--spiral-svg);
-  filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.32));
 }
 
 #messageBox.has-spiral-glass::before {
@@ -1008,7 +1008,7 @@ body.dark-mode .mc-quiz-card {
 body.dark-mode .mc-quiz-card::before,
 body.dark-mode #messageBox.has-spiral-glass::before,
 body.dark-mode #alertBox.has-spiral-glass::before {
-  opacity: 0.48;
+  opacity: 0.5;
   filter: saturate(1.2) brightness(1.15);
 }
 
