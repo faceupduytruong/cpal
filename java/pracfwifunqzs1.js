@@ -546,15 +546,15 @@ function rgbToRgba({ r, g, b }, alpha) {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-// Tạo 256 bộ màu: [nhóm vòng tròn trong, nhóm vòng tròn ngoài (nhạt/sáng tương phản), nền thẻ card (màu thứ 3 hài hòa)]
+// 256 bộ màu: [nhóm vòng tròn & phần xoắn phía trong, nhóm vòng tròn & phần xoắn phía ngoài (nhạt/sáng tương phản), nền thẻ card]
 const SPIRAL_256_PALETTE = Array.from({ length: 256 }, (_, idx) => {
   const innerHue = (idx * (360 / 256) + (idx % 4) * 3) % 360;
   const outerHue = (innerHue + 110) % 360;
   const cardHue = (innerHue + 225) % 360;
 
   const innerRgb = hslToRgb(innerHue, 85, 52);
-  const outerRgb = hslToRgb(outerHue, 78, 85); // Nhóm vòng tròn ngoài màu nhạt/sáng hài hòa
-  const cardRgb = hslToRgb(cardHue, 68, 76);   // Màu thẻ card khác biệt nhưng hài hòa tổng thể
+  const outerRgb = hslToRgb(outerHue, 80, 85); // Nhạt/sáng hài hòa cho nhóm vòng tròn & xoắn phía ngoài
+  const cardRgb = hslToRgb(cardHue, 68, 76);
 
   return {
     inner: rgbToHex(innerRgb),
@@ -564,9 +564,33 @@ const SPIRAL_256_PALETTE = Array.from({ length: 256 }, (_, idx) => {
   };
 });
 
+// Tạo đường xoắn ốc liền mạch gồm 2 phần nối tiếp nhau: nửa trong (inner) và nửa ngoài (outer)
+function buildContinuousTwoPartSpiralPaths(maxTheta = Math.PI * 10, growth = 26, steps = 220) {
+  const pts = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = (i / steps) * maxTheta;
+    const r = growth * t;
+    const x = (Math.cos(t) * r).toFixed(1);
+    const y = (Math.sin(t) * r).toFixed(1);
+    pts.push(`${i === 0 ? "M" : "L"}${x},${y}`);
+  }
+
+  const splitIdx = Math.floor(steps * 0.5);
+  const innerPts = pts.slice(0, splitIdx + 1);
+  // Bắt đầu đúng tại điểm splitIdx để 2 phần cùng liền một đường không hở mạch
+  const outerPts = pts.slice(splitIdx).map((cmd, idx) => (idx === 0 ? cmd.replace(/^L/, "M") : cmd));
+
+  return {
+    innerD: innerPts.join(" "),
+    outerD: outerPts.join(" ")
+  };
+}
+
+const TWO_PART_SPIRAL = buildContinuousTwoPartSpiralPaths();
+
 function buildSpiralSvgDataUrl(palette) {
   const { inner, outer } = palette || SPIRAL_256_PALETTE[0];
-  const rawSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'><g fill='none'><g stroke='${outer}' stroke-width='5' stroke-opacity='0.65'><circle cx='110' cy='95' r='54'/><circle cx='490' cy='95' r='54'/><circle cx='110' cy='305' r='54'/><circle cx='490' cy='305' r='54'/><circle cx='300' cy='60' r='36'/><circle cx='300' cy='340' r='36'/></g><g stroke='${inner}' stroke-width='5.5' stroke-opacity='0.78'><circle cx='110' cy='95' r='28'/><circle cx='490' cy='95' r='28'/><circle cx='110' cy='305' r='28'/><circle cx='490' cy='305' r='28'/><circle cx='300' cy='60' r='18'/><circle cx='300' cy='340' r='18'/></g><g transform='translate(300,200)' stroke='${inner}' stroke-width='5.5' stroke-linecap='round' stroke-opacity='0.52'><path d='M0,0 C2,-2 5,-1 5,2 C5,7 -2,10 -7,7 C-14,3 -15,-8 -8,-14 C1,-22 16,-19 22,-8 C29,6 22,25 7,31 C-12,38 -34,26 -40,6 C-47,-18 -30,-44 -5,-50 C25,-57 55,-34 61,-4 C68,32 39,66 3,72 C-39,79 -78,44 -84,2 C-91,-46 -49,-90 -1,-96 C54,-103 103,-54 109,1 C116,62 60,116 -1,122 C-70,129 -130,66 -136,-3 C-143,-79 -72,-144 4,-150 C88,-157 159,-78 165,6 C172,98 84,174 -8,180 C-108,187 -190,90 -196,-10 C-203,-118 -96,-207 12,-213 C129,-220 225,-103 231,14 C238,140 110,243 -16,249 C-151,256 -262,117 -268,-18 C-275,-162 -124,-281 20,-287 C174,-294 301,-131 307,23 C314,186 138,321 -26,327'/><path transform='rotate(180)' d='M0,0 C2,-2 5,-1 5,2 C5,7 -2,10 -7,7 C-14,3 -15,-8 -8,-14 C1,-22 16,-19 22,-8 C29,6 22,25 7,31 C-12,38 -34,26 -40,6 C-47,-18 -30,-44 -5,-50 C25,-57 55,-34 61,-4 C68,32 39,66 3,72 C-39,79 -78,44 -84,2 C-91,-46 -49,-90 -1,-96 C54,-103 103,-54 109,1 C116,62 60,116 -1,122 C-70,129 -130,66 -136,-3 C-143,-79 -72,-144 4,-150 C88,-157 159,-78 165,6 C172,98 84,174 -8,180 C-108,187 -190,90 -196,-10 C-203,-118 -96,-207 12,-213 C129,-220 225,-103 231,14 C238,140 110,243 -16,249 C-151,256 -262,117 -268,-18 C-275,-162 -124,-281 20,-287 C174,-294 301,-131 307,23 C314,186 138,321 -26,327'/></g></g></svg>`;
+  const rawSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'><g fill='none'><g stroke='${outer}' stroke-width='5' stroke-opacity='0.68'><circle cx='95' cy='85' r='56'/><circle cx='505' cy='85' r='56'/><circle cx='95' cy='315' r='56'/><circle cx='505' cy='315' r='56'/><circle cx='300' cy='52' r='34'/><circle cx='300' cy='348' r='34'/></g><g stroke='${inner}' stroke-width='5.5' stroke-opacity='0.78'><circle cx='95' cy='85' r='26'/><circle cx='505' cy='85' r='26'/><circle cx='95' cy='315' r='26'/><circle cx='505' cy='315' r='26'/><circle cx='300' cy='52' r='16'/><circle cx='300' cy='348' r='16'/></g><g transform='translate(300,200)' stroke-linecap='round' stroke-linejoin='round'><path d='${TWO_PART_SPIRAL.innerD}' stroke='${inner}' stroke-width='6' stroke-opacity='0.76'/><path d='${TWO_PART_SPIRAL.outerD}' stroke='${outer}' stroke-width='6' stroke-opacity='0.78'/></g></g></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(rawSvg)}")`;
 }
 
