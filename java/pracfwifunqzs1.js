@@ -4041,6 +4041,7 @@ function scrollSpellingBeeIntoView(targetEl) {
   requestAnimationFrame(() => {
     setTimeout(runScroll, 50);
     setTimeout(runScroll, 220);
+    setTimeout(runScroll, 450);
   });
 }
 
@@ -4078,28 +4079,50 @@ function renderSpellingBeeCrystalLights(layerEl) {
       mid: "#22c55e",
       edge: "#166534",
       glow: "rgba(34, 197, 94, 0.94)"
+    },
+    {
+      core: "#ffedd5",
+      mid: "#f97316",
+      edge: "#9a3412",
+      glow: "rgba(249, 115, 22, 0.94)"
     }
   ];
 
+  // Mỗi cạnh đều tăng thêm 2 đèn (trên: 6 -> 8, dưới: 6 -> 8, trái: 3 -> 5, phải: 3 -> 5)
   const lightPositions = [
-    { x: 16, y: 3, rot: -22 },
-    { x: 28, y: 2.5, rot: -10 },
-    { x: 40, y: 3, rot: 10 },
-    { x: 52, y: 2.5, rot: 0 },
-    { x: 64, y: 3, rot: -12 },
-    { x: 76, y: 2.5, rot: 14 },
-    { x: 16, y: 97, rot: 22 },
-    { x: 28, y: 97.5, rot: -10 },
-    { x: 40, y: 97, rot: 8 },
-    { x: 52, y: 97.5, rot: -6 },
-    { x: 64, y: 97, rot: 14 },
-    { x: 76, y: 97.5, rot: -14 },
-    { x: 2, y: 26, rot: -75 },
-    { x: 2.5, y: 48, rot: -88 },
-    { x: 2, y: 70, rot: -70 },
-    { x: 98, y: 26, rot: 75 },
-    { x: 97.5, y: 48, rot: 88 },
-    { x: 98, y: 70, rot: 70 }
+    // Viền trên (8 đèn)
+    { x: 14, y: 3, rot: -24 },
+    { x: 24, y: 2.5, rot: -14 },
+    { x: 34, y: 3, rot: -6 },
+    { x: 44, y: 2.5, rot: 8 },
+    { x: 54, y: 2.5, rot: -4 },
+    { x: 64, y: 3, rot: 10 },
+    { x: 74, y: 2.5, rot: -12 },
+    { x: 84, y: 3, rot: 18 },
+
+    // Viền dưới (8 đèn)
+    { x: 14, y: 97, rot: 24 },
+    { x: 24, y: 97.5, rot: 14 },
+    { x: 34, y: 97, rot: 6 },
+    { x: 44, y: 97.5, rot: -8 },
+    { x: 54, y: 97.5, rot: 4 },
+    { x: 64, y: 97, rot: -10 },
+    { x: 74, y: 97.5, rot: 12 },
+    { x: 84, y: 97, rot: -18 },
+
+    // Viền trái (5 đèn)
+    { x: 2, y: 20, rot: -72 },
+    { x: 2.5, y: 35, rot: -84 },
+    { x: 2, y: 50, rot: -90 },
+    { x: 2.5, y: 65, rot: -80 },
+    { x: 2, y: 80, rot: -68 },
+
+    // Viền phải (5 đèn)
+    { x: 98, y: 20, rot: 72 },
+    { x: 97.5, y: 35, rot: 84 },
+    { x: 98, y: 50, rot: 90 },
+    { x: 97.5, y: 65, rot: 80 },
+    { x: 98, y: 80, rot: 68 }
   ];
 
   lightPositions.forEach((pos, idx) => {
@@ -4113,12 +4136,12 @@ function renderSpellingBeeCrystalLights(layerEl) {
     bulb.style.setProperty("--c-mid", pal.mid);
     bulb.style.setProperty("--c-edge", pal.edge);
     bulb.style.setProperty("--c-glow", pal.glow);
-    bulb.style.setProperty("--dur", `${(1.4 + (idx % 5) * 0.3).toFixed(2)}s`);
-    bulb.style.setProperty("--delay", `${((idx * 0.18) % 1.9).toFixed(2)}s`);
+    bulb.style.setProperty("--dur", `${(1.35 + (idx % 6) * 0.25).toFixed(2)}s`);
+    bulb.style.setProperty("--delay", `${((idx * 0.16) % 1.9).toFixed(2)}s`);
     layerEl.appendChild(bulb);
   });
 
-  for (let i = 0; i < 28; i++) {
+  for (let i = 0; i < 32; i++) {
     const pal = crystalPalettes[i % crystalPalettes.length];
     const spark = document.createElement("span");
     spark.className = "sb-spark-dot";
@@ -4133,10 +4156,10 @@ function renderSpellingBeeCrystalLights(layerEl) {
       y = 94.2 + Math.random() * 5;
     } else if (edgeMode === 2) {
       x = 0.6 + Math.random() * 3.5;
-      y = 18 + Math.random() * 64;
+      y = 16 + Math.random() * 68;
     } else {
       x = 95.9 + Math.random() * 3.5;
-      y = 18 + Math.random() * 64;
+      y = 16 + Math.random() * 68;
     }
 
     spark.style.left = `${x.toFixed(1)}%`;
@@ -4166,13 +4189,11 @@ function renderSpellingBeeCornerArt() {
     Object.assign(el.style, styles);
   };
 
-  // Neo sát vào 4 góc của .sb-bee-pine-frame
   applyCornerBoxStyle(tlEl, { top: "-14px", left: "-14px", width: "148px", height: "116px" });
   applyCornerBoxStyle(trEl, { top: "-14px", right: "-14px", width: "168px", height: "112px" });
   applyCornerBoxStyle(blEl, { bottom: "-14px", left: "-14px", width: "148px", height: "110px" });
   applyCornerBoxStyle(brEl, { bottom: "-14px", right: "-14px", width: "152px", height: "110px" });
 
-  // 1. Góc trên trái: Bong bóng dấu hỏi "?" + ngôi sao
   if (tlEl) {
     tlEl.innerHTML = `
       <svg viewBox="0 0 180 140" width="100%" height="100%" style="display:block;overflow:visible;">
@@ -4193,7 +4214,6 @@ function renderSpellingBeeCornerArt() {
     `;
   }
 
-  // 2. Góc trên phải: Quả táo xanh + khối chữ ABC
   if (trEl) {
     trEl.innerHTML = `
       <svg viewBox="0 0 200 135" width="100%" height="100%" style="display:block;overflow:visible;">
@@ -4230,7 +4250,6 @@ function renderSpellingBeeCornerArt() {
     `;
   }
 
-  // 3. Góc dưới trái: Huy hiệu chữ + ngôi sao
   if (blEl) {
     blEl.innerHTML = `
       <svg viewBox="0 0 180 130" width="100%" height="100%" style="display:block;overflow:visible;">
@@ -4242,7 +4261,6 @@ function renderSpellingBeeCornerArt() {
     `;
   }
 
-  // 4. Góc dưới phải: Quyển vở từ vựng + ngôi sao
   if (brEl) {
     brEl.innerHTML = `
       <svg viewBox="0 0 180 130" width="100%" height="100%" style="display:block;overflow:visible;">
