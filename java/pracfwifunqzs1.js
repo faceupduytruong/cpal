@@ -504,6 +504,92 @@ document.addEventListener("DOMContentLoaded", () => {
 // =================================================
 let mcQuizObserver = null;
 let mcBoxVisibilityObserver = null;
+let activeMcPaletteIndex = 0;
+
+function hslToRgb(h, s, l) {
+  const hue = ((h % 360) + 360) % 360;
+  const sat = Math.max(0, Math.min(100, s)) / 100;
+  const light = Math.max(0, Math.min(100, l)) / 100;
+
+  const c = (1 - Math.abs(2 * light - 1)) * sat;
+  const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
+  const m = light - c / 2;
+
+  let r1 = 0, g1 = 0, b1 = 0;
+  if (hue < 60) {
+    r1 = c; g1 = x; b1 = 0;
+  } else if (hue < 120) {
+    r1 = x; g1 = c; b1 = 0;
+  } else if (hue < 180) {
+    r1 = 0; g1 = c; b1 = x;
+  } else if (hue < 240) {
+    r1 = 0; g1 = x; b1 = c;
+  } else if (hue < 300) {
+    r1 = x; g1 = 0; b1 = c;
+  } else {
+    r1 = c; g1 = 0; b1 = x;
+  }
+
+  return {
+    r: Math.round((r1 + m) * 255),
+    g: Math.round((g1 + m) * 255),
+    b: Math.round((b1 + m) * 255)
+  };
+}
+
+function rgbToHex({ r, g, b }) {
+  const toHex = v => v.toString(16).padStart(2, "0");
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+}
+
+function rgbToRgba({ r, g, b }, alpha) {
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+// Tạo 256 bộ màu: [nhóm vòng tròn trong, nhóm vòng tròn ngoài (nhạt/sáng tương phản), nền thẻ card (màu thứ 3 hài hòa)]
+const SPIRAL_256_PALETTE = Array.from({ length: 256 }, (_, idx) => {
+  const innerHue = (idx * (360 / 256) + (idx % 4) * 3) % 360;
+  const outerHue = (innerHue + 110) % 360;
+  const cardHue = (innerHue + 225) % 360;
+
+  const innerRgb = hslToRgb(innerHue, 85, 52);
+  const outerRgb = hslToRgb(outerHue, 78, 85); // Nhóm vòng tròn ngoài màu nhạt/sáng hài hòa
+  const cardRgb = hslToRgb(cardHue, 68, 76);   // Màu thẻ card khác biệt nhưng hài hòa tổng thể
+
+  return {
+    inner: rgbToHex(innerRgb),
+    outer: rgbToHex(outerRgb),
+    cardLight: rgbToRgba(cardRgb, 0.36),
+    cardDark: rgbToRgba(hslToRgb(cardHue, 62, 22), 0.62)
+  };
+});
+
+function buildSpiralSvgDataUrl(palette) {
+  const { inner, outer } = palette || SPIRAL_256_PALETTE[0];
+  const rawSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'><g fill='none'><g stroke='${outer}' stroke-width='5' stroke-opacity='0.65'><circle cx='110' cy='95' r='54'/><circle cx='490' cy='95' r='54'/><circle cx='110' cy='305' r='54'/><circle cx='490' cy='305' r='54'/><circle cx='300' cy='60' r='36'/><circle cx='300' cy='340' r='36'/></g><g stroke='${inner}' stroke-width='5.5' stroke-opacity='0.78'><circle cx='110' cy='95' r='28'/><circle cx='490' cy='95' r='28'/><circle cx='110' cy='305' r='28'/><circle cx='490' cy='305' r='28'/><circle cx='300' cy='60' r='18'/><circle cx='300' cy='340' r='18'/></g><g transform='translate(300,200)' stroke='${inner}' stroke-width='5.5' stroke-linecap='round' stroke-opacity='0.52'><path d='M0,0 C2,-2 5,-1 5,2 C5,7 -2,10 -7,7 C-14,3 -15,-8 -8,-14 C1,-22 16,-19 22,-8 C29,6 22,25 7,31 C-12,38 -34,26 -40,6 C-47,-18 -30,-44 -5,-50 C25,-57 55,-34 61,-4 C68,32 39,66 3,72 C-39,79 -78,44 -84,2 C-91,-46 -49,-90 -1,-96 C54,-103 103,-54 109,1 C116,62 60,116 -1,122 C-70,129 -130,66 -136,-3 C-143,-79 -72,-144 4,-150 C88,-157 159,-78 165,6 C172,98 84,174 -8,180 C-108,187 -190,90 -196,-10 C-203,-118 -96,-207 12,-213 C129,-220 225,-103 231,14 C238,140 110,243 -16,249 C-151,256 -262,117 -268,-18 C-275,-162 -124,-281 20,-287 C174,-294 301,-131 307,23 C314,186 138,321 -26,327'/><path transform='rotate(180)' d='M0,0 C2,-2 5,-1 5,2 C5,7 -2,10 -7,7 C-14,3 -15,-8 -8,-14 C1,-22 16,-19 22,-8 C29,6 22,25 7,31 C-12,38 -34,26 -40,6 C-47,-18 -30,-44 -5,-50 C25,-57 55,-34 61,-4 C68,32 39,66 3,72 C-39,79 -78,44 -84,2 C-91,-46 -49,-90 -1,-96 C54,-103 103,-54 109,1 C116,62 60,116 -1,122 C-70,129 -130,66 -136,-3 C-143,-79 -72,-144 4,-150 C88,-157 159,-78 165,6 C172,98 84,174 -8,180 C-108,187 -190,90 -196,-10 C-203,-118 -96,-207 12,-213 C129,-220 225,-103 231,14 C238,140 110,243 -16,249 C-151,256 -262,117 -268,-18 C-275,-162 -124,-281 20,-287 C174,-294 301,-131 307,23 C314,186 138,321 -26,327'/></g></g></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(rawSvg)}")`;
+}
+
+function pickRandomMcPaletteIndex(excludeIdx) {
+  if (SPIRAL_256_PALETTE.length <= 1) return 0;
+  let next = Math.floor(Math.random() * SPIRAL_256_PALETTE.length);
+  if (next === excludeIdx) {
+    next = (next + 1) % SPIRAL_256_PALETTE.length;
+  }
+  return next;
+}
+
+function applyMcPaletteToElement(el, paletteIndex, includeCardBg = false) {
+  if (!el) return;
+  const idx = ((paletteIndex % SPIRAL_256_PALETTE.length) + SPIRAL_256_PALETTE.length) % SPIRAL_256_PALETTE.length;
+  const pal = SPIRAL_256_PALETTE[idx];
+  el.dataset.spiralPaletteIdx = String(idx);
+  el.style.setProperty("--spiral-svg", buildSpiralSvgDataUrl(pal));
+  if (includeCardBg) {
+    el.style.setProperty("--mc-card-bg", pal.cardLight);
+    el.style.setProperty("--mc-card-bg-dark", pal.cardDark);
+  }
+}
 
 function scrollToMcQuizView(targetEl) {
   const el = targetEl || document.getElementById("game");
@@ -542,16 +628,22 @@ function isMcQuizActive() {
 }
 
 // Bật hoặc tắt style xoắn ốc trên #messageBox và #alertBox theo trạng thái trò chơi
-function syncSpiralAlertBoxes() {
+function syncSpiralAlertBoxes(paletteIdx) {
   const shouldShow = isMcQuizActive();
+  const idx = typeof paletteIdx === "number" ? paletteIdx : activeMcPaletteIndex;
   ["messageBox", "alertBox"].forEach((id) => {
     const el = document.getElementById(id);
     if (!el) return;
     el.classList.toggle("has-spiral-glass", shouldShow);
+    if (shouldShow) {
+      applyMcPaletteToElement(el, idx, false);
+    } else {
+      el.style.removeProperty("--spiral-svg");
+    }
   });
 }
 
-function syncMcQuizCards(rootEl) {
+function syncMcQuizCards(rootEl, forceNewPalette = false) {
   if (!isMcQuizActive()) {
     syncSpiralAlertBoxes();
     return;
@@ -561,12 +653,23 @@ function syncMcQuizCards(rootEl) {
   if (!container) return;
 
   const cards = container.querySelectorAll(".mc-quiz-card");
+  let lastIdx = activeMcPaletteIndex;
+
   cards.forEach(card => {
     card.classList.add("card");
     card.classList.add("has-spiral-glass");
+
+    const hasExisting = card.dataset.spiralPaletteIdx !== undefined;
+    const nextIdx = (!hasExisting || forceNewPalette)
+      ? pickRandomMcPaletteIndex(lastIdx)
+      : Number(card.dataset.spiralPaletteIdx);
+
+    lastIdx = nextIdx;
+    applyMcPaletteToElement(card, nextIdx, true);
   });
 
-  syncSpiralAlertBoxes();
+  activeMcPaletteIndex = lastIdx;
+  syncSpiralAlertBoxes(activeMcPaletteIndex);
 }
 
 // Theo dõi khi #messageBox hoặc #alertBox đổi style/hiển thị để luôn đồng bộ class xoắn ốc
@@ -577,7 +680,7 @@ function attachMcBoxVisibilityObserver() {
   }
 
   mcBoxVisibilityObserver = new MutationObserver(() => {
-    syncSpiralAlertBoxes();
+    syncSpiralAlertBoxes(activeMcPaletteIndex);
   });
 
   ["messageBox", "alertBox"].forEach((id) => {
@@ -607,7 +710,7 @@ function attachMcQuizObserver(container) {
       mcQuizObserver = null;
       return;
     }
-    syncMcQuizCards(container);
+    syncMcQuizCards(container, true);
   });
 
   mcQuizObserver.observe(container, {
@@ -616,25 +719,30 @@ function attachMcQuizObserver(container) {
   });
 }
 
-function showMcAlertBox(htmlContent, fallbackItem) {
-  syncSpiralAlertBoxes();
+function showMcAlertBox(htmlContent, fallbackItem, paletteIdx) {
+  const idx = typeof paletteIdx === "number" ? paletteIdx : activeMcPaletteIndex;
+  syncSpiralAlertBoxes(idx);
 
   if (typeof showAlertBox === "function") {
     showAlertBox(htmlContent, fallbackItem);
-    syncSpiralAlertBoxes();
+    syncSpiralAlertBoxes(idx);
     return;
   }
 
   if (typeof showAlert === "function") {
     showAlert(htmlContent);
-    syncSpiralAlertBoxes();
+    syncSpiralAlertBoxes(idx);
     return;
   }
 
   const box = document.getElementById("messageBox") || document.getElementById("alertBox");
   const overlay = document.getElementById("overlay");
   if (box) {
-    box.classList.toggle("has-spiral-glass", isMcQuizActive());
+    const active = isMcQuizActive();
+    box.classList.toggle("has-spiral-glass", active);
+    if (active) {
+      applyMcPaletteToElement(box, idx, false);
+    }
     box.innerHTML = `
       ${htmlContent}
       <div style="text-align:center; margin-top:14px; display:flex; justify-content:center; gap:10px;">
@@ -644,7 +752,7 @@ function showMcAlertBox(htmlContent, fallbackItem) {
     `;
     if (overlay) overlay.style.display = "block";
     box.style.display = "block";
-    syncSpiralAlertBoxes();
+    syncSpiralAlertBoxes(idx);
   } else if (fallbackItem) {
     alert(`${fallbackItem.word}: ${fallbackItem.meaning}`);
   }
@@ -671,9 +779,15 @@ function startQuizMultipleChoice() {
   const grid = document.createElement("div");
   grid.className = "mc-quiz-grid";
 
+  let prevPaletteIdx = activeMcPaletteIndex;
+
   selected.forEach(item => {
+    const cardPaletteIdx = pickRandomMcPaletteIndex(prevPaletteIdx);
+    prevPaletteIdx = cardPaletteIdx;
+
     const card = document.createElement("div");
     card.className = "card mc-quiz-card has-spiral-glass";
+    applyMcPaletteToElement(card, cardPaletteIdx, true);
 
     const wrongOptions = validWords
       .filter(w => String(w.meaning).trim() !== String(item.meaning).trim())
@@ -693,6 +807,7 @@ function startQuizMultipleChoice() {
 
     card.querySelectorAll(".option").forEach(btn => {
       btn.onclick = () => {
+        activeMcPaletteIndex = cardPaletteIdx;
         const selectedMeaning = btn.textContent.trim();
         const correctMeaning = String(item.meaning).trim();
 
@@ -713,7 +828,7 @@ function startQuizMultipleChoice() {
             </div>
           `;
 
-          showMcAlertBox(content, item);
+          showMcAlertBox(content, item, cardPaletteIdx);
 
           if (typeof addPoint === "function") {
             addPoint(item.word);
@@ -747,7 +862,7 @@ function startQuizMultipleChoice() {
             </div>
           `;
 
-          showMcAlertBox(content, item);
+          showMcAlertBox(content, item, cardPaletteIdx);
 
           if (typeof speakText === "function") {
             speakText(wrongWord);
@@ -763,8 +878,9 @@ function startQuizMultipleChoice() {
     grid.appendChild(card);
   });
 
+  activeMcPaletteIndex = prevPaletteIdx;
   container.appendChild(grid);
-  syncMcQuizCards(container);
+  syncMcQuizCards(container, false);
   attachMcQuizObserver(container);
   attachMcBoxVisibilityObserver();
   scrollToMcQuizView(grid);
@@ -778,7 +894,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const gameEl = document.getElementById("game");
   if (gameEl) {
     if (isMcQuizActive()) {
-      syncMcQuizCards(gameEl);
+      syncMcQuizCards(gameEl, true);
       attachMcQuizObserver(gameEl);
     } else {
       syncSpiralAlertBoxes();
