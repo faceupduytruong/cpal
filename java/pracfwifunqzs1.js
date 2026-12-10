@@ -500,462 +500,80 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // =================================================
-// 2. TRÒ CHƠI 2: MULTIPLE CHOICE (TRẮC NGHIỆM)
+// BẢNG 256 MÀU XOẮN ỐC & PHỐI 3 MÀU HÀI HÒA CHO CARD
 // =================================================
-let mcQuizObserver = null;
-let mcBoxVisibilityObserver = null;
-let activeMcPaletteIndex = 0;
+const SPIRAL_256_PALETTE = Array.from({ length: 256 }, (_, index) => {
+  // Chia đều 256 bước qua 360 độ màu (Đỏ -> Cam -> Vàng -> Lục -> Lam -> Chàm -> Tím -> Đỏ)
+  const hue = Math.round((index / 256) * 360) % 360;
 
-function hslToRgb(h, s, l) {
-  const hue = ((h % 360) + 360) % 360;
-  const sat = Math.max(0, Math.min(100, s)) / 100;
-  const light = Math.max(0, Math.min(100, l)) / 100;
+  // Màu vòng tròn: nhạt, trong suốt (stroke alpha 0.45)
+  const spiralStrokeCss = `hsla(${hue}, 82%, 62%, 0.45)`;
+  // Màu hex để nhúng vào data:image/svg+xml
+  const hex = hslToHex(hue, 82, 62);
+  const encodedHex = encodeURIComponent(hex);
 
-  const c = (1 - Math.abs(2 * light - 1)) * sat;
-  const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
-  const m = light - c / 2;
+  // Màu thẻ card 1 (nền kính nhạt, trong suốt, lệch ~60° để hài hòa & khác biệt rõ)
+  const bgHue = (hue + 60) % 360;
+  const cardBgLight = `hsla(${bgHue}, 75%, 88%, 0.42)`;
+  const cardBgDark = `hsla(${bgHue}, 65%, 24%, 0.56)`;
 
-  let r1 = 0, g1 = 0, b1 = 0;
-  if (hue < 60) {
-    r1 = c; g1 = x; b1 = 0;
-  } else if (hue < 120) {
-    r1 = x; g1 = c; b1 = 0;
-  } else if (hue < 180) {
-    r1 = 0; g1 = c; b1 = x;
-  } else if (hue < 240) {
-    r1 = 0; g1 = x; b1 = c;
-  } else if (hue < 300) {
-    r1 = x; g1 = 0; b1 = c;
-  } else {
-    r1 = c; g1 = 0; b1 = x;
-  }
+  // Màu thẻ card 2 (viền & lớp ánh sáng góc lệch ~175° tạo điểm nhấn thứ 3 hài hòa)
+  const accentHue = (hue + 175) % 360;
+  const cardBorderLight = `hsla(${accentHue}, 68%, 45%, 0.75)`;
+  const cardAccentLight = `hsla(${accentHue}, 75%, 82%, 0.22)`;
+  const cardBorderDark = `hsla(${accentHue}, 72%, 62%, 0.72)`;
+  const cardAccentDark = `hsla(${accentHue}, 70%, 35%, 0.18)`;
+
+  const spiralImg = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'%3E%3Cg transform='translate(300,200)' fill='none' stroke='${encodedHex}' stroke-width='7' stroke-linecap='round'%3E%3Cpath d='M0,0 C2,-2 5,-1 5,2 C5,7 -2,10 -7,7 C-14,3 -15,-8 -8,-14 C1,-22 16,-19 22,-8 C29,6 22,25 7,31 C-12,38 -34,26 -40,6 C-47,-18 -30,-44 -5,-50 C25,-57 55,-34 61,-4 C68,32 39,66 3,72 C-39,79 -78,44 -84,2 C-91,-46 -49,-90 -1,-96 C54,-103 103,-54 109,1 C116,62 60,116 -1,122 C-70,129 -130,66 -136,-3 C-143,-79 -72,-144 4,-150 C88,-157 159,-78 165,6 C172,98 84,174 -8,180 C-108,187 -190,90 -196,-10 C-203,-118 -96,-207 12,-213 C129,-220 225,-103 231,14 C238,140 110,243 -16,249 C-151,256 -262,117 -268,-18 C-275,-162 -124,-281 20,-287 C174,-294 301,-131 307,23 C314,186 138,321 -26,327'/%3E%3Cpath transform='rotate(180)' d='M0,0 C2,-2 5,-1 5,2 C5,7 -2,10 -7,7 C-14,3 -15,-8 -8,-14 C1,-22 16,-19 22,-8 C29,6 22,25 7,31 C-12,38 -34,26 -40,6 C-47,-18 -30,-44 -5,-50 C25,-57 55,-34 61,-4 C68,32 39,66 3,72 C-39,79 -78,44 -84,2 C-91,-46 -49,-90 -1,-96 C54,-103 103,-54 109,1 C116,62 60,116 -1,122 C-70,129 -130,66 -136,-3 C-143,-79 -72,-144 4,-150 C88,-157 159,-78 165,6 C172,98 84,174 -8,180 C-108,187 -190,90 -196,-10 C-203,-118 -96,-207 12,-213 C129,-220 225,-103 231,14 C238,140 110,243 -16,249 C-151,256 -262,117 -268,-18 C-275,-162 -124,-281 20,-287 C174,-294 301,-131 307,23 C314,186 138,321 -26,327'/%3E%3C/g%3E%3C/svg%3E")`;
 
   return {
-    r: Math.round((r1 + m) * 255),
-    g: Math.round((g1 + m) * 255),
-    b: Math.round((b1 + m) * 255)
-  };
-}
-
-function rgbToHex({ r, g, b }) {
-  const toHex = v => v.toString(16).padStart(2, "0");
-  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
-}
-
-function rgbToRgba({ r, g, b }, alpha) {
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
-
-// 256 bộ màu: [nhóm vòng tròn & phần xoắn phía trong, nhóm vòng tròn & phần xoắn phía ngoài (nhạt/sáng tương phản), nền thẻ card]
-const SPIRAL_256_PALETTE = Array.from({ length: 256 }, (_, idx) => {
-  const innerHue = (idx * (360 / 256) + (idx % 4) * 3) % 360;
-  const outerHue = (innerHue + 110) % 360;
-  const cardHue = (innerHue + 225) % 360;
-
-  const innerRgb = hslToRgb(innerHue, 85, 52);
-  const outerRgb = hslToRgb(outerHue, 80, 85); // Nhạt/sáng hài hòa cho nhóm vòng tròn & xoắn phía ngoài
-  const cardRgb = hslToRgb(cardHue, 68, 76);
-
-  return {
-    inner: rgbToHex(innerRgb),
-    outer: rgbToHex(outerRgb),
-    cardLight: rgbToRgba(cardRgb, 0.36),
-    cardDark: rgbToRgba(hslToRgb(cardHue, 62, 22), 0.62)
+    index,
+    hue,
+    spiralStrokeCss,
+    spiralImg,
+    cardBgLight,
+    cardBgDark,
+    cardBorderLight,
+    cardAccentLight,
+    cardBorderDark,
+    cardAccentDark
   };
 });
 
-// Tạo đường xoắn ốc liền mạch gồm 2 phần nối tiếp nhau: nửa trong (inner) và nửa ngoài (outer)
-function buildContinuousTwoPartSpiralPaths(maxTheta = Math.PI * 10, growth = 26, steps = 220) {
-  const pts = [];
-  for (let i = 0; i <= steps; i++) {
-    const t = (i / steps) * maxTheta;
-    const r = growth * t;
-    const x = (Math.cos(t) * r).toFixed(1);
-    const y = (Math.sin(t) * r).toFixed(1);
-    pts.push(`${i === 0 ? "M" : "L"}${x},${y}`);
-  }
-
-  const splitIdx = Math.floor(steps * 0.5);
-  const innerPts = pts.slice(0, splitIdx + 1);
-  // Bắt đầu đúng tại điểm splitIdx để 2 phần cùng liền một đường không hở mạch
-  const outerPts = pts.slice(splitIdx).map((cmd, idx) => (idx === 0 ? cmd.replace(/^L/, "M") : cmd));
-
-  return {
-    innerD: innerPts.join(" "),
-    outerD: outerPts.join(" ")
-  };
+function hslToHex(h, s, l) {
+  s /= 100;
+  l /= 100;
+  const k = n => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = n =>
+    l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  const toHex = x => Math.round(x * 255).toString(16).padStart(2, "0");
+  return `#${toHex(f(0))}${toHex(f(8))}${toHex(f(4))}`;
 }
 
-const TWO_PART_SPIRAL = buildContinuousTwoPartSpiralPaths();
+let activeSpiralPalette = SPIRAL_256_PALETTE[0];
 
-function buildSpiralSvgDataUrl(palette) {
-  const { inner, outer } = palette || SPIRAL_256_PALETTE[0];
-  const rawSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'><g fill='none'><g stroke='${outer}' stroke-width='5' stroke-opacity='0.68'><circle cx='95' cy='85' r='56'/><circle cx='505' cy='85' r='56'/><circle cx='95' cy='315' r='56'/><circle cx='505' cy='315' r='56'/><circle cx='300' cy='52' r='34'/><circle cx='300' cy='348' r='34'/></g><g stroke='${inner}' stroke-width='5.5' stroke-opacity='0.78'><circle cx='95' cy='85' r='26'/><circle cx='505' cy='85' r='26'/><circle cx='95' cy='315' r='26'/><circle cx='505' cy='315' r='26'/><circle cx='300' cy='52' r='16'/><circle cx='300' cy='348' r='16'/></g><g transform='translate(300,200)' stroke-linecap='round' stroke-linejoin='round'><path d='${TWO_PART_SPIRAL.innerD}' stroke='${inner}' stroke-width='6' stroke-opacity='0.76'/><path d='${TWO_PART_SPIRAL.outerD}' stroke='${outer}' stroke-width='6' stroke-opacity='0.78'/></g></g></svg>`;
-  return `url("data:image/svg+xml,${encodeURIComponent(rawSvg)}")`;
+function pickNextSpiralPalette() {
+  // Tránh lặp lại đúng 1 màu liên tiếp
+  let nextIdx = Math.floor(Math.random() * 256);
+  if (activeSpiralPalette && nextIdx === activeSpiralPalette.index) {
+    nextIdx = (nextIdx + 1) % 256;
+  }
+  activeSpiralPalette = SPIRAL_256_PALETTE[nextIdx];
+  return activeSpiralPalette;
 }
 
-function pickRandomMcPaletteIndex(excludeIdx) {
-  if (SPIRAL_256_PALETTE.length <= 1) return 0;
-  let next = Math.floor(Math.random() * SPIRAL_256_PALETTE.length);
-  if (next === excludeIdx) {
-    next = (next + 1) % SPIRAL_256_PALETTE.length;
-  }
-  return next;
+function applyPaletteToElement(el, palette = activeSpiralPalette) {
+  if (!el || !palette) return;
+  el.style.setProperty("--spiral-stroke", palette.spiralStrokeCss);
+  el.style.setProperty("--spiral-img", palette.spiralImg);
+  el.style.setProperty("--mc-card-bg", palette.cardBgLight);
+  el.style.setProperty("--mc-card-bg-dark", palette.cardBgDark);
+  el.style.setProperty("--mc-card-border", palette.cardBorderLight);
+  el.style.setProperty("--mc-card-accent", palette.cardAccentLight);
+  el.style.setProperty("--mc-card-border-dark", palette.cardBorderDark);
+  el.style.setProperty("--mc-card-accent-dark", palette.cardAccentDark);
 }
-
-function applyMcPaletteToElement(el, paletteIndex, includeCardBg = false) {
-  if (!el) return;
-  const idx = ((paletteIndex % SPIRAL_256_PALETTE.length) + SPIRAL_256_PALETTE.length) % SPIRAL_256_PALETTE.length;
-  const pal = SPIRAL_256_PALETTE[idx];
-  el.dataset.spiralPaletteIdx = String(idx);
-  el.style.setProperty("--spiral-svg", buildSpiralSvgDataUrl(pal));
-  if (includeCardBg) {
-    el.style.setProperty("--mc-card-bg", pal.cardLight);
-    el.style.setProperty("--mc-card-bg-dark", pal.cardDark);
-  }
-}
-
-function scrollToMcQuizView(targetEl) {
-  const el = targetEl || document.getElementById("game");
-  if (!el) return;
-
-  requestAnimationFrame(() => {
-    setTimeout(() => {
-      const rect = el.getBoundingClientRect();
-      const targetTop = Math.max(0, window.scrollY + rect.top - 14);
-      window.scrollTo({
-        top: targetTop,
-        behavior: "smooth"
-      });
-    }, 60);
-  });
-}
-
-function getMcWordsSource() {
-  if (typeof words !== "undefined" && Array.isArray(words) && words.length > 0) {
-    return words;
-  }
-  if (typeof window !== "undefined" && Array.isArray(window.words) && window.words.length > 0) {
-    return window.words;
-  }
-  return [];
-}
-
-// Kiểm tra xem hiện tại có đang ở đúng Trò chơi 2 không
-function isMcQuizActive() {
-  const gameEl = document.getElementById("game");
-  if (!gameEl) return false;
-  return (
-    gameEl.dataset.activeGame === "mc-quiz" &&
-    gameEl.querySelector(".mc-quiz-card") !== null
-  );
-}
-
-// Bật hoặc tắt style xoắn ốc trên #messageBox và #alertBox theo trạng thái trò chơi
-function syncSpiralAlertBoxes(paletteIdx) {
-  const shouldShow = isMcQuizActive();
-  const idx = typeof paletteIdx === "number" ? paletteIdx : activeMcPaletteIndex;
-  ["messageBox", "alertBox"].forEach((id) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.classList.toggle("has-spiral-glass", shouldShow);
-    if (shouldShow) {
-      applyMcPaletteToElement(el, idx, false);
-    } else {
-      el.style.removeProperty("--spiral-svg");
-    }
-  });
-}
-
-function syncMcQuizCards(rootEl, forceNewPalette = false) {
-  if (!isMcQuizActive()) {
-    syncSpiralAlertBoxes();
-    return;
-  }
-
-  const container = rootEl || document.getElementById("game");
-  if (!container) return;
-
-  const cards = container.querySelectorAll(".mc-quiz-card");
-  let lastIdx = activeMcPaletteIndex;
-
-  cards.forEach(card => {
-    card.classList.add("card");
-    card.classList.add("has-spiral-glass");
-
-    const hasExisting = card.dataset.spiralPaletteIdx !== undefined;
-    const nextIdx = (!hasExisting || forceNewPalette)
-      ? pickRandomMcPaletteIndex(lastIdx)
-      : Number(card.dataset.spiralPaletteIdx);
-
-    lastIdx = nextIdx;
-    applyMcPaletteToElement(card, nextIdx, true);
-  });
-
-  activeMcPaletteIndex = lastIdx;
-  syncSpiralAlertBoxes(activeMcPaletteIndex);
-}
-
-// Theo dõi khi #messageBox hoặc #alertBox đổi style/hiển thị để luôn đồng bộ class xoắn ốc
-function attachMcBoxVisibilityObserver() {
-  if (mcBoxVisibilityObserver) {
-    mcBoxVisibilityObserver.disconnect();
-    mcBoxVisibilityObserver = null;
-  }
-
-  mcBoxVisibilityObserver = new MutationObserver(() => {
-    syncSpiralAlertBoxes(activeMcPaletteIndex);
-  });
-
-  ["messageBox", "alertBox"].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) {
-      mcBoxVisibilityObserver.observe(el, {
-        attributes: true,
-        attributeFilter: ["style", "class"]
-      });
-    }
-  });
-}
-
-// Theo dõi riêng bên trong #game khi Trò chơi 2 đang mở; tự tắt xoắn ốc nếu chuyển sang game khác
-function attachMcQuizObserver(container) {
-  if (mcQuizObserver) {
-    mcQuizObserver.disconnect();
-    mcQuizObserver = null;
-  }
-  if (!container) return;
-
-  mcQuizObserver = new MutationObserver(() => {
-    if (!isMcQuizActive()) {
-      container.dataset.activeGame = "";
-      syncSpiralAlertBoxes();
-      mcQuizObserver.disconnect();
-      mcQuizObserver = null;
-      return;
-    }
-    syncMcQuizCards(container, true);
-  });
-
-  mcQuizObserver.observe(container, {
-    childList: true,
-    subtree: true,
-  });
-}
-
-function showMcAlertBox(htmlContent, fallbackItem, paletteIdx) {
-  const idx = typeof paletteIdx === "number" ? paletteIdx : activeMcPaletteIndex;
-  syncSpiralAlertBoxes(idx);
-
-  if (typeof showAlertBox === "function") {
-    showAlertBox(htmlContent, fallbackItem);
-    syncSpiralAlertBoxes(idx);
-    return;
-  }
-
-  if (typeof showAlert === "function") {
-    showAlert(htmlContent);
-    syncSpiralAlertBoxes(idx);
-    return;
-  }
-
-  const box = document.getElementById("messageBox") || document.getElementById("alertBox");
-  const overlay = document.getElementById("overlay");
-  if (box) {
-    const active = isMcQuizActive();
-    box.classList.toggle("has-spiral-glass", active);
-    if (active) {
-      applyMcPaletteToElement(box, idx, false);
-    }
-    box.innerHTML = `
-      ${htmlContent}
-      <div style="text-align:center; margin-top:14px; display:flex; justify-content:center; gap:10px;">
-        <button2 type="button" onclick="repeatUtter()">Nói lại</button2>
-        <button2 type="button" onclick="closeMessage()">Đóng</button2>
-      </div>
-    `;
-    if (overlay) overlay.style.display = "block";
-    box.style.display = "block";
-    syncSpiralAlertBoxes(idx);
-  } else if (fallbackItem) {
-    alert(`${fallbackItem.word}: ${fallbackItem.meaning}`);
-  }
-}
-
-function startQuizMultipleChoice() {
-  const allWords = getMcWordsSource();
-  const validWords = allWords.filter(item => item && item.word && item.meaning);
-
-  if (validWords.length === 0) {
-    alert("⚠️ Chưa có từ vựng trong file JSON hoặc biến words đang rỗng!");
-    return;
-  }
-
-  const shuffled = [...validWords].sort(() => 0.5 - Math.random());
-  const selected = shuffled.slice(0, Math.min(30, shuffled.length));
-
-  const container = document.getElementById("game");
-  if (!container) return;
-
-  container.dataset.activeGame = "mc-quiz";
-  container.innerHTML = "";
-
-  const grid = document.createElement("div");
-  grid.className = "mc-quiz-grid";
-
-  let prevPaletteIdx = activeMcPaletteIndex;
-
-  selected.forEach(item => {
-    const cardPaletteIdx = pickRandomMcPaletteIndex(prevPaletteIdx);
-    prevPaletteIdx = cardPaletteIdx;
-
-    const card = document.createElement("div");
-    card.className = "card mc-quiz-card has-spiral-glass";
-    applyMcPaletteToElement(card, cardPaletteIdx, true);
-
-    const wrongOptions = validWords
-      .filter(w => String(w.meaning).trim() !== String(item.meaning).trim())
-      .sort(() => 0.5 - Math.random())
-      .slice(0, 3)
-      .map(w => w.meaning);
-
-    const options = [item.meaning, ...wrongOptions].sort(() => 0.5 - Math.random());
-
-    card.innerHTML = `
-      <p style="margin:0 0 8px 0;font-size:24px;"><b>${item.word}</b> (${item.type || ""})</p>
-      <p style="margin:0 0 14px 0;"><i>${item.example || ""}</i></p>
-      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
-        ${options.map(opt => `<button2 type="button" class="option">${opt}</button2>`).join("")}
-      </div>
-    `;
-
-    card.querySelectorAll(".option").forEach(btn => {
-      btn.onclick = () => {
-        activeMcPaletteIndex = cardPaletteIdx;
-        const selectedMeaning = btn.textContent.trim();
-        const correctMeaning = String(item.meaning).trim();
-
-        if (selectedMeaning === correctMeaning) {
-          const content = `
-            <div style="text-align:center;">
-              <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!</p>
-              <p style="margin:5px 0;">
-                Từ: <b style="font-size:3em;">${item.word}</b>
-                <b style="font-size:2em;color:cyan;">(${item.pronounce || "chưa có pronounce"})</b>
-              </p>
-              <p style="margin:5px 0;">Nghĩa từ: ${item.meaning}</p>
-              <p style="margin:5px 0;">
-                Câu ví dụ: <b style="font-size:3em;">${item.example || "(chưa có ví dụ)"}</b><br>
-                <b style="font-size:2em;color:cyan;">(${item.examplePronounce || "chưa có pronounce"})</b>
-              </p>
-              <p style="margin:5px 0;">Dịch câu ví dụ: ${item.translation || "(chưa có dịch)"}</p>
-            </div>
-          `;
-
-          showMcAlertBox(content, item, cardPaletteIdx);
-
-          if (typeof addPoint === "function") {
-            addPoint(item.word);
-          }
-
-          if (typeof speakResult === "function") {
-            speakResult(item);
-          } else if (typeof speakQueue === "function") {
-            speakQueue([item.word, item.example || ""]);
-          } else if (typeof speakWordAndExample === "function") {
-            speakWordAndExample(item);
-          }
-
-          currentItem = { ...item, resultType: "quiz_correct" };
-        } else {
-          const wrongItem = validWords.find(w => String(w.meaning).trim() === selectedMeaning);
-          const wrongWord = wrongItem ? wrongItem.word : "";
-          const wrongPronounce = wrongItem && wrongItem.pronounce ? wrongItem.pronounce : "chưa có pronounce";
-
-          const content = `
-            <div style="text-align:center;">
-              <p style="margin:5px 0;color:red;font-size:2em;">❌ Sai! 错误! Cuòwù!, Xo-u-ù!</p>
-              <p style="margin:5px 0;">
-                Bạn chọn nghĩa: <b style="font-size:3em;">${selectedMeaning}</b>
-              </p>
-              <p style="margin:5px 0;">
-                Từ tương ứng: <b style="font-size:3em;">${wrongWord}</b>
-                <b style="font-size:2em;color:cyan;">(${wrongPronounce})</b>
-              </p>
-              <p style="margin:5px 0;font-size:1.7em;color:orange;">(Hãy thử chọn lại đáp án khác nhé!)</p>
-            </div>
-          `;
-
-          showMcAlertBox(content, item, cardPaletteIdx);
-
-          if (typeof speakText === "function") {
-            speakText(wrongWord);
-          } else if (wrongWord && typeof speakSequence === "function") {
-            speakSequence([{ text: wrongWord, lang: "zh-CN" }]);
-          }
-
-          currentItem = { ...item, resultType: "wrong", wrongChoice: wrongWord };
-        }
-      };
-    });
-
-    grid.appendChild(card);
-  });
-
-  activeMcPaletteIndex = prevPaletteIdx;
-  container.appendChild(grid);
-  syncMcQuizCards(container, false);
-  attachMcQuizObserver(container);
-  attachMcBoxVisibilityObserver();
-  scrollToMcQuizView(grid);
-}
-
-window.startQuizMultipleChoice = startQuizMultipleChoice;
-
-document.addEventListener("DOMContentLoaded", () => {
-  attachMcBoxVisibilityObserver();
-
-  const gameEl = document.getElementById("game");
-  if (gameEl) {
-    if (isMcQuizActive()) {
-      syncMcQuizCards(gameEl, true);
-      attachMcQuizObserver(gameEl);
-    } else {
-      syncSpiralAlertBoxes();
-    }
-  }
-
-  const candidates = document.querySelectorAll("button, button2, a, div, span");
-  candidates.forEach(el => {
-    const label = el.textContent ? el.textContent.trim().toLowerCase() : "";
-    if (el.children.length === 0 && label === "nói lại") {
-      el.addEventListener("click", (e) => {
-        const activeGame = document.getElementById("game")?.dataset.activeGame;
-        if (activeGame === "mc-quiz" && currentItem) {
-          if (currentItem.resultType === "quiz_correct" && typeof repeatUtter === "function") {
-            e.stopImmediatePropagation();
-            repeatUtter();
-          } else if (currentItem.resultType === "wrong" && currentItem.wrongChoice && typeof speakText === "function") {
-            e.stopImmediatePropagation();
-            speakText(currentItem.wrongChoice);
-          }
-        }
-      }, true);
-    } else if (el.children.length === 0 && label !== "") {
-      el.addEventListener("click", () => {
-        setTimeout(() => {
-          if (!isMcQuizActive()) {
-            const currentGame = document.getElementById("game");
-            if (currentGame && currentGame.dataset.activeGame === "mc-quiz") {
-              currentGame.dataset.activeGame = "";
-            }
-            syncSpiralAlertBoxes();
-          }
-        }, 0);
-      });
-    }
-  });
-});
 
 // =================================================
 // 3. TRÒ CHƠI 3: QUIZ FILL BLANK (ĐIỀN CHỖ TRỐNG)
