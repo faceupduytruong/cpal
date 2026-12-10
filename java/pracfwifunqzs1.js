@@ -26,8 +26,74 @@ document.getElementById("fileInput").addEventListener("change", function (event)
 let currentUtter = null;
 let currentItem = null;
 let vnMeaningObserver = null;
+let activePaletteIndex = 0;
 
 const WRONG_ANSWER_SPEECH = "Not quite—that's not the right answer. Try picking another word!";
+
+function hslToHex(h, s, l) {
+  const hue = ((h % 360) + 360) % 360;
+  const sat = Math.max(0, Math.min(100, s)) / 100;
+  const light = Math.max(0, Math.min(100, l)) / 100;
+
+  const c = (1 - Math.abs(2 * light - 1)) * sat;
+  const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
+  const m = light - c / 2;
+
+  let r1 = 0, g1 = 0, b1 = 0;
+  if (hue < 60) {
+    r1 = c; g1 = x; b1 = 0;
+  } else if (hue < 120) {
+    r1 = x; g1 = c; b1 = 0;
+  } else if (hue < 180) {
+    r1 = 0; g1 = c; b1 = x;
+  } else if (hue < 240) {
+    r1 = 0; g1 = x; b1 = c;
+  } else if (hue < 300) {
+    r1 = x; g1 = 0; b1 = c;
+  } else {
+    r1 = c; g1 = 0; b1 = x;
+  }
+
+  const toHex = v => Math.round((v + m) * 255).toString(16).padStart(2, "0");
+  return `#${toHex(r1)}${toHex(g1)}${toHex(b1)}`;
+}
+
+// Tạo đủ 256 bộ 3 màu [cánh bọ, vòng tròn, gân lá] khác biệt nhưng hài hòa
+const LADYBUG_256_PALETTE = Array.from({ length: 256 }, (_, idx) => {
+  // Dùng bước nhảy vàng để các màu liền kề trong 256 màu phong phú từ đỏ -> cam -> vàng -> lục -> lam -> chàm -> tím
+  const wingHue = (idx * (360 / 256) + (idx % 4) * 3) % 360;
+  const circleHue = (wingHue + 108) % 360;
+  const veinHue = (wingHue + 222) % 360;
+
+  const wing = hslToHex(wingHue, 84, 54);
+  const circle = hslToHex(circleHue, 78, 84); // Sắc vòng tròn nhạt/sáng hài hòa
+  const vein = hslToHex(veinHue, 72, 38);   // Sắc gân lá đậm vừa phải, rõ nét
+
+  return { wing, circle, vein };
+});
+
+function buildLadybugSvgDataUrl(palette) {
+  const { wing, circle, vein } = palette || LADYBUG_256_PALETTE[0];
+  const rawSvg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 400' preserveAspectRatio='none'><defs><g id='ladybug'><path d='M-14,-8 Q-22,-12 -24,-6 M-16,0 Q-25,0 -27,6 M-14,8 Q-22,14 -23,20 M14,-8 Q22,-12 24,-6 M16,0 Q25,0 27,6 M14,8 Q22,14 23,20' stroke='#222' stroke-width='1.5' fill='none' stroke-linecap='round'/><path d='M-4,-21 Q-8,-28 -12,-27 M4,-21 Q8,-28 12,-27' stroke='#222' stroke-width='1.3' fill='none' stroke-linecap='round'/><path d='M-9,-15 C-9,-23 9,-23 9,-15 Z' fill='#222' fill-opacity='0.5'/><ellipse cx='0' cy='2' rx='16' ry='20' fill='${wing}' fill-opacity='0.78' stroke='#222' stroke-width='1.6'/><line x1='0' y1='-17' x2='0' y2='22' stroke='#222' stroke-width='1.5'/><circle cx='-7' cy='-6' r='2.8' fill='#222' fill-opacity='0.62'/><circle cx='7' cy='-6' r='2.8' fill='#222' fill-opacity='0.62'/><circle cx='-8' cy='5' r='3.2' fill='#222' fill-opacity='0.62'/><circle cx='8' cy='5' r='3.2' fill='#222' fill-opacity='0.62'/><circle cx='-5' cy='14' r='2.2' fill='#222' fill-opacity='0.62'/><circle cx='5' cy='14' r='2.2' fill='#222' fill-opacity='0.62'/></g></defs><g stroke='${vein}' stroke-opacity='0.52' stroke-width='1.6' fill='none'><path d='M 40,0 Q 85,120 35,240 T 65,400'/><path d='M 110,0 Q 60,150 120,280 T 95,400'/><path d='M 190,0 Q 230,100 175,220 T 210,400'/><path d='M 610,0 Q 570,110 625,230 T 590,400'/><path d='M 690,0 Q 740,140 680,270 T 710,400'/><path d='M 760,0 Q 715,120 765,240 T 735,400'/></g><g fill='${circle}' fill-opacity='0.68'><circle cx='55' cy='45' r='14'/><circle cx='135' cy='85' r='8'/><circle cx='90' cy='160' r='18'/><circle cx='45' cy='260' r='10'/><circle cx='125' cy='330' r='16'/><circle cx='280' cy='30' r='9'/><circle cx='520' cy='35' r='11'/><circle cx='260' cy='370' r='12'/><circle cx='540' cy='365' r='9'/><circle cx='745' cy='50' r='15'/><circle cx='665' cy='95' r='9'/><circle cx='710' cy='175' r='19'/><circle cx='755' cy='275' r='11'/><circle cx='675' cy='340' r='15'/></g><use href='#ladybug' transform='translate(48, 52) rotate(135) scale(1.05)'/><use href='#ladybug' transform='translate(118, 36) rotate(160) scale(0.58)'/><use href='#ladybug' transform='translate(38, 125) rotate(110) scale(0.62)'/><use href='#ladybug' transform='translate(98, 108) rotate(145) scale(0.45)'/><use href='#ladybug' transform='translate(750, 55) rotate(-135) scale(1.1)'/><use href='#ladybug' transform='translate(675, 38) rotate(-155) scale(0.55)'/><use href='#ladybug' transform='translate(760, 130) rotate(-105) scale(0.65)'/><use href='#ladybug' transform='translate(698, 112) rotate(-140) scale(0.45)'/><use href='#ladybug' transform='translate(52, 345) rotate(45) scale(1.05)'/><use href='#ladybug' transform='translate(122, 362) rotate(25) scale(0.6)'/><use href='#ladybug' transform='translate(36, 272) rotate(70) scale(0.58)'/><use href='#ladybug' transform='translate(102, 292) rotate(40) scale(0.42)'/><use href='#ladybug' transform='translate(748, 345) rotate(-45) scale(1.08)'/><use href='#ladybug' transform='translate(676, 360) rotate(-20) scale(0.56)'/><use href='#ladybug' transform='translate(762, 270) rotate(-75) scale(0.64)'/><use href='#ladybug' transform='translate(696, 290) rotate(-35) scale(0.44)'/><use href='#ladybug' transform='translate(245, 26) rotate(170) scale(0.48)'/><use href='#ladybug' transform='translate(555, 26) rotate(-170) scale(0.48)'/><use href='#ladybug' transform='translate(245, 374) rotate(10) scale(0.48)'/><use href='#ladybug' transform='translate(555, 374) rotate(-10) scale(0.48)'/><use href='#ladybug' transform='translate(28, 200) rotate(90) scale(0.52)'/><use href='#ladybug' transform='translate(772, 200) rotate(-90) scale(0.52)'/></svg>`;
+
+  return `url("data:image/svg+xml,${encodeURIComponent(rawSvg)}")`;
+}
+
+function applyPaletteToElement(el, paletteIndex) {
+  if (!el) return;
+  const idx = ((paletteIndex % LADYBUG_256_PALETTE.length) + LADYBUG_256_PALETTE.length) % LADYBUG_256_PALETTE.length;
+  el.dataset.ladybugPaletteIdx = String(idx);
+  el.style.setProperty("--ladybug-svg", buildLadybugSvgDataUrl(LADYBUG_256_PALETTE[idx]));
+}
+
+function pickRandomPaletteIndex(excludeIdx) {
+  if (LADYBUG_256_PALETTE.length <= 1) return 0;
+  let next = Math.floor(Math.random() * LADYBUG_256_PALETTE.length);
+  if (next === excludeIdx) {
+    next = (next + 1) % LADYBUG_256_PALETTE.length;
+  }
+  return next;
+}
 
 function normalizeAnswer(str) {
   return String(str || "")
@@ -110,21 +176,27 @@ function isVnMeaningActive() {
 }
 
 // Bật hoặc tắt hiệu ứng con bọ trên #messageBox và #alertBox theo trạng thái trò chơi
-function syncLadybugAlertBoxes() {
+function syncLadybugAlertBoxes(paletteIdx) {
   const shouldShow = isVnMeaningActive();
+  const idx = typeof paletteIdx === "number" ? paletteIdx : activePaletteIndex;
   ["messageBox", "alertBox"].forEach((id) => {
     const el = document.getElementById(id);
     if (!el) return;
     el.classList.toggle("has-ladybug-glass", shouldShow);
+    if (shouldShow) {
+      applyPaletteToElement(el, idx);
+    } else {
+      el.style.removeProperty("--ladybug-svg");
+    }
   });
 }
 
-function showAlertBox(htmlContent, fallbackItem) {
-  syncLadybugAlertBoxes();
+function showAlertBox(htmlContent, fallbackItem, paletteIdx) {
+  syncLadybugAlertBoxes(paletteIdx);
 
   if (typeof showAlert === "function") {
     showAlert(htmlContent);
-    syncLadybugAlertBoxes();
+    syncLadybugAlertBoxes(paletteIdx);
     return;
   }
 
@@ -132,7 +204,11 @@ function showAlertBox(htmlContent, fallbackItem) {
   const box = document.getElementById("messageBox") || document.getElementById("alertBox");
   const overlay = document.getElementById("overlay");
   if (box) {
-    box.classList.toggle("has-ladybug-glass", isVnMeaningActive());
+    const active = isVnMeaningActive();
+    box.classList.toggle("has-ladybug-glass", active);
+    if (active) {
+      applyPaletteToElement(box, paletteIdx);
+    }
     box.innerHTML = `
       ${htmlContent}
       <div style="text-align:center; margin-top:14px; display:flex; justify-content:center; gap:10px;">
@@ -164,7 +240,7 @@ function showMessage(item) {
       <p style="margin:5px 0;">Dịch câu ví dụ: ${item.translation || "(chưa có dịch)"}</p>
     </div>
   `;
-  showAlertBox(content, item);
+  showAlertBox(content, item, activePaletteIndex);
   speakWordAndExample(item);
 }
 
@@ -199,8 +275,8 @@ function repeatUtter() {
   speakWordAndExample(currentItem);
 }
 
-// Chỉ gắn class con bọ cho card thuộc trò chơi Nghĩa tiếng Việt
-function syncLadybugCards(root) {
+// Chỉ gắn class con bọ và áp dụng bộ màu 256 màu cho card thuộc trò chơi Nghĩa tiếng Việt
+function syncLadybugCards(root, forceNewPalette = false) {
   if (!isVnMeaningActive()) {
     syncLadybugAlertBoxes();
     return;
@@ -210,10 +286,20 @@ function syncLadybugCards(root) {
   const cards = scope.matches?.(".vn-meaning-card")
     ? [scope]
     : scope.querySelectorAll(".vn-meaning-card");
+
+  let lastIdx = activePaletteIndex;
   cards.forEach((card) => {
     card.classList.add("has-ladybug-glass");
+    const hasExisting = card.dataset.ladybugPaletteIdx !== undefined;
+    const nextIdx = (!hasExisting || forceNewPalette)
+      ? pickRandomPaletteIndex(lastIdx)
+      : Number(card.dataset.ladybugPaletteIdx);
+    lastIdx = nextIdx;
+    applyPaletteToElement(card, nextIdx);
   });
-  syncLadybugAlertBoxes();
+
+  activePaletteIndex = lastIdx;
+  syncLadybugAlertBoxes(activePaletteIndex);
 }
 
 // Theo dõi riêng bên trong #game khi trò chơi này đang mở; tự ngắt và tắt bọ nếu chuyển sang game khác
@@ -235,7 +321,7 @@ function attachVnMeaningObserver(container) {
     mutations.forEach((mutation) => {
       mutation.addedNodes.forEach((node) => {
         if (node.nodeType === 1) {
-          syncLadybugCards(node);
+          syncLadybugCards(node, true);
         }
       });
     });
@@ -261,16 +347,22 @@ function startVietnameseMeaning() {
   }
 
   const shuffled = [...validWords].sort(() => Math.random() - 0.5);
-  const selected = shuffled.slice(0, 30);  // 20 câu trắc nghiệm
+  const selected = shuffled.slice(0, 30);
 
   const container = document.getElementById("game");
   container.style.paddingTop = "20px";
   container.dataset.activeGame = "vn-meaning";
   container.innerHTML = "";
 
+  let prevPaletteIdx = activePaletteIndex;
+
   selected.forEach(item => {
+    const cardPaletteIdx = pickRandomPaletteIndex(prevPaletteIdx);
+    prevPaletteIdx = cardPaletteIdx;
+
     const card = document.createElement("div");
     card.className = "card vn-meaning-card has-ladybug-glass";
+    applyPaletteToElement(card, cardPaletteIdx);
 
     card.innerHTML = `
       <p><b>${item.word}</b> (${item.type || ""})</p>
@@ -283,6 +375,7 @@ function startVietnameseMeaning() {
     const checkBtn = card.querySelector("button2");
 
     const runCheck = () => {
+      activePaletteIndex = cardPaletteIdx;
       const userValue = inputEl.value.trim();
 
       if (normalizeAnswer(userValue) === normalizeAnswer(item.meaning)) {
@@ -302,7 +395,7 @@ function startVietnameseMeaning() {
           </div>
         `;
 
-        showAlertBox(content, item);
+        showAlertBox(content, item, cardPaletteIdx);
 
         if (typeof addPoint === "function") {
           addPoint(item.word);
@@ -334,7 +427,7 @@ function startVietnameseMeaning() {
           </div>
         `;
 
-        showAlertBox(content, item);
+        showAlertBox(content, item, cardPaletteIdx);
 
         currentItem = { ...item, resultType: "quiz_wrong", wrongChoice: userValue };
         speakWrongMessage();
@@ -351,7 +444,8 @@ function startVietnameseMeaning() {
     container.appendChild(card);
   });
 
-  syncLadybugCards(container);
+  activePaletteIndex = prevPaletteIdx;
+  syncLadybugCards(container, false);
   attachVnMeaningObserver(container);
   triggerScrollToGame(container);
 }
@@ -367,7 +461,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const gameEl = document.getElementById("game");
   if (gameEl) {
     if (isVnMeaningActive()) {
-      syncLadybugCards(gameEl);
+      syncLadybugCards(gameEl, true);
       attachVnMeaningObserver(gameEl);
     } else {
       syncLadybugAlertBoxes();
