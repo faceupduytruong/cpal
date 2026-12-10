@@ -729,48 +729,48 @@ document.addEventListener("DOMContentLoaded", () => {
 let fillBlankGameObserver = null;
 let snowPopupHooked = false;
 
+// Bông tuyết mang sắc trắng tuyết, kem vàng ánh đèn Noel và đỏ hồng ấm áp như hình 2
 const SNOW_STYLE_CONFIGS = [
-  { id: "sn0",  stroke: "#ffffff", op: 0.90, sw: 2.0, type: 1,  glow: true  },
-  { id: "sn1",  stroke: "#f4fbff", op: 0.45, sw: 1.7, type: 2,  glow: false },
-  { id: "sn2",  stroke: "#fff7e6", op: 0.78, sw: 1.9, type: 3,  glow: true  },
-  { id: "sn3",  stroke: "#eaf6ff", op: 0.36, sw: 1.5, type: 4,  glow: false },
-  { id: "sn4",  stroke: "#ffffff", op: 0.86, sw: 2.1, type: 5,  glow: true  },
-  { id: "sn5",  stroke: "#f0f9ff", op: 0.48, sw: 1.6, type: 6,  glow: false },
-  { id: "sn6",  stroke: "#ffe8cc", op: 0.75, sw: 1.8, type: 7,  glow: true  },
-  { id: "sn7",  stroke: "#e6f4ff", op: 0.34, sw: 1.5, type: 8,  glow: false },
-  { id: "sn8",  stroke: "#ffffff", op: 0.88, sw: 1.9, type: 9,  glow: true  },
-  { id: "sn9",  stroke: "#f8fcff", op: 0.52, sw: 1.7, type: 10, glow: false },
-  { id: "sn10", stroke: "#fff2d6", op: 0.80, sw: 2.0, type: 11, glow: true  },
-  { id: "sn11", stroke: "#edf8ff", op: 0.40, sw: 1.6, type: 12, glow: false },
-  { id: "sn12", stroke: "#ffffff", op: 0.84, sw: 1.8, type: 13, glow: true  },
-  { id: "sn13", stroke: "#e8f5ff", op: 0.35, sw: 1.5, type: 14, glow: false },
-  { id: "sn14", stroke: "#ffffff", op: 0.92, sw: 2.1, type: 15, glow: true  },
-  { id: "sn15", stroke: "#f5fbff", op: 0.50, sw: 1.7, type: 16, glow: false },
-  { id: "sn16", stroke: "#ffd9d9", op: 0.72, sw: 1.8, type: 17, glow: true  }
+  { id: "sn0",  stroke: "#ffffff", op: 0.92, sw: 2.1, type: 1,  glow: true  },
+  { id: "sn1",  stroke: "#fff3c4", op: 0.85, sw: 1.9, type: 2,  glow: true  },
+  { id: "sn2",  stroke: "#ffd6d6", op: 0.78, sw: 1.9, type: 3,  glow: true  },
+  { id: "sn3",  stroke: "#fffaf0", op: 0.68, sw: 1.7, type: 4,  glow: false },
+  { id: "sn4",  stroke: "#ffe28a", op: 0.88, sw: 2.0, type: 5,  glow: true  },
+  { id: "sn5",  stroke: "#ffffff", op: 0.76, sw: 1.8, type: 6,  glow: false },
+  { id: "sn6",  stroke: "#ffb8b8", op: 0.82, sw: 1.9, type: 7,  glow: true  },
+  { id: "sn7",  stroke: "#fff6db", op: 0.62, sw: 1.6, type: 8,  glow: false },
+  { id: "sn8",  stroke: "#ffffff", op: 0.90, sw: 2.0, type: 9,  glow: true  },
+  { id: "sn9",  stroke: "#ffd27d", op: 0.84, sw: 1.9, type: 10, glow: true  },
+  { id: "sn10", stroke: "#ffe6e6", op: 0.74, sw: 1.8, type: 11, glow: true  },
+  { id: "sn11", stroke: "#ffffff", op: 0.65, sw: 1.7, type: 12, glow: false },
+  { id: "sn12", stroke: "#fff0b3", op: 0.86, sw: 1.9, type: 13, glow: true  },
+  { id: "sn13", stroke: "#ffc4c4", op: 0.72, sw: 1.7, type: 14, glow: false },
+  { id: "sn14", stroke: "#ffffff", op: 0.94, sw: 2.1, type: 15, glow: true  },
+  { id: "sn15", stroke: "#ffe89e", op: 0.78, sw: 1.8, type: 16, glow: true  },
+  { id: "sn16", stroke: "#ffd9d9", op: 0.80, sw: 1.8, type: 17, glow: true  }
 ];
 
-// Các kiểu vòng tròn gradient & bokeh lung linh mùa đông / Noel
+// Vòng tròn gradient & bokeh nhiều kiểu: ánh đỏ Noel, vàng đèn ấm, trắng tuyết trong mờ
 const CIRCLE_STYLE_CONFIGS = [
-  { id: "ci0",  mode: "grad-snow",   op: 0.55, c1: "#ffffff", c2: "#cfeaff", ring: "#ffffff" },
-  { id: "ci1",  mode: "ring-glow",   op: 0.68, c1: "#ffffff", c2: "#ffffff", ring: "#fff3d1" },
-  { id: "ci2",  mode: "grad-warm",   op: 0.58, c1: "#ffe7b3", c2: "#ff9e9e", ring: "#fff6e0" },
-  { id: "ci3",  mode: "faint-mist",  op: 0.34, c1: "#ffffff", c2: "#e3f2fd", ring: "#ffffff" },
-  { id: "ci4",  mode: "grad-ice",    op: 0.56, c1: "#d9f2ff", c2: "#8ecae6", ring: "#e0f7fa" },
-  { id: "ci5",  mode: "double-ring", op: 0.62, c1: "#ffffff", c2: "#ffffff", ring: "#ffffff" },
-  { id: "ci6",  mode: "glossy-orb",  op: 0.74, c1: "#ffffff", c2: "#d8ecff", ring: "#ffffff" },
-  { id: "ci7",  mode: "grad-festive",op: 0.52, c1: "#ffb3b3", c2: "#ffe082", ring: "#fff0f0" },
-  { id: "ci8",  mode: "soft-blur",   op: 0.40, c1: "#ffffff", c2: "#f0f7ff", ring: "#ffffff" },
-  { id: "ci9",  mode: "faint-ring",  op: 0.38, c1: "#ffffff", c2: "#ffffff", ring: "#e8f4ff" },
-  { id: "ci10", mode: "grad-pearl",  op: 0.66, c1: "#fffdf7", c2: "#dceeff", ring: "#ffffff" },
-  { id: "ci11", mode: "glossy-ring", op: 0.70, c1: "#ffffff", c2: "#ffe9c4", ring: "#fff8e7" },
-  { id: "ci12", mode: "mist-orb",    op: 0.32, c1: "#e6f3ff", c2: "#ffffff", ring: "#ffffff" },
-  { id: "ci13", mode: "grad-frost",  op: 0.54, c1: "#caf0f8", c2: "#ade8f4", ring: "#ffffff" },
-  { id: "ci14", mode: "spark-ring",  op: 0.76, c1: "#fff6d6", c2: "#ffd1d1", ring: "#ffffff" },
-  { id: "ci15", mode: "grad-halo",   op: 0.46, c1: "#ffffff", c2: "#e1f0ff", ring: "#f5faff" },
-  { id: "ci16", mode: "ice-glow",    op: 0.64, c1: "#e0f7fa", c2: "#b2ebf2", ring: "#ffffff" }
+  { id: "ci0",  mode: "grad-red",     op: 0.58, c1: "#ff5c5c", c2: "#b8001f", ring: "#ff9e9e" },
+  { id: "ci1",  mode: "grad-gold",    op: 0.65, c1: "#fff2a6", c2: "#ffaa00", ring: "#fff7cc" },
+  { id: "ci2",  mode: "grad-snow",    op: 0.55, c1: "#ffffff", c2: "#ffe8e8", ring: "#ffffff" },
+  { id: "ci3",  mode: "ring-gold",    op: 0.72, c1: "#ffe082", c2: "#ff9800", ring: "#fff3c4" },
+  { id: "ci4",  mode: "grad-crimson", op: 0.52, c1: "#ff758f", c2: "#c9184a", ring: "#ffb3c1" },
+  { id: "ci5",  mode: "glossy-gold",  op: 0.76, c1: "#fff8c9", c2: "#ffb703", ring: "#ffffff" },
+  { id: "ci6",  mode: "double-ring",  op: 0.64, c1: "#ffd6d6", c2: "#ff4d6d", ring: "#ffe5ec" },
+  { id: "ci7",  mode: "grad-amber",   op: 0.60, c1: "#ffd166", c2: "#f77f00", ring: "#fff0c2" },
+  { id: "ci8",  mode: "faint-red",    op: 0.44, c1: "#ff8fa3", c2: "#d90429", ring: "#ffccd5" },
+  { id: "ci9",  mode: "spark-gold",   op: 0.78, c1: "#ffffff", c2: "#ffd166", ring: "#fff8d6" },
+  { id: "ci10", mode: "grad-rose",    op: 0.54, c1: "#ffa69e", c2: "#e63946", ring: "#ffd6d6" },
+  { id: "ci11", mode: "glossy-red",   op: 0.68, c1: "#ff9ebb", c2: "#c9184a", ring: "#fff0f5" },
+  { id: "ci12", mode: "mist-warm",    op: 0.46, c1: "#fff3d1", c2: "#ffd6a5", ring: "#ffffff" },
+  { id: "ci13", mode: "grad-candle",  op: 0.62, c1: "#ffe599", c2: "#ff6b6b", ring: "#fff5d6" },
+  { id: "ci14", mode: "ring-snow",    op: 0.66, c1: "#ffffff", c2: "#ffccd5", ring: "#ffffff" },
+  { id: "ci15", mode: "grad-holly",   op: 0.50, c1: "#ff85a1", c2: "#9b2226", ring: "#ffc2d1" },
+  { id: "ci16", mode: "spark-red",    op: 0.70, c1: "#fff0f3", c2: "#ff4d6d", ring: "#ffffff" }
 ];
 
-// Bộ sinh số giả ngẫu nhiên cố định theo seed để bố cục hài hòa, rải đều
 function seededRandom(seed) {
   let s = seed % 2147483647;
   if (s <= 0) s += 2147483646;
@@ -780,7 +780,6 @@ function seededRandom(seed) {
   };
 }
 
-// Tạo 1 bộ <svg> chứa defs dùng chung cho toàn trang (bông tuyết + radialGradient vòng tròn)
 function ensureSharedSnowDefs() {
   if (document.getElementById("snowGlassSharedDefs")) return;
   const ns = "http://www.w3.org/2000/svg";
@@ -836,7 +835,7 @@ function ensureSharedSnowDefs() {
         const dot = document.createElementNS(ns, "circle");
         dot.setAttribute("cx", dx.toFixed(1));
         dot.setAttribute("cy", dy.toFixed(1));
-        dot.setAttribute("r", cfg.glow ? "1.7" : "1.2");
+        dot.setAttribute("r", cfg.glow ? "1.8" : "1.2");
         dot.setAttribute("fill", cfg.stroke);
         dot.setAttribute("fill-opacity", cfg.op);
         g.appendChild(dot);
@@ -851,7 +850,7 @@ function ensureSharedSnowDefs() {
       }
       const hex = document.createElementNS(ns, "polygon");
       hex.setAttribute("points", pts.join(" "));
-      hex.setAttribute("stroke-width", "1.05");
+      hex.setAttribute("stroke-width", "1.1");
       g.appendChild(hex);
     }
 
@@ -859,22 +858,22 @@ function ensureSharedSnowDefs() {
   });
 
   CIRCLE_STYLE_CONFIGS.forEach((cfg, idx) => {
-    const gradId = `snowGrad_${idx}`;
+    const gradId = `snowNoelGrad_${idx}`;
     const grad = document.createElementNS(ns, "radialGradient");
     grad.setAttribute("id", gradId);
-    grad.setAttribute("cx", "35%");
-    grad.setAttribute("cy", "35%");
-    grad.setAttribute("r", "65%");
+    grad.setAttribute("cx", "32%");
+    grad.setAttribute("cy", "32%");
+    grad.setAttribute("r", "68%");
 
     const stop1 = document.createElementNS(ns, "stop");
     stop1.setAttribute("offset", "0%");
     stop1.setAttribute("stop-color", cfg.c1);
-    stop1.setAttribute("stop-opacity", "0.52");
+    stop1.setAttribute("stop-opacity", "0.68");
 
     const stop2 = document.createElementNS(ns, "stop");
-    stop2.setAttribute("offset", "65%");
+    stop2.setAttribute("offset", "62%");
     stop2.setAttribute("stop-color", cfg.c2);
-    stop2.setAttribute("stop-opacity", "0.18");
+    stop2.setAttribute("stop-opacity", "0.28");
 
     const stop3 = document.createElementNS(ns, "stop");
     stop3.setAttribute("offset", "100%");
@@ -890,55 +889,55 @@ function ensureSharedSnowDefs() {
     g.setAttribute("id", cfg.id);
     g.setAttribute("opacity", cfg.op);
 
-    if (cfg.mode.startsWith("grad-") || cfg.mode.includes("mist") || cfg.mode.includes("blur")) {
+    if (cfg.mode.startsWith("grad-") || cfg.mode.startsWith("faint-") || cfg.mode.startsWith("mist-")) {
       const c = document.createElementNS(ns, "circle");
       c.setAttribute("cx", "0");
       c.setAttribute("cy", "0");
-      c.setAttribute("r", "17");
+      c.setAttribute("r", "18");
       c.setAttribute("fill", `url(#${gradId})`);
-      if (cfg.mode.includes("grad-")) {
+      if (cfg.mode.startsWith("grad-")) {
         c.setAttribute("stroke", cfg.ring);
-        c.setAttribute("stroke-width", "0.85");
-        c.setAttribute("stroke-opacity", "0.42");
+        c.setAttribute("stroke-width", "0.9");
+        c.setAttribute("stroke-opacity", "0.48");
       }
       g.appendChild(c);
-    } else if (cfg.mode.includes("glossy") || cfg.mode.includes("spark") || cfg.mode.includes("ice")) {
+    } else if (cfg.mode.startsWith("glossy-") || cfg.mode.startsWith("spark-")) {
       const base = document.createElementNS(ns, "circle");
       base.setAttribute("cx", "0");
       base.setAttribute("cy", "0");
-      base.setAttribute("r", "15");
+      base.setAttribute("r", "15.5");
       base.setAttribute("fill", `url(#${gradId})`);
       base.setAttribute("stroke", cfg.ring);
-      base.setAttribute("stroke-width", "1.2");
-      base.setAttribute("stroke-opacity", "0.65");
+      base.setAttribute("stroke-width", "1.25");
+      base.setAttribute("stroke-opacity", "0.72");
       g.appendChild(base);
 
       const hi = document.createElementNS(ns, "circle");
       hi.setAttribute("cx", "-4.5");
       hi.setAttribute("cy", "-4.5");
-      hi.setAttribute("r", "3.4");
+      hi.setAttribute("r", "3.6");
       hi.setAttribute("fill", "#ffffff");
-      hi.setAttribute("fill-opacity", "0.68");
+      hi.setAttribute("fill-opacity", "0.78");
       g.appendChild(hi);
     } else {
       const outer = document.createElementNS(ns, "circle");
       outer.setAttribute("cx", "0");
       outer.setAttribute("cy", "0");
-      outer.setAttribute("r", "15");
+      outer.setAttribute("r", "15.5");
       outer.setAttribute("fill", `url(#${gradId})`);
       outer.setAttribute("stroke", cfg.ring);
-      outer.setAttribute("stroke-width", "1.35");
-      outer.setAttribute("stroke-opacity", "0.62");
+      outer.setAttribute("stroke-width", "1.4");
+      outer.setAttribute("stroke-opacity", "0.68");
       g.appendChild(outer);
 
       const inner = document.createElementNS(ns, "circle");
       inner.setAttribute("cx", "0");
       inner.setAttribute("cy", "0");
-      inner.setAttribute("r", "9.5");
+      inner.setAttribute("r", "9.8");
       inner.setAttribute("fill", "none");
       inner.setAttribute("stroke", cfg.ring);
-      inner.setAttribute("stroke-width", "0.8");
-      inner.setAttribute("stroke-opacity", "0.45");
+      inner.setAttribute("stroke-width", "0.85");
+      inner.setAttribute("stroke-opacity", "0.5");
       g.appendChild(inner);
     }
 
@@ -949,7 +948,6 @@ function ensureSharedSnowDefs() {
   (document.body || document.documentElement).appendChild(holder);
 }
 
-// Tạo lớp SVG bông tuyết + vòng tròn gradient rải đều khắp bề mặt (trong suốt mờ, không dồn hàng như hình 1)
 function createSnowGlassSVG(cardWidth = 650, cardHeight = 260, seed = 101) {
   ensureSharedSnowDefs();
 
@@ -974,15 +972,15 @@ function createSnowGlassSVG(cardWidth = 650, cardHeight = 260, seed = 101) {
   CIRCLE_STYLE_CONFIGS.forEach(cfg => circlePool.push(cfg.id, cfg.id, cfg.id));
   circlePool.pop();
 
-  // Rải 44 vòng tròn gradient & bokeh đều khắp khung (nhiều ở vùng rìa & góc, nhẹ nhàng ở giữa)
-  for (let i = 0; i < 44; i++) {
+  // 46 vòng tròn gradient đỏ-vàng-trắng Noel rải đều khắp bề mặt
+  for (let i = 0; i < 46; i++) {
     const col = i % 8;
     const row = Math.floor(i / 8);
     const cellW = w / 8;
     const cellH = h / 6;
-    const cx = (col + 0.18 + rand() * 0.64) * cellW;
-    const cy = (row % 6 + 0.18 + rand() * 0.64) * cellH;
-    const sc = (0.55 + rand() * 0.95).toFixed(2);
+    const cx = (col + 0.16 + rand() * 0.68) * cellW;
+    const cy = ((row % 6) + 0.16 + rand() * 0.68) * cellH;
+    const sc = (0.58 + rand() * 1.05).toFixed(2);
 
     const cUse = document.createElementNS(ns, "use");
     cUse.setAttribute("href", `#${circlePool[i % circlePool.length]}`);
@@ -990,15 +988,15 @@ function createSnowGlassSVG(cardWidth = 650, cardHeight = 260, seed = 101) {
     driftGroup.appendChild(cUse);
   }
 
-  // Rải 44 bông tuyết xoay góc đa dạng khắp bề mặt tạo hiệu ứng tuyết rơi mùa đông
-  for (let i = 0; i < 44; i++) {
+  // 46 bông tuyết nhiều kích cỡ & góc xoay rải khắp bề mặt
+  for (let i = 0; i < 46; i++) {
     const col = (i * 3 + 1) % 8;
     const row = (i * 2 + 1) % 6;
     const cellW = w / 8;
     const cellH = h / 6;
     const sx = (col + 0.12 + rand() * 0.76) * cellW;
     const sy = (row + 0.12 + rand() * 0.76) * cellH;
-    const sc = (0.52 + rand() * 0.78).toFixed(2);
+    const sc = (0.55 + rand() * 0.82).toFixed(2);
     const rot = Math.round((rand() - 0.5) * 60);
 
     const sUse = document.createElementNS(ns, "use");
@@ -1039,7 +1037,6 @@ function syncSnowAlertBoxes() {
   });
 }
 
-// Bọc nhẹ các hàm mở popup nếu tồn tại để alertBox / messageBox luôn có hiệu ứng Noel
 function hookSnowAlertPopups() {
   if (snowPopupHooked) return;
   snowPopupHooked = true;
