@@ -500,24 +500,40 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // =================================================
+// 2. TRÒ CHƠI 2: MULTIPLE CHOICE (TRẮC NGHIỆM)
+// =================================================
+let mcQuizObserver = null;
+let mcBoxVisibilityObserver = null;
+
+// =================================================
 // BẢNG 256 MÀU XOẮN ỐC & PHỐI 3 MÀU HÀI HÒA CHO CARD
 // =================================================
+function hslToHex(h, s, l) {
+  s /= 100;
+  l /= 100;
+  const k = n => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = n =>
+    l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  const toHex = x => Math.round(x * 255).toString(16).padStart(2, "0");
+  return `#${toHex(f(0))}${toHex(f(8))}${toHex(f(4))}`;
+}
+
 const SPIRAL_256_PALETTE = Array.from({ length: 256 }, (_, index) => {
-  // Chia đều 256 bước qua 360 độ màu (Đỏ -> Cam -> Vàng -> Lục -> Lam -> Chàm -> Tím -> Đỏ)
+  // 256 bước màu trải đều trên bánh xe màu (Đỏ -> Cam -> Vàng -> Lục -> Lam -> Chàm -> Tím -> Đỏ)
   const hue = Math.round((index / 256) * 360) % 360;
 
-  // Màu vòng tròn: nhạt, trong suốt (stroke alpha 0.45)
+  // 1. Màu vòng tròn: nhạt, trong suốt
   const spiralStrokeCss = `hsla(${hue}, 82%, 62%, 0.45)`;
-  // Màu hex để nhúng vào data:image/svg+xml
   const hex = hslToHex(hue, 82, 62);
   const encodedHex = encodeURIComponent(hex);
 
-  // Màu thẻ card 1 (nền kính nhạt, trong suốt, lệch ~60° để hài hòa & khác biệt rõ)
+  // 2. Màu thẻ card (nền kính nhạt trong suốt, lệch ~60° để khác biệt mà hài hòa)
   const bgHue = (hue + 60) % 360;
   const cardBgLight = `hsla(${bgHue}, 75%, 88%, 0.42)`;
   const cardBgDark = `hsla(${bgHue}, 65%, 24%, 0.56)`;
 
-  // Màu thẻ card 2 (viền & lớp ánh sáng góc lệch ~175° tạo điểm nhấn thứ 3 hài hòa)
+  // 3. Màu nhấn / viền card (lệch ~175° tạo điểm nhấn thứ 3 khác biệt nhưng ăn khớp)
   const accentHue = (hue + 175) % 360;
   const cardBorderLight = `hsla(${accentHue}, 68%, 45%, 0.75)`;
   const cardAccentLight = `hsla(${accentHue}, 75%, 82%, 0.22)`;
@@ -540,21 +556,9 @@ const SPIRAL_256_PALETTE = Array.from({ length: 256 }, (_, index) => {
   };
 });
 
-function hslToHex(h, s, l) {
-  s /= 100;
-  l /= 100;
-  const k = n => (n + h / 30) % 12;
-  const a = s * Math.min(l, 1 - l);
-  const f = n =>
-    l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
-  const toHex = x => Math.round(x * 255).toString(16).padStart(2, "0");
-  return `#${toHex(f(0))}${toHex(f(8))}${toHex(f(4))}`;
-}
-
 let activeSpiralPalette = SPIRAL_256_PALETTE[0];
 
 function pickNextSpiralPalette() {
-  // Tránh lặp lại đúng 1 màu liên tiếp
   let nextIdx = Math.floor(Math.random() * 256);
   if (activeSpiralPalette && nextIdx === activeSpiralPalette.index) {
     nextIdx = (nextIdx + 1) % 256;
@@ -574,6 +578,330 @@ function applyPaletteToElement(el, palette = activeSpiralPalette) {
   el.style.setProperty("--mc-card-border-dark", palette.cardBorderDark);
   el.style.setProperty("--mc-card-accent-dark", palette.cardAccentDark);
 }
+
+function scrollToMcQuizView(targetEl) {
+  const el = targetEl || document.getElementById("game");
+  if (!el) return;
+
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      const rect = el.getBoundingClientRect();
+      const targetTop = Math.max(0, window.scrollY + rect.top - 14);
+      window.scrollTo({
+        top: targetTop,
+        behavior: "smooth"
+      });
+    }, 60);
+  });
+}
+
+function getMcWordsSource() {
+  if (typeof words !== "undefined" && Array.isArray(words) && words.length > 0) {
+    return words;
+  }
+  if (typeof window !== "undefined" && Array.isArray(window.words) && window.words.length > 0) {
+    return window.words;
+  }
+  return [];
+}
+
+// Kiểm tra xem hiện tại có đang ở đúng Trò chơi 2 không
+function isMcQuizActive() {
+  const gameEl = document.getElementById("game");
+  if (!gameEl) return false;
+  return (
+    gameEl.dataset.activeGame === "mc-quiz" &&
+    gameEl.querySelector(".mc-quiz-card") !== null
+  );
+}
+
+// Bật hoặc tắt style xoắn ốc trên #messageBox và #alertBox theo trạng thái trò chơi
+function syncSpiralAlertBoxes() {
+  const shouldShow = isMcQuizActive();
+  ["messageBox", "alertBox"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle("has-spiral-glass", shouldShow);
+    if (shouldShow) {
+      applyPaletteToElement(el, activeSpiralPalette);
+    }
+  });
+}
+
+function syncMcQuizCards(rootEl) {
+  if (!isMcQuizActive()) {
+    syncSpiralAlertBoxes();
+    return;
+  }
+
+  const container = rootEl || document.getElementById("game");
+  if (!container) return;
+
+  const cards = container.querySelectorAll(".mc-quiz-card");
+  cards.forEach(card => {
+    card.classList.add("card");
+    card.classList.add("has-spiral-glass");
+    applyPaletteToElement(card, activeSpiralPalette);
+  });
+
+  syncSpiralAlertBoxes();
+}
+
+// Theo dõi khi #messageBox hoặc #alertBox đổi style/hiển thị để luôn đồng bộ class xoắn ốc
+function attachMcBoxVisibilityObserver() {
+  if (mcBoxVisibilityObserver) {
+    mcBoxVisibilityObserver.disconnect();
+    mcBoxVisibilityObserver = null;
+  }
+
+  mcBoxVisibilityObserver = new MutationObserver(() => {
+    syncSpiralAlertBoxes();
+  });
+
+  ["messageBox", "alertBox"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      mcBoxVisibilityObserver.observe(el, {
+        attributes: true,
+        attributeFilter: ["style", "class"]
+      });
+    }
+  });
+}
+
+// Theo dõi riêng bên trong #game khi Trò chơi 2 đang mở; tự tắt xoắn ốc nếu chuyển sang game khác
+function attachMcQuizObserver(container) {
+  if (mcQuizObserver) {
+    mcQuizObserver.disconnect();
+    mcQuizObserver = null;
+  }
+  if (!container) return;
+
+  mcQuizObserver = new MutationObserver(() => {
+    if (!isMcQuizActive()) {
+      container.dataset.activeGame = "";
+      syncSpiralAlertBoxes();
+      mcQuizObserver.disconnect();
+      mcQuizObserver = null;
+      return;
+    }
+    syncMcQuizCards(container);
+  });
+
+  mcQuizObserver.observe(container, {
+    childList: true,
+    subtree: true,
+  });
+}
+
+function showMcAlertBox(htmlContent, fallbackItem) {
+  syncSpiralAlertBoxes();
+
+  if (typeof showAlertBox === "function") {
+    showAlertBox(htmlContent, fallbackItem);
+    syncSpiralAlertBoxes();
+    return;
+  }
+
+  if (typeof showAlert === "function") {
+    showAlert(htmlContent);
+    syncSpiralAlertBoxes();
+    return;
+  }
+
+  const box = document.getElementById("messageBox") || document.getElementById("alertBox");
+  const overlay = document.getElementById("overlay");
+  if (box) {
+    const active = isMcQuizActive();
+    box.classList.toggle("has-spiral-glass", active);
+    if (active) {
+      applyPaletteToElement(box, activeSpiralPalette);
+    }
+    box.innerHTML = `
+      ${htmlContent}
+      <div style="text-align:center; margin-top:14px; display:flex; justify-content:center; gap:10px;">
+        <button2 type="button" onclick="repeatUtter()">Nói lại</button2>
+        <button2 type="button" onclick="closeMessage()">Đóng</button2>
+      </div>
+    `;
+    if (overlay) overlay.style.display = "block";
+    box.style.display = "block";
+    syncSpiralAlertBoxes();
+  } else if (fallbackItem) {
+    alert(`${fallbackItem.word}: ${fallbackItem.meaning}`);
+  }
+}
+
+function startQuizMultipleChoice() {
+  const allWords = getMcWordsSource();
+  const validWords = allWords.filter(item => item && item.word && item.meaning);
+
+  if (validWords.length === 0) {
+    alert("⚠️ Chưa có từ vựng trong file JSON hoặc biến words đang rỗng!");
+    return;
+  }
+
+  // Mỗi lần mở bộ thẻ card đổi sang bộ 3 màu mới trong 256 màu
+  pickNextSpiralPalette();
+
+  const shuffled = [...validWords].sort(() => 0.5 - Math.random());
+  const selected = shuffled.slice(0, Math.min(30, shuffled.length));
+
+  const container = document.getElementById("game");
+  if (!container) return;
+
+  container.dataset.activeGame = "mc-quiz";
+  container.innerHTML = "";
+
+  const grid = document.createElement("div");
+  grid.className = "mc-quiz-grid";
+
+  selected.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "card mc-quiz-card has-spiral-glass";
+    applyPaletteToElement(card, activeSpiralPalette);
+
+    const wrongOptions = validWords
+      .filter(w => String(w.meaning).trim() !== String(item.meaning).trim())
+      .sort(() => 0.5 - Math.random())
+      .slice(0, 3)
+      .map(w => w.meaning);
+
+    const options = [item.meaning, ...wrongOptions].sort(() => 0.5 - Math.random());
+
+    card.innerHTML = `
+      <p style="margin:0 0 8px 0;font-size:24px;"><b>${item.word}</b> (${item.type || ""})</p>
+      <p style="margin:0 0 14px 0;"><i>${item.example || ""}</i></p>
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+        ${options.map(opt => `<button2 type="button" class="option">${opt}</button2>`).join("")}
+      </div>
+    `;
+
+    card.querySelectorAll(".option").forEach(btn => {
+      btn.onclick = () => {
+        const selectedMeaning = btn.textContent.trim();
+        const correctMeaning = String(item.meaning).trim();
+
+        if (selectedMeaning === correctMeaning) {
+          const content = `
+            <div style="text-align:center;">
+              <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!</p>
+              <p style="margin:5px 0;">
+                Từ: <b style="font-size:3em;">${item.word}</b>
+                <b style="font-size:2em;color:cyan;">(${item.pronounce || "chưa có pronounce"})</b>
+              </p>
+              <p style="margin:5px 0;">Nghĩa từ: ${item.meaning}</p>
+              <p style="margin:5px 0;">
+                Câu ví dụ: <b style="font-size:3em;">${item.example || "(chưa có ví dụ)"}</b><br>
+                <b style="font-size:2em;color:cyan;">(${item.examplePronounce || "chưa có pronounce"})</b>
+              </p>
+              <p style="margin:5px 0;">Dịch câu ví dụ: ${item.translation || "(chưa có dịch)"}</p>
+            </div>
+          `;
+
+          showMcAlertBox(content, item);
+
+          if (typeof addPoint === "function") {
+            addPoint(item.word);
+          }
+
+          if (typeof speakResult === "function") {
+            speakResult(item);
+          } else if (typeof speakQueue === "function") {
+            speakQueue([item.word, item.example || ""]);
+          } else if (typeof speakWordAndExample === "function") {
+            speakWordAndExample(item);
+          }
+
+          currentItem = { ...item, resultType: "quiz_correct" };
+        } else {
+          const wrongItem = validWords.find(w => String(w.meaning).trim() === selectedMeaning);
+          const wrongWord = wrongItem ? wrongItem.word : "";
+          const wrongPronounce = wrongItem && wrongItem.pronounce ? wrongItem.pronounce : "chưa có pronounce";
+
+          const content = `
+            <div style="text-align:center;">
+              <p style="margin:5px 0;color:red;font-size:2em;">❌ Sai! 错误! Cuòwù!, Xo-u-ù!</p>
+              <p style="margin:5px 0;">
+                Bạn chọn nghĩa: <b style="font-size:3em;">${selectedMeaning}</b>
+              </p>
+              <p style="margin:5px 0;">
+                Từ tương ứng: <b style="font-size:3em;">${wrongWord}</b>
+                <b style="font-size:2em;color:cyan;">(${wrongPronounce})</b>
+              </p>
+              <p style="margin:5px 0;font-size:1.7em;color:orange;">(Hãy thử chọn lại đáp án khác nhé!)</p>
+            </div>
+          `;
+
+          showMcAlertBox(content, item);
+
+          if (typeof speakText === "function") {
+            speakText(wrongWord);
+          } else if (wrongWord && typeof speakSequence === "function") {
+            speakSequence([{ text: wrongWord, lang: "zh-CN" }]);
+          }
+
+          currentItem = { ...item, resultType: "wrong", wrongChoice: wrongWord };
+        }
+      };
+    });
+
+    grid.appendChild(card);
+  });
+
+  container.appendChild(grid);
+  syncMcQuizCards(container);
+  attachMcQuizObserver(container);
+  attachMcBoxVisibilityObserver();
+  scrollToMcQuizView(grid);
+}
+
+window.startQuizMultipleChoice = startQuizMultipleChoice;
+
+document.addEventListener("DOMContentLoaded", () => {
+  attachMcBoxVisibilityObserver();
+
+  const gameEl = document.getElementById("game");
+  if (gameEl) {
+    if (isMcQuizActive()) {
+      syncMcQuizCards(gameEl);
+      attachMcQuizObserver(gameEl);
+    } else {
+      syncSpiralAlertBoxes();
+    }
+  }
+
+  const candidates = document.querySelectorAll("button, button2, a, div, span");
+  candidates.forEach(el => {
+    const label = el.textContent ? el.textContent.trim().toLowerCase() : "";
+    if (el.children.length === 0 && label === "nói lại") {
+      el.addEventListener("click", (e) => {
+        const activeGame = document.getElementById("game")?.dataset.activeGame;
+        if (activeGame === "mc-quiz" && currentItem) {
+          if (currentItem.resultType === "quiz_correct" && typeof repeatUtter === "function") {
+            e.stopImmediatePropagation();
+            repeatUtter();
+          } else if (currentItem.resultType === "wrong" && currentItem.wrongChoice && typeof speakText === "function") {
+            e.stopImmediatePropagation();
+            speakText(currentItem.wrongChoice);
+          }
+        }
+      }, true);
+    } else if (el.children.length === 0 && label !== "") {
+      el.addEventListener("click", () => {
+        setTimeout(() => {
+          if (!isMcQuizActive()) {
+            const currentGame = document.getElementById("game");
+            if (currentGame && currentGame.dataset.activeGame === "mc-quiz") {
+              currentGame.dataset.activeGame = "";
+            }
+            syncSpiralAlertBoxes();
+          }
+        }, 0);
+      });
+    }
+  });
+});
 
 // =================================================
 // 3. TRÒ CHƠI 3: QUIZ FILL BLANK (ĐIỀN CHỖ TRỐNG)
