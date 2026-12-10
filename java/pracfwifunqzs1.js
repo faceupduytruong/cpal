@@ -4055,7 +4055,7 @@ function scrollSpellingBeeIntoView(targetEl) {
       scrollGameIntoFullView(el);
     }
     const rect = el.getBoundingClientRect();
-    const targetY = Math.max(0, rect.top + window.scrollY - 60);
+    const targetY = Math.max(0, rect.top + window.scrollY - 70);
     window.scrollTo({ top: targetY, behavior: "smooth" });
   };
 
@@ -4218,7 +4218,7 @@ function startSpellingBee() {
   const askEnglish = Math.random() < 0.5;
 
   const container = document.getElementById("game");
-  container.style.setProperty("padding-top", "60px", "important");
+  container.style.setProperty("padding-top", "70px", "important");
   container.style.setProperty("overflow", "visible", "important");
   container.style.boxSizing = "border-box";
 
