@@ -2684,8 +2684,8 @@ body.dark-mode #game .card.mc-swirl-card::after {
   background: rgba(255, 255, 255, 0.28);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1.5px solid rgba(255, 255, 255, 0.45);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  border: 2px solid #333; /* Khung bao viền đen giống Trò chơi 1 */
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
   color: #111111;
   display: flex;
   flex-direction: column;
@@ -2697,8 +2697,8 @@ body.dark-mode #game .card.mc-swirl-card::after {
 
 body.dark-mode .card.sb-bee-card {
   background: rgba(20, 24, 30, 0.58);
-  border-color: rgba(255, 255, 255, 0.18);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  border: 2px solid #333; /* Khung bao viền đen giống Trò chơi 1 */
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
   color: #ffffff;
 }
 
