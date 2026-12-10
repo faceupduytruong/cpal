@@ -4044,6 +4044,117 @@ function scrollSpellingBeeIntoView(targetEl) {
   });
 }
 
+function renderSpellingBeeCrystalLights(layerEl) {
+  if (!layerEl) return;
+  layerEl.innerHTML = "";
+
+  // Bảng màu thạch anh: Thạch anh tím, ngọc lam/xanh băng, vàng hoàng ngọc, hồng/cam thạch anh
+  const crystalPalettes = [
+    {
+      core: "#f3e8ff",
+      mid: "#c084fc",
+      edge: "#6b21a8",
+      glow: "rgba(192, 132, 252, 0.85)"
+    },
+    {
+      core: "#ecfeff",
+      mid: "#38bdf8",
+      edge: "#0369a1",
+      glow: "rgba(56, 189, 248, 0.85)"
+    },
+    {
+      core: "#fefce8",
+      mid: "#facc15",
+      edge: "#a16207",
+      glow: "rgba(250, 204, 21, 0.85)"
+    },
+    {
+      core: "#fff1f2",
+      mid: "#fb7185",
+      edge: "#be123c",
+      glow: "rgba(251, 113, 133, 0.8)"
+    },
+    {
+      core: "#f0fdf4",
+      mid: "#4ade80",
+      edge: "#15803d",
+      glow: "rgba(74, 222, 128, 0.8)"
+    }
+  ];
+
+  // Tọa độ (%) phân bố quanh 4 viền cành thông giống ảnh
+  const lightPositions = [
+    // Viền trên
+    { x: 10, y: 5, rot: -28 },
+    { x: 22, y: 6.5, rot: -12 },
+    { x: 35, y: 5.5, rot: 14 },
+    { x: 50, y: 6, rot: 8 },
+    { x: 66, y: 5, rot: -18 },
+    { x: 80, y: 6.5, rot: 16 },
+    { x: 91, y: 5.5, rot: 34 },
+    // Viền dưới
+    { x: 11, y: 94.5, rot: 25 },
+    { x: 24, y: 95, rot: -15 },
+    { x: 38, y: 94, rot: 10 },
+    { x: 54, y: 95.5, rot: -8 },
+    { x: 70, y: 94.5, rot: 18 },
+    { x: 84, y: 95, rot: -22 },
+    // Viền trái
+    { x: 4.5, y: 24, rot: -68 },
+    { x: 5.5, y: 46, rot: -85 },
+    { x: 4.5, y: 69, rot: -62 },
+    // Viền phải
+    { x: 95.5, y: 26, rot: 72 },
+    { x: 94.5, y: 50, rot: 84 },
+    { x: 95.5, y: 74, rot: 65 }
+  ];
+
+  lightPositions.forEach((pos, idx) => {
+    const pal = crystalPalettes[idx % crystalPalettes.length];
+    const bulb = document.createElement("span");
+    bulb.className = "sb-crystal-light";
+    bulb.style.left = `${pos.x}%`;
+    bulb.style.top = `${pos.y}%`;
+    bulb.style.setProperty("--rot", `${pos.rot}deg`);
+    bulb.style.setProperty("--c-core", pal.core);
+    bulb.style.setProperty("--c-mid", pal.mid);
+    bulb.style.setProperty("--c-edge", pal.edge);
+    bulb.style.setProperty("--c-glow", pal.glow);
+    bulb.style.setProperty("--dur", `${(2.1 + (idx % 5) * 0.45).toFixed(2)}s`);
+    bulb.style.setProperty("--delay", `${((idx * 0.27) % 2.4).toFixed(2)}s`);
+    layerEl.appendChild(bulb);
+  });
+
+  // Thêm các hạt bụi vàng lấp lánh rải quanh vùng viền
+  for (let i = 0; i < 42; i++) {
+    const spark = document.createElement("span");
+    spark.className = "sb-spark-dot";
+
+    // Phân bố chủ yếu ở vùng biên (trên/dưới hoặc trái/phải)
+    let x, y;
+    const edgeMode = i % 4;
+    if (edgeMode === 0) {
+      x = 5 + Math.random() * 90;
+      y = 3 + Math.random() * 14;
+    } else if (edgeMode === 1) {
+      x = 5 + Math.random() * 90;
+      y = 83 + Math.random() * 14;
+    } else if (edgeMode === 2) {
+      x = 3 + Math.random() * 12;
+      y = 12 + Math.random() * 76;
+    } else {
+      x = 85 + Math.random() * 12;
+      y = 12 + Math.random() * 76;
+    }
+
+    spark.style.left = `${x.toFixed(1)}%`;
+    spark.style.top = `${y.toFixed(1)}%`;
+    spark.style.setProperty("--dur", `${(1.6 + Math.random() * 2.2).toFixed(2)}s`);
+    spark.style.setProperty("--delay", `${(Math.random() * 2.5).toFixed(2)}s`);
+    layerEl.appendChild(spark);
+  }
+}
+
 function startSpellingBee() {
   const validWords = (typeof words !== "undefined" ? words : []).filter(
     item => item && item.word && item.meaning
@@ -4065,42 +4176,46 @@ function startSpellingBee() {
 
   container.innerHTML = `
     <div class="sb-bee-wrapper">
-      <div class="card sb-bee-card">
-        <h2 class="sb-bee-title">Spelling Bee</h2>
-        <span class="sb-bee-badge">${askEnglish ? "Nghe & Gõ từ" : "Nghe & Gõ nghĩa"}</span>
-        <p class="sb-bee-prompt">
-          ${askEnglish
-            ? "Nghe phát âm và gõ lại chính xác từ tiếng Trung"
-            : "Nghe từ và gõ lại chính xác nghĩa tiếng Việt"}
-        </p>
+      <div class="sb-bee-pine-frame">
+        <div id="sb-bee-lights-layer" class="sb-bee-lights-layer"></div>
+        <div class="card sb-bee-card">
+          <h2 class="sb-bee-title">Spelling Bee</h2>
+          <span class="sb-bee-badge">${askEnglish ? "Nghe & Gõ từ" : "Nghe & Gõ nghĩa"}</span>
+          <p class="sb-bee-prompt">
+            ${askEnglish
+              ? "Nghe phát âm và gõ lại chính xác từ tiếng Trung"
+              : "Nghe từ và gõ lại chính xác nghĩa tiếng Việt"}
+          </p>
 
-        <div class="sb-bee-controls">
-          <button type="button" id="play" class="sb-bee-play-btn">🔊 Nghe từ</button>
-          <button type="button" id="play-slow" class="sb-bee-slow-btn">🐢 Nghe chậm</button>
-        </div>
+          <div class="sb-bee-controls">
+            <button type="button" id="play" class="sb-bee-play-btn">🔊 Nghe từ</button>
+            <button type="button" id="play-slow" class="sb-bee-slow-btn">🐢 Nghe chậm</button>
+          </div>
 
-        <div class="sb-bee-controls">
-          <input
-            id="ans"
-            class="sb-bee-input text-area2"
-            placeholder="${askEnglish ? "Nhập từ tiếng Trung" : "Nhập nghĩa tiếng Việt"}"
-            autocomplete="off"
-          >
-          <button type="button" id="check" class="sb-bee-check-btn">Check</button>
-        </div>
+          <div class="sb-bee-controls">
+            <input
+              id="ans"
+              class="sb-bee-input text-area2"
+              placeholder="${askEnglish ? "Nhập từ tiếng Trung" : "Nhập nghĩa tiếng Việt"}"
+              autocomplete="off"
+            >
+            <button type="button" id="check" class="sb-bee-check-btn">Check</button>
+          </div>
 
-        <div id="sb-bee-hint-box" class="sb-bee-hint-box"></div>
-        <p id="result" class="sb-bee-result"></p>
+          <div id="sb-bee-hint-box" class="sb-bee-hint-box"></div>
+          <p id="result" class="sb-bee-result"></p>
 
-        <div class="sb-bee-controls">
-          <button type="button" id="sb-bee-hint-btn" class="sb-bee-hint-btn">💡 Gợi ý</button>
-          <button type="button" id="sb-bee-next-btn" class="sb-bee-next-btn">Next ➡️</button>
+          <div class="sb-bee-controls">
+            <button type="button" id="sb-bee-hint-btn" class="sb-bee-hint-btn">💡 Gợi ý</button>
+            <button type="button" id="sb-bee-next-btn" class="sb-bee-next-btn">Next ➡️</button>
+          </div>
         </div>
       </div>
     </div>
   `;
 
-  scrollSpellingBeeIntoView(container.querySelector(".sb-bee-card"));
+  renderSpellingBeeCrystalLights(document.getElementById("sb-bee-lights-layer"));
+  scrollSpellingBeeIntoView(container.querySelector(".sb-bee-pine-frame"));
 
   const playBtn = document.getElementById("play");
   const slowBtn = document.getElementById("play-slow");
