@@ -2671,116 +2671,168 @@ body.dark-mode #game .card.mc-swirl-card::after {
 /* ==================== SPELLING BEE (ĐÁNH VẦN) ==================== */
 .sb-bee-wrapper {
   width: 100%;
-  padding-bottom: 48px;
+  padding-bottom: 56px;
 }
 
-/* Khung bao trong suốt để lộ hoàn toàn hình nền phía sau */
+/* Khung bao ngoài: trong suốt để lộ background, chứa khung hoa văn & đèn chớp nháy đè lên */
 .sb-bee-pine-frame {
   position: relative;
-  width: 900px;
+  width: 940px;
   max-width: 96vw;
-  margin: 22px auto 32px auto;
-  padding: 28px 34px;
-  border-radius: 22px;
+  margin: 28px auto 36px auto;
+  padding: 58px 66px;
   background: transparent;
   box-sizing: border-box;
-}
-
-/* Lớp chứa đèn thạch anh & hạt bụi sáng nằm quanh viền */
-.sb-bee-lights-layer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 4;
   overflow: visible;
 }
 
-/* Viên đèn / tinh thể thạch anh phát sáng nhiều màu */
+/* Lớp khung viền trang trí (kiểu hình 2: lá xanh, hoa đa sắc, vương miện + mép trong uốn lượn kiểu hình 3) */
+.sb-bee-ornate-border {
+  position: absolute;
+  inset: -18px -22px;
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.38));
+}
+
+.sb-bee-ornate-border svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+/* Lớp đèn thạch anh & tia sáng chớp nháy NẰM ĐÈ LÊN khung viền */
+.sb-bee-lights-layer {
+  position: absolute;
+  inset: -14px -18px;
+  pointer-events: none;
+  z-index: 5;
+  overflow: visible;
+}
+
+/* Cây đèn / tinh thể thạch anh phát sáng rực rỡ */
 .sb-crystal-light {
   position: absolute;
-  width: 14px;
-  height: 24px;
-  border-radius: 50% 50% 45% 45% / 60% 60% 35% 35%;
+  width: 16px;
+  height: 28px;
+  border-radius: 55% 55% 42% 42% / 65% 65% 32% 32%;
   transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
   background: radial-gradient(
-    circle at 38% 30%,
+    circle at 38% 28%,
     #ffffff 0%,
-    var(--c-core, #a5f3fc) 28%,
-    var(--c-mid, #22d3ee) 62%,
+    #ffffff 18%,
+    var(--c-core, #a5f3fc) 36%,
+    var(--c-mid, #22d3ee) 68%,
     var(--c-edge, #0e7490) 100%
   );
   box-shadow:
-    0 0 10px 3px var(--c-glow, rgba(34, 211, 238, 0.85)),
-    0 0 22px 7px var(--c-glow, rgba(34, 211, 238, 0.55)),
-    inset 0 0 5px rgba(255, 255, 255, 0.9);
-  animation: crystalPulse var(--dur, 2.4s) ease-in-out var(--delay, 0s) infinite alternate;
+    0 0 8px 3px #ffffff,
+    0 0 16px 6px var(--c-glow, rgba(34, 211, 238, 0.95)),
+    0 0 32px 12px var(--c-glow, rgba(34, 211, 238, 0.75)),
+    0 0 48px 16px var(--c-glow, rgba(34, 211, 238, 0.45)),
+    inset 0 0 6px rgba(255, 255, 255, 1);
+  animation: crystalFlash var(--dur, 1.9s) ease-in-out var(--delay, 0s) infinite;
 }
 
-.sb-crystal-light::after {
+/* Mặt cắt lấp lánh trên thân đèn */
+.sb-crystal-light::before {
   content: "";
   position: absolute;
   inset: 2px;
   border-radius: inherit;
   background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.65) 0%,
-    rgba(255, 255, 255, 0.05) 48%,
-    rgba(0, 0, 0, 0.2) 100%
+    130deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(0, 0, 0, 0.22) 100%
   );
 }
 
-/* Hạt bụi lấp lánh nhỏ quanh viền */
-.sb-spark-dot {
+/* Tia sáng 4 cánh lấp lánh tỏa ra quanh cây đèn */
+.sb-crystal-light::after {
+  content: "";
   position: absolute;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #fef08a;
-  box-shadow: 0 0 6px 2px rgba(250, 204, 21, 0.85);
-  transform: translate(-50%, -50%);
-  animation: sparkTwinkle var(--dur, 2s) ease-in-out var(--delay, 0s) infinite alternate;
+  left: 50%;
+  top: 50%;
+  width: 38px;
+  height: 38px;
+  transform: translate(-50%, -50%) scale(0.75);
+  background:
+    radial-gradient(ellipse at center, rgba(255, 255, 255, 0.95) 0%, transparent 65%),
+    linear-gradient(0deg, transparent 44%, rgba(255, 255, 255, 0.85) 50%, transparent 56%),
+    linear-gradient(90deg, transparent 44%, rgba(255, 255, 255, 0.85) 50%, transparent 56%);
+  opacity: 0.7;
+  pointer-events: none;
+  animation: starSparkle var(--dur, 1.9s) ease-in-out var(--delay, 0s) infinite;
 }
 
-@keyframes crystalPulse {
-  0% {
-    opacity: 0.35;
-    filter: brightness(0.8) saturate(1.1);
+/* Hạt bụi lấp lánh đa sắc quanh viền */
+.sb-spark-dot {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--s-color, #fef08a);
+  box-shadow:
+    0 0 6px 2px #ffffff,
+    0 0 14px 5px var(--s-glow, rgba(250, 204, 21, 0.9));
+  transform: translate(-50%, -50%);
+  animation: sparkTwinkle var(--dur, 1.6s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+@keyframes crystalFlash {
+  0%, 100% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(0.92);
+    filter: brightness(0.95) saturate(1.15);
   }
   50% {
     opacity: 1;
-    filter: brightness(1.3) saturate(1.35);
+    transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(1.14);
+    filter: brightness(1.45) saturate(1.45);
   }
-  100% {
-    opacity: 0.65;
-    filter: brightness(1) saturate(1.2);
+}
+
+@keyframes starSparkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: translate(-50%, -50%) rotate(0deg) scale(0.65);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(45deg) scale(1.25);
   }
 }
 
 @keyframes sparkTwinkle {
   0% {
-    opacity: 0.1;
-    transform: translate(-50%, -50%) scale(0.7);
+    opacity: 0.2;
+    transform: translate(-50%, -50%) scale(0.65);
   }
   100% {
-    opacity: 0.95;
-    transform: translate(-50%, -50%) scale(1.25);
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.35);
   }
 }
 
+/* Thẻ trò chơi trong suốt kính mờ + mép trong uốn lượn mềm mại */
 .card.sb-bee-card {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   width: 100%;
-  max-width: 832px;
+  max-width: 800px;
   min-height: 360px;
   margin: 0 auto;
   padding: 32px 36px;
-  border-radius: 16px;
+  border-radius: 28px 18px 28px 18px;
   background: rgba(255, 255, 255, 0.28);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 2px solid #333;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  border: 2px solid rgba(255, 215, 110, 0.65);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.26),
+    inset 0 0 22px rgba(255, 255, 255, 0.14);
   color: #111111;
   display: flex;
   flex-direction: column;
@@ -2792,8 +2844,10 @@ body.dark-mode #game .card.mc-swirl-card::after {
 
 body.dark-mode .card.sb-bee-card {
   background: rgba(20, 24, 30, 0.58);
-  border: 2px solid #333;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  border: 2px solid rgba(255, 215, 110, 0.55);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.34),
+    inset 0 0 22px rgba(255, 255, 255, 0.08);
   color: #ffffff;
 }
 
@@ -2914,11 +2968,11 @@ body.dark-mode .card.sb-bee-card {
 
 @media (max-width: 640px) {
   .sb-bee-pine-frame {
-    padding: 18px 12px;
-    border-radius: 16px;
+    padding: 34px 20px;
   }
   .card.sb-bee-card {
     padding: 22px 16px;
+    border-radius: 20px 14px 20px 14px;
   }
   .sb-bee-title {
     font-size: 30px;
