@@ -1039,7 +1039,7 @@ body.dark-mode #alertBox.has-spiral-glass::before {
   overflow-y: auto;
 }
 
-/* Giữ chữ, input, nút button và nội dung popup luôn nổi trên lớp Noel */
+/* Giữ chữ, input, nút button và nội dung popup luôn nằm trên lớp Noel */
 .card.has-snow-glass > :not(.snow-glass-overlay),
 #messageBox.has-snow-glass > :not(.snow-glass-overlay),
 #alertBox.has-snow-glass > :not(.snow-glass-overlay) {
@@ -1070,13 +1070,13 @@ body.dark-mode #alertBox.has-snow-glass .snow-glass-overlay {
 
 @keyframes noelSnowFloat {
   0% {
-    transform: translate3d(0, -4px, 0);
+    transform: translate3d(-2px, -1.5px, 0);
   }
   50% {
-    transform: translate3d(3px, 4px, 0);
+    transform: translate3d(2.5px, 1.5px, 0);
   }
   100% {
-    transform: translate3d(0, -4px, 0);
+    transform: translate3d(-2px, -1.5px, 0);
   }
 }
 
