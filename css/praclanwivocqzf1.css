@@ -1025,6 +1025,9 @@ body.dark-mode #alertBox.has-spiral-glass::before {
 #alertBox.has-snow-glass {
   position: relative;
   overflow: hidden;
+}
+
+.card.has-snow-glass {
   z-index: 1;
 }
 
@@ -1036,13 +1039,15 @@ body.dark-mode #alertBox.has-spiral-glass::before {
   overflow-y: auto;
 }
 
-.card.has-snow-glass > *,
-#messageBox.has-snow-glass > *,
-#alertBox.has-snow-glass > * {
+/* Giữ nội dung chính và nút/input luôn nổi rõ trên lớp tuyết */
+.card.has-snow-glass > :not(.snow-glass-overlay),
+#messageBox.has-snow-glass > :not(.snow-glass-overlay),
+#alertBox.has-snow-glass > :not(.snow-glass-overlay) {
   position: relative;
   z-index: 2;
 }
 
+/* Lớp hiệu ứng Noel: trong suốt mờ, không che chữ hay làm đục nền kính */
 .card.has-snow-glass .snow-glass-overlay,
 #messageBox.has-snow-glass .snow-glass-overlay,
 #alertBox.has-snow-glass .snow-glass-overlay {
@@ -1052,14 +1057,42 @@ body.dark-mode #alertBox.has-spiral-glass::before {
   height: 100%;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.56;
+  opacity: 0.44;
+  mix-blend-mode: screen;
   will-change: opacity;
 }
 
+/* Chế độ tối / Đen kính mờ: tăng nhẹ độ lung linh của tuyết & bokeh */
 body.dark-mode .card.has-snow-glass .snow-glass-overlay,
 body.dark-mode #messageBox.has-snow-glass .snow-glass-overlay,
 body.dark-mode #alertBox.has-snow-glass .snow-glass-overlay {
-  opacity: 0.62;
+  opacity: 0.56;
+  mix-blend-mode: screen;
+}
+
+/* Chuyển động trôi nhẹ nhàng tạo cảm giác tuyết rơi mùa đông */
+@keyframes snowDriftFloat {
+  0% {
+    transform: translate3d(0, -6px, 0);
+  }
+  50% {
+    transform: translate3d(4px, 6px, 0);
+  }
+  100% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+.snow-glass-overlay .snow-drift-layer {
+  animation: snowDriftFloat 9s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow-glass-overlay .snow-drift-layer {
+    animation: none;
+  }
 }
 
 /* ==================== MATCHING GAME (KHUNG KÍNH MỜ VIỀN ĐEN CHUẨN HÌNH 2 & 3 + 24 ICON) ==================== */
