@@ -3341,8 +3341,8 @@ body.dark-mode .cs-dropped-item {
   height: 38px;
   transform: translate(-50%, -50%) rotate(var(--r-rot, 0deg));
   filter:
-    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3))
-    drop-shadow(0 0 8px var(--r-glow, rgba(251, 146, 60, 0.45)));
+    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.32))
+    drop-shadow(0 0 13px var(--r-glow, rgba(251, 146, 60, 0.72)));
   animation: sqIconBounce var(--r-dur, 2.8s) ease-in-out var(--r-delay, 0s) infinite;
 }
 
