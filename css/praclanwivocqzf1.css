@@ -3326,7 +3326,7 @@ body.dark-mode .cs-dropped-item {
   overflow: visible;
 }
 
-/* Lớp biểu tượng đua xe & giao thông không trùng lặp bao quanh 4 cạnh khung */
+/* Lớp biểu tượng đua xe & giao thông bao quanh 4 cạnh khung */
 .sq-border-layer {
   position: absolute;
   inset: 0;
@@ -3337,16 +3337,13 @@ body.dark-mode .cs-dropped-item {
 
 .sq-racing-icon {
   position: absolute;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   transform: translate(-50%, -50%) rotate(var(--r-rot, 0deg));
-  --r-glow-soft: color-mix(in srgb, var(--r-glow, #fb923c) 62%, transparent);
-  --r-glow-bright: color-mix(in srgb, var(--r-glow, #fb923c) 95%, #ffffff 25%);
   filter:
-    drop-shadow(0 0 8px var(--r-glow-bright))
-    drop-shadow(0 0 16px var(--r-glow-soft))
-    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
-  animation: sqIconBounce var(--r-dur, 2.5s) ease-in-out var(--r-delay, 0s) infinite;
+    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3))
+    drop-shadow(0 0 8px var(--r-glow, rgba(251, 146, 60, 0.45)));
+  animation: sqIconBounce var(--r-dur, 2.8s) ease-in-out var(--r-delay, 0s) infinite;
 }
 
 .sq-racing-icon svg {
@@ -3359,18 +3356,9 @@ body.dark-mode .cs-dropped-item {
 @keyframes sqIconBounce {
   0%, 100% {
     transform: translate(-50%, -50%) rotate(var(--r-rot, 0deg)) scale(0.96);
-    filter:
-      drop-shadow(0 0 7px var(--r-glow-bright))
-      drop-shadow(0 0 14px var(--r-glow-soft))
-      drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
   }
   50% {
-    transform: translate(-50%, calc(-50% - 4px)) rotate(calc(var(--r-rot, 0deg) + 6deg)) scale(1.1);
-    filter:
-      drop-shadow(0 0 12px #ffffff)
-      drop-shadow(0 0 20px var(--r-glow-bright))
-      drop-shadow(0 0 28px var(--r-glow-soft))
-      drop-shadow(0 5px 10px rgba(0, 0, 0, 0.4));
+    transform: translate(-50%, calc(-50% - 3px)) rotate(calc(var(--r-rot, 0deg) + 5deg)) scale(1.07);
   }
 }
 
@@ -3568,8 +3556,8 @@ body.dark-mode .sq-timer {
 
 @media (max-width: 900px) {
   .sq-racing-icon {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
   }
 }
 
@@ -3582,8 +3570,8 @@ body.dark-mode .sq-timer {
     top: 8px;
   }
   .sq-racing-icon {
-    width: 28px;
-    height: 28px;
+    width: 26px;
+    height: 26px;
   }
   .sq-title {
     font-size: 28px;
