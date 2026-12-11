@@ -4055,7 +4055,7 @@ function scrollSpellingBeeIntoView(targetEl) {
       scrollGameIntoFullView(el);
     }
     const rect = el.getBoundingClientRect();
-    const targetY = Math.max(0, rect.top + window.scrollY - 70);
+    const targetY = Math.max(0, rect.top + window.scrollY - 75);
     window.scrollTo({ top: targetY, behavior: "smooth" });
   };
 
@@ -4102,25 +4102,37 @@ function renderSpellingBeeCrystalLights(layerEl) {
     }
   ];
 
+  // Mỗi cạnh đều tăng thêm 1 đèn (trên: 7, dưới: 7, trái: 4, phải: 4)
   const lightPositions = [
-    { x: 16, y: 3, rot: -22 },
-    { x: 28, y: 2.5, rot: -10 },
-    { x: 40, y: 3, rot: 10 },
-    { x: 52, y: 2.5, rot: 0 },
-    { x: 64, y: 3, rot: -12 },
-    { x: 76, y: 2.5, rot: 14 },
-    { x: 16, y: 97, rot: 22 },
-    { x: 28, y: 97.5, rot: -10 },
-    { x: 40, y: 97, rot: 8 },
-    { x: 52, y: 97.5, rot: -6 },
-    { x: 64, y: 97, rot: 14 },
-    { x: 76, y: 97.5, rot: -14 },
-    { x: 2, y: 26, rot: -75 },
-    { x: 2.5, y: 48, rot: -88 },
-    { x: 2, y: 70, rot: -70 },
-    { x: 98, y: 26, rot: 75 },
-    { x: 97.5, y: 48, rot: 88 },
-    { x: 98, y: 70, rot: 70 }
+    // Viền trên (7 đèn)
+    { x: 15, y: 3, rot: -22 },
+    { x: 25.5, y: 2.5, rot: -12 },
+    { x: 36, y: 3, rot: 8 },
+    { x: 46.5, y: 2.5, rot: -5 },
+    { x: 57, y: 2.5, rot: 7 },
+    { x: 67.5, y: 3, rot: -11 },
+    { x: 78, y: 2.5, rot: 16 },
+
+    // Viền dưới (7 đèn)
+    { x: 15, y: 97, rot: 22 },
+    { x: 25.5, y: 97.5, rot: 12 },
+    { x: 36, y: 97, rot: -8 },
+    { x: 46.5, y: 97.5, rot: 5 },
+    { x: 57, y: 97.5, rot: -7 },
+    { x: 67.5, y: 97, rot: 11 },
+    { x: 78, y: 97.5, rot: -16 },
+
+    // Viền trái (4 đèn)
+    { x: 2, y: 22, rot: -74 },
+    { x: 2.5, y: 41, rot: -86 },
+    { x: 2, y: 60, rot: -78 },
+    { x: 2.5, y: 79, rot: -68 },
+
+    // Viền phải (4 đèn)
+    { x: 98, y: 22, rot: 74 },
+    { x: 97.5, y: 41, rot: 86 },
+    { x: 98, y: 60, rot: 78 },
+    { x: 97.5, y: 79, rot: 68 }
   ];
 
   lightPositions.forEach((pos, idx) => {
@@ -4139,7 +4151,7 @@ function renderSpellingBeeCrystalLights(layerEl) {
     layerEl.appendChild(bulb);
   });
 
-  for (let i = 0; i < 28; i++) {
+  for (let i = 0; i < 32; i++) {
     const pal = crystalPalettes[i % crystalPalettes.length];
     const spark = document.createElement("span");
     spark.className = "sb-spark-dot";
@@ -4218,7 +4230,7 @@ function startSpellingBee() {
   const askEnglish = Math.random() < 0.5;
 
   const container = document.getElementById("game");
-  container.style.setProperty("padding-top", "70px", "important");
+  container.style.setProperty("padding-top", "75px", "important");
   container.style.setProperty("overflow", "visible", "important");
   container.style.boxSizing = "border-box";
 
