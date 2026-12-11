@@ -2517,6 +2517,134 @@ function speakHangmanAnswer(item, fallbackText) {
   return false;
 }
 
+function getBirthdayBalloonSvg(palette) {
+  return `
+    <svg viewBox="0 0 36 48">
+      <path d="M18 32 Q15 38 19 42 Q22 45 17 47" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round"/>
+      <polygon points="15.5,31 20.5,31 18,28" fill="${palette.fill}" stroke="${palette.stroke}" stroke-width="1.2" stroke-linejoin="round"/>
+      <ellipse cx="18" cy="16.5" rx="12" ry="14" fill="${palette.fill}" stroke="${palette.stroke}" stroke-width="1.6"/>
+      <ellipse cx="13.5" cy="11.5" rx="3" ry="5.5" transform="rotate(-22 13.5 11.5)" fill="#ffffff" opacity="0.55"/>
+    </svg>
+  `;
+}
+
+function renderHangmanLettersAndBalloonsBorder(layerEl) {
+  if (!layerEl) return;
+  layerEl.innerHTML = "";
+
+  const letterGlowPalettes = [
+    { border: "#f472b6", glow: "rgba(244, 114, 182, 0.95)" },
+    { border: "#38bdf8", glow: "rgba(56, 189, 248, 0.95)" },
+    { border: "#facc15", glow: "rgba(250, 204, 21, 0.95)" },
+    { border: "#c084fc", glow: "rgba(192, 132, 252, 0.95)" },
+    { border: "#4ade80", glow: "rgba(74, 222, 128, 0.95)" },
+    { border: "#fb923c", glow: "rgba(251, 146, 60, 0.95)" }
+  ];
+
+  const balloonPalettes = [
+    { fill: "#f43f5e", stroke: "#881337", glow: "rgba(244, 63, 94, 0.65)" },
+    { fill: "#38bdf8", stroke: "#0369a1", glow: "rgba(56, 189, 248, 0.65)" },
+    { fill: "#facc15", stroke: "#854d0e", glow: "rgba(250, 204, 21, 0.65)" },
+    { fill: "#a855f7", stroke: "#581c87", glow: "rgba(168, 85, 247, 0.65)" },
+    { fill: "#22c55e", stroke: "#14532d", glow: "rgba(34, 197, 94, 0.65)" },
+    { fill: "#fb923c", stroke: "#9a3412", glow: "rgba(251, 146, 60, 0.65)" },
+    { fill: "#ec4899", stroke: "#831843", glow: "rgba(236, 72, 153, 0.65)" }
+  ];
+
+  // 1. Đủ 26 chữ cái A -> Z phát sáng quanh 4 cạnh (bố trí giống hình 2)
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  const letterSlots = [
+    // Cạnh trên (A - H)
+    { x: 9, y: -1.5, rot: -10 },
+    { x: 20, y: 1.5, rot: 8 },
+    { x: 32, y: -1.5, rot: -6 },
+    { x: 44, y: 1.5, rot: 7 },
+    { x: 56, y: -1.5, rot: -7 },
+    { x: 68, y: 1.5, rot: 6 },
+    { x: 80, y: -1.5, rot: -8 },
+    { x: 91, y: 1.5, rot: 10 },
+    // Cạnh dưới (I - P)
+    { x: 9, y: 101.5, rot: 10 },
+    { x: 20, y: 98.5, rot: -8 },
+    { x: 32, y: 101.5, rot: 6 },
+    { x: 44, y: 98.5, rot: -7 },
+    { x: 56, y: 101.5, rot: 7 },
+    { x: 68, y: 98.5, rot: -6 },
+    { x: 80, y: 101.5, rot: 8 },
+    { x: 91, y: 98.5, rot: -10 },
+    // Cạnh trái (Q - U)
+    { x: -0.6, y: 14, rot: -12 },
+    { x: 0.6, y: 32, rot: 9 },
+    { x: -0.6, y: 50, rot: -8 },
+    { x: 0.6, y: 68, rot: 10 },
+    { x: -0.6, y: 86, rot: -11 },
+    // Cạnh phải (V - Z)
+    { x: 100.6, y: 17, rot: 11 },
+    { x: 99.4, y: 33.5, rot: -9 },
+    { x: 100.6, y: 50, rot: 8 },
+    { x: 99.4, y: 66.5, rot: -10 },
+    { x: 100.6, y: 83, rot: 12 }
+  ];
+
+  alphabet.forEach((ch, idx) => {
+    const slot = letterSlots[idx];
+    const pal = letterGlowPalettes[idx % letterGlowPalettes.length];
+    const badge = document.createElement("span");
+    badge.className = "hm-alpha-badge";
+    badge.textContent = ch;
+    badge.style.left = `${slot.x}%`;
+    badge.style.top = `${slot.y}%`;
+    badge.style.setProperty("--l-rot", `${slot.rot}deg`);
+    badge.style.setProperty("--l-border", pal.border);
+    badge.style.setProperty("--l-glow", pal.glow);
+    badge.style.setProperty("--dur", `${(1.6 + (idx % 6) * 0.25).toFixed(2)}s`);
+    badge.style.setProperty("--delay", `${((idx * 0.14) % 2.1).toFixed(2)}s`);
+    layerEl.appendChild(badge);
+  });
+
+  // 2. Bong bóng sinh nhật nhiều màu sắc xen kẽ quanh 4 cạnh (thay cho đèn phát sáng)
+  const balloonSlots = [
+    // Cạnh trên (7 quả xen kẽ giữa các chữ)
+    { x: 14.5, y: 0, rot: -14 },
+    { x: 26, y: -0.5, rot: 10 },
+    { x: 38, y: 0.5, rot: -8 },
+    { x: 50, y: -0.5, rot: 6 },
+    { x: 62, y: 0.5, rot: -10 },
+    { x: 74, y: -0.5, rot: 12 },
+    { x: 85.5, y: 0, rot: 14 },
+    // Cạnh dưới (7 quả xen kẽ)
+    { x: 14.5, y: 100, rot: 12 },
+    { x: 26, y: 100.5, rot: -10 },
+    { x: 38, y: 99.5, rot: 8 },
+    { x: 50, y: 100.5, rot: -6 },
+    { x: 62, y: 99.5, rot: 10 },
+    { x: 74, y: 100.5, rot: -12 },
+    { x: 85.5, y: 100, rot: -14 },
+    // Cạnh trái (3 quả xen kẽ)
+    { x: 0, y: 23, rot: -14 },
+    { x: 0.4, y: 41, rot: 11 },
+    { x: 0, y: 59, rot: -12 },
+    // Cạnh phải (3 quả xen kẽ)
+    { x: 100, y: 25, rot: 14 },
+    { x: 99.6, y: 42, rot: -11 },
+    { x: 100, y: 58, rot: 12 }
+  ];
+
+  balloonSlots.forEach((slot, idx) => {
+    const pal = balloonPalettes[idx % balloonPalettes.length];
+    const balloon = document.createElement("span");
+    balloon.className = "hm-balloon-item";
+    balloon.innerHTML = getBirthdayBalloonSvg(pal);
+    balloon.style.left = `${slot.x}%`;
+    balloon.style.top = `${slot.y}%`;
+    balloon.style.setProperty("--b-rot", `${slot.rot}deg`);
+    balloon.style.setProperty("--b-glow", pal.glow);
+    balloon.style.setProperty("--b-dur", `${(2.4 + (idx % 5) * 0.32).toFixed(2)}s`);
+    balloon.style.setProperty("--b-delay", `${((idx * 0.17) % 2.1).toFixed(2)}s`);
+    layerEl.appendChild(balloon);
+  });
+}
+
 function startHangman(item) {
   const container = document.getElementById("game");
   if (!container) return;
@@ -2526,7 +2654,7 @@ function startHangman(item) {
       w => w && w.word && w.meaning
     );
     if (validWords.length === 0) {
-      container.innerHTML = `<div class="card hangman-card"><p class="hangman-meaning">Chưa có dữ liệu  (words) để chơi Hangman.</p></div>`;
+      container.innerHTML = `<div class="hm-wrapper"><div class="hm-frame"><div class="card hangman-card"><p class="hangman-meaning">Chưa có dữ liệu  (words) để chơi Hangman.</p></div></div></div>`;
       return;
     }
     item = validWords[Math.floor(Math.random() * validWords.length)];
@@ -2538,28 +2666,35 @@ function startHangman(item) {
   const guessedLetters = new Set();
 
   container.innerHTML = `
-    <div class="card hangman-card">
-      <img src="${HM_TOP_LEFT_IMG}" alt="Hangman Top Left" class="hm-corner hm-corner-left" />
-      <img src="${HM_TOP_RIGHT_IMG}" alt="Hangman Top Right" class="hm-corner hm-corner-right" />
-      <img src="${HM_CORNER_BOTTOM_LEFT_IMG}" alt="Hangman Bottom Left Corner" class="hm-corner hm-corner-bottom-left" />
-      <img src="${HM_CORNER_BOTTOM_RIGHT_IMG}" alt="Hangman Bottom Right Corner" class="hm-corner hm-corner-bottom-right" />
-      <h2 class="hangman-title">Hangman (Letter #${hangmanRound})</h2>
-      <p class="hangman-meaning">Nghĩa: <b>${item.meaning}</b></p>
-      <p id="hidden" class="hangman-word">${hiddenArr.join(" ")}</p>
-      <p id="lives" class="hangman-lives">Lives: ${lives}</p>
-      <div class="hangman-controls" id="hangman-controls">
-        <input id="letter" class="hangman-input text-area2" maxlength="1" placeholder="Nhập 1 chữ cái..." autocomplete="off">
-        <button type="button" id="guess" class="hangman-btn">Guess</button>
-      </div>
-      <div class="hm-bottom-pair">
-        <img src="${HM_BOTTOM_LEFT_IMG}" alt="Hangman Bottom 1" />
-        <img src="${HM_BOTTOM_RIGHT_IMG}" alt="Hangman Bottom 2" />
+    <div class="hm-wrapper">
+      <div class="hm-frame">
+        <div id="hm-border-layer" class="hm-border-layer"></div>
+        <div class="card hangman-card">
+          <img src="${HM_TOP_LEFT_IMG}" alt="Hangman Top Left" class="hm-corner hm-corner-left" />
+          <img src="${HM_TOP_RIGHT_IMG}" alt="Hangman Top Right" class="hm-corner hm-corner-right" />
+          <img src="${HM_CORNER_BOTTOM_LEFT_IMG}" alt="Hangman Bottom Left Corner" class="hm-corner hm-corner-bottom-left" />
+          <img src="${HM_CORNER_BOTTOM_RIGHT_IMG}" alt="Hangman Bottom Right Corner" class="hm-corner hm-corner-bottom-right" />
+          <h2 class="hangman-title">Hangman (Letter #${hangmanRound})</h2>
+          <p class="hangman-meaning">Nghĩa: <b>${item.meaning}</b></p>
+          <p id="hidden" class="hangman-word">${hiddenArr.join(" ")}</p>
+          <p id="lives" class="hangman-lives">Lives: ${lives}</p>
+          <div class="hangman-controls" id="hangman-controls">
+            <input id="letter" class="hangman-input text-area2" maxlength="1" placeholder="Nhập 1 chữ cái..." autocomplete="off">
+            <button type="button" id="guess" class="hangman-btn">Guess</button>
+          </div>
+          <div class="hm-bottom-pair">
+            <img src="${HM_BOTTOM_LEFT_IMG}" alt="Hangman Bottom 1" />
+            <img src="${HM_BOTTOM_RIGHT_IMG}" alt="Hangman Bottom 2" />
+          </div>
+        </div>
       </div>
     </div>
   `;
 
+  renderHangmanLettersAndBalloonsBorder(document.getElementById("hm-border-layer"));
+
   if (typeof scrollGameIntoFullView === "function") {
-    scrollGameIntoFullView(container.querySelector(".hangman-card"));
+    scrollGameIntoFullView(container.querySelector(".hm-frame"));
   }
 
   const letterInput = document.getElementById("letter");
