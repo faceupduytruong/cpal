@@ -2708,177 +2708,156 @@ function scrollSentenceBuilderIntoView(targetEl) {
   });
 }
 
-function renderSentenceBuilderEdgeLightsAndLetters(layerEl) {
+function getColorfulFruitSvg(typeIndex) {
+  const fruits = [
+    // 0: Dâu tây đỏ
+    `
+      <svg viewBox="0 0 40 40">
+        <path d="M20 7 L13 11 L16 14 L20 12 L24 14 L27 11 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M20 11 C11 11, 8 20, 13 28 C16 33, 24 33, 27 28 C32 20, 29 11, 20 11 Z" fill="#f43f5e" stroke="#881337" stroke-width="1.6"/>
+        <circle cx="16" cy="18" r="1.1" fill="#fef08a"/>
+        <circle cx="24" cy="18" r="1.1" fill="#fef08a"/>
+        <circle cx="20" cy="22" r="1.1" fill="#fef08a"/>
+        <circle cx="17" cy="26" r="1.1" fill="#fef08a"/>
+        <circle cx="23" cy="26" r="1.1" fill="#fef08a"/>
+      </svg>
+    `,
+    // 1: Cam tươi
+    `
+      <svg viewBox="0 0 40 40">
+        <path d="M20 9 Q22 4 26 4" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linecap="round"/>
+        <ellipse cx="25" cy="8" rx="5.5" ry="2.8" transform="rotate(-20 25 8)" fill="#4ade80" stroke="#14532d" stroke-width="1.2"/>
+        <circle cx="20" cy="22" r="11.5" fill="#fb923c" stroke="#9a3412" stroke-width="1.6"/>
+        <path d="M13 16 A9 9 0 0 1 22 13" fill="none" stroke="#ffedd5" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+      </svg>
+    `,
+    // 2: Chuối vàng
+    `
+      <svg viewBox="0 0 40 40">
+        <path d="M10 27 C16 32, 28 27, 31 11 C27 20, 19 25, 10 27 Z" fill="#facc15" stroke="#854d0e" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M13 25 C18 28, 25 24, 28 14" fill="none" stroke="#fef9c3" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+        <rect x="29.5" y="9" width="3" height="3.5" rx="1" fill="#713f12"/>
+      </svg>
+    `,
+    // 3: Việt quất xanh tím
+    `
+      <svg viewBox="0 0 40 40">
+        <circle cx="20" cy="21" r="11.5" fill="#3b82f6" stroke="#1e3a8a" stroke-width="1.6"/>
+        <path d="M16.5 11.5 L18.5 14 L20 11.5 L21.5 14 L23.5 11.5 L22 15.5 L18 15.5 Z" fill="#60a5fa" stroke="#1e3a8a" stroke-width="1"/>
+        <circle cx="15" cy="19" r="2.2" fill="#bae6fd" opacity="0.7"/>
+      </svg>
+    `,
+    // 4: Dưa hấu xanh đỏ
+    `
+      <svg viewBox="0 0 40 40">
+        <path d="M8 15 C8 28, 32 28, 32 15 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M10.5 15 C10.5 25, 29.5 25, 29.5 15 Z" fill="#fb7185"/>
+        <circle cx="16" cy="18.5" r="1.2" fill="#1e293b"/>
+        <circle cx="20" cy="21" r="1.2" fill="#1e293b"/>
+        <circle cx="24" cy="18.5" r="1.2" fill="#1e293b"/>
+      </svg>
+    `,
+    // 5: Nho tím
+    `
+      <svg viewBox="0 0 40 40">
+        <path d="M20 6 L20 11" stroke="#78350f" stroke-width="2.2" stroke-linecap="round"/>
+        <ellipse cx="24.5" cy="8.5" rx="4.5" ry="2.2" transform="rotate(-18 24.5 8.5)" fill="#4ade80" stroke="#14532d" stroke-width="1.1"/>
+        <circle cx="15" cy="16" r="4.3" fill="#a855f7" stroke="#581c87" stroke-width="1.3"/>
+        <circle cx="25" cy="16" r="4.3" fill="#a855f7" stroke="#581c87" stroke-width="1.3"/>
+        <circle cx="20" cy="17" r="4.5" fill="#c084fc" stroke="#581c87" stroke-width="1.3"/>
+        <circle cx="17" cy="23.5" r="4.3" fill="#9333ea" stroke="#581c87" stroke-width="1.3"/>
+        <circle cx="23" cy="23.5" r="4.3" fill="#9333ea" stroke="#581c87" stroke-width="1.3"/>
+        <circle cx="20" cy="30" r="4.2" fill="#7e22ce" stroke="#581c87" stroke-width="1.3"/>
+      </svg>
+    `,
+    // 6: Đào hồng cam
+    `
+      <svg viewBox="0 0 40 40">
+        <path d="M20 9 Q21 5 24 4" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="15" cy="8.5" rx="5" ry="2.5" transform="rotate(18 15 8.5)" fill="#86efac" stroke="#14532d" stroke-width="1.1"/>
+        <path d="M20 12 C11 11, 8 20, 12 28 C15 32, 19 32, 20 30 C21 32, 25 32, 28 28 C32 20, 29 11, 20 12 Z" fill="#fda4af" stroke="#be123c" stroke-width="1.5"/>
+        <path d="M20 12 C17 18, 17 25, 20 30" fill="none" stroke="#f43f5e" stroke-width="1.2" opacity="0.65"/>
+      </svg>
+    `
+  ];
+
+  return fruits[typeIndex % fruits.length];
+}
+
+function renderSentenceBuilderFruitsBorder(layerEl) {
   if (!layerEl) return;
   layerEl.innerHTML = "";
 
-  const crystalPalettes = [
-    {
-      core: "#f5d0fe",
-      mid: "#d946ef",
-      edge: "#701a75",
-      glow: "rgba(217, 70, 239, 0.96)"
-    },
-    {
-      core: "#cffafe",
-      mid: "#06b6d4",
-      edge: "#155e75",
-      glow: "rgba(6, 182, 212, 0.96)"
-    },
-    {
-      core: "#fef9c3",
-      mid: "#eab308",
-      edge: "#854d0e",
-      glow: "rgba(234, 179, 8, 0.96)"
-    },
-    {
-      core: "#ffe4e6",
-      mid: "#f43f5e",
-      edge: "#9f1239",
-      glow: "rgba(244, 63, 94, 0.94)"
-    },
-    {
-      core: "#dcfce7",
-      mid: "#22c55e",
-      edge: "#166534",
-      glow: "rgba(34, 197, 94, 0.94)"
-    }
+  const fruitGlows = [
+    "rgba(244, 63, 94, 0.45)",
+    "rgba(251, 146, 60, 0.45)",
+    "rgba(250, 204, 21, 0.45)",
+    "rgba(59, 130, 246, 0.45)",
+    "rgba(34, 197, 94, 0.45)",
+    "rgba(168, 85, 247, 0.45)",
+    "rgba(251, 113, 133, 0.45)"
   ];
 
-  const letterGlowPalettes = [
-    { border: "#f472b6", glow: "rgba(244, 114, 182, 0.95)" },
-    { border: "#38bdf8", glow: "rgba(56, 189, 248, 0.95)" },
-    { border: "#facc15", glow: "rgba(250, 204, 21, 0.95)" },
-    { border: "#c084fc", glow: "rgba(192, 132, 252, 0.95)" },
-    { border: "#4ade80", glow: "rgba(74, 222, 128, 0.95)" },
-    { border: "#fb923c", glow: "rgba(251, 146, 60, 0.95)" }
-  ];
+  // Chia đều trái cây trên cả 4 cạnh khung bao (trên: 9, dưới: 9, trái: 5, phải: 5)
+  const topCount = 9;
+  const topStartX = 6;
+  const topEndX = 94;
+  const topStep = (topEndX - topStartX) / (topCount - 1);
 
-  // 1. Cây đèn thạch anh quanh 4 cạnh (bố trí giống hình 2)
-  const lightPositions = [
+  const bottomCount = 9;
+  const bottomStartX = 6;
+  const bottomEndX = 94;
+  const bottomStep = (bottomEndX - bottomStartX) / (bottomCount - 1);
+
+  const leftCount = 5;
+  const leftStartY = 16;
+  const leftEndY = 84;
+  const leftStep = (leftEndY - leftStartY) / (leftCount - 1);
+
+  const rightCount = 5;
+  const rightStartY = 16;
+  const rightEndY = 84;
+  const rightStep = (rightEndY - rightStartY) / (rightCount - 1);
+
+  const fruitPositions = [
     // Cạnh trên
-    { x: 14, y: 0, rot: -22 },
-    { x: 26, y: -0.5, rot: -10 },
-    { x: 38, y: 0, rot: 10 },
-    { x: 50, y: -0.5, rot: 0 },
-    { x: 62, y: 0, rot: -12 },
-    { x: 74, y: -0.5, rot: 14 },
-    { x: 86, y: 0, rot: 22 },
+    ...Array.from({ length: topCount }, (_, i) => ({
+      x: Number((topStartX + i * topStep).toFixed(2)),
+      y: 0,
+      rot: -14 + (i % 3) * 14
+    })),
     // Cạnh dưới
-    { x: 14, y: 100, rot: 22 },
-    { x: 26, y: 100.5, rot: -10 },
-    { x: 38, y: 100, rot: 8 },
-    { x: 50, y: 100.5, rot: -6 },
-    { x: 62, y: 100, rot: 14 },
-    { x: 74, y: 100.5, rot: -14 },
-    { x: 86, y: 100, rot: -22 },
+    ...Array.from({ length: bottomCount }, (_, i) => ({
+      x: Number((bottomStartX + i * bottomStep).toFixed(2)),
+      y: 100,
+      rot: 12 - (i % 3) * 12
+    })),
     // Cạnh trái
-    { x: 0, y: 24, rot: -75 },
-    { x: -0.4, y: 50, rot: -88 },
-    { x: 0, y: 76, rot: -70 },
+    ...Array.from({ length: leftCount }, (_, i) => ({
+      x: 0,
+      y: Number((leftStartY + i * leftStep).toFixed(2)),
+      rot: -10 + (i % 2) * 20
+    })),
     // Cạnh phải
-    { x: 100, y: 24, rot: 75 },
-    { x: 100.4, y: 50, rot: 88 },
-    { x: 100, y: 76, rot: 70 }
+    ...Array.from({ length: rightCount }, (_, i) => ({
+      x: 100,
+      y: Number((rightStartY + i * rightStep).toFixed(2)),
+      rot: 10 - (i % 2) * 20
+    }))
   ];
 
-  lightPositions.forEach((pos, idx) => {
-    const pal = crystalPalettes[idx % crystalPalettes.length];
-    const bulb = document.createElement("span");
-    bulb.className = "sb-crystal-light";
-    bulb.style.left = `${pos.x}%`;
-    bulb.style.top = `${pos.y}%`;
-    bulb.style.setProperty("--rot", `${pos.rot}deg`);
-    bulb.style.setProperty("--c-core", pal.core);
-    bulb.style.setProperty("--c-mid", pal.mid);
-    bulb.style.setProperty("--c-edge", pal.edge);
-    bulb.style.setProperty("--c-glow", pal.glow);
-    bulb.style.setProperty("--dur", `${(1.4 + (idx % 5) * 0.3).toFixed(2)}s`);
-    bulb.style.setProperty("--delay", `${((idx * 0.18) % 1.9).toFixed(2)}s`);
-    layerEl.appendChild(bulb);
+  fruitPositions.forEach((pos, idx) => {
+    const itemEl = document.createElement("span");
+    itemEl.className = "sb-fruit-item";
+    itemEl.innerHTML = getColorfulFruitSvg(idx);
+    itemEl.style.left = `${pos.x}%`;
+    itemEl.style.top = `${pos.y}%`;
+    itemEl.style.setProperty("--f-rot", `${pos.rot}deg`);
+    itemEl.style.setProperty("--f-glow", fruitGlows[idx % fruitGlows.length]);
+    itemEl.style.setProperty("--f-dur", `${(2.8 + (idx % 5) * 0.35).toFixed(2)}s`);
+    itemEl.style.setProperty("--f-delay", `${((idx * 0.16) % 2.2).toFixed(2)}s`);
+    layerEl.appendChild(itemEl);
   });
-
-  // 2. Đủ 26 chữ cái A -> Z tỏa sáng xen kẽ quanh 4 cạnh (trên: 8, dưới: 8, trái: 5, phải: 5)
-  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-  const letterSlots = [
-    // Cạnh trên (A - H)
-    { x: 9, y: -1.5, rot: -10 },
-    { x: 20, y: 1.5, rot: 8 },
-    { x: 32, y: -1.5, rot: -6 },
-    { x: 44, y: 1.5, rot: 7 },
-    { x: 56, y: -1.5, rot: -7 },
-    { x: 68, y: 1.5, rot: 6 },
-    { x: 80, y: -1.5, rot: -8 },
-    { x: 91, y: 1.5, rot: 10 },
-    // Cạnh dưới (I - P)
-    { x: 9, y: 101.5, rot: 10 },
-    { x: 20, y: 98.5, rot: -8 },
-    { x: 32, y: 101.5, rot: 6 },
-    { x: 44, y: 98.5, rot: -7 },
-    { x: 56, y: 101.5, rot: 7 },
-    { x: 68, y: 98.5, rot: -6 },
-    { x: 80, y: 101.5, rot: 8 },
-    { x: 91, y: 98.5, rot: -10 },
-    // Cạnh trái (Q - U)
-    { x: -0.6, y: 14, rot: -12 },
-    { x: 0.6, y: 32, rot: 9 },
-    { x: -0.6, y: 50, rot: -8 },
-    { x: 0.6, y: 68, rot: 10 },
-    { x: -0.6, y: 86, rot: -11 },
-    // Cạnh phải (V - Z)
-    { x: 100.6, y: 17, rot: 11 },
-    { x: 99.4, y: 33.5, rot: -9 },
-    { x: 100.6, y: 50, rot: 8 },
-    { x: 99.4, y: 66.5, rot: -10 },
-    { x: 100.6, y: 83, rot: 12 }
-  ];
-
-  alphabet.forEach((ch, idx) => {
-    const slot = letterSlots[idx];
-    const pal = letterGlowPalettes[idx % letterGlowPalettes.length];
-    const badge = document.createElement("span");
-    badge.className = "sb-alpha-badge";
-    badge.textContent = ch;
-    badge.style.left = `${slot.x}%`;
-    badge.style.top = `${slot.y}%`;
-    badge.style.setProperty("--l-rot", `${slot.rot}deg`);
-    badge.style.setProperty("--l-border", pal.border);
-    badge.style.setProperty("--l-glow", pal.glow);
-    badge.style.setProperty("--dur", `${(1.6 + (idx % 6) * 0.25).toFixed(2)}s`);
-    badge.style.setProperty("--delay", `${((idx * 0.14) % 2.1).toFixed(2)}s`);
-    layerEl.appendChild(badge);
-  });
-
-  // 3. Hạt bụi sáng quanh viền (giống hình 2)
-  for (let i = 0; i < 30; i++) {
-    const pal = crystalPalettes[i % crystalPalettes.length];
-    const spark = document.createElement("span");
-    spark.className = "sb-spark-dot";
-
-    let x, y;
-    const edgeMode = i % 4;
-    if (edgeMode === 0) {
-      x = 6 + Math.random() * 88;
-      y = -2 + Math.random() * 4;
-    } else if (edgeMode === 1) {
-      x = 6 + Math.random() * 88;
-      y = 98 + Math.random() * 4;
-    } else if (edgeMode === 2) {
-      x = -1.5 + Math.random() * 3;
-      y = 10 + Math.random() * 80;
-    } else {
-      x = 98.5 + Math.random() * 3;
-      y = 10 + Math.random() * 80;
-    }
-
-    spark.style.left = `${x.toFixed(1)}%`;
-    spark.style.top = `${y.toFixed(1)}%`;
-    spark.style.setProperty("--s-color", pal.core);
-    spark.style.setProperty("--s-glow", pal.glow);
-    spark.style.setProperty("--dur", `${(1.2 + Math.random() * 1.5).toFixed(2)}s`);
-    spark.style.setProperty("--delay", `${(Math.random() * 1.8).toFixed(2)}s`);
-    layerEl.appendChild(spark);
-  }
 }
 
 // Trò chơi Sentence Builder (Xây dựng câu) - chữ to, khung thẻ kính mờ & gợi ý thú vị
@@ -2907,7 +2886,7 @@ function startSentenceBuilder() {
   container.innerHTML = `
     <div class="sb-wrapper" style="display:flex; justify-content:center; width:100%;">
       <div class="sb-frame">
-        <div id="sb-lights-layer" class="sb-lights-layer"></div>
+        <div id="sb-fruits-layer" class="sb-fruits-layer"></div>
         <div class="card sb-card">
           <img src="${SB_LEFT_IMG}" alt="" class="sb-corner-img sb-corner-left" aria-hidden="true" onerror="this.style.display='none'">
           <img src="${SB_RIGHT_IMG}" alt="" class="sb-corner-img sb-corner-right" aria-hidden="true" onerror="this.style.display='none'">
@@ -2928,7 +2907,7 @@ function startSentenceBuilder() {
     </div>
   `;
 
-  renderSentenceBuilderEdgeLightsAndLetters(document.getElementById("sb-lights-layer"));
+  renderSentenceBuilderFruitsBorder(document.getElementById("sb-fruits-layer"));
   scrollSentenceBuilderIntoView(container.querySelector(".sb-frame"));
 
   const hintBtn = document.getElementById("sb-hint-btn");
