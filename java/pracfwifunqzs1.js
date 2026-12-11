@@ -5485,7 +5485,7 @@ function startUsageNoteGame(mode) {
               <p style="margin:5px 0; font-size:1.1em; text-align:left;">
                 <b>Usage Note (EN):</b> ${escapeHtmlText(item.usageNote || "(trống)")}
               </p>
-              <p style="margin:5px 0; font-size:1.1em; text-align:left;">
+              <p style="margin:5px 0; font-size:1.1em; text-align:left; color:orange;">
                 <b>Ghi chú (VI):</b> ${escapeHtmlText(item.usageNoteTranslation || "(trống)")}
               </p>
               <hr style="opacity:0.3; margin:10px 0;">
