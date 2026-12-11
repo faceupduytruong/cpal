@@ -1726,8 +1726,8 @@ body.dark-mode .card.mc-card {
   overflow: visible;
 }
 
-/* Lớp đèn thạch anh, chữ cái A-Z & hạt bụi sáng quanh 4 cạnh */
-.sb-lights-layer {
+/* Lớp trái cây bao xung quanh cách đều nhau trên 4 cạnh khung */
+.sb-fruits-layer {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -1735,143 +1735,30 @@ body.dark-mode .card.mc-card {
   overflow: visible;
 }
 
-/* Cây đèn / tinh thể thạch anh phát sáng rực rỡ */
-.sb-crystal-light {
+.sb-fruit-item {
   position: absolute;
-  width: 15px;
-  height: 26px;
-  border-radius: 55% 55% 42% 42% / 65% 65% 32% 32%;
-  transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
-  background: radial-gradient(
-    circle at 38% 28%,
-    #ffffff 0%,
-    #ffffff 18%,
-    var(--c-core, #a5f3fc) 36%,
-    var(--c-mid, #22d3ee) 68%,
-    var(--c-edge, #0e7490) 100%
-  );
-  box-shadow:
-    0 0 8px 3px #ffffff,
-    0 0 16px 6px var(--c-glow, rgba(34, 211, 238, 0.95)),
-    0 0 30px 11px var(--c-glow, rgba(34, 211, 238, 0.72)),
-    inset 0 0 5px rgba(255, 255, 255, 1);
-  animation: sbCrystalFlash var(--dur, 1.8s) ease-in-out var(--delay, 0s) infinite;
-}
-
-.sb-crystal-light::before {
-  content: "";
-  position: absolute;
-  inset: 2px;
-  border-radius: inherit;
-  background: linear-gradient(
-    130deg,
-    rgba(255, 255, 255, 0.9) 0%,
-    rgba(255, 255, 255, 0.12) 50%,
-    rgba(0, 0, 0, 0.2) 100%
-  );
-}
-
-.sb-crystal-light::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
   width: 34px;
   height: 34px;
-  transform: translate(-50%, -50%) scale(0.75);
-  background:
-    radial-gradient(ellipse at center, rgba(255, 255, 255, 0.95) 0%, transparent 65%),
-    linear-gradient(0deg, transparent 44%, rgba(255, 255, 255, 0.85) 50%, transparent 56%),
-    linear-gradient(90deg, transparent 44%, rgba(255, 255, 255, 0.85) 50%, transparent 56%);
-  opacity: 0.7;
-  pointer-events: none;
-  animation: sbStarSparkle var(--dur, 1.8s) ease-in-out var(--delay, 0s) infinite;
+  transform: translate(-50%, -50%) rotate(var(--f-rot, 0deg));
+  filter:
+    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.28))
+    drop-shadow(0 0 8px var(--f-glow, rgba(255, 255, 255, 0.35)));
+  animation: sbFruitFloat var(--f-dur, 3.2s) ease-in-out var(--f-delay, 0s) infinite;
 }
 
-/* Chữ cái A-Z tỏa sáng kiểu huy hiệu ánh sáng khác biệt với cây đèn */
-.sb-alpha-badge {
-  position: absolute;
-  min-width: 24px;
-  height: 24px;
-  padding: 0 5px;
-  border-radius: 7px;
-  transform: translate(-50%, -50%) rotate(var(--l-rot, 0deg));
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  font-weight: 900;
-  letter-spacing: 0.3px;
-  color: #ffffff;
-  background: linear-gradient(145deg, rgba(15, 23, 42, 0.78), rgba(30, 41, 59, 0.62));
-  border: 1.5px solid var(--l-border, #f472b6);
-  text-shadow:
-    0 0 6px #ffffff,
-    0 0 12px var(--l-glow, rgba(244, 114, 182, 0.95));
-  box-shadow:
-    0 0 10px var(--l-glow, rgba(244, 114, 182, 0.85)),
-    inset 0 0 8px var(--l-glow, rgba(244, 114, 182, 0.45));
-  animation: sbLetterPulse var(--dur, 2.1s) ease-in-out var(--delay, 0s) infinite;
+.sb-fruit-item svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
 }
 
-.sb-spark-dot {
-  position: absolute;
-  width: 4.5px;
-  height: 4.5px;
-  border-radius: 50%;
-  background: var(--s-color, #fef08a);
-  box-shadow:
-    0 0 6px 2px #ffffff,
-    0 0 12px 4px var(--s-glow, rgba(250, 204, 21, 0.9));
-  transform: translate(-50%, -50%);
-  animation: sbSparkTwinkle var(--dur, 1.5s) ease-in-out var(--delay, 0s) infinite alternate;
-}
-
-@keyframes sbCrystalFlash {
+@keyframes sbFruitFloat {
   0%, 100% {
-    opacity: 0.55;
-    transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(0.92);
-    filter: brightness(0.95) saturate(1.15);
+    transform: translate(-50%, -50%) rotate(var(--f-rot, 0deg)) scale(0.96);
   }
   50% {
-    opacity: 1;
-    transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(1.12);
-    filter: brightness(1.4) saturate(1.4);
-  }
-}
-
-@keyframes sbStarSparkle {
-  0%, 100% {
-    opacity: 0.25;
-    transform: translate(-50%, -50%) rotate(0deg) scale(0.65);
-  }
-  50% {
-    opacity: 1;
-    transform: translate(-50%, -50%) rotate(45deg) scale(1.2);
-  }
-}
-
-@keyframes sbLetterPulse {
-  0%, 100% {
-    opacity: 0.65;
-    transform: translate(-50%, -50%) rotate(var(--l-rot, 0deg)) scale(0.92);
-    filter: brightness(0.95);
-  }
-  50% {
-    opacity: 1;
-    transform: translate(-50%, -50%) rotate(var(--l-rot, 0deg)) scale(1.14);
-    filter: brightness(1.35);
-  }
-}
-
-@keyframes sbSparkTwinkle {
-  0% {
-    opacity: 0.2;
-    transform: translate(-50%, -50%) scale(0.65);
-  }
-  100% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1.3);
+    transform: translate(-50%, calc(-50% - 3px)) rotate(calc(var(--f-rot, 0deg) + 5deg)) scale(1.06);
   }
 }
 
@@ -2050,16 +1937,19 @@ body.dark-mode .sb-blank {
     max-height: 75px;
     max-width: 150px;
   }
+  .sb-fruit-item {
+    width: 28px;
+    height: 28px;
+  }
 }
 
 @media (max-width: 640px) {
   .sb-corner-img {
     display: none;
   }
-  .sb-alpha-badge {
-    min-width: 20px;
-    height: 20px;
-    font-size: 11px;
+  .sb-fruit-item {
+    width: 24px;
+    height: 24px;
   }
   .sb-sentence {
     font-size: 26px;
