@@ -1740,9 +1740,11 @@ body.dark-mode .card.mc-card {
   width: 46px;
   height: 46px;
   transform: translate(-50%, -50%) rotate(var(--f-rot, 0deg));
+  --f-glow-soft: color-mix(in srgb, var(--f-glow, #ffffff) 48%, transparent);
+  --f-glow-strong: color-mix(in srgb, var(--f-glow, #ffffff) 75%, transparent);
   filter:
-    drop-shadow(0 5px 10px rgba(0, 0, 0, 0.32))
-    drop-shadow(0 0 10px var(--f-glow, rgba(255, 255, 255, 0.38)));
+    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.28))
+    drop-shadow(0 0 9px var(--f-glow-soft));
   animation: sbFruitFloat var(--f-dur, 3.2s) ease-in-out var(--f-delay, 0s) infinite;
 }
 
@@ -1756,9 +1758,16 @@ body.dark-mode .card.mc-card {
 @keyframes sbFruitFloat {
   0%, 100% {
     transform: translate(-50%, -50%) rotate(var(--f-rot, 0deg)) scale(0.97);
+    filter:
+      drop-shadow(0 4px 8px rgba(0, 0, 0, 0.28))
+      drop-shadow(0 0 8px var(--f-glow-soft));
   }
   50% {
-    transform: translate(-50%, calc(-50% - 3px)) rotate(calc(var(--f-rot, 0deg) + 5deg)) scale(1.06);
+    transform: translate(-50%, calc(-50% - 3px)) rotate(calc(var(--f-rot, 0deg) + 5deg)) scale(1.05);
+    filter:
+      drop-shadow(0 5px 10px rgba(0, 0, 0, 0.3))
+      drop-shadow(0 0 15px var(--f-glow-strong))
+      drop-shadow(0 0 6px var(--f-glow-soft));
   }
 }
 
