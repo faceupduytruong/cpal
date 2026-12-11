@@ -5364,3 +5364,203 @@ function startQuizMultipleChoice2() {
     optionsDiv.appendChild(btn);
   });
 }
+
+// ==============================================================
+// 2. TRÒ CHƠI 2 & 3: USAGE NOTE (TIẾNG ANH) & USAGE NOTE (TIẾNG VIỆT)
+// ==============================================================
+
+function escapeHtmlText(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// Che từ gốc nếu từ đó xuất hiện trực tiếp trong phần giải thích usageNote
+function maskTargetWord(text, targetWord) {
+  if (!text || !targetWord) return escapeHtmlText(text);
+  const safeText = escapeHtmlText(text);
+  const escapedWord = targetWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const regex = new RegExp(`\\b${escapedWord}\\b`, "gi");
+  return safeText.replace(regex, "_____");
+}
+
+// Tạo 4 lựa chọn ngẫu nhiên gồm 1 đáp án đúng và 3 từ nhiễu
+function buildWordChoices(correctItem, pool) {
+  const distractors = pool
+    .filter(w => w && w.word && normalizeAnswer(w.word) !== normalizeAnswer(correctItem.word))
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 3);
+
+  const options = [correctItem, ...distractors];
+  return options.sort(() => Math.random() - 0.5);
+}
+
+// Hàm dùng chung để khởi tạo trò chơi Usage Note (mode: 'en' | 'vi')
+function startUsageNoteGame(mode) {
+  const isEnglish = mode === "en";
+  const fieldKey = isEnglish ? "usageNote" : "usageNoteTranslation";
+  const gameId = isEnglish ? "usage-note-en" : "usage-note-vi";
+  const badgeLabel = isEnglish ? "📖 Usage Note (EN)" : "📘 Ghi chú cách dùng (VI)";
+
+  if (!Array.isArray(words) || words.length === 0) {
+    alert("⚠️ Bạn chưa nhập file JSON!");
+    return;
+  }
+
+  const validWords = words.filter(
+    item => item && item.word && item[fieldKey] && String(item[fieldKey]).trim() !== ""
+  );
+
+  if (validWords.length === 0) {
+    alert(`⚠️ Không tìm thấy dữ liệu "${fieldKey}" hợp lệ trong file JSON!`);
+    return;
+  }
+
+  // Tắt hiệu ứng bọ của game Nghĩa tiếng Việt trên alertBox nếu đang bật
+  const container = document.getElementById("game");
+  container.style.paddingTop = "20px";
+  container.dataset.activeGame = gameId;
+  container.innerHTML = "";
+
+  if (typeof syncLadybugAlertBoxes === "function") {
+    syncLadybugAlertBoxes();
+  }
+
+  const shuffled = [...validWords].sort(() => Math.random() - 0.5);
+  const selected = shuffled.slice(0, 30);
+
+  selected.forEach((item, index) => {
+    // Chỉ dùng class "card" gốc của bạn để giữ nguyên hiệu ứng kính mờ đen/trắng khi toggle
+    const card = document.createElement("div");
+    card.className = "card usage-note-card";
+
+    const noteContent = maskTargetWord(item[fieldKey], item.word);
+    const choices = buildWordChoices(item, validWords);
+
+    const buttonsHtml = choices
+      .map(
+        choice => `
+        <button2 type="button" class="usage-choice-btn" data-word="${escapeHtmlText(choice.word)}" 
+          style="display:block; width:100%; margin:8px 0; padding:10px 14px; cursor:pointer; font-size:0.95em;">
+          <b>${escapeHtmlText(choice.word)}</b> 
+          <span style="font-size:0.8em; opacity:0.8;">(${escapeHtmlText(choice.type || "")})</span>
+        </button2>`
+      )
+      .join("");
+
+    card.innerHTML = `
+      <div style="font-size:0.75em; opacity:0.75; margin-bottom:8px;">
+        ${badgeLabel} • Câu ${index + 1}/${selected.length}
+      </div>
+      <p style="font-size:0.9em; line-height:1.45; text-align:left; margin:10px 0 16px 0;">
+        ${noteContent}
+      </p>
+      <div class="usage-choices-group">
+        ${buttonsHtml}
+      </div>
+    `;
+
+    const choiceButtons = card.querySelectorAll(".usage-choice-btn");
+    choiceButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const pickedWord = btn.getAttribute("data-word") || "";
+        const isCorrect = normalizeAnswer(pickedWord) === normalizeAnswer(item.word);
+
+        if (isCorrect) {
+          btn.style.border = "2px solid lime";
+          btn.style.boxShadow = "0 0 10px rgba(0, 255, 0, 0.4)";
+
+          const content = `
+            <div style="text-align:center;">
+              <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác!</p>
+              <p style="margin:5px 0;">
+                Từ: <b style="font-size:2.4em;">${escapeHtmlText(item.word)}</b>
+                <b style="font-size:1.6em;color:cyan;">(${escapeHtmlText(item.pronounce || "chưa có pronounce")})</b>
+              </p>
+              <p style="margin:5px 0;">Nghĩa từ: <b style="color:limegreen;">${escapeHtmlText(item.meaning || "")}</b></p>
+              <hr style="opacity:0.3; margin:10px 0;">
+              <p style="margin:5px 0; font-size:1.1em; text-align:left;">
+                <b>Usage Note (EN):</b> ${escapeHtmlText(item.usageNote || "(trống)")}
+              </p>
+              <p style="margin:5px 0; font-size:1.1em; text-align:left;">
+                <b>Ghi chú (VI):</b> ${escapeHtmlText(item.usageNoteTranslation || "(trống)")}
+              </p>
+              <hr style="opacity:0.3; margin:10px 0;">
+              <p style="margin:5px 0;">
+                Ví dụ: <b style="font-size:1.6em;">${escapeHtmlText(item.example || "")}</b>
+              </p>
+              <p style="margin:5px 0;">Dịch ví dụ: ${escapeHtmlText(item.translation || "(chưa có dịch)")}</p>
+            </div>
+          `;
+
+          showAlertBox(content, item);
+
+          if (typeof addPoint === "function") {
+            addPoint(item.word);
+          }
+
+          currentItem = { ...item, resultType: "quiz_correct" };
+          speakUsageNoteResult(item, isEnglish);
+        } else {
+          btn.style.border = "2px solid red";
+          btn.style.opacity = "0.7";
+
+          const content = `
+            <div style="text-align:center;">
+              <p style="margin:5px 0;color:red;font-size:2em;">❌ Chưa đúng!</p>
+              <p style="margin:5px 0;">Bạn chọn: <b style="font-size:2.2em;color:orange;">${escapeHtmlText(pickedWord)}</b></p>
+              <p style="margin:5px 0;">Đáp án đúng: <b style="font-size:2.2em;color:limegreen;">${escapeHtmlText(item.word)}</b>
+                <span style="color:cyan;">(${escapeHtmlText(item.pronounce || "")})</span>
+              </p>
+              <p style="margin:5px 0;">Nghĩa: <b>${escapeHtmlText(item.meaning || "")}</b></p>
+              <hr style="opacity:0.3; margin:10px 0;">
+              <p style="margin:5px 0; font-size:1.1em; text-align:left;">
+                <b>Usage Note:</b> ${escapeHtmlText(item[fieldKey])}
+              </p>
+              <p style="margin:8px 0;font-size:1.3em;color:orange;">(Hãy bấm lại vào từ đúng trên thẻ nhé!)</p>
+            </div>
+          `;
+
+          showAlertBox(content, item);
+          currentItem = { ...item, resultType: "quiz_wrong", wrongChoice: pickedWord };
+          speakWrongMessage();
+        }
+      });
+    });
+
+    container.appendChild(card);
+  });
+
+  triggerScrollToGame(container);
+}
+
+// Đọc phát âm tiếng Anh chuẩn (en-US) cho từ vựng, usageNote (nếu ở game EN) và câu ví dụ
+function speakUsageNoteResult(item, includeEnglishNote) {
+  if (!item) return;
+  const list = [];
+  if (item.word) list.push({ text: item.word, lang: "en-US" });
+  if (includeEnglishNote && item.usageNote) {
+    list.push({ text: item.usageNote, lang: "en-US" });
+  }
+  if (item.example) list.push({ text: item.example, lang: "en-US" });
+  speakSequence(list);
+}
+
+// ==============================================================
+// HÀM KHỞI CHẠY CHO 2 NÚT BẤM TRÊN GIAO DIỆN HTML
+// ==============================================================
+
+// Trò 2: Liên quan giữa "word" và "usageNote" (Tiếng Anh)
+function startUsageNoteEn() {
+  startUsageNoteGame("en");
+}
+window.startUsageNoteEn = startUsageNoteEn;
+
+// Trò 3: Liên quan giữa "word" và "usageNoteTranslation" (Tiếng Việt)
+function startUsageNoteVi() {
+  startUsageNoteGame("vi");
+}
+window.startUsageNoteVi = startUsageNoteVi;
