@@ -2708,6 +2708,179 @@ function scrollSentenceBuilderIntoView(targetEl) {
   });
 }
 
+function renderSentenceBuilderEdgeLightsAndLetters(layerEl) {
+  if (!layerEl) return;
+  layerEl.innerHTML = "";
+
+  const crystalPalettes = [
+    {
+      core: "#f5d0fe",
+      mid: "#d946ef",
+      edge: "#701a75",
+      glow: "rgba(217, 70, 239, 0.96)"
+    },
+    {
+      core: "#cffafe",
+      mid: "#06b6d4",
+      edge: "#155e75",
+      glow: "rgba(6, 182, 212, 0.96)"
+    },
+    {
+      core: "#fef9c3",
+      mid: "#eab308",
+      edge: "#854d0e",
+      glow: "rgba(234, 179, 8, 0.96)"
+    },
+    {
+      core: "#ffe4e6",
+      mid: "#f43f5e",
+      edge: "#9f1239",
+      glow: "rgba(244, 63, 94, 0.94)"
+    },
+    {
+      core: "#dcfce7",
+      mid: "#22c55e",
+      edge: "#166534",
+      glow: "rgba(34, 197, 94, 0.94)"
+    }
+  ];
+
+  const letterGlowPalettes = [
+    { border: "#f472b6", glow: "rgba(244, 114, 182, 0.95)" },
+    { border: "#38bdf8", glow: "rgba(56, 189, 248, 0.95)" },
+    { border: "#facc15", glow: "rgba(250, 204, 21, 0.95)" },
+    { border: "#c084fc", glow: "rgba(192, 132, 252, 0.95)" },
+    { border: "#4ade80", glow: "rgba(74, 222, 128, 0.95)" },
+    { border: "#fb923c", glow: "rgba(251, 146, 60, 0.95)" }
+  ];
+
+  // 1. Cây đèn thạch anh quanh 4 cạnh (bố trí giống hình 2)
+  const lightPositions = [
+    // Cạnh trên
+    { x: 14, y: 0, rot: -22 },
+    { x: 26, y: -0.5, rot: -10 },
+    { x: 38, y: 0, rot: 10 },
+    { x: 50, y: -0.5, rot: 0 },
+    { x: 62, y: 0, rot: -12 },
+    { x: 74, y: -0.5, rot: 14 },
+    { x: 86, y: 0, rot: 22 },
+    // Cạnh dưới
+    { x: 14, y: 100, rot: 22 },
+    { x: 26, y: 100.5, rot: -10 },
+    { x: 38, y: 100, rot: 8 },
+    { x: 50, y: 100.5, rot: -6 },
+    { x: 62, y: 100, rot: 14 },
+    { x: 74, y: 100.5, rot: -14 },
+    { x: 86, y: 100, rot: -22 },
+    // Cạnh trái
+    { x: 0, y: 24, rot: -75 },
+    { x: -0.4, y: 50, rot: -88 },
+    { x: 0, y: 76, rot: -70 },
+    // Cạnh phải
+    { x: 100, y: 24, rot: 75 },
+    { x: 100.4, y: 50, rot: 88 },
+    { x: 100, y: 76, rot: 70 }
+  ];
+
+  lightPositions.forEach((pos, idx) => {
+    const pal = crystalPalettes[idx % crystalPalettes.length];
+    const bulb = document.createElement("span");
+    bulb.className = "sb-crystal-light";
+    bulb.style.left = `${pos.x}%`;
+    bulb.style.top = `${pos.y}%`;
+    bulb.style.setProperty("--rot", `${pos.rot}deg`);
+    bulb.style.setProperty("--c-core", pal.core);
+    bulb.style.setProperty("--c-mid", pal.mid);
+    bulb.style.setProperty("--c-edge", pal.edge);
+    bulb.style.setProperty("--c-glow", pal.glow);
+    bulb.style.setProperty("--dur", `${(1.4 + (idx % 5) * 0.3).toFixed(2)}s`);
+    bulb.style.setProperty("--delay", `${((idx * 0.18) % 1.9).toFixed(2)}s`);
+    layerEl.appendChild(bulb);
+  });
+
+  // 2. Đủ 26 chữ cái A -> Z tỏa sáng xen kẽ quanh 4 cạnh (trên: 8, dưới: 8, trái: 5, phải: 5)
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  const letterSlots = [
+    // Cạnh trên (A - H)
+    { x: 9, y: -1.5, rot: -10 },
+    { x: 20, y: 1.5, rot: 8 },
+    { x: 32, y: -1.5, rot: -6 },
+    { x: 44, y: 1.5, rot: 7 },
+    { x: 56, y: -1.5, rot: -7 },
+    { x: 68, y: 1.5, rot: 6 },
+    { x: 80, y: -1.5, rot: -8 },
+    { x: 91, y: 1.5, rot: 10 },
+    // Cạnh dưới (I - P)
+    { x: 9, y: 101.5, rot: 10 },
+    { x: 20, y: 98.5, rot: -8 },
+    { x: 32, y: 101.5, rot: 6 },
+    { x: 44, y: 98.5, rot: -7 },
+    { x: 56, y: 101.5, rot: 7 },
+    { x: 68, y: 98.5, rot: -6 },
+    { x: 80, y: 101.5, rot: 8 },
+    { x: 91, y: 98.5, rot: -10 },
+    // Cạnh trái (Q - U)
+    { x: -0.6, y: 14, rot: -12 },
+    { x: 0.6, y: 32, rot: 9 },
+    { x: -0.6, y: 50, rot: -8 },
+    { x: 0.6, y: 68, rot: 10 },
+    { x: -0.6, y: 86, rot: -11 },
+    // Cạnh phải (V - Z)
+    { x: 100.6, y: 17, rot: 11 },
+    { x: 99.4, y: 33.5, rot: -9 },
+    { x: 100.6, y: 50, rot: 8 },
+    { x: 99.4, y: 66.5, rot: -10 },
+    { x: 100.6, y: 83, rot: 12 }
+  ];
+
+  alphabet.forEach((ch, idx) => {
+    const slot = letterSlots[idx];
+    const pal = letterGlowPalettes[idx % letterGlowPalettes.length];
+    const badge = document.createElement("span");
+    badge.className = "sb-alpha-badge";
+    badge.textContent = ch;
+    badge.style.left = `${slot.x}%`;
+    badge.style.top = `${slot.y}%`;
+    badge.style.setProperty("--l-rot", `${slot.rot}deg`);
+    badge.style.setProperty("--l-border", pal.border);
+    badge.style.setProperty("--l-glow", pal.glow);
+    badge.style.setProperty("--dur", `${(1.6 + (idx % 6) * 0.25).toFixed(2)}s`);
+    badge.style.setProperty("--delay", `${((idx * 0.14) % 2.1).toFixed(2)}s`);
+    layerEl.appendChild(badge);
+  });
+
+  // 3. Hạt bụi sáng quanh viền (giống hình 2)
+  for (let i = 0; i < 30; i++) {
+    const pal = crystalPalettes[i % crystalPalettes.length];
+    const spark = document.createElement("span");
+    spark.className = "sb-spark-dot";
+
+    let x, y;
+    const edgeMode = i % 4;
+    if (edgeMode === 0) {
+      x = 6 + Math.random() * 88;
+      y = -2 + Math.random() * 4;
+    } else if (edgeMode === 1) {
+      x = 6 + Math.random() * 88;
+      y = 98 + Math.random() * 4;
+    } else if (edgeMode === 2) {
+      x = -1.5 + Math.random() * 3;
+      y = 10 + Math.random() * 80;
+    } else {
+      x = 98.5 + Math.random() * 3;
+      y = 10 + Math.random() * 80;
+    }
+
+    spark.style.left = `${x.toFixed(1)}%`;
+    spark.style.top = `${y.toFixed(1)}%`;
+    spark.style.setProperty("--s-color", pal.core);
+    spark.style.setProperty("--s-glow", pal.glow);
+    spark.style.setProperty("--dur", `${(1.2 + Math.random() * 1.5).toFixed(2)}s`);
+    spark.style.setProperty("--delay", `${(Math.random() * 1.8).toFixed(2)}s`);
+    layerEl.appendChild(spark);
+  }
+}
+
 // Trò chơi Sentence Builder (Xây dựng câu) - chữ to, khung thẻ kính mờ & gợi ý thú vị
 function startSentenceBuilder() {
   const validWords = (typeof words !== "undefined" ? words : []).filter(
@@ -2733,26 +2906,30 @@ function startSentenceBuilder() {
 
   container.innerHTML = `
     <div class="sb-wrapper" style="display:flex; justify-content:center; width:100%;">
-      <div class="card sb-card" style="width:min(1080px, 92vw); margin:0 auto;">
-        <img src="${SB_LEFT_IMG}" alt="" class="sb-corner-img sb-corner-left" aria-hidden="true" onerror="this.style.display='none'">
-        <img src="${SB_RIGHT_IMG}" alt="" class="sb-corner-img sb-corner-right" aria-hidden="true" onerror="this.style.display='none'">
+      <div class="sb-frame">
+        <div id="sb-lights-layer" class="sb-lights-layer"></div>
+        <div class="card sb-card">
+          <img src="${SB_LEFT_IMG}" alt="" class="sb-corner-img sb-corner-left" aria-hidden="true" onerror="this.style.display='none'">
+          <img src="${SB_RIGHT_IMG}" alt="" class="sb-corner-img sb-corner-right" aria-hidden="true" onerror="this.style.display='none'">
 
-        <h2 class="sb-title">Sentence Builder</h2>
-        <p id="sentence" class="sb-sentence">${sentenceWithBlank}</p>
-        <div id="sb-hint-box" class="sb-hint-box"></div>
-        <div id="options" class="sb-options"></div>
-        <div class="sb-footer">
-          <p class="sb-translation">Nghĩa câu: <b>${item.translation || "(chưa có dịch)"}</b></p>
-          <div class="sb-actions">
-            <button type="button" id="sb-hint-btn" class="sb-hint-btn">💡 Gợi ý</button>
-            <button type="button" id="next-btn" class="sb-next-btn" onclick="startSentenceBuilder()">Next ➡️</button>
+          <h2 class="sb-title">Sentence Builder</h2>
+          <p id="sentence" class="sb-sentence">${sentenceWithBlank}</p>
+          <div id="sb-hint-box" class="sb-hint-box"></div>
+          <div id="options" class="sb-options"></div>
+          <div class="sb-footer">
+            <p class="sb-translation">Nghĩa câu: <b>${item.translation || "(chưa có dịch)"}</b></p>
+            <div class="sb-actions">
+              <button type="button" id="sb-hint-btn" class="sb-hint-btn">💡 Gợi ý</button>
+              <button type="button" id="next-btn" class="sb-next-btn" onclick="startSentenceBuilder()">Next ➡️</button>
+            </div>
           </div>
         </div>
       </div>
     </div>
   `;
 
-  scrollSentenceBuilderIntoView(container.querySelector(".sb-card"));
+  renderSentenceBuilderEdgeLightsAndLetters(document.getElementById("sb-lights-layer"));
+  scrollSentenceBuilderIntoView(container.querySelector(".sb-frame"));
 
   const hintBtn = document.getElementById("sb-hint-btn");
   const hintBox = document.getElementById("sb-hint-box");
