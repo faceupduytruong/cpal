@@ -4102,26 +4102,30 @@ function renderSpellingBeeCrystalLights(layerEl) {
     }
   ];
 
-  // Mỗi cạnh đều tăng thêm 1 đèn (trên: 7, dưới: 7, trái: 4, phải: 4)
-  const lightPositions = [
-    // Viền trên (7 đèn)
-    { x: 15, y: 3, rot: -22 },
-    { x: 25.5, y: 2.5, rot: -12 },
-    { x: 36, y: 3, rot: 8 },
-    { x: 46.5, y: 2.5, rot: -5 },
-    { x: 57, y: 2.5, rot: 7 },
-    { x: 67.5, y: 3, rot: -11 },
-    { x: 78, y: 2.5, rot: 16 },
+  // Chia đều cạnh trên & cạnh dưới trong khoảng giữa 2 tinh thể góc (16% -> 84%)
+  const topCount = 7;
+  const topStartX = 16;
+  const topEndX = 84;
+  const topStep = (topEndX - topStartX) / (topCount - 1);
 
-    // Viền dưới (7 đèn)
-    { x: 15, y: 97, rot: 22 },
-    { x: 25.5, y: 97.5, rot: 12 },
-    { x: 36, y: 97, rot: -8 },
-    { x: 46.5, y: 97.5, rot: 5 },
-    { x: 57, y: 97.5, rot: -7 },
-    { x: 67.5, y: 97, rot: 11 },
-    { x: 78, y: 97.5, rot: -16 },
+  const topLights = Array.from({ length: topCount }, (_, i) => ({
+    x: Number((topStartX + i * topStep).toFixed(2)),
+    y: i % 2 === 0 ? 3 : 2.5,
+    rot: -18 + i * 6
+  }));
 
+  const bottomCount = 7;
+  const bottomStartX = 16;
+  const bottomEndX = 84;
+  const bottomStep = (bottomEndX - bottomStartX) / (bottomCount - 1);
+
+  const bottomLights = Array.from({ length: bottomCount }, (_, i) => ({
+    x: Number((bottomStartX + i * bottomStep).toFixed(2)),
+    y: i % 2 === 0 ? 97 : 97.5,
+    rot: 18 - i * 6
+  }));
+
+  const sideLights = [
     // Viền trái (4 đèn)
     { x: 2, y: 22, rot: -74 },
     { x: 2.5, y: 41, rot: -86 },
@@ -4134,6 +4138,8 @@ function renderSpellingBeeCrystalLights(layerEl) {
     { x: 98, y: 60, rot: 78 },
     { x: 97.5, y: 79, rot: 68 }
   ];
+
+  const lightPositions = [...topLights, ...bottomLights, ...sideLights];
 
   lightPositions.forEach((pos, idx) => {
     const pal = crystalPalettes[idx % crystalPalettes.length];
@@ -4151,6 +4157,7 @@ function renderSpellingBeeCrystalLights(layerEl) {
     layerEl.appendChild(bulb);
   });
 
+  // Hạt bụi sáng rải đều theo khoảng cạnh trên & dưới và 2 cạnh bên
   for (let i = 0; i < 32; i++) {
     const pal = crystalPalettes[i % crystalPalettes.length];
     const spark = document.createElement("span");
@@ -4159,11 +4166,11 @@ function renderSpellingBeeCrystalLights(layerEl) {
     let x, y;
     const edgeMode = i % 4;
     if (edgeMode === 0) {
-      x = 12 + Math.random() * 76;
-      y = 0.8 + Math.random() * 5;
+      x = 14 + Math.random() * 72;
+      y = 0.8 + Math.random() * 4.5;
     } else if (edgeMode === 1) {
-      x = 12 + Math.random() * 76;
-      y = 94.2 + Math.random() * 5;
+      x = 14 + Math.random() * 72;
+      y = 94.7 + Math.random() * 4.5;
     } else if (edgeMode === 2) {
       x = 0.6 + Math.random() * 3.5;
       y = 18 + Math.random() * 64;
