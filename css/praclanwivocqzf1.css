@@ -1737,12 +1737,12 @@ body.dark-mode .card.mc-card {
 
 .sb-fruit-item {
   position: absolute;
-  width: 34px;
-  height: 34px;
+  width: 46px;
+  height: 46px;
   transform: translate(-50%, -50%) rotate(var(--f-rot, 0deg));
   filter:
-    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.28))
-    drop-shadow(0 0 8px var(--f-glow, rgba(255, 255, 255, 0.35)));
+    drop-shadow(0 5px 10px rgba(0, 0, 0, 0.32))
+    drop-shadow(0 0 10px var(--f-glow, rgba(255, 255, 255, 0.38)));
   animation: sbFruitFloat var(--f-dur, 3.2s) ease-in-out var(--f-delay, 0s) infinite;
 }
 
@@ -1755,7 +1755,7 @@ body.dark-mode .card.mc-card {
 
 @keyframes sbFruitFloat {
   0%, 100% {
-    transform: translate(-50%, -50%) rotate(var(--f-rot, 0deg)) scale(0.96);
+    transform: translate(-50%, -50%) rotate(var(--f-rot, 0deg)) scale(0.97);
   }
   50% {
     transform: translate(-50%, calc(-50% - 3px)) rotate(calc(var(--f-rot, 0deg) + 5deg)) scale(1.06);
@@ -1938,8 +1938,8 @@ body.dark-mode .sb-blank {
     max-width: 150px;
   }
   .sb-fruit-item {
-    width: 28px;
-    height: 28px;
+    width: 38px;
+    height: 38px;
   }
 }
 
@@ -1948,8 +1948,8 @@ body.dark-mode .sb-blank {
     display: none;
   }
   .sb-fruit-item {
-    width: 24px;
-    height: 24px;
+    width: 32px;
+    height: 32px;
   }
   .sb-sentence {
     font-size: 26px;
