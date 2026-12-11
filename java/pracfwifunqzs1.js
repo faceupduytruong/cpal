@@ -2708,81 +2708,65 @@ function scrollSentenceBuilderIntoView(targetEl) {
   });
 }
 
-function getColorfulFruitSvg(typeIndex) {
-  const fruits = [
-    // 0: Dâu tây đỏ
-    `
-      <svg viewBox="0 0 40 40">
-        <path d="M20 7 L13 11 L16 14 L20 12 L24 14 L27 11 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.4" stroke-linejoin="round"/>
-        <path d="M20 11 C11 11, 8 20, 13 28 C16 33, 24 33, 27 28 C32 20, 29 11, 20 11 Z" fill="#f43f5e" stroke="#881337" stroke-width="1.6"/>
-        <circle cx="16" cy="18" r="1.1" fill="#fef08a"/>
-        <circle cx="24" cy="18" r="1.1" fill="#fef08a"/>
-        <circle cx="20" cy="22" r="1.1" fill="#fef08a"/>
-        <circle cx="17" cy="26" r="1.1" fill="#fef08a"/>
-        <circle cx="23" cy="26" r="1.1" fill="#fef08a"/>
-      </svg>
-    `,
-    // 1: Cam tươi
-    `
-      <svg viewBox="0 0 40 40">
-        <path d="M20 9 Q22 4 26 4" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linecap="round"/>
-        <ellipse cx="25" cy="8" rx="5.5" ry="2.8" transform="rotate(-20 25 8)" fill="#4ade80" stroke="#14532d" stroke-width="1.2"/>
-        <circle cx="20" cy="22" r="11.5" fill="#fb923c" stroke="#9a3412" stroke-width="1.6"/>
-        <path d="M13 16 A9 9 0 0 1 22 13" fill="none" stroke="#ffedd5" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
-      </svg>
-    `,
-    // 2: Chuối vàng
-    `
-      <svg viewBox="0 0 40 40">
-        <path d="M10 27 C16 32, 28 27, 31 11 C27 20, 19 25, 10 27 Z" fill="#facc15" stroke="#854d0e" stroke-width="1.8" stroke-linejoin="round"/>
-        <path d="M13 25 C18 28, 25 24, 28 14" fill="none" stroke="#fef9c3" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
-        <rect x="29.5" y="9" width="3" height="3.5" rx="1" fill="#713f12"/>
-      </svg>
-    `,
-    // 3: Việt quất xanh tím
-    `
-      <svg viewBox="0 0 40 40">
-        <circle cx="20" cy="21" r="11.5" fill="#3b82f6" stroke="#1e3a8a" stroke-width="1.6"/>
-        <path d="M16.5 11.5 L18.5 14 L20 11.5 L21.5 14 L23.5 11.5 L22 15.5 L18 15.5 Z" fill="#60a5fa" stroke="#1e3a8a" stroke-width="1"/>
-        <circle cx="15" cy="19" r="2.2" fill="#bae6fd" opacity="0.7"/>
-      </svg>
-    `,
-    // 4: Dưa hấu xanh đỏ
-    `
-      <svg viewBox="0 0 40 40">
-        <path d="M8 15 C8 28, 32 28, 32 15 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.6" stroke-linejoin="round"/>
-        <path d="M10.5 15 C10.5 25, 29.5 25, 29.5 15 Z" fill="#fb7185"/>
-        <circle cx="16" cy="18.5" r="1.2" fill="#1e293b"/>
-        <circle cx="20" cy="21" r="1.2" fill="#1e293b"/>
-        <circle cx="24" cy="18.5" r="1.2" fill="#1e293b"/>
-      </svg>
-    `,
-    // 5: Nho tím
-    `
-      <svg viewBox="0 0 40 40">
-        <path d="M20 6 L20 11" stroke="#78350f" stroke-width="2.2" stroke-linecap="round"/>
-        <ellipse cx="24.5" cy="8.5" rx="4.5" ry="2.2" transform="rotate(-18 24.5 8.5)" fill="#4ade80" stroke="#14532d" stroke-width="1.1"/>
-        <circle cx="15" cy="16" r="4.3" fill="#a855f7" stroke="#581c87" stroke-width="1.3"/>
-        <circle cx="25" cy="16" r="4.3" fill="#a855f7" stroke="#581c87" stroke-width="1.3"/>
-        <circle cx="20" cy="17" r="4.5" fill="#c084fc" stroke="#581c87" stroke-width="1.3"/>
-        <circle cx="17" cy="23.5" r="4.3" fill="#9333ea" stroke="#581c87" stroke-width="1.3"/>
-        <circle cx="23" cy="23.5" r="4.3" fill="#9333ea" stroke="#581c87" stroke-width="1.3"/>
-        <circle cx="20" cy="30" r="4.2" fill="#7e22ce" stroke="#581c87" stroke-width="1.3"/>
-      </svg>
-    `,
-    // 6: Đào hồng cam
-    `
-      <svg viewBox="0 0 40 40">
-        <path d="M20 9 Q21 5 24 4" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round"/>
-        <ellipse cx="15" cy="8.5" rx="5" ry="2.5" transform="rotate(18 15 8.5)" fill="#86efac" stroke="#14532d" stroke-width="1.1"/>
-        <path d="M20 12 C11 11, 8 20, 12 28 C15 32, 19 32, 20 30 C21 32, 25 32, 28 28 C32 20, 29 11, 20 12 Z" fill="#fda4af" stroke="#be123c" stroke-width="1.5"/>
-        <path d="M20 12 C17 18, 17 25, 20 30" fill="none" stroke="#f43f5e" stroke-width="1.2" opacity="0.65"/>
-      </svg>
-    `
-  ];
-
-  return fruits[typeIndex % fruits.length];
-}
+// 28 loại trái cây khác nhau (khớp 28 vị trí quanh 4 cạnh để không trùng loại nào)
+const SB_UNIQUE_FRUITS = [
+  // 1. Dâu tây đỏ
+  `<svg viewBox="0 0 40 40"><path d="M20 7 L13 11 L16 14 L20 12 L24 14 L27 11 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.4" stroke-linejoin="round"/><path d="M20 11 C11 11, 8 20, 13 28 C16 33, 24 33, 27 28 C32 20, 29 11, 20 11 Z" fill="#f43f5e" stroke="#881337" stroke-width="1.6"/><circle cx="16" cy="18" r="1.2" fill="#fef08a"/><circle cx="24" cy="18" r="1.2" fill="#fef08a"/><circle cx="20" cy="22" r="1.2" fill="#fef08a"/><circle cx="17" cy="26" r="1.2" fill="#fef08a"/><circle cx="23" cy="26" r="1.2" fill="#fef08a"/></svg>`,
+  // 2. Cam tươi
+  `<svg viewBox="0 0 40 40"><path d="M20 9 Q22 4 26 4" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="25" cy="8" rx="5.5" ry="2.8" transform="rotate(-20 25 8)" fill="#4ade80" stroke="#14532d" stroke-width="1.2"/><circle cx="20" cy="22" r="11.5" fill="#fb923c" stroke="#9a3412" stroke-width="1.6"/><path d="M13 16 A9 9 0 0 1 22 13" fill="none" stroke="#ffedd5" stroke-width="2" stroke-linecap="round" opacity="0.85"/></svg>`,
+  // 3. Chuối vàng
+  `<svg viewBox="0 0 40 40"><path d="M10 27 C16 32, 28 27, 31 11 C27 20, 19 25, 10 27 Z" fill="#facc15" stroke="#854d0e" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 25 C18 28, 25 24, 28 14" fill="none" stroke="#fef9c3" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/><rect x="29.5" y="9" width="3" height="3.5" rx="1" fill="#713f12"/></svg>`,
+  // 4. Việt quất xanh
+  `<svg viewBox="0 0 40 40"><circle cx="20" cy="21" r="11.5" fill="#3b82f6" stroke="#1e3a8a" stroke-width="1.6"/><path d="M16.5 11.5 L18.5 14 L20 11.5 L21.5 14 L23.5 11.5 L22 15.5 L18 15.5 Z" fill="#93c5fd" stroke="#1e3a8a" stroke-width="1"/><circle cx="15" cy="19" r="2.2" fill="#e0f2fe" opacity="0.75"/></svg>`,
+  // 5. Dưa hấu
+  `<svg viewBox="0 0 40 40"><path d="M8 15 C8 28, 32 28, 32 15 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.6" stroke-linejoin="round"/><path d="M10.5 15 C10.5 25, 29.5 25, 29.5 15 Z" fill="#fb7185"/><circle cx="16" cy="18.5" r="1.2" fill="#1e293b"/><circle cx="20" cy="21" r="1.2" fill="#1e293b"/><circle cx="24" cy="18.5" r="1.2" fill="#1e293b"/></svg>`,
+  // 6. Nho tím
+  `<svg viewBox="0 0 40 40"><path d="M20 6 L20 11" stroke="#78350f" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="24.5" cy="8.5" rx="4.5" ry="2.2" transform="rotate(-18 24.5 8.5)" fill="#4ade80" stroke="#14532d" stroke-width="1.1"/><circle cx="15" cy="16" r="4.3" fill="#a855f7" stroke="#581c87" stroke-width="1.3"/><circle cx="25" cy="16" r="4.3" fill="#a855f7" stroke="#581c87" stroke-width="1.3"/><circle cx="20" cy="17" r="4.5" fill="#c084fc" stroke="#581c87" stroke-width="1.3"/><circle cx="17" cy="23.5" r="4.3" fill="#9333ea" stroke="#581c87" stroke-width="1.3"/><circle cx="23" cy="23.5" r="4.3" fill="#9333ea" stroke="#581c87" stroke-width="1.3"/><circle cx="20" cy="30" r="4.2" fill="#7e22ce" stroke="#581c87" stroke-width="1.3"/></svg>`,
+  // 7. Đào hồng
+  `<svg viewBox="0 0 40 40"><path d="M20 9 Q21 5 24 4" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round"/><ellipse cx="15" cy="8.5" rx="5" ry="2.5" transform="rotate(18 15 8.5)" fill="#86efac" stroke="#14532d" stroke-width="1.1"/><path d="M20 12 C11 11, 8 20, 12 28 C15 32, 19 32, 20 30 C21 32, 25 32, 28 28 C32 20, 29 11, 20 12 Z" fill="#fda4af" stroke="#be123c" stroke-width="1.5"/><path d="M20 12 C17 18, 17 25, 20 30" fill="none" stroke="#f43f5e" stroke-width="1.2" opacity="0.65"/></svg>`,
+  // 8. Táo đỏ
+  `<svg viewBox="0 0 40 40"><path d="M20 9 Q21 4 24 4" fill="none" stroke="#78350f" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="24.5" cy="8.5" rx="4.5" ry="2.2" transform="rotate(-18 24.5 8.5)" fill="#22c55e" stroke="#14532d" stroke-width="1.1"/><path d="M20 12 C12 11, 8 18, 11 27 C13 32, 18 32, 20 30 C22 32, 27 32, 29 27 C32 18, 28 11, 20 12 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.6"/><ellipse cx="14.5" cy="18" rx="2" ry="4" transform="rotate(-15 14.5 18)" fill="#fecaca" opacity="0.75"/></svg>`,
+  // 9. Chanh vàng
+  `<svg viewBox="0 0 40 40"><ellipse cx="20" cy="21" rx="12" ry="8.5" transform="rotate(-24 20 21)" fill="#fde047" stroke="#854d0e" stroke-width="1.6"/><circle cx="9.5" cy="26" r="2.2" fill="#eab308" stroke="#854d0e" stroke-width="1.2"/><circle cx="30.5" cy="16" r="2.2" fill="#eab308" stroke="#854d0e" stroke-width="1.2"/><path d="M14 17 Q20 13 25 16" fill="none" stroke="#fef9c3" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+  // 10. Kiwi nâu xanh
+  `<svg viewBox="0 0 40 40"><ellipse cx="20" cy="21" rx="11" ry="12.5" fill="#a16207" stroke="#451a03" stroke-width="1.6"/><ellipse cx="20" cy="21" rx="7.5" ry="9" fill="#84cc16"/><ellipse cx="20" cy="21" rx="3.2" ry="4" fill="#ecfccb"/><circle cx="20" cy="15.5" r="0.9" fill="#1e293b"/><circle cx="20" cy="26.5" r="0.9" fill="#1e293b"/><circle cx="15" cy="21" r="0.9" fill="#1e293b"/><circle cx="25" cy="21" r="0.9" fill="#1e293b"/></svg>`,
+  // 11. Lê xanh vàng
+  `<svg viewBox="0 0 40 40"><path d="M20 8 L20 12" stroke="#78350f" stroke-width="2" stroke-linecap="round"/><path d="M20 11 C17 11, 16 15, 13 19 C9 24, 11 32, 20 32 C29 32, 31 24, 27 19 C24 15, 23 11, 20 11 Z" fill="#bef264" stroke="#3f6212" stroke-width="1.6"/><circle cx="15" cy="23" r="1.8" fill="#ecfccb" opacity="0.8"/></svg>`,
+  // 12. Thơm / Dứa vàng
+  `<svg viewBox="0 0 40 40"><path d="M20 5 L15 12 L20 10 L25 12 Z" fill="#16a34a" stroke="#14532d" stroke-width="1.3" stroke-linejoin="round"/><path d="M14 9 L12 13 L16 12 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.1"/><path d="M26 9 L28 13 L24 12 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.1"/><ellipse cx="20" cy="22" rx="9.5" ry="11" fill="#f59e0b" stroke="#78350f" stroke-width="1.6"/><path d="M14 16 L26 28 M26 16 L14 28 M13 22 L27 22" stroke="#b45309" stroke-width="1.2" opacity="0.75"/></svg>`,
+  // 13. Măng cụt tím trắng
+  `<svg viewBox="0 0 40 40"><circle cx="20" cy="21" r="11.5" fill="#581c87" stroke="#2e1065" stroke-width="1.6"/><path d="M14 11 L20 15 L26 11 L23 16 L17 16 Z" fill="#84cc16" stroke="#365314" stroke-width="1.1"/><circle cx="22.5" cy="22.5" r="5.5" fill="#fdf4ff" opacity="0.92"/></svg>`,
+  // 14. Thanh long hồng
+  `<svg viewBox="0 0 40 40"><ellipse cx="20" cy="21" rx="10.5" ry="12" fill="#ec4899" stroke="#831843" stroke-width="1.6"/><path d="M11 15 L7 13 M10 21 L6 21 M11 27 L7 29 M29 15 L33 13 M30 21 L34 21 M29 27 L33 29" stroke="#84cc16" stroke-width="2" stroke-linecap="round"/><ellipse cx="20" cy="21" rx="6.5" ry="8" fill="#fbcfe8"/><circle cx="18" cy="19" r="0.9" fill="#1e293b"/><circle cx="22" cy="19" r="0.9" fill="#1e293b"/><circle cx="20" cy="22" r="0.9" fill="#1e293b"/><circle cx="18" cy="24" r="0.9" fill="#1e293b"/><circle cx="22" cy="24" r="0.9" fill="#1e293b"/></svg>`,
+  // 15. Cherry đỏ đôi
+  `<svg viewBox="0 0 40 40"><path d="M14 23 C15 13, 21 9, 25 8 C23 14, 24 19, 26 23" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round"/><circle cx="13.5" cy="25.5" r="6.2" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/><circle cx="26.5" cy="25.5" r="6.2" fill="#e11d48" stroke="#881337" stroke-width="1.5"/><circle cx="11.5" cy="23.5" r="1.5" fill="#fecdd3" opacity="0.8"/><circle cx="24.5" cy="23.5" r="1.5" fill="#fecdd3" opacity="0.8"/></svg>`,
+  // 16. Mâm xôi hồng tím
+  `<svg viewBox="0 0 40 40"><path d="M20 7 L20 11" stroke="#15803d" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="15" r="3.6" fill="#db2777" stroke="#831843" stroke-width="1.1"/><circle cx="24" cy="15" r="3.6" fill="#db2777" stroke="#831843" stroke-width="1.1"/><circle cx="20" cy="15.5" r="3.8" fill="#ec4899" stroke="#831843" stroke-width="1.1"/><circle cx="14.5" cy="21" r="3.6" fill="#be185d" stroke="#831843" stroke-width="1.1"/><circle cx="20" cy="21.5" r="3.8" fill="#f472b6" stroke="#831843" stroke-width="1.1"/><circle cx="25.5" cy="21" r="3.6" fill="#be185d" stroke="#831843" stroke-width="1.1"/><circle cx="17" cy="27" r="3.6" fill="#9d174d" stroke="#831843" stroke-width="1.1"/><circle cx="23" cy="27" r="3.6" fill="#9d174d" stroke="#831843" stroke-width="1.1"/></svg>`,
+  // 17. Bơ xanh đậm
+  `<svg viewBox="0 0 40 40"><path d="M20 8 C13 11, 10 20, 12 28 C14 33, 26 33, 28 28 C30 20, 27 11, 20 8 Z" fill="#15803d" stroke="#052e16" stroke-width="1.6"/><ellipse cx="20" cy="24" rx="5.5" ry="6.5" fill="#bef264"/><circle cx="20" cy="25" r="3.3" fill="#78350f"/></svg>`,
+  // 18. Lựu đỏ ngọc
+  `<svg viewBox="0 0 40 40"><path d="M16 7 L18 11 L20 8 L22 11 L24 7 L23 12 L17 12 Z" fill="#e11d48" stroke="#881337" stroke-width="1.1"/><circle cx="20" cy="22" r="11" fill="#e11d48" stroke="#881337" stroke-width="1.6"/><circle cx="16.5" cy="20" r="2.2" fill="#fda4af"/><circle cx="22.5" cy="20" r="2.2" fill="#fda4af"/><circle cx="19.5" cy="24.5" r="2.2" fill="#fda4af"/></svg>`,
+  // 19. Xoài vàng cam
+  `<svg viewBox="0 0 40 40"><path d="M27 8 C18 8, 10 15, 10 24 C10 31, 17 33, 23 30 C29 27, 32 16, 27 8 Z" fill="#fbbf24" stroke="#92400e" stroke-width="1.6"/><path d="M27 8 C30 13, 29 22, 24 27" fill="none" stroke="#f43f5e" stroke-width="3.2" stroke-linecap="round" opacity="0.65"/></svg>`,
+  // 20. Mận tím đỏ
+  `<svg viewBox="0 0 40 40"><path d="M20 8 Q22 4 25 4" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round"/><ellipse cx="20" cy="21.5" rx="10.5" ry="11.5" fill="#7e22ce" stroke="#3b0764" stroke-width="1.6"/><path d="M20 10 C18 16, 18 27, 20 33" fill="none" stroke="#a855f7" stroke-width="1.3" opacity="0.7"/><circle cx="15.5" cy="18" r="2" fill="#e9d5ff" opacity="0.7"/></svg>`,
+  // 21. Sung / Vả tím
+  `<svg viewBox="0 0 40 40"><path d="M20 8 L20 12" stroke="#15803d" stroke-width="2" stroke-linecap="round"/><path d="M20 12 C13 13, 9 20, 11 28 C12 31, 28 31, 29 28 C31 20, 27 13, 20 12 Z" fill="#6b21a8" stroke="#3b0764" stroke-width="1.6"/><circle cx="20" cy="23" r="5" fill="#fda4af"/><circle cx="18.5" cy="22" r="0.8" fill="#be123c"/><circle cx="21.5" cy="22" r="0.8" fill="#be123c"/><circle cx="20" cy="24.5" r="0.8" fill="#be123c"/></svg>`,
+  // 22. Quất / Tắc cam vàng
+  `<svg viewBox="0 0 40 40"><path d="M20 10 Q21 6 24 6" fill="none" stroke="#15803d" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="24" cy="9.5" rx="4" ry="2" transform="rotate(-18 24 9.5)" fill="#22c55e" stroke="#14532d" stroke-width="1"/><ellipse cx="20" cy="22" rx="9" ry="10.5" fill="#f97316" stroke="#7c2d12" stroke-width="1.5"/></svg>`,
+  // 23. Dừa xanh
+  `<svg viewBox="0 0 40 40"><circle cx="20" cy="21" r="11.5" fill="#4ade80" stroke="#14532d" stroke-width="1.6"/><path d="M12 15 Q20 18 28 15" fill="none" stroke="#86efac" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="21" r="1.3" fill="#14532d"/><circle cx="23" cy="21" r="1.3" fill="#14532d"/><circle cx="20" cy="25" r="1.3" fill="#14532d"/></svg>`,
+  // 24. Hồng giòn cam đỏ
+  `<svg viewBox="0 0 40 40"><path d="M14 11 L20 15 L26 11 L22 16 L18 16 Z" fill="#15803d" stroke="#14532d" stroke-width="1.1"/><path d="M20 13 C11 13, 9 21, 12 28 C14 32, 26 32, 28 28 C31 21, 29 13, 20 13 Z" fill="#ea580c" stroke="#7c2d12" stroke-width="1.6"/></svg>`,
+  // 25. Khế vàng 5 cánh
+  `<svg viewBox="0 0 40 40"><polygon points="20,7 24,16 34,17 26,24 29,34 20,28 11,34 14,24 6,17 16,16" fill="#eab308" stroke="#713f12" stroke-width="1.5" stroke-linejoin="round"/><polygon points="20,12 22.5,18 28.5,18.5 24,22.5 25.5,28.5 20,25 14.5,28.5 16,22.5 11.5,18.5 17.5,18" fill="#fef08a" opacity="0.8"/></svg>`,
+  // 26. Bưởi hồng phấn
+  `<svg viewBox="0 0 40 40"><circle cx="20" cy="21" r="12" fill="#f9a8d4" stroke="#9d174d" stroke-width="1.6"/><circle cx="20" cy="21" r="9.5" fill="none" stroke="#fbcfe8" stroke-width="1.5"/><line x1="20" y1="11.5" x2="20" y2="30.5" stroke="#fdf2f8" stroke-width="1.2"/><line x1="10.5" y1="21" x2="29.5" y2="21" stroke="#fdf2f8" stroke-width="1.2"/></svg>`,
+  // 27. Ổi xanh ruột hồng
+  `<svg viewBox="0 0 40 40"><path d="M20 8 L20 11" stroke="#15803d" stroke-width="2" stroke-linecap="round"/><ellipse cx="20" cy="21.5" rx="10.5" ry="11.5" fill="#65a30d" stroke="#1a2e05" stroke-width="1.6"/><circle cx="20" cy="21.5" r="6" fill="#f472b6" opacity="0.85"/></svg>`,
+  // 28. Chôm chôm đỏ râu xanh
+  `<svg viewBox="0 0 40 40"><path d="M20 8 L18 13 M23 9 L22 14 M17 9 L16 14 M26 11 L24 15 M14 11 L15 15" stroke="#22c55e" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="20" cy="22" rx="10" ry="11" fill="#e11d48" stroke="#881337" stroke-width="1.6"/><circle cx="16" cy="19" r="1.4" fill="#fecdd3" opacity="0.75"/></svg>`
+];
 
 function renderSentenceBuilderFruitsBorder(layerEl) {
   if (!layerEl) return;
@@ -2798,7 +2782,7 @@ function renderSentenceBuilderFruitsBorder(layerEl) {
     "rgba(251, 113, 133, 0.45)"
   ];
 
-  // Chia đều trái cây trên cả 4 cạnh khung bao (trên: 9, dưới: 9, trái: 5, phải: 5)
+  // Chia đều trái cây trên cả 4 cạnh khung bao (trên: 9, dưới: 9, trái: 5, phải: 5 => tổng 28 vị trí)
   const topCount = 9;
   const topStartX = 6;
   const topEndX = 94;
@@ -2820,25 +2804,25 @@ function renderSentenceBuilderFruitsBorder(layerEl) {
   const rightStep = (rightEndY - rightStartY) / (rightCount - 1);
 
   const fruitPositions = [
-    // Cạnh trên
+    // Cạnh trên (9 quả)
     ...Array.from({ length: topCount }, (_, i) => ({
       x: Number((topStartX + i * topStep).toFixed(2)),
       y: 0,
       rot: -14 + (i % 3) * 14
     })),
-    // Cạnh dưới
+    // Cạnh dưới (9 quả)
     ...Array.from({ length: bottomCount }, (_, i) => ({
       x: Number((bottomStartX + i * bottomStep).toFixed(2)),
       y: 100,
       rot: 12 - (i % 3) * 12
     })),
-    // Cạnh trái
+    // Cạnh trái (5 quả)
     ...Array.from({ length: leftCount }, (_, i) => ({
       x: 0,
       y: Number((leftStartY + i * leftStep).toFixed(2)),
       rot: -10 + (i % 2) * 20
     })),
-    // Cạnh phải
+    // Cạnh phải (5 quả)
     ...Array.from({ length: rightCount }, (_, i) => ({
       x: 100,
       y: Number((rightStartY + i * rightStep).toFixed(2)),
@@ -2846,10 +2830,17 @@ function renderSentenceBuilderFruitsBorder(layerEl) {
     }))
   ];
 
+  // Xáo trộn thứ tự 28 loại trái cây không trùng lặp mỗi lần mở/chuyển câu
+  const shuffledFruits = [...SB_UNIQUE_FRUITS];
+  for (let i = shuffledFruits.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffledFruits[i], shuffledFruits[j]] = [shuffledFruits[j], shuffledFruits[i]];
+  }
+
   fruitPositions.forEach((pos, idx) => {
     const itemEl = document.createElement("span");
     itemEl.className = "sb-fruit-item";
-    itemEl.innerHTML = getColorfulFruitSvg(idx);
+    itemEl.innerHTML = shuffledFruits[idx % shuffledFruits.length];
     itemEl.style.left = `${pos.x}%`;
     itemEl.style.top = `${pos.y}%`;
     itemEl.style.setProperty("--f-rot", `${pos.rot}deg`);
