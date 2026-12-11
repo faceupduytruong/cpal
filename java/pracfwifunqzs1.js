@@ -2234,6 +2234,99 @@ let sqActiveInterval = null;
 const SQ_TOP_LEFT_IMG = "https://www.dropbox.com/scl/fi/imam23q7spfhc2lgxts0g/SQ_TOP_LEFT_IMG.png?rlkey=9ndtdvfyvn88ww373y7olxc9a&st=wdur126p&raw=1";
 const SQ_TOP_RIGHT_IMG = "https://www.dropbox.com/scl/fi/vi5x3csq7z84qnvtrxz08/SQ_TOP_RIGHT_IMG.png?rlkey=z47yi2p4u0pmxr6xf312k4ydx&st=o5mrf9y5&raw=1";
 
+// Các biểu tượng ngộ nghĩnh liên quan đến đua xe & giao thông
+const SQ_RACING_ICONS = [
+  // 1. Cột đèn đỏ
+  { glow: "#ef4444", svg: `<svg viewBox="0 0 40 40"><rect x="19" y="29" width="2" height="8" fill="#475569"/><rect x="13" y="4" width="14" height="25" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/><circle cx="20" cy="10" r="3.4" fill="#ef4444"/><circle cx="20" cy="16.5" r="3.2" fill="#64748b" opacity="0.55"/><circle cx="20" cy="23" r="3.2" fill="#475569" opacity="0.55"/></svg>` },
+  // 2. Ngọn lửa đang cháy
+  { glow: "#fb923c", svg: `<svg viewBox="0 0 40 40"><path d="M20 5 C24 12, 31 15, 31 24 C31 30.5, 26 35, 20 35 C14 35, 9 30.5, 9 24 C9 18, 13 14, 15 10 C16 13, 18 14, 18 14 C17 10, 18 7, 20 5 Z" fill="#f97316" stroke="#9a3412" stroke-width="1.5" stroke-linejoin="round"/><path d="M20 17 C22.5 21, 25 23, 25 27 C25 30.5, 22.8 33, 20 33 C17.2 33, 15 30.5, 15 27 C15 24, 17 22, 20 17 Z" fill="#fde047"/></svg>` },
+  // 3. Xe đua thể thao
+  { glow: "#f43f5e", svg: `<svg viewBox="0 0 40 40"><path d="M5 23 L10 17 L23 17 L30 20 L35 20 L35 25 L5 25 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5" stroke-linejoin="round"/><path d="M13 17 L16 13 L22 13 L25 17 Z" fill="#38bdf8" stroke="#0f172a" stroke-width="1.2"/><circle cx="12" cy="25.5" r="4.5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.4"/><circle cx="29" cy="25.5" r="4.5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.4"/></svg>` },
+  // 4. Nón bảo hiểm
+  { glow: "#38bdf8", svg: `<svg viewBox="0 0 40 40"><path d="M8 23 C8 13, 14 9, 21 9 C28 9, 32 14, 32 21 L35 23 L24 23 L21 17 L15 23 Z" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 23 L32 23 L30 27 L10 27 Z" fill="#0284c7" stroke="#0c4a6e" stroke-width="1.3"/></svg>` },
+  // 5. Áo bảo hộ lái xe
+  { glow: "#facc15", svg: `<svg viewBox="0 0 40 40"><path d="M13 8 L17 12 L23 12 L27 8 L34 13 L30 20 L27 18 L27 33 L13 33 L13 18 L10 20 L6 13 Z" fill="#facc15" stroke="#854d0e" stroke-width="1.5" stroke-linejoin="round"/><line x1="15" y1="26" x2="25" y2="26" stroke="#e2e8f0" stroke-width="2.5"/><line x1="15" y1="30" x2="25" y2="30" stroke="#e2e8f0" stroke-width="2"/></svg>` },
+  // 6. Biển thông báo tốc độ (60)
+  { glow: "#4ade80", svg: `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="#ffffff" stroke="#ef4444" stroke-width="3.6"/><text x="20" y="24.5" text-anchor="middle" font-size="12.5" font-weight="900" fill="#111827">60</text></svg>` },
+  // 7. Nón cam chặn xe
+  { glow: "#fb923c", svg: `<svg viewBox="0 0 40 40"><polygon points="20,7 28,30 12,30" fill="#f97316" stroke="#7c2d12" stroke-width="1.5" stroke-linejoin="round"/><rect x="15" y="16" width="10" height="3.2" fill="#ffffff"/><rect x="13.5" y="23" width="13" height="3.2" fill="#ffffff"/><rect x="8" y="30" width="24" height="4" rx="1.5" fill="#ea580c" stroke="#7c2d12" stroke-width="1.3"/></svg>` },
+  // 8. Cờ thông báo đua xe (cờ caro / hiệu lệnh)
+  { glow: "#e2e8f0", svg: `<svg viewBox="0 0 40 40"><line x1="10" y1="6" x2="10" y2="35" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/><rect x="11" y="7" width="8" height="8" fill="#ffffff" stroke="#0f172a" stroke-width="1"/><rect x="19" y="7" width="8" height="8" fill="#0f172a"/><rect x="11" y="15" width="8" height="8" fill="#0f172a"/><rect x="19" y="15" width="8" height="8" fill="#ffffff" stroke="#0f172a" stroke-width="1"/></svg>` },
+  // 9. Còi thông báo (còi hơi / kèn)
+  { glow: "#fbbf24", svg: `<svg viewBox="0 0 40 40"><path d="M10 17 L18 17 L29 10 L29 30 L18 23 L10 23 Z" fill="#f59e0b" stroke="#78350f" stroke-width="1.5" stroke-linejoin="round"/><path d="M13 23 L15 32 L19 32 L17 23 Z" fill="#d97706" stroke="#78350f" stroke-width="1.3"/><path d="M32 15 Q35 20 32 25" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/></svg>` },
+  // 10. Biển cấm (vạch ngang cấm vào)
+  { glow: "#f87171", svg: `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.6"/><rect x="9" y="17.5" width="22" height="5" rx="2" fill="#ffffff"/></svg>` },
+  // 11. Công an / Cảnh sát giao thông
+  { glow: "#60a5fa", svg: `<svg viewBox="0 0 40 40"><path d="M9 14 L31 14 L28 9 L12 9 Z" fill="#1e3a8a" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round"/><rect x="18" y="10" width="4" height="3.5" rx="0.8" fill="#facc15"/><circle cx="20" cy="22" r="7.5" fill="#fde68a" stroke="#78350f" stroke-width="1.3"/><circle cx="17.5" cy="21" r="1.1" fill="#1e293b"/><circle cx="22.5" cy="21" r="1.1" fill="#1e293b"/><path d="M17.5 25 Q20 27 22.5 25" fill="none" stroke="#991b1b" stroke-width="1.4" stroke-linecap="round"/><path d="M11 34 C11 29.5, 29 29.5, 29 34 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.3"/></svg>` },
+  // 12. Xe tải / Xe khách giao thông
+  { glow: "#34d399", svg: `<svg viewBox="0 0 40 40"><rect x="6" y="12" width="18" height="13" rx="2" fill="#10b981" stroke="#064e3b" stroke-width="1.4"/><path d="M24 15 L31 15 L34 19 L34 25 L24 25 Z" fill="#34d399" stroke="#064e3b" stroke-width="1.4" stroke-linejoin="round"/><rect x="26" y="17" width="5" height="4" rx="0.8" fill="#e0f2fe"/><circle cx="12" cy="26.5" r="4" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.3"/><circle cx="29" cy="26.5" r="4" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.3"/></svg>` },
+  // 13. Xe máy / Mô tô giao thông
+  { glow: "#c084fc", svg: `<svg viewBox="0 0 40 40"><circle cx="10.5" cy="27" r="4.5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.3"/><circle cx="29.5" cy="27" r="4.5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.3"/><path d="M11 26 L18 19 L25 19 L29 26" fill="none" stroke="#a855f7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 19 L26 13 L30 13" fill="none" stroke="#334155" stroke-width="2.2" stroke-linecap="round"/></svg>` }
+];
+
+function renderSpeedQuizRacingBorder(layerEl) {
+  if (!layerEl) return;
+  layerEl.innerHTML = "";
+
+  // Chia đều biểu tượng đua xe & giao thông quanh 4 cạnh khung (trên: 9, dưới: 9, trái: 5, phải: 5 => 28 vị trí)
+  const topCount = 9;
+  const topStartX = 6;
+  const topEndX = 94;
+  const topStep = (topEndX - topStartX) / (topCount - 1);
+
+  const bottomCount = 9;
+  const bottomStartX = 6;
+  const bottomEndX = 94;
+  const bottomStep = (bottomEndX - bottomStartX) / (bottomCount - 1);
+
+  const leftCount = 5;
+  const leftStartY = 16;
+  const leftEndY = 84;
+  const leftStep = (leftEndY - leftStartY) / (leftCount - 1);
+
+  const rightCount = 5;
+  const rightStartY = 16;
+  const rightEndY = 84;
+  const rightStep = (rightEndY - rightStartY) / (rightCount - 1);
+
+  const positions = [
+    ...Array.from({ length: topCount }, (_, i) => ({
+      x: Number((topStartX + i * topStep).toFixed(2)),
+      y: 0,
+      rot: -12 + (i % 3) * 12
+    })),
+    ...Array.from({ length: bottomCount }, (_, i) => ({
+      x: Number((bottomStartX + i * bottomStep).toFixed(2)),
+      y: 100,
+      rot: 10 - (i % 3) * 10
+    })),
+    ...Array.from({ length: leftCount }, (_, i) => ({
+      x: 0,
+      y: Number((leftStartY + i * leftStep).toFixed(2)),
+      rot: -8 + (i % 2) * 16
+    })),
+    ...Array.from({ length: rightCount }, (_, i) => ({
+      x: 100,
+      y: Number((rightStartY + i * rightStep).toFixed(2)),
+      rot: 8 - (i % 2) * 16
+    }))
+  ];
+
+  positions.forEach((pos, idx) => {
+    const icon = SQ_RACING_ICONS[idx % SQ_RACING_ICONS.length];
+    const el = document.createElement("span");
+    el.className = "sq-racing-icon";
+    el.innerHTML = icon.svg;
+    el.style.left = `${pos.x}%`;
+    el.style.top = `${pos.y}%`;
+    el.style.setProperty("--r-rot", `${pos.rot}deg`);
+    el.style.setProperty("--r-glow", icon.glow);
+    el.style.setProperty("--r-dur", `${(2.5 + (idx % 5) * 0.3).toFixed(2)}s`);
+    el.style.setProperty("--r-delay", `${((idx * 0.15) % 2.1).toFixed(2)}s`);
+    layerEl.appendChild(el);
+  });
+}
+
 function speakSpeedQuizWord(word) {
   if (!word) return;
   if (typeof speakText === "function") {
@@ -2291,20 +2384,24 @@ function startSpeedQuiz() {
 
   container.innerHTML = `
     <div class="sq-wrapper" style="display:flex; justify-content:center; width:100%;">
-      <div class="card sq-card" style="width:min(1080px, 92vw); margin:0 auto;">
-        <img src="${SQ_TOP_LEFT_IMG}" alt="Speed Top Left" class="sq-corner sq-corner-left" />
-        <img src="${SQ_TOP_RIGHT_IMG}" alt="Speed Top Right" class="sq-corner sq-corner-right" />
-        <h2 class="sq-title">Speed Quiz</h2>
-        <div class="sq-top-bar">
-          <span id="sq-progress">Câu 1/${totalQuestions} • Điểm: 0</span>
-          <span id="timer" class="sq-timer">⏳ ${roundSeconds}s</span>
+      <div class="sq-frame">
+        <div id="sq-border-layer" class="sq-border-layer"></div>
+        <div class="card sq-card">
+          <img src="${SQ_TOP_LEFT_IMG}" alt="Speed Top Left" class="sq-corner sq-corner-left" />
+          <img src="${SQ_TOP_RIGHT_IMG}" alt="Speed Top Right" class="sq-corner sq-corner-right" />
+          <h2 class="sq-title">Speed Quiz</h2>
+          <div class="sq-top-bar">
+            <span id="sq-progress">Câu 1/${totalQuestions} • Điểm: 0</span>
+            <span id="timer" class="sq-timer">⏳ ${roundSeconds}s</span>
+          </div>
+          <div id="quizArea" style="width:100%;"></div>
         </div>
-        <div id="quizArea" style="width:100%;"></div>
       </div>
     </div>
   `;
 
-  scrollSpeedQuizIntoView(container.querySelector(".sq-card"));
+  renderSpeedQuizRacingBorder(document.getElementById("sq-border-layer"));
+  scrollSpeedQuizIntoView(container.querySelector(".sq-frame"));
 
   function clearSpeedTimer() {
     if (sqActiveInterval) {
