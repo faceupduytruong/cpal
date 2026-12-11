@@ -3315,16 +3315,60 @@ body.dark-mode .cs-dropped-item {
 /* ==================== SPEED QUIZ (ĐUA THỜI GIAN) ==================== */
 .sq-wrapper {
   width: 100%;
-  padding-bottom: 48px;
+  padding-bottom: 56px;
+  overflow: visible;
+}
+
+.sq-frame {
+  position: relative;
+  width: min(1080px, 92vw);
+  margin: 22px auto 32px auto;
+  overflow: visible;
+}
+
+/* Lớp biểu tượng đua xe & giao thông bao quanh 4 cạnh khung */
+.sq-border-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  overflow: visible;
+}
+
+.sq-racing-icon {
+  position: absolute;
+  width: 38px;
+  height: 38px;
+  transform: translate(-50%, -50%) rotate(var(--r-rot, 0deg));
+  filter:
+    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3))
+    drop-shadow(0 0 8px var(--r-glow, rgba(251, 146, 60, 0.45)));
+  animation: sqIconBounce var(--r-dur, 2.8s) ease-in-out var(--r-delay, 0s) infinite;
+}
+
+.sq-racing-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+@keyframes sqIconBounce {
+  0%, 100% {
+    transform: translate(-50%, -50%) rotate(var(--r-rot, 0deg)) scale(0.96);
+  }
+  50% {
+    transform: translate(-50%, calc(-50% - 3px)) rotate(calc(var(--r-rot, 0deg) + 5deg)) scale(1.07);
+  }
 }
 
 .card.sq-card {
   position: relative;
   overflow: hidden;
-  width: 840px;
-  max-width: 95vw;
+  width: 100%;
+  max-width: 100%;
   min-height: auto; /* Tránh bị ép chiều cao nhỏ như .card thường */
-  margin: 22px auto 32px auto;
+  margin: 0 auto;
   padding: 28px 36px 32px 36px;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.6);
@@ -3510,6 +3554,13 @@ body.dark-mode .sq-timer {
   line-height: 1.5;
 }
 
+@media (max-width: 900px) {
+  .sq-racing-icon {
+    width: 32px;
+    height: 32px;
+  }
+}
+
 @media (max-width: 640px) {
   .card.sq-card {
     padding: 20px 14px 24px 14px;
@@ -3517,6 +3568,10 @@ body.dark-mode .sq-timer {
   .sq-corner {
     width: 72px;
     top: 8px;
+  }
+  .sq-racing-icon {
+    width: 26px;
+    height: 26px;
   }
   .sq-title {
     font-size: 28px;
