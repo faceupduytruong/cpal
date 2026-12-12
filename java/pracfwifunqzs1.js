@@ -2609,6 +2609,7 @@ function startSpeedQuiz() {
 // 7. TRÒ CHƠI 7: HANGMAN (ĐOÁN CHỮ)
 // ===================================
 let hangmanRound = 1;
+let hangmanNextTimer = null;
 
 // 2 ảnh góc trên
 const HM_TOP_LEFT_IMG = "https://www.dropbox.com/scl/fi/1o86eki8p95hcewdozo69/HM_TOP_LEFT_IMG.webp?rlkey=l2jvisriqosun01ztrh2vkntu&st=uszmfmjx&raw=1";
@@ -2631,6 +2632,15 @@ function shuffleHangmanArray(arr) {
   return copy;
 }
 
+function escapeHangmanHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function scrollHangmanIntoView(targetEl) {
   const el = targetEl || document.getElementById("game");
   if (!el) return;
@@ -2651,111 +2661,171 @@ function scrollHangmanIntoView(targetEl) {
   });
 }
 
-function speakHangmanAnswer(item, fallbackText) {
-  const textToSpeak = (item && item.example) ? item.example : fallbackText;
-  if (!textToSpeak) return false;
-
-  if (typeof speakResult === "function" && item) {
-    speakResult(item);
-    return true;
+// Đọc chuỗi tiếng Anh "word", "usageNote" và "example" giống cách speakUsageNoteResult
+function speakHangmanEnglishSequence(item) {
+  if (!item) return;
+  const list = [];
+  if (item.word) list.push({ text: String(item.word), lang: "en-US" });
+  if (item.usageNote && String(item.usageNote).trim() !== "") {
+    list.push({ text: String(item.usageNote), lang: "en-US" });
+  }
+  if (item.example && String(item.example).trim() !== "") {
+    list.push({ text: String(item.example), lang: "en-US" });
   }
 
-  if (typeof speakText === "function") {
-    speakText(textToSpeak, "en");
-    return true;
+  if (list.length === 0) return;
+
+  if (typeof speakSequence === "function") {
+    speakSequence(list);
+    return;
   }
 
   if ("speechSynthesis" in window) {
     speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(textToSpeak);
-    const voices = speechSynthesis.getVoices();
-    const enVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"));
-    utter.lang = enVoice ? enVoice.lang : "en-US";
-    if (enVoice) utter.voice = enVoice;
-    utter.rate = 0.95;
-    speechSynthesis.speak(utter);
-    return true;
+    let idx = 0;
+    const playNext = () => {
+      if (idx >= list.length) return;
+      const entry = list[idx++];
+      const utter = new SpeechSynthesisUtterance(entry.text);
+      utter.lang = entry.lang || "en-US";
+      utter.rate = 0.95;
+      utter.onend = playNext;
+      utter.onerror = playNext;
+      speechSynthesis.speak(utter);
+    };
+    playNext();
   }
-
-  return false;
 }
 
-function openHangmanModal(htmlContent, variant = "correct") {
+// Gắn lại hành vi chuẩn cho nút "Nói lại" và "Đóng" bên trong #alertBox để không bị đứng im hoặc đọc nhầm khi đóng
+function bindHangmanAlertButtons() {
   const alertBox = document.getElementById("alertBox");
-  const alertContent = document.getElementById("alertContent");
+  if (!alertBox) return;
+
+  const btns = Array.from(alertBox.querySelectorAll("button, button2"));
+  btns.forEach(btn => {
+    const label = (btn.textContent || "").trim().toLowerCase();
+
+    if (label.includes("nói lại")) {
+      btn.removeAttribute("onclick");
+      btn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const target =
+          (typeof currentItem !== "undefined" && currentItem) ||
+          alertBox._hmItem ||
+          null;
+        speakHangmanEnglishSequence(target);
+      };
+    }
+
+    if (label.includes("đóng") || label.includes("close")) {
+      btn.removeAttribute("onclick");
+      btn.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if ("speechSynthesis" in window) {
+          speechSynthesis.cancel();
+        }
+        alertBox.style.display = "none";
+        alertBox.classList.remove("hm-alert-modal", "hm-alert-wrong", "hm-alert-correct");
+        const overlay = document.getElementById("overlay");
+        if (overlay) {
+          overlay.style.display = "none";
+        }
+        const letterInput = document.getElementById("letter");
+        if (letterInput && !letterInput.disabled && letterInput.offsetParent !== null) {
+          letterInput.focus();
+        }
+      };
+    }
+  });
+}
+
+function showHangmanAlert(htmlContent, item, variant = "correct") {
+  const alertBox = document.getElementById("alertBox");
   const overlay = document.getElementById("overlay");
 
-  if (!alertBox || !alertContent) {
-    if (typeof showAlert === "function") {
-      showAlert(htmlContent);
-    }
-    return;
+  if (alertBox) {
+    alertBox._hmItem = item || null;
+    alertBox.classList.add("card", "hm-alert-modal");
+    alertBox.classList.remove("hm-alert-wrong", "hm-alert-correct");
+    alertBox.classList.add(variant === "wrong" ? "hm-alert-wrong" : "hm-alert-correct");
   }
 
-  alertBox.classList.add("card", "hm-alert-modal");
-  alertBox.classList.remove("hm-alert-wrong", "hm-alert-correct");
-  alertBox.classList.add(variant === "wrong" ? "hm-alert-wrong" : "hm-alert-correct");
+  if (typeof showAlertBox === "function") {
+    showAlertBox(htmlContent, item);
+  } else {
+    const alertContent = document.getElementById("alertContent");
+    if (alertContent) alertContent.innerHTML = htmlContent;
+    if (alertBox) alertBox.style.display = "block";
+    if (overlay) overlay.style.display = "block";
+  }
 
-  alertContent.innerHTML = htmlContent;
-  alertBox.style.display = "block";
+  if (alertBox) {
+    alertBox.classList.add("card", "hm-alert-modal");
+    alertBox.classList.remove("hm-alert-wrong", "hm-alert-correct");
+    alertBox.classList.add(variant === "wrong" ? "hm-alert-wrong" : "hm-alert-correct");
+    alertBox.style.display = "block";
+  }
   if (overlay) {
     overlay.style.display = "block";
   }
 
-  if (typeof showAlert === "function") {
-    try {
-      showAlert(htmlContent);
-      alertBox.style.display = "block";
-      if (overlay) overlay.style.display = "block";
-    } catch (_) {}
-  }
+  bindHangmanAlertButtons();
 }
 
 function buildHangmanWrongAlertHtml({ title, guessedLabel, item, noteText }) {
-  const answerWord = item.word || "";
-  const pronounce = item.pronounce ? `(${item.pronounce})` : "";
-  const meaning = item.meaning || "(chưa có nghĩa)";
-  const usageNote =
+  const answerWord = escapeHangmanHtml(item.word || "");
+  const pronounce = item.pronounce ? `(${escapeHangmanHtml(item.pronounce)})` : "";
+  const meaning = escapeHangmanHtml(item.meaning || "(chưa có nghĩa)");
+  const usageNote = escapeHangmanHtml(
     noteText ||
-    item.usageNoteEn ||
-    item.usageNote ||
-    item.example ||
-    "(Chưa có ghi chú sử dụng cho từ này)";
+      item.usageNote ||
+      item.usageNoteEn ||
+      item.example ||
+      "(Chưa có ghi chú sử dụng cho từ này)"
+  );
 
   return `
-    <div class="hm-alert-title-wrong">✖ ${title}</div>
-    ${guessedLabel ? `<div class="hm-alert-row">Bạn chọn: <span class="hm-alert-word-wrong">${guessedLabel}</span></div>` : ""}
+    <div class="hm-alert-title-wrong">✖ ${escapeHangmanHtml(title)}</div>
+    ${
+      guessedLabel
+        ? `<div class="hm-alert-row">Bạn chọn: <span class="hm-alert-word-wrong">${escapeHangmanHtml(guessedLabel)}</span></div>`
+        : ""
+    }
     <div class="hm-alert-row">
       Đáp án đúng: <span class="hm-alert-ans-wrong">${answerWord}</span>
       ${pronounce ? `<span class="hm-alert-ipa-wrong">${pronounce}</span>` : ""}
     </div>
-    <div class="hm-alert-row" style="font-size:21px; margin-bottom:14px;">
+    <div class="hm-alert-row" style="font-size:20px; margin-bottom:12px;">
       Nghĩa: <b>${meaning}</b>
     </div>
     <div class="hm-alert-note-box">
       <b>Usage Note:</b> ${usageNote}
     </div>
-    <div style="margin-top:12px; font-size:20px; font-weight:700; color:#f59e0b;">
+    <div style="margin-top:10px; font-size:19px; font-weight:700; color:#d97706;">
       (Bấm <b>Next →</b> để chuyển sang từ tiếp theo nhé!)
     </div>
   `;
 }
 
 function buildHangmanCorrectAlertHtml(item) {
-  const wordText = item.word || "";
-  const pronounce = item.pronounce ? `(${item.pronounce})` : "(chưa có pronounce)";
-  const meaningText = item.meaning || "(chưa có nghĩa)";
-  const noteEn = item.usageNoteEn || item.usageNote || "";
-  const noteVi = item.usageNoteVi || item.noteVi || "";
-  const exampleText = item.example || "(chưa có câu ví dụ)";
-  const exampleTranslationText =
-    item.exampleTranslation || item.translation || "(chưa có dịch câu ví dụ)";
+  const wordText = escapeHangmanHtml(item.word || "");
+  const pronounce = escapeHangmanHtml(item.pronounce || "chưa có pronounce");
+  const meaningText = escapeHangmanHtml(item.meaning || "");
+  const noteEn = escapeHangmanHtml(item.usageNote || item.usageNoteEn || "");
+  const noteVi = escapeHangmanHtml(item.usageNoteTranslation || item.noteVi || "");
+  const exampleText = escapeHangmanHtml(item.example || "");
+  const exampleTranslationText = escapeHangmanHtml(
+    item.translation || item.exampleTranslation || "(chưa có dịch)"
+  );
 
   return `
     <div class="hm-alert-title-correct">✓ Chính xác! (+1 điểm)</div>
     <div class="hm-alert-row">
       Từ: <span class="hm-alert-word-correct">${wordText}</span>
-      <span class="hm-alert-ipa-correct">${pronounce}</span>
+      <span class="hm-alert-ipa-correct">(${pronounce})</span>
     </div>
     <div class="hm-alert-meaning-correct">
       Nghĩa từ: <b>${meaningText}</b>
@@ -2769,7 +2839,7 @@ function buildHangmanCorrectAlertHtml(item) {
         : ""
     }
     <div class="hm-alert-example-box">
-      <div style="font-size:21px; color:#e2e8f0;">
+      <div style="font-size:20px; color:#e2e8f0;">
         Ví dụ: <span class="hm-alert-example-en">${exampleText}</span>
       </div>
       <div class="hm-alert-example-vi">
@@ -2894,7 +2964,6 @@ function renderHangmanLettersAndBalloonsBorder(layerEl) {
     { x: 100, y: 58, rot: 12 }
   ];
 
-  // Tạo danh sách màu bong bóng đủ 20 quả (lặp đều 7 màu rồi xáo trộn) so với danh sách màu cố định
   const balloonColorPool = shuffleHangmanArray(
     balloonSlots.map((_, idx) => balloonPalettes[idx % balloonPalettes.length])
   );
@@ -2915,6 +2984,11 @@ function renderHangmanLettersAndBalloonsBorder(layerEl) {
 }
 
 function startHangman(item) {
+  if (hangmanNextTimer) {
+    clearTimeout(hangmanNextTimer);
+    hangmanNextTimer = null;
+  }
+
   const container = document.getElementById("game");
   if (!container) return;
 
@@ -2949,7 +3023,7 @@ function startHangman(item) {
           <img src="${HM_CORNER_BOTTOM_LEFT_IMG}" alt="Hangman Bottom Left Corner" class="hm-corner hm-corner-bottom-left" />
           <img src="${HM_CORNER_BOTTOM_RIGHT_IMG}" alt="Hangman Bottom Right Corner" class="hm-corner hm-corner-bottom-right" />
           <h2 class="hangman-title">Hangman (Letter #${hangmanRound})</h2>
-          <p class="hangman-meaning">Nghĩa: <b>${item.meaning}</b></p>
+          <p class="hangman-meaning">Nghĩa: <b>${escapeHangmanHtml(item.meaning)}</b></p>
           <p id="hidden" class="hangman-word">${hiddenArr.join(" ")}</p>
           <p id="lives" class="hangman-lives">Lives: ${lives}</p>
           <div class="hangman-controls" id="hangman-controls">
@@ -2977,6 +3051,10 @@ function startHangman(item) {
   letterInput.focus({ preventScroll: true });
 
   function goToNextWord() {
+    if (hangmanNextTimer) {
+      clearTimeout(hangmanNextTimer);
+      hangmanNextTimer = null;
+    }
     hangmanRound += 1;
     startHangman();
   }
@@ -3006,13 +3084,14 @@ function startHangman(item) {
     }
 
     if (guessedLetters.has(raw)) {
+      currentItem = { ...item, resultType: "hangman_duplicate", wrongChoice: raw.toUpperCase() };
       const dupHtml = buildHangmanWrongAlertHtml({
         title: `Bạn đã đoán chữ "${raw.toUpperCase()}" rồi!`,
         guessedLabel: raw.toUpperCase(),
         item,
         noteText: "Hãy thử nhập một chữ cái khác chưa đoán."
       });
-      openHangmanModal(dupHtml, "wrong");
+      showHangmanAlert(dupHtml, item, "wrong");
       letterInput.focus();
       return;
     }
@@ -3045,31 +3124,30 @@ function startHangman(item) {
         addPoint(`hangman-r${hangmanRound}-${targetWord}`);
       }
 
-      if (typeof currentItem !== "undefined") {
-        currentItem = { ...item, resultType: "correct" };
-      }
+      currentItem = { ...item, resultType: "hangman_correct" };
 
       const winHtml = buildHangmanCorrectAlertHtml(item);
-      openHangmanModal(winHtml, "correct");
-      speakHangmanAnswer(item, targetWord);
+      showHangmanAlert(winHtml, item, "correct");
+      speakHangmanEnglishSequence(item);
 
-      setTimeout(() => {
+      hangmanNextTimer = setTimeout(() => {
         goToNextWord();
-      }, 1500);
+      }, 2200);
     } else if (lives <= 0) {
       hiddenEl.textContent = targetChars.join(" ");
-
-      if (typeof currentItem !== "undefined") {
-        currentItem = { ...item, resultType: "wrong" };
-      }
+      currentItem = {
+        ...item,
+        resultType: "hangman_wrong",
+        wrongChoice: wrongLetters.join(", ") || raw.toUpperCase()
+      };
 
       const loseHtml = buildHangmanWrongAlertHtml({
-        title: "Chưa đúng! (Hết lượt)",
+        title: "Chưa đúng!",
         guessedLabel: wrongLetters.join(", ") || raw.toUpperCase(),
         item
       });
-      openHangmanModal(loseHtml, "wrong");
-      speakHangmanAnswer(item, targetWord);
+      showHangmanAlert(loseHtml, item, "wrong");
+      speakHangmanEnglishSequence(item);
       showNextButton();
     } else {
       letterInput.focus();
