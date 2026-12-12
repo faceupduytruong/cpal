@@ -1649,7 +1649,7 @@ body.dark-mode .card.hangman-card .hm-bottom-pair img {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: min(860px, 92vw);
+  width: min(1080px, 92vw);
   max-height: 88vh;
   overflow-y: auto;
   padding: 26px 34px 22px 34px;
@@ -1661,6 +1661,7 @@ body.dark-mode .card.hangman-card .hm-bottom-pair img {
 }
 
 .hm-alert-title-wrong {
+  font-family: "Be Vietnam Pro", "Inter", "Roboto", "Noto Sans", "Segoe UI", Arial, sans-serif;
   font-size: 36px;
   font-weight: 800;
   color: #f43f5e;
@@ -1681,6 +1682,7 @@ body.dark-mode .card.hangman-card .hm-bottom-pair img {
 }
 
 .hm-alert-word-wrong {
+  font-family: "Be Vietnam Pro", "Inter", "Roboto", "Noto Sans", "Segoe UI", Arial, sans-serif;
   font-size: 42px;
   font-weight: 800;
   color: #f59e0b;
