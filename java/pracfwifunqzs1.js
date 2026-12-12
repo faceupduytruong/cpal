@@ -2631,6 +2631,26 @@ function shuffleHangmanArray(arr) {
   return copy;
 }
 
+function scrollHangmanIntoView(targetEl) {
+  const el = targetEl || document.getElementById("game");
+  if (!el) return;
+
+  const runScroll = () => {
+    if (typeof scrollGameIntoFullView === "function") {
+      scrollGameIntoFullView(el);
+    }
+    const rect = el.getBoundingClientRect();
+    const offsetTop = Math.max(24, Math.round((window.innerHeight - rect.height) * 0.35));
+    const targetY = Math.max(0, rect.top + window.scrollY - offsetTop);
+    window.scrollTo({ top: targetY, behavior: "smooth" });
+  };
+
+  requestAnimationFrame(() => {
+    setTimeout(runScroll, 50);
+    setTimeout(runScroll, 220);
+  });
+}
+
 function speakHangmanAnswer(item, fallbackText) {
   const textToSpeak = (item && item.example) ? item.example : fallbackText;
   if (!textToSpeak) return false;
@@ -2815,6 +2835,10 @@ function startHangman(item) {
   let lives = 6;
   const guessedLetters = new Set();
 
+  container.style.setProperty("padding-top", "75px", "important");
+  container.style.setProperty("overflow", "visible", "important");
+  container.style.boxSizing = "border-box";
+
   container.innerHTML = `
     <div class="hm-wrapper">
       <div class="hm-frame">
@@ -2842,10 +2866,7 @@ function startHangman(item) {
   `;
 
   renderHangmanLettersAndBalloonsBorder(document.getElementById("hm-border-layer"));
-
-  if (typeof scrollGameIntoFullView === "function") {
-    scrollGameIntoFullView(container.querySelector(".hm-frame"));
-  }
+  scrollHangmanIntoView(container.querySelector(".hm-frame"));
 
   const letterInput = document.getElementById("letter");
   const guessBtn = document.getElementById("guess");
@@ -2853,7 +2874,7 @@ function startHangman(item) {
   const livesEl = document.getElementById("lives");
   const controlsEl = document.getElementById("hangman-controls");
 
-  letterInput.focus();
+  letterInput.focus({ preventScroll: true });
 
   function goToNextWord() {
     hangmanRound += 1;
