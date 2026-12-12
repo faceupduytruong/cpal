@@ -2631,6 +2631,16 @@ function escapeHangmanText(str) {
     .replace(/'/g, "&#39;");
 }
 
+// Che từ gốc nếu xuất hiện trong usageNote / usageNoteTranslation để không lộ đáp án khi đoán sai
+function maskHangmanTargetWord(text, targetWord) {
+  if (!text || String(text).trim() === "") return "(trống)";
+  const safeText = escapeHangmanText(text);
+  if (!targetWord) return safeText;
+  const escapedWord = String(targetWord).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const regex = new RegExp(`\\b${escapedWord}\\b`, "gi");
+  return safeText.replace(regex, "_____");
+}
+
 function openHangmanAlertBox(htmlContent, item) {
   if (typeof showAlertBox === "function") {
     showAlertBox(htmlContent, item);
@@ -2650,6 +2660,28 @@ function openHangmanAlertBox(htmlContent, item) {
   if (overlay) {
     overlay.style.display = "block";
   }
+}
+
+function buildHangmanWrongOrRepeatHtml(headerHtml, item) {
+  const noteEn = maskHangmanTargetWord(item && item.usageNote, item && item.word);
+  const noteVi = maskHangmanTargetWord(item && item.usageNoteTranslation, item && item.word);
+
+  return `
+    <div style="text-align:center;">
+      ${headerHtml}
+      <hr style="opacity:0.3; margin:10px 0;">
+      <p style="margin:5px 0; font-size:1.1em; text-align:left;">
+        <b>Usage Note (EN):</b> ${noteEn}
+      </p>
+      <p style="margin:5px 0; font-size:1.1em; text-align:left; color:orange;">
+        <b>Ghi chú (VI):</b> ${noteVi}
+      </p>
+      <hr style="opacity:0.3; margin:10px 0;">
+      <p style="margin:8px 0 4px 0; font-size:1.25em; color:orange;">
+        (Hãy điền một từ khác tiếp theo để dễ đoán chữ hơn)
+      </p>
+    </div>
+  `;
 }
 
 function shuffleHangmanArray(arr) {
@@ -2924,14 +2956,12 @@ function startHangman(item) {
       return;
     }
 
-    // 1. Đã đoán chữ này rồi -> hiển thị dòng thông báo qua alertBox (không lộ đáp án)
+    // 1. Đã đoán chữ này rồi -> hiển thị kèm Usage Note (EN/VI), gạch ngang mờ và dòng màu cam (không lộ đáp án)
     if (guessedLetters.has(raw)) {
-      const repeatContent = `
-        <div style="text-align:center;">
-          <p style="margin:5px 0;color:orange;font-size:1.6em;">⚠️ Bạn đã đoán chữ "${escapeHangmanText(raw.toUpperCase())}" rồi!</p>
-        </div>
+      const repeatHeader = `
+        <p style="margin:5px 0;color:orange;font-size:1.6em;">⚠️ Bạn đã đoán chữ "${escapeHangmanText(raw.toUpperCase())}" rồi!</p>
       `;
-      openHangmanAlertBox(repeatContent, item);
+      openHangmanAlertBox(buildHangmanWrongOrRepeatHtml(repeatHeader, item), item);
       letterInput.focus();
       return;
     }
@@ -2955,7 +2985,7 @@ function startHangman(item) {
       livesEl.textContent = "Lives: " + lives;
     }
 
-    // 2. Đoán đúng toàn bộ từ -> hiển thị alertBox đầy đủ giống hình 3
+    // 2. Đoán đúng toàn bộ từ -> hiển thị alertBox đầy đủ
     if (currentHidden.toLowerCase() === targetWord.toLowerCase()) {
       guessBtn.disabled = true;
       letterInput.disabled = true;
@@ -2996,23 +3026,19 @@ function startHangman(item) {
         goToNextWord();
       }, 1500);
     } else if (lives <= 0) {
-      // 3. Hết lượt -> hiển thị dòng thông báo qua alertBox (không lộ đáp án)
+      // 3. Hết lượt -> hiển thị kèm Usage Note (EN/VI), gạch ngang mờ và dòng màu cam (không lộ đáp án)
       hiddenEl.textContent = targetChars.join(" ");
-      const loseContent = `
-        <div style="text-align:center;">
-          <p style="margin:5px 0;color:red;font-size:1.8em;">❌ Đã hết lượt đoán!</p>
-        </div>
+      const loseHeader = `
+        <p style="margin:5px 0;color:red;font-size:1.8em;">❌ Đã hết lượt đoán!</p>
       `;
-      openHangmanAlertBox(loseContent, item);
+      openHangmanAlertBox(buildHangmanWrongOrRepeatHtml(loseHeader, item), item);
       showNextButton();
     } else if (!correct) {
-      // 4. Chọn sai chữ cái -> chỉ hiện dòng thông báo qua alertBox (không lộ đáp án)
-      const wrongContent = `
-        <div style="text-align:center;">
-          <p style="margin:5px 0;color:red;font-size:1.8em;">❌ Chữ "${escapeHangmanText(raw.toUpperCase())}" chưa đúng!</p>
-        </div>
+      // 4. Chọn sai chữ cái -> hiển thị kèm Usage Note (EN/VI), gạch ngang mờ và dòng màu cam (không lộ đáp án)
+      const wrongHeader = `
+        <p style="margin:5px 0;color:red;font-size:1.8em;">❌ Chữ "${escapeHangmanText(raw.toUpperCase())}" chưa đúng!</p>
       `;
-      openHangmanAlertBox(wrongContent, item);
+      openHangmanAlertBox(buildHangmanWrongOrRepeatHtml(wrongHeader, item), item);
       letterInput.focus();
     } else {
       letterInput.focus();
