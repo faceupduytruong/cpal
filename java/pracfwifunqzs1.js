@@ -2805,7 +2805,7 @@ function buildHangmanWrongAlertHtml({ title, guessedLabel, item, noteText }) {
       <b>Usage Note:</b> ${usageNote}
     </div>
     <div style="margin-top:10px; font-size:19px; font-weight:700; color:#d97706;">
-      (Bấm <b>Next →</b> để chuyển sang từ tiếp theo nhé!)
+      (Bấm <b>Đóng →</b> để chuyển sang từ tiếp theo nhé!)
     </div>
   `;
 }
