@@ -2641,25 +2641,53 @@ function maskHangmanTargetWord(text, targetWord) {
   return safeText.replace(regex, "_____");
 }
 
-function openHangmanAlertBox(htmlContent, item) {
+function setHangmanRepeatButtonVisible(visible) {
+  const alertBox = document.getElementById("alertBox");
+  if (!alertBox) return;
+
+  const buttons = alertBox.querySelectorAll("button, button2");
+  buttons.forEach(btn => {
+    const onclickAttr = (btn.getAttribute("onclick") || "").toLowerCase();
+    const labelText = (btn.textContent || "").trim().toLowerCase();
+    if (onclickAttr.includes("repeatutter") || labelText.includes("nói lại")) {
+      btn.style.display = visible ? "" : "none";
+    }
+  });
+}
+
+if (typeof window.closeAlert === "function" && !window.__hmRepeatBtnCloseWrapped) {
+  const origCloseAlert = window.closeAlert;
+  window.closeAlert = function (...args) {
+    setHangmanRepeatButtonVisible(true);
+    return origCloseAlert.apply(this, args);
+  };
+  window.__hmRepeatBtnCloseWrapped = true;
+}
+
+function openHangmanAlertBox(htmlContent, item, options = {}) {
+  const { showRepeatButton = true } = options;
+
   if (typeof showAlertBox === "function") {
     showAlertBox(htmlContent, item);
-    return;
+  } else {
+    const alertBox = document.getElementById("alertBox");
+    const alertContent = document.getElementById("alertContent");
+    const overlay = document.getElementById("overlay");
+
+    if (alertContent) {
+      alertContent.innerHTML = htmlContent;
+    }
+    if (alertBox) {
+      alertBox.style.display = "block";
+    }
+    if (overlay) {
+      overlay.style.display = "block";
+    }
   }
 
-  const alertBox = document.getElementById("alertBox");
-  const alertContent = document.getElementById("alertContent");
-  const overlay = document.getElementById("overlay");
-
-  if (alertContent) {
-    alertContent.innerHTML = htmlContent;
-  }
-  if (alertBox) {
-    alertBox.style.display = "block";
-  }
-  if (overlay) {
-    overlay.style.display = "block";
-  }
+  requestAnimationFrame(() => {
+    setHangmanRepeatButtonVisible(showRepeatButton);
+  });
 }
 
 function buildHangmanWrongOrRepeatHtml(headerHtml, livesLeft, item) {
@@ -2674,7 +2702,7 @@ function buildHangmanWrongOrRepeatHtml(headerHtml, livesLeft, item) {
       ${headerHtml}
       <hr style="opacity:0.28; margin:10px 0;">
       <p style="margin:6px 0; font-size:1.25em; color:#4f46e5;">
-        <b>Bạn còn <span style="color:#be185d;">${safeLives}</span> lượt để chơi trò này</b>
+        <b>Bạn còn <span style="color:#facc15; text-shadow: 0 0 6px rgba(0,0,0,0.35);">${safeLives}</span> lượt để chơi trò này</b>
       </p>
       <hr style="opacity:0.28; margin:10px 0;">
       <p style="margin:5px 0; font-size:1.08em; text-align:left; color:#0f766e;">
@@ -2687,12 +2715,12 @@ function buildHangmanWrongOrRepeatHtml(headerHtml, livesLeft, item) {
       <p style="margin:5px 0; font-size:1.08em; text-align:left; color:#1e293b;">
         <b>Usage Note (EN):</b> ${noteEn}
       </p>
-      <p style="margin:5px 0; font-size:1.08em; text-align:left; color:#d97706;">
+      <p style="margin:5px 0; font-size:1.08em; text-align:left; color:#7e22ce;">
         <b>Ghi chú (VI):</b> ${noteVi}
       </p>
       <hr style="opacity:0.28; margin:10px 0;">
-      <p style="margin:8px 0 4px 0; font-size:1.22em; color:#ea580c;">
-        <b>(Hãy điền một từ khác tiếp theo để dễ đoán chữ hơn)</b>
+      <p style="margin:8px 0 4px 0; font-size:1.22em; font-weight:400; color:#f97316;">
+        (Hãy điền một từ khác tiếp theo để dễ đoán chữ hơn)
       </p>
     </div>
   `;
@@ -2986,12 +3014,14 @@ function startHangman(item) {
       return;
     }
 
-    // 1. Đã đoán chữ này rồi
+    // 1. Đã đoán chữ này rồi -> ẩn nút "Nói lại"
     if (guessedLetters.has(raw)) {
       const repeatHeader = `
-        <p style="margin:5px 0;color:#d97706;font-size:1.55em;"><b>⚠️ Bạn đã đoán chữ "${escapeHangmanText(raw.toUpperCase())}" rồi!</b></p>
+        <p style="margin:5px 0;color:#f97316;font-size:1.55em;"><b>⚠️ Bạn đã đoán chữ "${escapeHangmanText(raw.toUpperCase())}" rồi!</b></p>
       `;
-      openHangmanAlertBox(buildHangmanWrongOrRepeatHtml(repeatHeader, lives, item), item);
+      openHangmanAlertBox(buildHangmanWrongOrRepeatHtml(repeatHeader, lives, item), item, {
+        showRepeatButton: false
+      });
       letterInput.focus();
       return;
     }
@@ -3015,7 +3045,7 @@ function startHangman(item) {
       livesEl.textContent = "Lives: " + lives;
     }
 
-    // 2. Đoán đúng toàn bộ từ
+    // 2. Đoán đúng toàn bộ từ -> giữ nút "Nói lại"
     if (currentHidden.toLowerCase() === targetWord.toLowerCase()) {
       guessBtn.disabled = true;
       letterInput.disabled = true;
@@ -3049,26 +3079,30 @@ function startHangman(item) {
         </div>
       `;
 
-      openHangmanAlertBox(winContent, item);
+      openHangmanAlertBox(winContent, item, { showRepeatButton: true });
       speakHangmanAnswer(item, targetWord);
 
       setTimeout(() => {
         goToNextWord();
       }, 1500);
     } else if (lives <= 0) {
-      // 3. Hết lượt
+      // 3. Hết lượt -> ẩn nút "Nói lại"
       hiddenEl.textContent = targetChars.join(" ");
       const loseHeader = `
-        <p style="margin:5px 0;color:#dc2626;font-size:1.7em;"><b>❌ Đã hết lượt đoán!</b></p>
+        <p style="margin:5px 0;color:#f97316;font-size:1.7em;"><b>❌ Đã hết lượt đoán!</b></p>
       `;
-      openHangmanAlertBox(buildHangmanWrongOrRepeatHtml(loseHeader, lives, item), item);
+      openHangmanAlertBox(buildHangmanWrongOrRepeatHtml(loseHeader, lives, item), item, {
+        showRepeatButton: false
+      });
       showNextButton();
     } else if (!correct) {
-      // 4. Chọn sai chữ cái
+      // 4. Chọn sai chữ cái -> chữ màu cam trùng dấu X, ẩn nút "Nói lại"
       const wrongHeader = `
-        <p style="margin:5px 0;color:#dc2626;font-size:1.7em;"><b>❌ Chữ "${escapeHangmanText(raw.toUpperCase())}" chưa đúng!</b></p>
+        <p style="margin:5px 0;color:#f97316;font-size:1.7em;"><b>❌ Chữ "${escapeHangmanText(raw.toUpperCase())}" chưa đúng!</b></p>
       `;
-      openHangmanAlertBox(buildHangmanWrongOrRepeatHtml(wrongHeader, lives, item), item);
+      openHangmanAlertBox(buildHangmanWrongOrRepeatHtml(wrongHeader, lives, item), item, {
+        showRepeatButton: false
+      });
       letterInput.focus();
     } else {
       letterInput.focus();
