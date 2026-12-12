@@ -2622,6 +2622,15 @@ const HM_BOTTOM_RIGHT_IMG = "https://www.dropbox.com/scl/fi/n6fscy670e8o1cuy7eyd
 const HM_CORNER_BOTTOM_LEFT_IMG = "https://www.dropbox.com/scl/fi/tx7cy1bo8qf52vwanedrh/HM_CORNER_BOTTOM_LEFT_IMG.png?rlkey=xfghdt433lx78faomy70kf1iz&st=l4bjrxbf&raw=1";
 const HM_CORNER_BOTTOM_RIGHT_IMG = "https://www.dropbox.com/scl/fi/o80x7nfdckpdvl829y71j/HM_CORNER_BOTTOM_RIGHT_IMG.png?rlkey=7nnw62djg21vtiaaxtzox22zm&st=2emvuul4&raw=1";
 
+function shuffleHangmanArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 function speakHangmanAnswer(item, fallbackText) {
   const textToSpeak = (item && item.example) ? item.example : fallbackText;
   if (!textToSpeak) return false;
@@ -2685,10 +2694,12 @@ function renderHangmanLettersAndBalloonsBorder(layerEl) {
     { fill: "#ec4899", stroke: "#831843", glow: "rgba(236, 72, 153, 0.65)" }
   ];
 
-  // 1. Đủ 26 chữ cái A -> Z phát sáng quanh 4 cạnh (bố trí giống hình 2)
-  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  // 26 chữ cái A -> Z đổi chỗ cho nhau mỗi khi chọn/mở trò chơi
+  const alphabet = shuffleHangmanArray("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""));
+  const shuffledLetterPalettes = shuffleHangmanArray(letterGlowPalettes);
+
   const letterSlots = [
-    // Cạnh trên (A - H)
+    // Cạnh trên (8 vị trí)
     { x: 9, y: -1.5, rot: -10 },
     { x: 20, y: 1.5, rot: 8 },
     { x: 32, y: -1.5, rot: -6 },
@@ -2697,7 +2708,7 @@ function renderHangmanLettersAndBalloonsBorder(layerEl) {
     { x: 68, y: 1.5, rot: 6 },
     { x: 80, y: -1.5, rot: -8 },
     { x: 91, y: 1.5, rot: 10 },
-    // Cạnh dưới (I - P)
+    // Cạnh dưới (8 vị trí)
     { x: 9, y: 101.5, rot: 10 },
     { x: 20, y: 98.5, rot: -8 },
     { x: 32, y: 101.5, rot: 6 },
@@ -2706,13 +2717,13 @@ function renderHangmanLettersAndBalloonsBorder(layerEl) {
     { x: 68, y: 98.5, rot: -6 },
     { x: 80, y: 101.5, rot: 8 },
     { x: 91, y: 98.5, rot: -10 },
-    // Cạnh trái (Q - U)
+    // Cạnh trái (5 vị trí)
     { x: -0.6, y: 14, rot: -12 },
     { x: 0.6, y: 32, rot: 9 },
     { x: -0.6, y: 50, rot: -8 },
     { x: 0.6, y: 68, rot: 10 },
     { x: -0.6, y: 86, rot: -11 },
-    // Cạnh phải (V - Z)
+    // Cạnh phải (5 vị trí)
     { x: 100.6, y: 17, rot: 11 },
     { x: 99.4, y: 33.5, rot: -9 },
     { x: 100.6, y: 50, rot: 8 },
@@ -2722,7 +2733,7 @@ function renderHangmanLettersAndBalloonsBorder(layerEl) {
 
   alphabet.forEach((ch, idx) => {
     const slot = letterSlots[idx];
-    const pal = letterGlowPalettes[idx % letterGlowPalettes.length];
+    const pal = shuffledLetterPalettes[idx % shuffledLetterPalettes.length];
     const badge = document.createElement("span");
     badge.className = "hm-alpha-badge";
     badge.textContent = ch;
@@ -2736,7 +2747,7 @@ function renderHangmanLettersAndBalloonsBorder(layerEl) {
     layerEl.appendChild(badge);
   });
 
-  // 2. Bong bóng sinh nhật nhiều màu sắc xen kẽ quanh 4 cạnh (thay cho đèn phát sáng)
+  // Bong bóng sinh nhật nhiều màu sắc đổi chỗ cho nhau mỗi khi chọn/mở trò chơi
   const balloonSlots = [
     // Cạnh trên (7 quả xen kẽ giữa các chữ)
     { x: 14.5, y: 0, rot: -14 },
@@ -2764,8 +2775,13 @@ function renderHangmanLettersAndBalloonsBorder(layerEl) {
     { x: 100, y: 58, rot: 12 }
   ];
 
+  // Tạo danh sách màu bong bóng đủ 20 quả (lặp đều 7 màu rồi xáo trộn) so với danh sách màu cố định
+  const balloonColorPool = shuffleHangmanArray(
+    balloonSlots.map((_, idx) => balloonPalettes[idx % balloonPalettes.length])
+  );
+
   balloonSlots.forEach((slot, idx) => {
-    const pal = balloonPalettes[idx % balloonPalettes.length];
+    const pal = balloonColorPool[idx];
     const balloon = document.createElement("span");
     balloon.className = "hm-balloon-item";
     balloon.innerHTML = getBirthdayBalloonSvg(pal);
