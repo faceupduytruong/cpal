@@ -2631,7 +2631,7 @@ function escapeHangmanText(str) {
     .replace(/'/g, "&#39;");
 }
 
-// Che từ gốc nếu xuất hiện trong usageNote / usageNoteTranslation để không lộ đáp án khi đoán sai
+// Che từ gốc nếu xuất hiện trong definition / definitionTranslation / usageNote / usageNoteTranslation
 function maskHangmanTargetWord(text, targetWord) {
   if (!text || String(text).trim() === "") return "(trống)";
   const safeText = escapeHangmanText(text);
@@ -2664,25 +2664,34 @@ function openHangmanAlertBox(htmlContent, item) {
 
 function buildHangmanWrongOrRepeatHtml(headerHtml, livesLeft, item) {
   const safeLives = Math.max(0, Number(livesLeft) || 0);
+  const defEn = maskHangmanTargetWord(item && item.definition, item && item.word);
+  const defVi = maskHangmanTargetWord(item && item.definitionTranslation, item && item.word);
   const noteEn = maskHangmanTargetWord(item && item.usageNote, item && item.word);
   const noteVi = maskHangmanTargetWord(item && item.usageNoteTranslation, item && item.word);
 
   return `
     <div style="text-align:center;">
       ${headerHtml}
-      <hr style="opacity:0.3; margin:10px 0;">
-      <p style="margin:6px 0; font-size:1.25em; font-weight:700;">
-        Bạn còn <b>${safeLives}</b> lượt để chơi trò này
+      <hr style="opacity:0.28; margin:10px 0;">
+      <p style="margin:6px 0; font-size:1.25em; font-weight:700; color:#4f46e5;">
+        Bạn còn <b style="color:#be185d;">${safeLives}</b> lượt để chơi trò này
       </p>
-      <hr style="opacity:0.3; margin:10px 0;">
-      <p style="margin:5px 0; font-size:1.1em; text-align:left;">
+      <hr style="opacity:0.28; margin:10px 0;">
+      <p style="margin:5px 0; font-size:1.08em; text-align:left; color:#0f766e;">
+        <b>Definition (EN):</b> ${defEn}
+      </p>
+      <p style="margin:5px 0; font-size:1.08em; text-align:left; color:#0284c7;">
+        <b>Định nghĩa (VI):</b> ${defVi}
+      </p>
+      <hr style="opacity:0.28; margin:10px 0;">
+      <p style="margin:5px 0; font-size:1.08em; text-align:left; color:#1e293b;">
         <b>Usage Note (EN):</b> ${noteEn}
       </p>
-      <p style="margin:5px 0; font-size:1.1em; text-align:left; color:orange;">
+      <p style="margin:5px 0; font-size:1.08em; text-align:left; color:#d97706;">
         <b>Ghi chú (VI):</b> ${noteVi}
       </p>
-      <hr style="opacity:0.3; margin:10px 0;">
-      <p style="margin:8px 0 4px 0; font-size:1.25em; color:orange;">
+      <hr style="opacity:0.28; margin:10px 0;">
+      <p style="margin:8px 0 4px 0; font-size:1.22em; font-weight:700; color:#ea580c;">
         (Hãy điền một từ khác tiếp theo để dễ đoán chữ hơn)
       </p>
     </div>
@@ -2964,7 +2973,7 @@ function startHangman(item) {
     // 1. Đã đoán chữ này rồi
     if (guessedLetters.has(raw)) {
       const repeatHeader = `
-        <p style="margin:5px 0;color:orange;font-size:1.6em;">⚠️ Bạn đã đoán chữ "${escapeHangmanText(raw.toUpperCase())}" rồi!</p>
+        <p style="margin:5px 0;color:#d97706;font-size:1.55em;font-weight:800;">⚠️ Bạn đã đoán chữ "${escapeHangmanText(raw.toUpperCase())}" rồi!</p>
       `;
       openHangmanAlertBox(buildHangmanWrongOrRepeatHtml(repeatHeader, lives, item), item);
       letterInput.focus();
@@ -3014,12 +3023,12 @@ function startHangman(item) {
 
       const winContent = `
         <div style="text-align:center;">
-          <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Bạn thắng! (+1 điểm)</p>
-          <p style="margin:8px 0;">Từ: <b style="color:orange;font-size:3em;">${wordText}</b></p>
-          <p style="font-size:2em;color:cyan;"><b style="color:cyan;">(${pronounceText})</b></p>
+          <p style="margin:5px 0;color:#16a34a;font-size:1.5em;font-weight:800;">✅ Bạn thắng! (+1 điểm)</p>
+          <p style="margin:8px 0;">Từ: <b style="color:#ea580c;font-size:3em;">${wordText}</b></p>
+          <p style="font-size:2em;color:#0284c7;"><b>(${pronounceText})</b></p>
           <p style="margin:6px 0;">Nghĩa: <b>${meaningText}</b></p>
           <p style="margin:8px 0;">Câu ví dụ: <b style="font-size:3em;">${exampleText}</b></p>
-          <p style="font-size:2em;color:cyan;"><b style="color:cyan;">(${examplePronounceText})</b></p>
+          <p style="font-size:2em;color:#0284c7;"><b>(${examplePronounceText})</b></p>
           <p style="margin:6px 0;">Dịch câu ví dụ: <b>${exampleTranslationText}</b></p>
         </div>
       `;
@@ -3034,14 +3043,14 @@ function startHangman(item) {
       // 3. Hết lượt
       hiddenEl.textContent = targetChars.join(" ");
       const loseHeader = `
-        <p style="margin:5px 0;color:red;font-size:1.8em;">❌ Đã hết lượt đoán!</p>
+        <p style="margin:5px 0;color:#dc2626;font-size:1.7em;font-weight:800;">❌ Đã hết lượt đoán!</p>
       `;
       openHangmanAlertBox(buildHangmanWrongOrRepeatHtml(loseHeader, lives, item), item);
       showNextButton();
     } else if (!correct) {
       // 4. Chọn sai chữ cái
       const wrongHeader = `
-        <p style="margin:5px 0;color:red;font-size:1.8em;">❌ Chữ "${escapeHangmanText(raw.toUpperCase())}" chưa đúng!</p>
+        <p style="margin:5px 0;color:#dc2626;font-size:1.7em;font-weight:800;">❌ Chữ "${escapeHangmanText(raw.toUpperCase())}" chưa đúng!</p>
       `;
       openHangmanAlertBox(buildHangmanWrongOrRepeatHtml(wrongHeader, lives, item), item);
       letterInput.focus();
