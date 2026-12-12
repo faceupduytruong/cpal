@@ -2641,7 +2641,7 @@ function scrollHangmanIntoView(targetEl) {
     }
     const rect = el.getBoundingClientRect();
     const offsetTop = Math.max(0, Math.round((window.innerHeight - rect.height) * 0.35));
-    const targetY = Math.max(0, rect.top + window.scrollY - offsetTop - 15);
+    const targetY = Math.max(0, rect.top + window.scrollY - offsetTop - 25);
     window.scrollTo({ top: targetY, behavior: "smooth" });
   };
 
@@ -2835,7 +2835,7 @@ function startHangman(item) {
   let lives = 6;
   const guessedLetters = new Set();
 
-  container.style.setProperty("padding-top", "75px", "important");
+  container.style.setProperty("padding-top", "40px", "important");
   container.style.setProperty("overflow", "visible", "important");
   container.style.boxSizing = "border-box";
 
