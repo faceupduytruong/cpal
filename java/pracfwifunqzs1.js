@@ -2701,7 +2701,7 @@ function buildHangmanWrongOrRepeatHtml(headerHtml, livesLeft, item) {
     <div style="text-align:center;">
       ${headerHtml}
       <hr style="opacity:0.28; margin:10px 0;">
-      <p style="margin:6px 0; font-size:1.25em; color:cyan;">
+      <p style="margin:6px 0; font-size:1.25em;">
         <b>Bạn còn <span style="color:#facc15; text-shadow: 0 0 6px rgba(0,0,0,0.45);">${safeLives}</span> lượt để chơi trò này</b>
       </p>
       <hr style="opacity:0.28; margin:10px 0;">
@@ -2712,7 +2712,7 @@ function buildHangmanWrongOrRepeatHtml(headerHtml, livesLeft, item) {
         <b>Định nghĩa (VI):</b> ${defVi}
       </p>
       <hr style="opacity:0.28; margin:10px 0;">
-      <p class="hm-ink-adaptive" style="margin:5px 0; font-size:1.08em; text-align:left;">
+      <p class="hm-ink-adaptive" style="margin:5px 0; font-size:1.08em; text-align:left; color:forestgreen;">
         <b>Usage Note (EN):</b> ${noteEn}
       </p>
       <p style="margin:5px 0; font-size:1.08em; text-align:left; color:#e879f9;">
