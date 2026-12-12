@@ -2641,7 +2641,7 @@ function scrollHangmanIntoView(targetEl) {
     }
     const rect = el.getBoundingClientRect();
     const offsetTop = Math.max(32, Math.round((window.innerHeight - rect.height) * 0.35));
-    const targetY = Math.max(0, rect.top + window.scrollY - offsetTop - 10);
+    const targetY = Math.max(0, rect.top + window.scrollY - offsetTop - 15);
     window.scrollTo({ top: targetY, behavior: "smooth" });
   };
 
