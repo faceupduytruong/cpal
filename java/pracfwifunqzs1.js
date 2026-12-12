@@ -2896,6 +2896,117 @@ function startHangman(item) {
     nextBtn.focus();
   }
 
+  function openHangmanPopup(htmlContent, fallbackText) {
+    const alertBoxEl = document.getElementById("alertBox");
+    if (alertBoxEl) {
+      alertBoxEl.classList.add("hm-alert-box");
+    }
+
+    if (typeof showAlert === "function") {
+      showAlert(htmlContent);
+    } else {
+      alert(fallbackText);
+    }
+  }
+
+  function buildWrongGuessHtml(guessedChar) {
+    const ipaText = item.pronounce ? `(${item.pronounce})` : "";
+    const meaningText = item.meaning || "(chưa có nghĩa)";
+    const noteText =
+      item.usageNoteEn ||
+      item.usageNote ||
+      item.example ||
+      "";
+
+    return `
+      <div class="hm-pop-wrong">
+        <div class="hm-pop-wrong-head">✖ Chưa đúng!</div>
+        <div class="hm-pop-row">
+          Bạn đoán: <span class="hm-pop-picked">${String(guessedChar).toUpperCase()}</span>
+        </div>
+        <div class="hm-pop-row">
+          Từ cần tìm: <span class="hm-pop-answer">${targetWord}</span>
+          ${ipaText ? `<span class="hm-pop-ipa">${ipaText}</span>` : ""}
+        </div>
+        <div class="hm-pop-row">
+          Nghĩa: <b>${meaningText}</b>
+        </div>
+        ${
+          noteText
+            ? `<div class="hm-pop-note-box"><b>Ghi chú / Ví dụ:</b> ${noteText}</div>`
+            : ""
+        }
+        <div class="hm-pop-tip">(Còn ${lives} lượt đoán — hãy nhập chữ cái tiếp theo nhé!)</div>
+      </div>
+    `;
+  }
+
+  function buildLoseHtml() {
+    const ipaText = item.pronounce ? `(${item.pronounce})` : "";
+    const meaningText = item.meaning || "(chưa có nghĩa)";
+    const exampleText = item.example || "";
+    const exampleTransText = item.exampleTranslation || item.translation || "";
+
+    return `
+      <div class="hm-pop-wrong">
+        <div class="hm-pop-wrong-head">✖ Hết lượt đoán!</div>
+        <div class="hm-pop-row">
+          Đáp án đúng: <span class="hm-pop-answer">${targetWord}</span>
+          ${ipaText ? `<span class="hm-pop-ipa">${ipaText}</span>` : ""}
+        </div>
+        <div class="hm-pop-row">
+          Nghĩa: <b>${meaningText}</b>
+        </div>
+        ${
+          exampleText
+            ? `
+              <div class="hm-pop-note-box">
+                <div><b>Ví dụ:</b> ${exampleText}</div>
+                ${exampleTransText ? `<div><b>Dịch:</b> ${exampleTransText}</div>` : ""}
+              </div>
+            `
+            : ""
+        }
+        <div class="hm-pop-tip">(Bấm "Nói lại" để nghe phát âm hoặc bấm "Next →" để sang từ mới!)</div>
+      </div>
+    `;
+  }
+
+  function buildWinHtml() {
+    const wordText = item.word || targetWord;
+    const ipaText = item.pronounce ? `(${item.pronounce})` : "";
+    const meaningText = item.meaning || "(chưa có nghĩa)";
+    const usageEn = item.usageNoteEn || item.usageNote || "";
+    const usageVi = item.usageNoteVi || item.noteVi || "";
+    const exampleText = item.example || "(chưa có câu ví dụ)";
+    const exampleTransText = item.exampleTranslation || item.translation || "(chưa có dịch câu ví dụ)";
+
+    return `
+      <div class="hm-pop-correct">
+        <div class="hm-pop-correct-head">✓ Chính xác! (+1 điểm)</div>
+        <div class="hm-pop-word-line">
+          Từ: <span class="hm-pop-word-main">${wordText}</span>
+          ${ipaText ? `<span class="hm-pop-word-ipa">${ipaText}</span>` : ""}
+        </div>
+        <div class="hm-pop-row">
+          Nghĩa từ: <span class="hm-pop-meaning-green">${meaningText}</span>
+        </div>
+        ${
+          usageEn
+            ? `<div class="hm-pop-section"><span class="hm-pop-label-orange">Usage Note (EN):</span> ${usageEn}</div>`
+            : ""
+        }
+        ${
+          usageVi
+            ? `<div class="hm-pop-section"><span class="hm-pop-label-orange">Ghi chú (VI):</span> ${usageVi}</div>`
+            : ""
+        }
+        <div class="hm-pop-example-line">Ví dụ: ${exampleText}</div>
+        <div class="hm-pop-example-sub">Dịch ví dụ: ${exampleTransText}</div>
+      </div>
+    `;
+  }
+
   function handleGuess() {
     const raw = letterInput.value.trim().toLowerCase();
     letterInput.value = "";
@@ -2906,7 +3017,16 @@ function startHangman(item) {
     }
 
     if (guessedLetters.has(raw)) {
-      alert(`⚠️ Bạn đã đoán chữ "${raw.toUpperCase()}" rồi!`);
+      openHangmanPopup(
+        `
+          <div class="hm-pop-wrong">
+            <div class="hm-pop-wrong-head">⚠️ Đã đoán chữ này!</div>
+            <div class="hm-pop-row">Bạn đã đoán chữ <span class="hm-pop-picked">${raw.toUpperCase()}</span> rồi.</div>
+            <div class="hm-pop-tip">(Hãy thử một chữ cái khác nhé!)</div>
+          </div>
+        `,
+        `⚠️ Bạn đã đoán chữ "${raw.toUpperCase()}" rồi!`
+      );
       letterInput.focus();
       return;
     }
@@ -2938,36 +3058,14 @@ function startHangman(item) {
         addPoint(`hangman-r${hangmanRound}-${targetWord}`);
       }
 
-      const wordText = item.word || "";
-      const meaningText = item.meaning || "(chưa có nghĩa)";
-      const exampleText = item.example || "(chưa có câu ví dụ)";
-      const exampleTranslationText = item.exampleTranslation || item.translation || "(chưa có dịch câu ví dụ)";
-
       if (typeof currentItem !== "undefined") {
         currentItem = { ...item, resultType: "correct" };
       }
 
-      if (typeof showAlert === "function") {
-        showAlert(`
-          <div style="text-align:center;">
-            <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Bạn thắng! (+1 điểm)</p>
-            <p style="margin:8px 0;">Từ: <b style="color:orange;font-size:3em;">${wordText}</b></p>
-            <p style="font-size:2em;color:cyan;"><b style="color:cyan;">(${item.pronounce || "chưa có pronounce"})</b></p>
-            <p style="margin:6px 0;;">Nghĩa: <b>${meaningText}</b></p>
-            <p style="margin:8px 0;">Câu ví dụ: <b style="font-size:3em;">${exampleText}</b></p>
-            <p style="font-size:2em;color:cyan;"><b style="color:cyan;">(${item.examplePronounce || "chưa có pronounce"})</b></p>
-            <p style="margin:6px 0;">Dịch câu ví dụ: <b>${exampleTranslationText}</b></p>
-          </div>
-        `);
-      } else {
-        alert(
-          `✅ Bạn thắng! (+1 điểm)\n` +
-          `Từ (word): ${wordText}\n` +
-          `Nghĩa (meaning): ${meaningText}\n` +
-          `Câu ví dụ (example): ${exampleText}\n` +
-          `Dịch câu ví dụ (exampleTranslation): ${exampleTranslationText}`
-        );
-      }
+      openHangmanPopup(
+        buildWinHtml(),
+        `✅ Bạn thắng! (+1 điểm)\nTừ: ${item.word || targetWord}\nNghĩa: ${item.meaning || ""}`
+      );
 
       speakHangmanAnswer(item, targetWord);
 
@@ -2976,8 +3074,26 @@ function startHangman(item) {
       }, 1500);
     } else if (lives <= 0) {
       hiddenEl.textContent = targetChars.join(" ");
-      alert("❌ Thua! Từ đúng là: " + targetWord);
+
+      if (typeof currentItem !== "undefined") {
+        currentItem = { ...item, resultType: "wrong" };
+      }
+
+      openHangmanPopup(
+        buildLoseHtml(),
+        `❌ Thua! Từ đúng là: ${targetWord}`
+      );
       showNextButton();
+    } else if (!correct) {
+      if (typeof currentItem !== "undefined") {
+        currentItem = { ...item, resultType: "wrong" };
+      }
+
+      openHangmanPopup(
+        buildWrongGuessHtml(raw),
+        `❌ Chưa đúng! Bạn đoán "${raw.toUpperCase()}". Còn ${lives} lượt.`
+      );
+      letterInput.focus();
     } else {
       letterInput.focus();
     }
