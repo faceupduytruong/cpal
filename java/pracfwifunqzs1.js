@@ -2701,7 +2701,7 @@ function buildHangmanWrongOrRepeatHtml(headerHtml, livesLeft, item) {
     <div style="text-align:center;">
       ${headerHtml}
       <hr style="opacity:0.28; margin:10px 0;">
-      <p style="margin:6px 0; font-size:1.25em; color:#60a5fa;">
+      <p style="margin:6px 0; font-size:1.25em; color:cyan;">
         <b>Bạn còn <span style="color:#facc15; text-shadow: 0 0 6px rgba(0,0,0,0.45);">${safeLives}</span> lượt để chơi trò này</b>
       </p>
       <hr style="opacity:0.28; margin:10px 0;">
@@ -3094,10 +3094,10 @@ function startHangman(item) {
         <div style="text-align:center;">
           <p style="margin:5px 0;color:#22c55e;font-size:1.5em;"><b>✅ Bạn thắng! (+1 điểm)</b></p>
           <p class="hm-ink-adaptive" style="margin:8px 0;">Từ: <b style="color:#fb923c;font-size:3em;">${wordText}</b></p>
-          <p style="font-size:2em;color:#38bdf8;"><b>(${pronounceText})</b></p>
+          <p style="font-size:2em;color:cyan;"><b>(${pronounceText})</b></p>
           <p class="hm-ink-adaptive" style="margin:6px 0;">Nghĩa: <b>${meaningText}</b></p>
           <p class="hm-ink-adaptive" style="margin:8px 0;">Câu ví dụ: <b style="font-size:3em;">${exampleText}</b></p>
-          <p style="font-size:2em;color:#38bdf8;"><b>(${examplePronounceText})</b></p>
+          <p style="font-size:2em;color:cyan;"><b>(${examplePronounceText})</b></p>
           <p class="hm-ink-adaptive" style="margin:6px 0;">Dịch câu ví dụ: <b>${exampleTranslationText}</b></p>
         </div>
       `;
