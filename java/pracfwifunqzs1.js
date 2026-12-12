@@ -2813,10 +2813,12 @@ function renderHangmanLettersAndBalloonsBorder(layerEl) {
     { fill: "#ec4899", stroke: "#831843", glow: "rgba(236, 72, 153, 0.65)" }
   ];
 
+  // 26 chữ cái A -> Z đổi chỗ cho nhau mỗi khi chọn/mở trò chơi
   const alphabet = shuffleHangmanArray("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""));
   const shuffledLetterPalettes = shuffleHangmanArray(letterGlowPalettes);
 
   const letterSlots = [
+    // Cạnh trên (8 vị trí)
     { x: 9, y: -1.5, rot: -10 },
     { x: 20, y: 1.5, rot: 8 },
     { x: 32, y: -1.5, rot: -6 },
@@ -2825,6 +2827,7 @@ function renderHangmanLettersAndBalloonsBorder(layerEl) {
     { x: 68, y: 1.5, rot: 6 },
     { x: 80, y: -1.5, rot: -8 },
     { x: 91, y: 1.5, rot: 10 },
+    // Cạnh dưới (8 vị trí)
     { x: 9, y: 101.5, rot: 10 },
     { x: 20, y: 98.5, rot: -8 },
     { x: 32, y: 101.5, rot: 6 },
@@ -2833,11 +2836,13 @@ function renderHangmanLettersAndBalloonsBorder(layerEl) {
     { x: 68, y: 98.5, rot: -6 },
     { x: 80, y: 101.5, rot: 8 },
     { x: 91, y: 98.5, rot: -10 },
+    // Cạnh trái (5 vị trí)
     { x: -0.6, y: 14, rot: -12 },
     { x: 0.6, y: 32, rot: 9 },
     { x: -0.6, y: 50, rot: -8 },
     { x: 0.6, y: 68, rot: 10 },
     { x: -0.6, y: 86, rot: -11 },
+    // Cạnh phải (5 vị trí)
     { x: 100.6, y: 17, rot: 11 },
     { x: 99.4, y: 33.5, rot: -9 },
     { x: 100.6, y: 50, rot: 8 },
@@ -2861,7 +2866,9 @@ function renderHangmanLettersAndBalloonsBorder(layerEl) {
     layerEl.appendChild(badge);
   });
 
+  // Bong bóng sinh nhật nhiều màu sắc đổi chỗ cho nhau mỗi khi chọn/mở trò chơi
   const balloonSlots = [
+    // Cạnh trên (7 quả xen kẽ giữa các chữ)
     { x: 14.5, y: 0, rot: -14 },
     { x: 26, y: -0.5, rot: 10 },
     { x: 38, y: 0.5, rot: -8 },
@@ -2869,6 +2876,7 @@ function renderHangmanLettersAndBalloonsBorder(layerEl) {
     { x: 62, y: 0.5, rot: -10 },
     { x: 74, y: -0.5, rot: 12 },
     { x: 85.5, y: 0, rot: 14 },
+    // Cạnh dưới (7 quả xen kẽ)
     { x: 14.5, y: 100, rot: 12 },
     { x: 26, y: 100.5, rot: -10 },
     { x: 38, y: 99.5, rot: 8 },
@@ -2876,14 +2884,17 @@ function renderHangmanLettersAndBalloonsBorder(layerEl) {
     { x: 62, y: 99.5, rot: 10 },
     { x: 74, y: 100.5, rot: -12 },
     { x: 85.5, y: 100, rot: -14 },
+    // Cạnh trái (3 quả xen kẽ)
     { x: 0, y: 23, rot: -14 },
     { x: 0.4, y: 41, rot: 11 },
     { x: 0, y: 59, rot: -12 },
+    // Cạnh phải (3 quả xen kẽ)
     { x: 100, y: 25, rot: 14 },
     { x: 99.6, y: 42, rot: -11 },
     { x: 100, y: 58, rot: 12 }
   ];
 
+  // Tạo danh sách màu bong bóng đủ 20 quả (lặp đều 7 màu rồi xáo trộn) so với danh sách màu cố định
   const balloonColorPool = shuffleHangmanArray(
     balloonSlots.map((_, idx) => balloonPalettes[idx % balloonPalettes.length])
   );
