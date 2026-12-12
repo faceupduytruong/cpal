@@ -2641,7 +2641,7 @@ function scrollHangmanIntoView(targetEl) {
     }
     const rect = el.getBoundingClientRect();
     // Chừa khoảng trống phía trên để không che chữ cái & bong bóng ở cạnh trên
-    const targetY = Math.max(0, rect.top + window.scrollY - 24);
+    const targetY = Math.max(0, rect.top + window.scrollY - 19);
     window.scrollTo({ top: targetY, behavior: "smooth" });
   };
 
