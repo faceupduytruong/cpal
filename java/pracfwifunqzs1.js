@@ -2622,6 +2622,58 @@ const HM_BOTTOM_RIGHT_IMG = "https://www.dropbox.com/scl/fi/n6fscy670e8o1cuy7eyd
 const HM_CORNER_BOTTOM_LEFT_IMG = "https://www.dropbox.com/scl/fi/tx7cy1bo8qf52vwanedrh/HM_CORNER_BOTTOM_LEFT_IMG.png?rlkey=xfghdt433lx78faomy70kf1iz&st=l4bjrxbf&raw=1";
 const HM_CORNER_BOTTOM_RIGHT_IMG = "https://www.dropbox.com/scl/fi/o80x7nfdckpdvl829y71j/HM_CORNER_BOTTOM_RIGHT_IMG.png?rlkey=7nnw62djg21vtiaaxtzox22zm&st=2emvuul4&raw=1";
 
+function escapeHangmanHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// Bọc lại closeAlert để gỡ style riêng của Hangman sau khi đóng popup
+if (typeof window.closeAlert === "function" && !window.__hmCloseAlertWrapped) {
+  const originalCloseAlert = window.closeAlert;
+  window.closeAlert = function (...args) {
+    const alertBox = document.getElementById("alertBox");
+    if (alertBox) {
+      alertBox.classList.remove("hm-alertbox", "hm-alertbox--compact");
+    }
+    return originalCloseAlert.apply(this, args);
+  };
+  window.__hmCloseAlertWrapped = true;
+}
+
+// Hiển thị thông báo qua #alertBox với hiệu ứng kính mờ trong suốt kiểu hình 3
+function showHangmanAlertBox(htmlContent, itemForBox, options = {}) {
+  const { compact = false } = options;
+  const alertBox = document.getElementById("alertBox");
+  const alertContent = document.getElementById("alertContent");
+  const overlay = document.getElementById("overlay");
+
+  if (!alertBox || !alertContent) {
+    if (typeof showAlertBox === "function") {
+      showAlertBox(htmlContent, itemForBox);
+    } else if (typeof showAlert === "function") {
+      showAlert(htmlContent);
+    }
+    return;
+  }
+
+  alertBox.classList.add("hm-alertbox");
+  alertBox.classList.toggle("hm-alertbox--compact", Boolean(compact));
+
+  if (typeof showAlertBox === "function") {
+    showAlertBox(htmlContent, itemForBox);
+  } else {
+    alertContent.innerHTML = htmlContent;
+    alertBox.style.display = "block";
+    if (overlay) {
+      overlay.style.display = "block";
+    }
+  }
+}
+
 function shuffleHangmanArray(arr) {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -2714,12 +2766,10 @@ function renderHangmanLettersAndBalloonsBorder(layerEl) {
     { fill: "#ec4899", stroke: "#831843", glow: "rgba(236, 72, 153, 0.65)" }
   ];
 
-  // 26 chữ cái A -> Z đổi chỗ cho nhau mỗi khi chọn/mở trò chơi
   const alphabet = shuffleHangmanArray("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""));
   const shuffledLetterPalettes = shuffleHangmanArray(letterGlowPalettes);
 
   const letterSlots = [
-    // Cạnh trên (8 vị trí)
     { x: 9, y: -1.5, rot: -10 },
     { x: 20, y: 1.5, rot: 8 },
     { x: 32, y: -1.5, rot: -6 },
@@ -2728,7 +2778,6 @@ function renderHangmanLettersAndBalloonsBorder(layerEl) {
     { x: 68, y: 1.5, rot: 6 },
     { x: 80, y: -1.5, rot: -8 },
     { x: 91, y: 1.5, rot: 10 },
-    // Cạnh dưới (8 vị trí)
     { x: 9, y: 101.5, rot: 10 },
     { x: 20, y: 98.5, rot: -8 },
     { x: 32, y: 101.5, rot: 6 },
@@ -2737,13 +2786,11 @@ function renderHangmanLettersAndBalloonsBorder(layerEl) {
     { x: 68, y: 98.5, rot: -6 },
     { x: 80, y: 101.5, rot: 8 },
     { x: 91, y: 98.5, rot: -10 },
-    // Cạnh trái (5 vị trí)
     { x: -0.6, y: 14, rot: -12 },
     { x: 0.6, y: 32, rot: 9 },
     { x: -0.6, y: 50, rot: -8 },
     { x: 0.6, y: 68, rot: 10 },
     { x: -0.6, y: 86, rot: -11 },
-    // Cạnh phải (5 vị trí)
     { x: 100.6, y: 17, rot: 11 },
     { x: 99.4, y: 33.5, rot: -9 },
     { x: 100.6, y: 50, rot: 8 },
@@ -2767,9 +2814,7 @@ function renderHangmanLettersAndBalloonsBorder(layerEl) {
     layerEl.appendChild(badge);
   });
 
-  // Bong bóng sinh nhật nhiều màu sắc đổi chỗ cho nhau mỗi khi chọn/mở trò chơi
   const balloonSlots = [
-    // Cạnh trên (7 quả xen kẽ giữa các chữ)
     { x: 14.5, y: 0, rot: -14 },
     { x: 26, y: -0.5, rot: 10 },
     { x: 38, y: 0.5, rot: -8 },
@@ -2777,7 +2822,6 @@ function renderHangmanLettersAndBalloonsBorder(layerEl) {
     { x: 62, y: 0.5, rot: -10 },
     { x: 74, y: -0.5, rot: 12 },
     { x: 85.5, y: 0, rot: 14 },
-    // Cạnh dưới (7 quả xen kẽ)
     { x: 14.5, y: 100, rot: 12 },
     { x: 26, y: 100.5, rot: -10 },
     { x: 38, y: 99.5, rot: 8 },
@@ -2785,17 +2829,14 @@ function renderHangmanLettersAndBalloonsBorder(layerEl) {
     { x: 62, y: 99.5, rot: 10 },
     { x: 74, y: 100.5, rot: -12 },
     { x: 85.5, y: 100, rot: -14 },
-    // Cạnh trái (3 quả xen kẽ)
     { x: 0, y: 23, rot: -14 },
     { x: 0.4, y: 41, rot: 11 },
     { x: 0, y: 59, rot: -12 },
-    // Cạnh phải (3 quả xen kẽ)
     { x: 100, y: 25, rot: 14 },
     { x: 99.6, y: 42, rot: -11 },
     { x: 100, y: 58, rot: 12 }
   ];
 
-  // Tạo danh sách màu bong bóng đủ 20 quả (lặp đều 7 màu rồi xáo trộn) so với danh sách màu cố định
   const balloonColorPool = shuffleHangmanArray(
     balloonSlots.map((_, idx) => balloonPalettes[idx % balloonPalettes.length])
   );
@@ -2824,7 +2865,7 @@ function startHangman(item) {
       w => w && w.word && w.meaning
     );
     if (validWords.length === 0) {
-      container.innerHTML = `<div class="hm-wrapper"><div class="hm-frame"><div class="card hangman-card"><p class="hangman-meaning">Chưa có dữ liệu  (words) để chơi Hangman.</p></div></div></div>`;
+      container.innerHTML = `<div class="hm-wrapper"><div class="hm-frame"><div class="card hangman-card"><p class="hangman-meaning">Chưa có dữ liệu (words) để chơi Hangman.</p></div></div></div>`;
       return;
     }
     item = validWords[Math.floor(Math.random() * validWords.length)];
@@ -2849,7 +2890,7 @@ function startHangman(item) {
           <img src="${HM_CORNER_BOTTOM_LEFT_IMG}" alt="Hangman Bottom Left Corner" class="hm-corner hm-corner-bottom-left" />
           <img src="${HM_CORNER_BOTTOM_RIGHT_IMG}" alt="Hangman Bottom Right Corner" class="hm-corner hm-corner-bottom-right" />
           <h2 class="hangman-title">Hangman (Letter #${hangmanRound})</h2>
-          <p class="hangman-meaning">Nghĩa: <b>${item.meaning}</b></p>
+          <p class="hangman-meaning">Nghĩa: <b>${escapeHangmanHtml(item.meaning)}</b></p>
           <p id="hidden" class="hangman-word">${hiddenArr.join(" ")}</p>
           <p id="lives" class="hangman-lives">Lives: ${lives}</p>
           <div class="hangman-controls" id="hangman-controls">
@@ -2905,8 +2946,18 @@ function startHangman(item) {
       return;
     }
 
+    // 1. Đã đoán chữ này rồi -> chỉ hiện dòng thông báo ngắn gọn qua alertBox kính mờ (không lộ đáp án)
     if (guessedLetters.has(raw)) {
-      alert(`⚠️ Bạn đã đoán chữ "${raw.toUpperCase()}" rồi!`);
+      showHangmanAlertBox(
+        `
+          <div class="hm-notice-box">
+            <p class="hm-notice-title" style="color:#f59e0b;">⚠️ Bạn đã đoán chữ "${escapeHangmanHtml(raw.toUpperCase())}" rồi!</p>
+            <p class="hm-notice-sub">Hãy thử nhập một chữ cái khác nhé.</p>
+          </div>
+        `,
+        item,
+        { compact: true }
+      );
       letterInput.focus();
       return;
     }
@@ -2930,6 +2981,7 @@ function startHangman(item) {
       livesEl.textContent = "Lives: " + lives;
     }
 
+    // 2. Đoán đúng toàn bộ từ -> hiển thị alertBox đầy đủ kiểu hình 3
     if (currentHidden.toLowerCase() === targetWord.toLowerCase()) {
       guessBtn.disabled = true;
       letterInput.disabled = true;
@@ -2938,36 +2990,36 @@ function startHangman(item) {
         addPoint(`hangman-r${hangmanRound}-${targetWord}`);
       }
 
-      const wordText = item.word || "";
-      const meaningText = item.meaning || "(chưa có nghĩa)";
-      const exampleText = item.example || "(chưa có câu ví dụ)";
-      const exampleTranslationText = item.exampleTranslation || item.translation || "(chưa có dịch câu ví dụ)";
+      const wordText = escapeHangmanHtml(item.word || "");
+      const pronounceText = escapeHangmanHtml(item.pronounce || "chưa có pronounce");
+      const meaningText = escapeHangmanHtml(item.meaning || "(chưa có nghĩa)");
+      const exampleText = escapeHangmanHtml(item.example || "(chưa có câu ví dụ)");
+      const examplePronounceText = escapeHangmanHtml(item.examplePronounce || "chưa có pronounce");
+      const exampleTranslationText = escapeHangmanHtml(
+        item.exampleTranslation || item.translation || "(chưa có dịch câu ví dụ)"
+      );
 
       if (typeof currentItem !== "undefined") {
         currentItem = { ...item, resultType: "correct" };
       }
 
-      if (typeof showAlert === "function") {
-        showAlert(`
+      showHangmanAlertBox(
+        `
           <div style="text-align:center;">
-            <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Bạn thắng! (+1 điểm)</p>
-            <p style="margin:8px 0;">Từ: <b style="color:orange;font-size:3em;">${wordText}</b></p>
-            <p style="font-size:2em;color:cyan;"><b style="color:cyan;">(${item.pronounce || "chưa có pronounce"})</b></p>
-            <p style="margin:6px 0;;">Nghĩa: <b>${meaningText}</b></p>
-            <p style="margin:8px 0;">Câu ví dụ: <b style="font-size:3em;">${exampleText}</b></p>
-            <p style="font-size:2em;color:cyan;"><b style="color:cyan;">(${item.examplePronounce || "chưa có pronounce"})</b></p>
-            <p style="margin:6px 0;">Dịch câu ví dụ: <b>${exampleTranslationText}</b></p>
+            <p style="margin:5px 0;color:#16a34a;font-size:1.5em;font-weight:800;">✅ Bạn thắng! (+1 điểm)</p>
+            <p style="margin:8px 0;">Từ: <b style="color:#ea580c;font-size:2.6em;">${wordText}</b>
+              <b style="font-size:1.5em;color:#0284c7;">(${pronounceText})</b>
+            </p>
+            <p style="margin:6px 0;font-size:1.15em;">Nghĩa: <b>${meaningText}</b></p>
+            <hr style="opacity:0.25;margin:12px 0;">
+            <p style="margin:8px 0;">Câu ví dụ: <b style="font-size:1.6em;">${exampleText}</b></p>
+            <p style="margin:4px 0;font-size:1.1em;color:#0284c7;"><b>(${examplePronounceText})</b></p>
+            <p style="margin:6px 0;font-size:1.1em;">Dịch câu ví dụ: <b>${exampleTranslationText}</b></p>
           </div>
-        `);
-      } else {
-        alert(
-          `✅ Bạn thắng! (+1 điểm)\n` +
-          `Từ (word): ${wordText}\n` +
-          `Nghĩa (meaning): ${meaningText}\n` +
-          `Câu ví dụ (example): ${exampleText}\n` +
-          `Dịch câu ví dụ (exampleTranslation): ${exampleTranslationText}`
-        );
-      }
+        `,
+        item,
+        { compact: false }
+      );
 
       speakHangmanAnswer(item, targetWord);
 
@@ -2975,9 +3027,32 @@ function startHangman(item) {
         goToNextWord();
       }, 1500);
     } else if (lives <= 0) {
+      // 3. Hết lượt -> chỉ báo hết lượt bằng alertBox kính mờ (không lộ đáp án)
       hiddenEl.textContent = targetChars.join(" ");
-      alert("❌ Thua! Từ đúng là: " + targetWord);
+      showHangmanAlertBox(
+        `
+          <div class="hm-notice-box">
+            <p class="hm-notice-title" style="color:#ef4444;">❌ Đã hết lượt đoán!</p>
+            <p class="hm-notice-sub">Bấm <b>Next →</b> để chuyển sang từ tiếp theo nhé.</p>
+          </div>
+        `,
+        item,
+        { compact: true }
+      );
       showNextButton();
+    } else if (!correct) {
+      // 4. Chọn sai chữ cái -> chỉ hiện dòng thông báo ngắn gọn phong cách hình 3, không cho biết đáp án
+      showHangmanAlertBox(
+        `
+          <div class="hm-notice-box">
+            <p class="hm-notice-title" style="color:#ef4444;">❌ Chữ "${escapeHangmanHtml(raw.toUpperCase())}" chưa đúng!</p>
+            <p class="hm-notice-sub">Bạn còn <b>${lives}</b> lượt đoán.</p>
+          </div>
+        `,
+        item,
+        { compact: true }
+      );
+      letterInput.focus();
     } else {
       letterInput.focus();
     }
@@ -5402,9 +5477,9 @@ function startQuizMultipleChoice2() {
   });
 }
 
-// ==============================================================
+// ===================================================================
 // 2. TRÒ CHƠI 2 & 3: USAGE NOTE (TIẾNG ANH) & USAGE NOTE (TIẾNG VIỆT)
-// ==============================================================
+// ===================================================================
 
 function escapeHtmlText(str) {
   return String(str || "")
