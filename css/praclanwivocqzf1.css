@@ -1780,19 +1780,6 @@ body.dark-mode .card.hangman-card .hm-bottom-pair img {
   margin: 4px 0 12px 0;
 }
 
-#alertBox.hm-alert-modal button2 {
-  display: inline-block;
-  padding: 9px 22px;
-  margin: 4px 8px 0 8px;
-  border-radius: 8px;
-  font-size: 17px;
-  font-weight: 700;
-  color: #ffffff;
-  background: linear-gradient(180deg, #65b869, #3b8e40);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  cursor: pointer;
-}
-
 @media (max-width: 640px) {
   #game .card.hangman-card,
   .card.hangman-card {
