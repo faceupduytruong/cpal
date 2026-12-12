@@ -2673,11 +2673,11 @@ function buildHangmanWrongOrRepeatHtml(headerHtml, item) {
       <p style="margin:5px 0; font-size:1.1em; text-align:left;">
         <b>Usage Note (EN):</b> ${noteEn}
       </p>
-      <p style="margin:5px 0; font-size:1.1em; text-align:left; color:orange;">
+      <p style="margin:5px 0; font-size:1.1em; text-align:left; color:dodgerblue;">
         <b>Ghi chú (VI):</b> ${noteVi}
       </p>
       <hr style="opacity:0.3; margin:10px 0;">
-      <p style="margin:8px 0 4px 0; font-size:1.25em; color:orange;">
+      <p style="margin:8px 0 4px 0; font-size:1.25em; color:green;">
         (Hãy điền một từ khác tiếp theo để dễ đoán chữ hơn)
       </p>
     </div>
