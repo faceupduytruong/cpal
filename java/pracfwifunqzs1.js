@@ -2622,7 +2622,7 @@ const HM_BOTTOM_RIGHT_IMG = "https://www.dropbox.com/scl/fi/n6fscy670e8o1cuy7eyd
 const HM_CORNER_BOTTOM_LEFT_IMG = "https://www.dropbox.com/scl/fi/tx7cy1bo8qf52vwanedrh/HM_CORNER_BOTTOM_LEFT_IMG.png?rlkey=xfghdt433lx78faomy70kf1iz&st=l4bjrxbf&raw=1";
 const HM_CORNER_BOTTOM_RIGHT_IMG = "https://www.dropbox.com/scl/fi/o80x7nfdckpdvl829y71j/HM_CORNER_BOTTOM_RIGHT_IMG.png?rlkey=7nnw62djg21vtiaaxtzox22zm&st=2emvuul4&raw=1";
 
-function escapeHangmanHtml(str) {
+function escapeHangmanText(str) {
   return String(str || "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -2631,46 +2631,24 @@ function escapeHangmanHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
-// Bọc lại closeAlert để gỡ style riêng của Hangman sau khi đóng popup
-if (typeof window.closeAlert === "function" && !window.__hmCloseAlertWrapped) {
-  const originalCloseAlert = window.closeAlert;
-  window.closeAlert = function (...args) {
-    const alertBox = document.getElementById("alertBox");
-    if (alertBox) {
-      alertBox.classList.remove("hm-alertbox", "hm-alertbox--compact");
-    }
-    return originalCloseAlert.apply(this, args);
-  };
-  window.__hmCloseAlertWrapped = true;
-}
+function openHangmanAlertBox(htmlContent, item) {
+  if (typeof showAlertBox === "function") {
+    showAlertBox(htmlContent, item);
+    return;
+  }
 
-// Hiển thị thông báo qua #alertBox với hiệu ứng kính mờ trong suốt kiểu hình 3
-function showHangmanAlertBox(htmlContent, itemForBox, options = {}) {
-  const { compact = false } = options;
   const alertBox = document.getElementById("alertBox");
   const alertContent = document.getElementById("alertContent");
   const overlay = document.getElementById("overlay");
 
-  if (!alertBox || !alertContent) {
-    if (typeof showAlertBox === "function") {
-      showAlertBox(htmlContent, itemForBox);
-    } else if (typeof showAlert === "function") {
-      showAlert(htmlContent);
-    }
-    return;
-  }
-
-  alertBox.classList.add("hm-alertbox");
-  alertBox.classList.toggle("hm-alertbox--compact", Boolean(compact));
-
-  if (typeof showAlertBox === "function") {
-    showAlertBox(htmlContent, itemForBox);
-  } else {
+  if (alertContent) {
     alertContent.innerHTML = htmlContent;
+  }
+  if (alertBox) {
     alertBox.style.display = "block";
-    if (overlay) {
-      overlay.style.display = "block";
-    }
+  }
+  if (overlay) {
+    overlay.style.display = "block";
   }
 }
 
@@ -2865,7 +2843,7 @@ function startHangman(item) {
       w => w && w.word && w.meaning
     );
     if (validWords.length === 0) {
-      container.innerHTML = `<div class="hm-wrapper"><div class="hm-frame"><div class="card hangman-card"><p class="hangman-meaning">Chưa có dữ liệu (words) để chơi Hangman.</p></div></div></div>`;
+      container.innerHTML = `<div class="hm-wrapper"><div class="hm-frame"><div class="card hangman-card"><p class="hangman-meaning">Chưa có dữ liệu  (words) để chơi Hangman.</p></div></div></div>`;
       return;
     }
     item = validWords[Math.floor(Math.random() * validWords.length)];
@@ -2890,7 +2868,7 @@ function startHangman(item) {
           <img src="${HM_CORNER_BOTTOM_LEFT_IMG}" alt="Hangman Bottom Left Corner" class="hm-corner hm-corner-bottom-left" />
           <img src="${HM_CORNER_BOTTOM_RIGHT_IMG}" alt="Hangman Bottom Right Corner" class="hm-corner hm-corner-bottom-right" />
           <h2 class="hangman-title">Hangman (Letter #${hangmanRound})</h2>
-          <p class="hangman-meaning">Nghĩa: <b>${escapeHangmanHtml(item.meaning)}</b></p>
+          <p class="hangman-meaning">Nghĩa: <b>${escapeHangmanText(item.meaning)}</b></p>
           <p id="hidden" class="hangman-word">${hiddenArr.join(" ")}</p>
           <p id="lives" class="hangman-lives">Lives: ${lives}</p>
           <div class="hangman-controls" id="hangman-controls">
@@ -2946,18 +2924,14 @@ function startHangman(item) {
       return;
     }
 
-    // 1. Đã đoán chữ này rồi -> chỉ hiện dòng thông báo ngắn gọn qua alertBox kính mờ (không lộ đáp án)
+    // 1. Đã đoán chữ này rồi -> hiển thị dòng thông báo qua alertBox (không lộ đáp án)
     if (guessedLetters.has(raw)) {
-      showHangmanAlertBox(
-        `
-          <div class="hm-notice-box">
-            <p class="hm-notice-title" style="color:#f59e0b;">⚠️ Bạn đã đoán chữ "${escapeHangmanHtml(raw.toUpperCase())}" rồi!</p>
-            <p class="hm-notice-sub">Hãy thử nhập một chữ cái khác nhé.</p>
-          </div>
-        `,
-        item,
-        { compact: true }
-      );
+      const repeatContent = `
+        <div style="text-align:center;">
+          <p style="margin:5px 0;color:orange;font-size:1.6em;">⚠️ Bạn đã đoán chữ "${escapeHangmanText(raw.toUpperCase())}" rồi!</p>
+        </div>
+      `;
+      openHangmanAlertBox(repeatContent, item);
       letterInput.focus();
       return;
     }
@@ -2981,7 +2955,7 @@ function startHangman(item) {
       livesEl.textContent = "Lives: " + lives;
     }
 
-    // 2. Đoán đúng toàn bộ từ -> hiển thị alertBox đầy đủ kiểu hình 3
+    // 2. Đoán đúng toàn bộ từ -> hiển thị alertBox đầy đủ giống hình 3
     if (currentHidden.toLowerCase() === targetWord.toLowerCase()) {
       guessBtn.disabled = true;
       letterInput.disabled = true;
@@ -2990,68 +2964,55 @@ function startHangman(item) {
         addPoint(`hangman-r${hangmanRound}-${targetWord}`);
       }
 
-      const wordText = escapeHangmanHtml(item.word || "");
-      const pronounceText = escapeHangmanHtml(item.pronounce || "chưa có pronounce");
-      const meaningText = escapeHangmanHtml(item.meaning || "(chưa có nghĩa)");
-      const exampleText = escapeHangmanHtml(item.example || "(chưa có câu ví dụ)");
-      const examplePronounceText = escapeHangmanHtml(item.examplePronounce || "chưa có pronounce");
-      const exampleTranslationText = escapeHangmanHtml(
+      const wordText = escapeHangmanText(item.word || "");
+      const meaningText = escapeHangmanText(item.meaning || "(chưa có nghĩa)");
+      const exampleText = escapeHangmanText(item.example || "(chưa có câu ví dụ)");
+      const exampleTranslationText = escapeHangmanText(
         item.exampleTranslation || item.translation || "(chưa có dịch câu ví dụ)"
       );
+      const pronounceText = escapeHangmanText(item.pronounce || "chưa có pronounce");
+      const examplePronounceText = escapeHangmanText(item.examplePronounce || "chưa có pronounce");
 
       if (typeof currentItem !== "undefined") {
         currentItem = { ...item, resultType: "correct" };
       }
 
-      showHangmanAlertBox(
-        `
-          <div style="text-align:center;">
-            <p style="margin:5px 0;color:#16a34a;font-size:1.5em;font-weight:800;">✅ Bạn thắng! (+1 điểm)</p>
-            <p style="margin:8px 0;">Từ: <b style="color:#ea580c;font-size:2.6em;">${wordText}</b>
-              <b style="font-size:1.5em;color:#0284c7;">(${pronounceText})</b>
-            </p>
-            <p style="margin:6px 0;font-size:1.15em;">Nghĩa: <b>${meaningText}</b></p>
-            <hr style="opacity:0.25;margin:12px 0;">
-            <p style="margin:8px 0;">Câu ví dụ: <b style="font-size:1.6em;">${exampleText}</b></p>
-            <p style="margin:4px 0;font-size:1.1em;color:#0284c7;"><b>(${examplePronounceText})</b></p>
-            <p style="margin:6px 0;font-size:1.1em;">Dịch câu ví dụ: <b>${exampleTranslationText}</b></p>
-          </div>
-        `,
-        item,
-        { compact: false }
-      );
+      const winContent = `
+        <div style="text-align:center;">
+          <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Bạn thắng! (+1 điểm)</p>
+          <p style="margin:8px 0;">Từ: <b style="color:orange;font-size:3em;">${wordText}</b></p>
+          <p style="font-size:2em;color:cyan;"><b style="color:cyan;">(${pronounceText})</b></p>
+          <p style="margin:6px 0;">Nghĩa: <b>${meaningText}</b></p>
+          <p style="margin:8px 0;">Câu ví dụ: <b style="font-size:3em;">${exampleText}</b></p>
+          <p style="font-size:2em;color:cyan;"><b style="color:cyan;">(${examplePronounceText})</b></p>
+          <p style="margin:6px 0;">Dịch câu ví dụ: <b>${exampleTranslationText}</b></p>
+        </div>
+      `;
 
+      openHangmanAlertBox(winContent, item);
       speakHangmanAnswer(item, targetWord);
 
       setTimeout(() => {
         goToNextWord();
       }, 1500);
     } else if (lives <= 0) {
-      // 3. Hết lượt -> chỉ báo hết lượt bằng alertBox kính mờ (không lộ đáp án)
+      // 3. Hết lượt -> hiển thị dòng thông báo qua alertBox (không lộ đáp án)
       hiddenEl.textContent = targetChars.join(" ");
-      showHangmanAlertBox(
-        `
-          <div class="hm-notice-box">
-            <p class="hm-notice-title" style="color:#ef4444;">❌ Đã hết lượt đoán!</p>
-            <p class="hm-notice-sub">Bấm <b>Next →</b> để chuyển sang từ tiếp theo nhé.</p>
-          </div>
-        `,
-        item,
-        { compact: true }
-      );
+      const loseContent = `
+        <div style="text-align:center;">
+          <p style="margin:5px 0;color:red;font-size:1.8em;">❌ Đã hết lượt đoán!</p>
+        </div>
+      `;
+      openHangmanAlertBox(loseContent, item);
       showNextButton();
     } else if (!correct) {
-      // 4. Chọn sai chữ cái -> chỉ hiện dòng thông báo ngắn gọn phong cách hình 3, không cho biết đáp án
-      showHangmanAlertBox(
-        `
-          <div class="hm-notice-box">
-            <p class="hm-notice-title" style="color:#ef4444;">❌ Chữ "${escapeHangmanHtml(raw.toUpperCase())}" chưa đúng!</p>
-            <p class="hm-notice-sub">Bạn còn <b>${lives}</b> lượt đoán.</p>
-          </div>
-        `,
-        item,
-        { compact: true }
-      );
+      // 4. Chọn sai chữ cái -> chỉ hiện dòng thông báo qua alertBox (không lộ đáp án)
+      const wrongContent = `
+        <div style="text-align:center;">
+          <p style="margin:5px 0;color:red;font-size:1.8em;">❌ Chữ "${escapeHangmanText(raw.toUpperCase())}" chưa đúng!</p>
+        </div>
+      `;
+      openHangmanAlertBox(wrongContent, item);
       letterInput.focus();
     } else {
       letterInput.focus();
