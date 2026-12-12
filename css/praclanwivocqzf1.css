@@ -1703,19 +1703,18 @@ body.dark-mode .card.hangman-card .hm-bottom-pair img {
 .hm-alert-word-correct {
   font-size: 48px;
   font-weight: 800;
-  color: #ffffff;
 }
 
 .hm-alert-ipa-correct {
   font-size: 30px;
   font-weight: 700;
-  color: #38bdf8;
+  color: #22d3ee;
 }
 
 .hm-alert-meaning-correct {
   font-size: 22px;
   margin: 6px 0 14px 0;
-  color: #e2e8f0;
+  color: #f97316;
 }
 
 .hm-alert-meaning-correct b {
@@ -1735,14 +1734,12 @@ body.dark-mode .card.hangman-card .hm-bottom-pair img {
   background: rgba(255, 255, 255, 0.35);
   border-top: 1px solid rgba(17, 24, 39, 0.14);
   border-bottom: 1px solid rgba(17, 24, 39, 0.14);
-  color: #111827;
 }
 
 .hm-alert-correct .hm-alert-note-box {
   background: rgba(255, 255, 255, 0.08);
   border-top: 1px solid rgba(255, 255, 255, 0.2);
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-  color: #f1f5f9;
 }
 
 .hm-alert-example-box {
@@ -1754,13 +1751,11 @@ body.dark-mode .card.hangman-card .hm-bottom-pair img {
 .hm-alert-example-en {
   font-size: 30px;
   font-weight: 800;
-  color: #ffffff;
   margin: 4px 0;
 }
 
 .hm-alert-example-vi {
   font-size: 20px;
-  color: #e2e8f0;
   margin: 4px 0 12px 0;
 }
 
