@@ -1664,7 +1664,7 @@ body.dark-mode .card.hangman-card .hm-bottom-pair img {
   font-family: "Be Vietnam Pro", "Inter", "Roboto", "Noto Sans", "Segoe UI", Arial, sans-serif;
   font-size: 36px;
   font-weight: 800;
-  color: #f43f5e;
+  color: red;
   margin: 0 0 10px 0;
 }
 
@@ -1685,19 +1685,19 @@ body.dark-mode .card.hangman-card .hm-bottom-pair img {
   font-family: "Be Vietnam Pro", "Inter", "Roboto", "Noto Sans", "Segoe UI", Arial, sans-serif;
   font-size: 42px;
   font-weight: 800;
-  color: #f59e0b;
+  color: yellow;
 }
 
 .hm-alert-ans-wrong {
   font-size: 42px;
   font-weight: 800;
-  color: #22c55e;
+  color: palegreen;
 }
 
 .hm-alert-ipa-wrong {
   font-size: 26px;
   font-weight: 700;
-  color: #38bdf8;
+  color: cyan;
 }
 
 .hm-alert-word-correct {
@@ -1734,6 +1734,7 @@ body.dark-mode .card.hangman-card .hm-bottom-pair img {
   background: rgba(255, 255, 255, 0.35);
   border-top: 1px solid rgba(17, 24, 39, 0.14);
   border-bottom: 1px solid rgba(17, 24, 39, 0.14);
+  color: #fb923c;
 }
 
 .hm-alert-correct .hm-alert-note-box {
