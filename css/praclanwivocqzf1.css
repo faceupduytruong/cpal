@@ -1740,6 +1740,15 @@ body.dark-mode #alertBox.hm-alertbox.hm-alertbox--compact {
   }
 }
 
+/* Tự đổi màu chữ đen <-> trắng theo chế độ kính mờ sáng / tối */
+.hm-ink-adaptive {
+  color: #111827;
+}
+
+body.dark-mode .hm-ink-adaptive {
+  color: #f8fafc;
+}
+
 /* ==================== MEMORY CARDS (LẬT THẺ) ==================== */
 .memory-wrapper {
   width: 100%;
