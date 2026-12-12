@@ -2712,7 +2712,7 @@ function buildHangmanWrongOrRepeatHtml(headerHtml, livesLeft, item) {
         <b>Định nghĩa (VI):</b> ${defVi}
       </p>
       <hr style="opacity:0.28; margin:10px 0;">
-      <p class="hm-ink-adaptive" style="margin:5px 0; font-size:1.08em; text-align:left; color:forestgreen;">
+      <p class="hm-ink-adaptive" style="margin:5px 0; font-size:1.08em; text-align:left; color:limegreen;">
         <b>Usage Note (EN):</b> ${noteEn}
       </p>
       <p style="margin:5px 0; font-size:1.08em; text-align:left; color:#e879f9;">
