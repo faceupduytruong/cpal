@@ -2673,8 +2673,8 @@ function buildHangmanWrongOrRepeatHtml(headerHtml, livesLeft, item) {
     <div style="text-align:center;">
       ${headerHtml}
       <hr style="opacity:0.28; margin:10px 0;">
-      <p style="margin:6px 0; font-size:1.25em; font-weight:700; color:#4f46e5;">
-        Bạn còn <b style="color:#be185d;">${safeLives}</b> lượt để chơi trò này
+      <p style="margin:6px 0; font-size:1.25em; color:#4f46e5;">
+        <b>Bạn còn <span style="color:#be185d;">${safeLives}</span> lượt để chơi trò này</b>
       </p>
       <hr style="opacity:0.28; margin:10px 0;">
       <p style="margin:5px 0; font-size:1.08em; text-align:left; color:#0f766e;">
@@ -2691,8 +2691,8 @@ function buildHangmanWrongOrRepeatHtml(headerHtml, livesLeft, item) {
         <b>Ghi chú (VI):</b> ${noteVi}
       </p>
       <hr style="opacity:0.28; margin:10px 0;">
-      <p style="margin:8px 0 4px 0; font-size:1.22em; font-weight:700; color:#ea580c;">
-        (Hãy điền một từ khác tiếp theo để dễ đoán chữ hơn)
+      <p style="margin:8px 0 4px 0; font-size:1.22em; color:#ea580c;">
+        <b>(Hãy điền một từ khác tiếp theo để dễ đoán chữ hơn)</b>
       </p>
     </div>
   `;
@@ -2727,7 +2727,21 @@ function scrollHangmanIntoView(targetEl) {
   });
 }
 
+// Giữ âm lượng chuẩn (volume = 1) cho cả giọng nam lẫn giọng nữ khi đọc kết quả
+function normalizeHangmanSpeechVolume() {
+  if (!("speechSynthesis" in window) || window.__hmVolumePatchApplied) return;
+  const origSpeak = speechSynthesis.speak.bind(speechSynthesis);
+  speechSynthesis.speak = function (utter) {
+    if (utter) {
+      utter.volume = 1;
+    }
+    return origSpeak(utter);
+  };
+  window.__hmVolumePatchApplied = true;
+}
+
 function speakHangmanAnswer(item, fallbackText) {
+  normalizeHangmanSpeechVolume();
   const textToSpeak = (item && item.example) ? item.example : fallbackText;
   if (!textToSpeak) return false;
 
@@ -2749,6 +2763,7 @@ function speakHangmanAnswer(item, fallbackText) {
     utter.lang = enVoice ? enVoice.lang : "en-US";
     if (enVoice) utter.voice = enVoice;
     utter.rate = 0.95;
+    utter.volume = 1;
     speechSynthesis.speak(utter);
     return true;
   }
@@ -2881,6 +2896,7 @@ function renderHangmanLettersAndBalloonsBorder(layerEl) {
 }
 
 function startHangman(item) {
+  normalizeHangmanSpeechVolume();
   const container = document.getElementById("game");
   if (!container) return;
 
@@ -2973,7 +2989,7 @@ function startHangman(item) {
     // 1. Đã đoán chữ này rồi
     if (guessedLetters.has(raw)) {
       const repeatHeader = `
-        <p style="margin:5px 0;color:#d97706;font-size:1.55em;font-weight:800;">⚠️ Bạn đã đoán chữ "${escapeHangmanText(raw.toUpperCase())}" rồi!</p>
+        <p style="margin:5px 0;color:#d97706;font-size:1.55em;"><b>⚠️ Bạn đã đoán chữ "${escapeHangmanText(raw.toUpperCase())}" rồi!</b></p>
       `;
       openHangmanAlertBox(buildHangmanWrongOrRepeatHtml(repeatHeader, lives, item), item);
       letterInput.focus();
@@ -3023,7 +3039,7 @@ function startHangman(item) {
 
       const winContent = `
         <div style="text-align:center;">
-          <p style="margin:5px 0;color:#16a34a;font-size:1.5em;font-weight:800;">✅ Bạn thắng! (+1 điểm)</p>
+          <p style="margin:5px 0;color:#16a34a;font-size:1.5em;"><b>✅ Bạn thắng! (+1 điểm)</b></p>
           <p style="margin:8px 0;">Từ: <b style="color:#ea580c;font-size:3em;">${wordText}</b></p>
           <p style="font-size:2em;color:#0284c7;"><b>(${pronounceText})</b></p>
           <p style="margin:6px 0;">Nghĩa: <b>${meaningText}</b></p>
@@ -3043,14 +3059,14 @@ function startHangman(item) {
       // 3. Hết lượt
       hiddenEl.textContent = targetChars.join(" ");
       const loseHeader = `
-        <p style="margin:5px 0;color:#dc2626;font-size:1.7em;font-weight:800;">❌ Đã hết lượt đoán!</p>
+        <p style="margin:5px 0;color:#dc2626;font-size:1.7em;"><b>❌ Đã hết lượt đoán!</b></p>
       `;
       openHangmanAlertBox(buildHangmanWrongOrRepeatHtml(loseHeader, lives, item), item);
       showNextButton();
     } else if (!correct) {
       // 4. Chọn sai chữ cái
       const wrongHeader = `
-        <p style="margin:5px 0;color:#dc2626;font-size:1.7em;font-weight:800;">❌ Chữ "${escapeHangmanText(raw.toUpperCase())}" chưa đúng!</p>
+        <p style="margin:5px 0;color:#dc2626;font-size:1.7em;"><b>❌ Chữ "${escapeHangmanText(raw.toUpperCase())}" chưa đúng!</b></p>
       `;
       openHangmanAlertBox(buildHangmanWrongOrRepeatHtml(wrongHeader, lives, item), item);
       letterInput.focus();
