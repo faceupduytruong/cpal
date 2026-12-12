@@ -2804,7 +2804,7 @@ function buildHangmanWrongAlertHtml({ title, guessedLabel, item, noteText }) {
     <div class="hm-alert-note-box">
       <b>Usage Note:</b> ${usageNote}
     </div>
-    <div style="margin-top:10px; font-size:19px; font-weight:700; color:#d97706;">
+    <div style="margin-top:10px; font-size:19px; font-weight:700; color:blueviolet;">
       (Bấm <b>Đóng →</b> để chuyển sang từ tiếp theo nhé!)
     </div>
   `;
@@ -2822,7 +2822,7 @@ function buildHangmanCorrectAlertHtml(item) {
   );
 
   return `
-    <div class="hm-alert-title-correct">✓ Chính xác! (+1 điểm)</div>
+    <div class="hm-alert-title-correct">✅ Chính xác! (+1 điểm)</div>
     <div class="hm-alert-row">
       Từ: <span class="hm-alert-word-correct">${wordText}</span>
       <span class="hm-alert-ipa-correct">(${pronounce})</span>
