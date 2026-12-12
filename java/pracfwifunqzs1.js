@@ -2701,25 +2701,25 @@ function buildHangmanWrongOrRepeatHtml(headerHtml, livesLeft, item) {
     <div style="text-align:center;">
       ${headerHtml}
       <hr style="opacity:0.28; margin:10px 0;">
-      <p style="margin:6px 0; font-size:1.25em; color:#4f46e5;">
-        <b>Bạn còn <span style="color:#facc15; text-shadow: 0 0 6px rgba(0,0,0,0.35);">${safeLives}</span> lượt để chơi trò này</b>
+      <p style="margin:6px 0; font-size:1.25em; color:#60a5fa;">
+        <b>Bạn còn <span style="color:#facc15; text-shadow: 0 0 6px rgba(0,0,0,0.45);">${safeLives}</span> lượt để chơi trò này</b>
       </p>
       <hr style="opacity:0.28; margin:10px 0;">
-      <p style="margin:5px 0; font-size:1.08em; text-align:left; color:#0f766e;">
+      <p style="margin:5px 0; font-size:1.08em; text-align:left; color:#2dd4bf;">
         <b>Definition (EN):</b> ${defEn}
       </p>
-      <p style="margin:5px 0; font-size:1.08em; text-align:left; color:#0284c7;">
+      <p style="margin:5px 0; font-size:1.08em; text-align:left; color:#38bdf8;">
         <b>Định nghĩa (VI):</b> ${defVi}
       </p>
       <hr style="opacity:0.28; margin:10px 0;">
-      <p style="margin:5px 0; font-size:1.08em; text-align:left; color:#1e293b;">
+      <p class="hm-ink-adaptive" style="margin:5px 0; font-size:1.08em; text-align:left;">
         <b>Usage Note (EN):</b> ${noteEn}
       </p>
-      <p style="margin:5px 0; font-size:1.08em; text-align:left; color:#7e22ce;">
+      <p style="margin:5px 0; font-size:1.08em; text-align:left; color:#e879f9;">
         <b>Ghi chú (VI):</b> ${noteVi}
       </p>
       <hr style="opacity:0.28; margin:10px 0;">
-      <p style="margin:8px 0 4px 0; font-size:1.22em; font-weight:400; color:#f97316;">
+      <p style="margin:8px 0 4px 0; font-size:1.22em; font-weight:400; color:#fb923c;">
         (Hãy điền một từ khác tiếp theo để dễ đoán chữ hơn)
       </p>
     </div>
@@ -2755,48 +2755,72 @@ function scrollHangmanIntoView(targetEl) {
   });
 }
 
-// Giữ âm lượng chuẩn (volume = 1) cho cả giọng nam lẫn giọng nữ khi đọc kết quả
-function normalizeHangmanSpeechVolume() {
-  if (!("speechSynthesis" in window) || window.__hmVolumePatchApplied) return;
-  const origSpeak = speechSynthesis.speak.bind(speechSynthesis);
-  speechSynthesis.speak = function (utter) {
-    if (utter) {
-      utter.volume = 1;
-    }
-    return origSpeak(utter);
-  };
-  window.__hmVolumePatchApplied = true;
+// Ưu tiên chọn giọng nam tiếng Anh nếu có trên hệ thống
+function pickMaleEnglishVoice() {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = speechSynthesis.getVoices() || [];
+  const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("en"));
+  if (enVoices.length === 0) return null;
+
+  const maleKeywords = [
+    "male", "david", "mark", "guy", "ryan", "george", "daniel",
+    "arthur", "james", "thomas", "brian", "christopher", "eric", "steffan"
+  ];
+  const femaleKeywords = [
+    "female", "zira", "aria", "jenny", "samantha", "victoria",
+    "susan", "hazel", "linda", "catherine", "michelle", "olivia", "ava"
+  ];
+
+  const explicitMale = enVoices.find(v => {
+    const n = (v.name || "").toLowerCase();
+    return maleKeywords.some(k => n.includes(k)) && !femaleKeywords.some(fk => n.includes(fk));
+  });
+  if (explicitMale) return explicitMale;
+
+  const nonFemale = enVoices.find(v => {
+    const n = (v.name || "").toLowerCase();
+    return !femaleKeywords.some(fk => n.includes(fk));
+  });
+  return nonFemale || enVoices[0];
 }
 
+// Đọc lần lượt: phát âm từ (word) trước, rồi mới tới câu ví dụ (example) bằng giọng nam âm lượng chuẩn
 function speakHangmanAnswer(item, fallbackText) {
-  normalizeHangmanSpeechVolume();
-  const textToSpeak = (item && item.example) ? item.example : fallbackText;
-  if (!textToSpeak) return false;
+  const wordPart = (item && item.word) ? String(item.word).trim() : String(fallbackText || "").trim();
+  const examplePart = (item && item.example) ? String(item.example).trim() : "";
 
-  if (typeof speakResult === "function" && item) {
-    speakResult(item);
+  const queue = [];
+  if (wordPart) queue.push({ text: wordPart, lang: "en-US" });
+  if (examplePart && examplePart.toLowerCase() !== wordPart.toLowerCase()) {
+    queue.push({ text: examplePart, lang: "en-US" });
+  }
+  if (queue.length === 0) return false;
+
+  if (typeof speakSequence === "function") {
+    speakSequence(queue);
     return true;
   }
 
-  if (typeof speakText === "function") {
-    speakText(textToSpeak, "en");
-    return true;
-  }
+  if (!("speechSynthesis" in window)) return false;
 
-  if ("speechSynthesis" in window) {
-    speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(textToSpeak);
-    const voices = speechSynthesis.getVoices();
-    const enVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"));
-    utter.lang = enVoice ? enVoice.lang : "en-US";
-    if (enVoice) utter.voice = enVoice;
+  speechSynthesis.cancel();
+  const maleVoice = pickMaleEnglishVoice();
+
+  const speakAt = (idx) => {
+    if (idx >= queue.length) return;
+    const entry = queue[idx];
+    const utter = new SpeechSynthesisUtterance(entry.text);
+    utter.lang = maleVoice ? maleVoice.lang : entry.lang;
+    if (maleVoice) utter.voice = maleVoice;
     utter.rate = 0.95;
     utter.volume = 1;
+    utter.onend = () => speakAt(idx + 1);
+    utter.onerror = () => speakAt(idx + 1);
     speechSynthesis.speak(utter);
-    return true;
-  }
+  };
 
-  return false;
+  speakAt(0);
+  return true;
 }
 
 function getBirthdayBalloonSvg(palette) {
@@ -2924,7 +2948,6 @@ function renderHangmanLettersAndBalloonsBorder(layerEl) {
 }
 
 function startHangman(item) {
-  normalizeHangmanSpeechVolume();
   const container = document.getElementById("game");
   if (!container) return;
 
@@ -3014,10 +3037,10 @@ function startHangman(item) {
       return;
     }
 
-    // 1. Đã đoán chữ này rồi -> ẩn nút "Nói lại"
+    // 1. Đã đoán chữ này rồi
     if (guessedLetters.has(raw)) {
       const repeatHeader = `
-        <p style="margin:5px 0;color:#f97316;font-size:1.55em;"><b>⚠️ Bạn đã đoán chữ "${escapeHangmanText(raw.toUpperCase())}" rồi!</b></p>
+        <p style="margin:5px 0;color:#fb923c;font-size:1.55em;"><b>⚠️ Bạn đã đoán chữ "${escapeHangmanText(raw.toUpperCase())}" rồi!</b></p>
       `;
       openHangmanAlertBox(buildHangmanWrongOrRepeatHtml(repeatHeader, lives, item), item, {
         showRepeatButton: false
@@ -3045,7 +3068,7 @@ function startHangman(item) {
       livesEl.textContent = "Lives: " + lives;
     }
 
-    // 2. Đoán đúng toàn bộ từ -> giữ nút "Nói lại"
+    // 2. Đoán đúng toàn bộ từ -> đọc word trước rồi mới tới example bằng giọng nam
     if (currentHidden.toLowerCase() === targetWord.toLowerCase()) {
       guessBtn.disabled = true;
       letterInput.disabled = true;
@@ -3069,13 +3092,13 @@ function startHangman(item) {
 
       const winContent = `
         <div style="text-align:center;">
-          <p style="margin:5px 0;color:#16a34a;font-size:1.5em;"><b>✅ Bạn thắng! (+1 điểm)</b></p>
-          <p style="margin:8px 0;">Từ: <b style="color:#ea580c;font-size:3em;">${wordText}</b></p>
-          <p style="font-size:2em;color:#0284c7;"><b>(${pronounceText})</b></p>
-          <p style="margin:6px 0;">Nghĩa: <b>${meaningText}</b></p>
-          <p style="margin:8px 0;">Câu ví dụ: <b style="font-size:3em;">${exampleText}</b></p>
-          <p style="font-size:2em;color:#0284c7;"><b>(${examplePronounceText})</b></p>
-          <p style="margin:6px 0;">Dịch câu ví dụ: <b>${exampleTranslationText}</b></p>
+          <p style="margin:5px 0;color:#22c55e;font-size:1.5em;"><b>✅ Bạn thắng! (+1 điểm)</b></p>
+          <p class="hm-ink-adaptive" style="margin:8px 0;">Từ: <b style="color:#fb923c;font-size:3em;">${wordText}</b></p>
+          <p style="font-size:2em;color:#38bdf8;"><b>(${pronounceText})</b></p>
+          <p class="hm-ink-adaptive" style="margin:6px 0;">Nghĩa: <b>${meaningText}</b></p>
+          <p class="hm-ink-adaptive" style="margin:8px 0;">Câu ví dụ: <b style="font-size:3em;">${exampleText}</b></p>
+          <p style="font-size:2em;color:#38bdf8;"><b>(${examplePronounceText})</b></p>
+          <p class="hm-ink-adaptive" style="margin:6px 0;">Dịch câu ví dụ: <b>${exampleTranslationText}</b></p>
         </div>
       `;
 
@@ -3086,19 +3109,19 @@ function startHangman(item) {
         goToNextWord();
       }, 1500);
     } else if (lives <= 0) {
-      // 3. Hết lượt -> ẩn nút "Nói lại"
+      // 3. Hết lượt
       hiddenEl.textContent = targetChars.join(" ");
       const loseHeader = `
-        <p style="margin:5px 0;color:#f97316;font-size:1.7em;"><b>❌ Đã hết lượt đoán!</b></p>
+        <p style="margin:5px 0;color:#fb923c;font-size:1.7em;"><b>❌ Đã hết lượt đoán!</b></p>
       `;
       openHangmanAlertBox(buildHangmanWrongOrRepeatHtml(loseHeader, lives, item), item, {
         showRepeatButton: false
       });
       showNextButton();
     } else if (!correct) {
-      // 4. Chọn sai chữ cái -> chữ màu cam trùng dấu X, ẩn nút "Nói lại"
+      // 4. Chọn sai chữ cái
       const wrongHeader = `
-        <p style="margin:5px 0;color:#f97316;font-size:1.7em;"><b>❌ Chữ "${escapeHangmanText(raw.toUpperCase())}" chưa đúng!</b></p>
+        <p style="margin:5px 0;color:#fb923c;font-size:1.7em;"><b>❌ Chữ "${escapeHangmanText(raw.toUpperCase())}" chưa đúng!</b></p>
       `;
       openHangmanAlertBox(buildHangmanWrongOrRepeatHtml(wrongHeader, lives, item), item, {
         showRepeatButton: false
