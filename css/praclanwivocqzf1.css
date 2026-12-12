@@ -1660,24 +1660,6 @@ body.dark-mode .card.hangman-card .hm-bottom-pair img {
   box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
 }
 
-/* Sai / Thua / Trùng */
-#alertBox.card.hm-alert-modal.hm-alert-wrong {
-  background: rgba(214, 224, 212, 0.86);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1.5px solid rgba(255, 255, 255, 0.55);
-  color: #111827;
-}
-
-/* Đúng / Thắng (giống ảnh xanh rêu kính mờ) */
-#alertBox.card.hm-alert-modal.hm-alert-correct {
-  background: rgba(46, 77, 54, 0.88);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1.5px solid rgba(255, 255, 255, 0.28);
-  color: #f8fafc;
-}
-
 .hm-alert-title-wrong {
   font-size: 36px;
   font-weight: 800;
