@@ -5857,7 +5857,7 @@ function attachUsageNoteViSnowLayers(boxEl) {
 }
 
 // ===================================================================
-// HIỆU ỨNG NỀN TRONG SUỐT MỜ NHẸ + LÁ RƠI HẾT KHUNG + CÀNH LÁ 4 CẠNH (EN)
+// HIỆU ỨNG NỀN TRONG SUỐT + 10 LÁ RƠI LA ĐÀ CHẬM RÃI + CÀNH LÁ 4 CẠNH (EN)
 // ===================================================================
 
 // Tạo cụm lá màu nước kiểu hình 2 (nhiều tầng đậm nhạt, lá thon thuôn nhọn rủ/tỏa rộng)
@@ -5876,7 +5876,6 @@ function createWatercolorLeafClusterSvg(uid, variant) {
   `;
 
   if (variant === "corner") {
-    // Cụm góc tủa rộng vươn sâu cả ngang và dọc như ảnh mẫu
     return `
       <svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="0 0 260 260" style="width:100%;height:100%;display:block;overflow:visible;">
         <defs>
@@ -5900,21 +5899,18 @@ function createWatercolorLeafClusterSvg(uid, variant) {
           </linearGradient>
         </defs>
 
-        <!-- Lớp lá bóng mờ tạo chiều sâu phía sau -->
         ${leaf(56, 22, 66, 1.05, gShadow, "none")}
         ${leaf(92, 34, 58, 0.98, gShadow, "none")}
         ${leaf(24, 58, 6, 1.08, gShadow, "none")}
         ${leaf(36, 94, 14, 0.96, gShadow, "none")}
         ${leaf(72, 72, 36, 1.02, gShadow, "none")}
 
-        <!-- Các cành mảnh tủa rộng -->
         <path d="M2,2 C38,14 78,24 126,32" fill="none" stroke="rgba(28, 96, 73, 0.75)" stroke-width="1.4" stroke-linecap="round"/>
         <path d="M2,2 C16,42 28,84 38,132" fill="none" stroke="rgba(28, 96, 73, 0.75)" stroke-width="1.4" stroke-linecap="round"/>
         <path d="M24,10 C54,36 82,66 106,102" fill="none" stroke="rgba(45, 118, 92, 0.68)" stroke-width="1.15" stroke-linecap="round"/>
         <path d="M12,42 C42,54 70,70 96,90" fill="none" stroke="rgba(45, 118, 92, 0.65)" stroke-width="1.1" stroke-linecap="round"/>
         <path d="M56,18 C78,26 98,38 116,54" fill="none" stroke="rgba(55, 128, 102, 0.6)" stroke-width="1" stroke-linecap="round"/>
 
-        <!-- Nhánh trên vươn ngang rộng -->
         ${leaf(24, 9, 64, 0.88, gDeep, "rgba(22, 82, 62, 0.4)")}
         ${leaf(48, 15, 56, 0.98, gMid, "rgba(32, 102, 78, 0.35)")}
         ${leaf(74, 21, 50, 0.92, gLight, "rgba(65, 138, 112, 0.3)")}
@@ -5923,7 +5919,6 @@ function createWatercolorLeafClusterSvg(uid, variant) {
         ${leaf(62, 18, 18, 0.78, gMid, "rgba(32, 102, 78, 0.35)")}
         ${leaf(92, 25, 24, 0.74, gLight, "rgba(65, 138, 112, 0.3)")}
 
-        <!-- Nhánh bên rủ dọc sâu -->
         ${leaf(8, 24, -14, 0.92, gDeep, "rgba(22, 82, 62, 0.4)")}
         ${leaf(15, 50, -6, 1.04, gMid, "rgba(32, 102, 78, 0.35)")}
         ${leaf(22, 78, -12, 0.95, gLight, "rgba(65, 138, 112, 0.3)")}
@@ -5932,7 +5927,6 @@ function createWatercolorLeafClusterSvg(uid, variant) {
         ${leaf(18, 62, 34, 0.8, gMid, "rgba(32, 102, 78, 0.35)")}
         ${leaf(26, 92, 28, 0.74, gLight, "rgba(65, 138, 112, 0.3)")}
 
-        <!-- Nhánh chéo giữa tỏa rộng -->
         ${leaf(42, 32, 30, 0.92, gDeep, "rgba(22, 82, 62, 0.4)")}
         ${leaf(64, 56, 36, 0.88, gMid, "rgba(32, 102, 78, 0.35)")}
         ${leaf(84, 80, 28, 0.82, gLight, "rgba(65, 138, 112, 0.3)")}
@@ -5941,7 +5935,6 @@ function createWatercolorLeafClusterSvg(uid, variant) {
     `;
   }
 
-  // Dải nhánh chạy dọc cạnh trên, cạnh dưới hoặc hai bên để bao quanh toàn khung
   return `
     <svg xmlns="http://www.w3.org/2000/svg" width="260" height="110" viewBox="0 0 260 110" style="width:100%;height:100%;display:block;overflow:visible;">
       <defs>
@@ -5980,36 +5973,45 @@ function createWatercolorLeafClusterSvg(uid, variant) {
   `;
 }
 
-// Tạo SVG một chiếc lá rơi nhỏ (xanh tươi / xanh vàng chanh) cho hiệu ứng lá rơi như hình 2
-function createFallingLeafSvg(uid, isWarmGreen) {
-  const gradId = `fallLeaf_${uid}`;
-  const c1 = isWarmGreen ? "#99d432" : "#39b54a";
-  const c2 = isWarmGreen ? "#c5e858" : "#7ad957";
-
+// Tạo SVG một chiếc lá rơi nhỏ (dùng chung 2 mẫu gradient tái sử dụng để nhẹ DOM)
+function createFallingLeafSvg(isWarmGreen) {
+  const fill = isWarmGreen ? "#a8dc3c" : "#44bd52";
   return `
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 18" style="width:100%;height:100%;display:block;overflow:visible;">
-      <defs>
-        <linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="${c1}"/>
-          <stop offset="100%" stop-color="${c2}"/>
-        </linearGradient>
-      </defs>
-      <path d="M1,9 C5,2 14,1 23,9 C14,17 5,16 1,9 Z" fill="url(#${gradId})" stroke="rgba(35, 105, 50, 0.35)" stroke-width="0.6"/>
-      <path d="M2,9 L21,9" fill="none" stroke="rgba(240, 255, 220, 0.65)" stroke-width="0.7" stroke-linecap="round"/>
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="16" viewBox="0 0 22 16" style="width:100%;height:100%;display:block;">
+      <path d="M1,8 C4.5,1.8 13,1 21,8 C13,15 4.5,14.2 1,8 Z" fill="${fill}" stroke="rgba(35, 105, 50, 0.32)" stroke-width="0.6"/>
+      <path d="M2,8 L19.5,8" fill="none" stroke="rgba(240, 255, 220, 0.65)" stroke-width="0.7" stroke-linecap="round"/>
     </svg>
   `;
+}
+
+// Theo dõi các thẻ EN đang hiển thị trên màn hình để tạm dừng lá rơi ở thẻ khuất màn hình
+function observeUsageNoteEnCardVisibility(cardEl) {
+  if (!cardEl || typeof IntersectionObserver === "undefined") return;
+  if (!window.__usageNoteEnVisibilityObserver) {
+    window.__usageNoteEnVisibilityObserver = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.remove("en-leaf-paused");
+          } else {
+            entry.target.classList.add("en-leaf-paused");
+          }
+        });
+      },
+      { rootMargin: "120px 0px" }
+    );
+  }
+  window.__usageNoteEnVisibilityObserver.observe(cardEl);
 }
 
 // Cập nhật khoảng cách rơi theo chiều cao thật của khung để lá rơi từ trên xuống đáy khung
 function syncFallingLeafDistances(boxEl, leafBg) {
   if (!boxEl || !leafBg) return;
   const heightPx = Math.max(220, boxEl.clientHeight || boxEl.getBoundingClientRect().height || 420);
-  leafBg.querySelectorAll(".en-falling-leaf").forEach(leaf => {
-    leaf.style.setProperty("--leaf-fall-dist", `${heightPx}px`);
-  });
+  leafBg.style.setProperty("--leaf-fall-dist", `${heightPx}px`);
 }
 
-// Gắn lớp nền trong suốt mờ nhẹ + lá rơi hết khung + cành lá bao quanh 4 cạnh & tủa rộng 4 góc cho EN
+// Gắn lớp nền trong suốt + 10 lá rơi la đà chậm rãi + cành lá 4 cạnh cho EN
 function attachUsageNoteEnBotanicalLayers(boxEl) {
   if (!boxEl) return;
 
@@ -6018,22 +6020,22 @@ function attachUsageNoteEnBotanicalLayers(boxEl) {
   const leafBg = document.createElement("div");
   leafBg.className = "en-leaf-bg";
 
-  // Các chiếc lá rơi từ trên xuống tận đáy khung
-  const leafCount = 20;
+  // Giảm 1/2 số lượng lá (10 lá) & rơi la đà từ từ (12s - 18s) để nhẹ máy mà vẫn mượt đẹp
+  const leafCount = 10;
   for (let i = 0; i < leafCount; i++) {
     const leafEl = document.createElement("span");
     leafEl.className = "en-falling-leaf";
 
-    const w = (Math.random() * 9 + 11).toFixed(1);
+    const w = (Math.random() * 7 + 12).toFixed(1);
     const h = (Number(w) * 0.72).toFixed(1);
-    const leftPct = (Math.random() * 90 + 5).toFixed(1);
-    const duration = (Math.random() * 5 + 6).toFixed(2);
-    const delay = (-Math.random() * 9).toFixed(2);
-    const opacity = (Math.random() * 0.32 + 0.58).toFixed(2);
-    const sway = ((Math.random() > 0.5 ? 1 : -1) * (Math.random() * 20 + 8)).toFixed(1);
-    const rotStart = (Math.random() * 70 - 35).toFixed(0);
-    const rotMid = (Math.random() * 110 - 55).toFixed(0);
-    const rotEnd = (Math.random() * 90 - 45).toFixed(0);
+    const leftPct = (6 + i * 8.8 + (Math.random() * 4 - 2)).toFixed(1);
+    const duration = (Math.random() * 6 + 12).toFixed(2);
+    const delay = (-Math.random() * 16).toFixed(2);
+    const opacity = (Math.random() * 0.28 + 0.58).toFixed(2);
+    const sway = ((i % 2 === 0 ? 1 : -1) * (Math.random() * 16 + 10)).toFixed(1);
+    const rotStart = (Math.random() * 50 - 25).toFixed(0);
+    const rotMid = (Math.random() * 70 - 35).toFixed(0);
+    const rotEnd = (Math.random() * 60 - 30).toFixed(0);
     const isWarmGreen = i % 3 === 0;
 
     leafEl.style.cssText = `
@@ -6048,50 +6050,46 @@ function attachUsageNoteEnBotanicalLayers(boxEl) {
       --leaf-rot-mid: ${rotMid}deg;
       --leaf-rot-end: ${rotEnd}deg;
     `;
-    leafEl.innerHTML = createFallingLeafSvg(`${i}_${Math.floor(Math.random() * 10000)}`, isWarmGreen);
+    leafEl.innerHTML = createFallingLeafSvg(isWarmGreen);
     leafBg.appendChild(leafEl);
   }
 
   const leafBranches = document.createElement("div");
   leafBranches.className = "en-leaf-branches";
 
-  // 4 cụm góc tủa rộng + các dải lá nối dọc cạnh trên, cạnh dưới và 2 bên để bao quanh toàn khung
+  const uidBase = Math.floor(Math.random() * 100000);
   const branchParts = [
     {
       style: "left: -10px; top: -10px; width: 215px; height: 215px; opacity: 0.96;",
-      svg: createWatercolorLeafClusterSvg(`tl_${Math.floor(Math.random() * 10000)}`, "corner")
+      svg: createWatercolorLeafClusterSvg(`tl_${uidBase}`, "corner")
     },
     {
       style: "right: -10px; top: -10px; width: 215px; height: 215px; transform: scaleX(-1); opacity: 0.96;",
-      svg: createWatercolorLeafClusterSvg(`tr_${Math.floor(Math.random() * 10000)}`, "corner")
+      svg: createWatercolorLeafClusterSvg(`tr_${uidBase}`, "corner")
     },
     {
       style: "left: -10px; bottom: -10px; width: 205px; height: 205px; transform: scaleY(-1); opacity: 0.92;",
-      svg: createWatercolorLeafClusterSvg(`bl_${Math.floor(Math.random() * 10000)}`, "corner")
+      svg: createWatercolorLeafClusterSvg(`bl_${uidBase}`, "corner")
     },
     {
       style: "right: -10px; bottom: -10px; width: 205px; height: 205px; transform: scale(-1, -1); opacity: 0.92;",
-      svg: createWatercolorLeafClusterSvg(`br_${Math.floor(Math.random() * 10000)}`, "corner")
+      svg: createWatercolorLeafClusterSvg(`br_${uidBase}`, "corner")
     },
-    // Dải lá nối dọc cạnh trên ở giữa
     {
       style: "left: 50%; top: -8px; width: 250px; height: 95px; transform: translateX(-50%); opacity: 0.88;",
-      svg: createWatercolorLeafClusterSvg(`topMid_${Math.floor(Math.random() * 10000)}`, "edge")
+      svg: createWatercolorLeafClusterSvg(`topMid_${uidBase}`, "edge")
     },
-    // Dải lá nối dọc cạnh dưới ở giữa
     {
       style: "left: 50%; bottom: -8px; width: 250px; height: 95px; transform: translateX(-50%) scaleY(-1); opacity: 0.86;",
-      svg: createWatercolorLeafClusterSvg(`botMid_${Math.floor(Math.random() * 10000)}`, "edge")
+      svg: createWatercolorLeafClusterSvg(`botMid_${uidBase}`, "edge")
     },
-    // Dải lá chạy dọc cạnh trái
     {
       style: "left: -12px; top: 50%; width: 210px; height: 95px; transform: translateY(-50%) rotate(90deg); opacity: 0.84;",
-      svg: createWatercolorLeafClusterSvg(`leftMid_${Math.floor(Math.random() * 10000)}`, "edge")
+      svg: createWatercolorLeafClusterSvg(`leftMid_${uidBase}`, "edge")
     },
-    // Dải lá chạy dọc cạnh phải
     {
       style: "right: -12px; top: 50%; width: 210px; height: 95px; transform: translateY(-50%) rotate(-90deg); opacity: 0.84;",
-      svg: createWatercolorLeafClusterSvg(`rightMid_${Math.floor(Math.random() * 10000)}`, "edge")
+      svg: createWatercolorLeafClusterSvg(`rightMid_${uidBase}`, "edge")
     }
   ];
 
@@ -6110,11 +6108,8 @@ function attachUsageNoteEnBotanicalLayers(boxEl) {
     syncFallingLeafDistances(boxEl, leafBg);
   });
 
-  if (typeof ResizeObserver !== "undefined") {
-    const ro = new ResizeObserver(() => {
-      syncFallingLeafDistances(boxEl, leafBg);
-    });
-    ro.observe(boxEl);
+  if (boxEl.classList.contains("usage-note-en-card")) {
+    observeUsageNoteEnCardVisibility(boxEl);
   }
 }
 
