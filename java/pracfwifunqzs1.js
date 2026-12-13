@@ -3893,22 +3893,44 @@ function scrollCategorySortIntoView(targetEl) {
   });
 }
 
-// Bướm trong suốt mờ xen kẽ xanh dương chuyển màu & xanh trong nền
-function buildCategorySortAmbientHTML() {
-  const butterflies = [
-    { left: "2%", top: "12%", w: "92px", h: "74px", rot: "-14", scale: "1", op: "0.62", color: "blue", dur: "6.6s", dx: "12px", dy: "-10px" },
-    { left: "6%", top: "36%", w: "78px", h: "64px", rot: "12", scale: "0.95", op: "0.58", color: "green", dur: "7.4s", dx: "10px", dy: "-12px" },
-    { left: "3%", top: "64%", w: "88px", h: "72px", rot: "-12", scale: "1", op: "0.6", color: "blue", dur: "6.8s", dx: "12px", dy: "10px" },
-    { left: "14%", top: "84%", w: "76px", h: "62px", rot: "14", scale: "0.92", op: "0.56", color: "green", dur: "7.6s", dx: "10px", dy: "-10px" },
-    { left: "36%", top: "6%", w: "74px", h: "60px", rot: "-10", scale: "0.9", op: "0.54", color: "green", dur: "7.2s", dx: "-10px", dy: "10px" },
-    { left: "60%", top: "5%", w: "86px", h: "70px", rot: "12", scale: "0.96", op: "0.58", color: "blue", dur: "6.9s", dx: "10px", dy: "-10px" },
-    { left: "89%", top: "14%", w: "92px", h: "74px", rot: "-15", scale: "1", op: "0.62", color: "green", dur: "6.5s", dx: "-12px", dy: "-10px" },
-    { left: "91%", top: "38%", w: "82px", h: "66px", rot: "14", scale: "0.95", op: "0.58", color: "blue", dur: "7.5s", dx: "-10px", dy: "10px" },
-    { left: "89%", top: "65%", w: "90px", h: "72px", rot: "-14", scale: "1", op: "0.6", color: "green", dur: "6.7s", dx: "-12px", dy: "-12px" },
-    { left: "78%", top: "85%", w: "80px", h: "64px", rot: "12", scale: "0.94", op: "0.56", color: "blue", dur: "7.3s", dx: "-10px", dy: "-10px" }
-  ];
+// Hiệu ứng CHỈ NẰM BÊN TRONG NỀN THẺ CARD:
+// bướm trong suốt mờ (xanh dương chuyển màu xen kẽ xanh) + vòng tròn vàng mờ + cỏ & hoa ở đáy card
+function buildCategorySortCardFXHTML() {
+  const cardOrbs = [
+    { left: "13%", top: "22%", size: "46px", x: "8px", y: "-10px", dur: "10.5s" },
+    { left: "35%", top: "28%", size: "32px", x: "-8px", y: "8px", dur: "9s" },
+    { left: "65%", top: "20%", size: "44px", x: "9px", y: "-10px", dur: "12s" },
+    { left: "83%", top: "46%", size: "40px", x: "-8px", y: "9px", dur: "11s" },
+    { left: "25%", top: "66%", size: "38px", x: "10px", y: "-8px", dur: "10s" },
+    { left: "73%", top: "66%", size: "48px", x: "-9px", y: "-8px", dur: "11.5s" }
+  ]
+    .map(
+      orb => `
+      <span class="cs-gold-orb" style="
+        left:${orb.left};
+        top:${orb.top};
+        width:${orb.size};
+        height:${orb.size};
+        --orb-x:${orb.x};
+        --orb-y:${orb.y};
+        --orb-dur:${orb.dur};
+      "></span>
+    `
+    )
+    .join("");
 
-  const itemsHTML = butterflies
+  const cardButterflies = [
+    { left: "4%", top: "14%", w: "78px", h: "62px", rot: "-14", scale: "1", op: "0.54", color: "blue", dur: "6.6s", dx: "10px", dy: "-8px" },
+    { left: "22%", top: "16%", w: "68px", h: "54px", rot: "12", scale: "0.95", op: "0.5", color: "green", dur: "7.4s", dx: "-8px", dy: "-10px" },
+    { left: "48%", top: "12%", w: "82px", h: "66px", rot: "-10", scale: "1", op: "0.54", color: "blue", dur: "6.9s", dx: "10px", dy: "8px" },
+    { left: "74%", top: "15%", w: "72px", h: "58px", rot: "14", scale: "0.95", op: "0.5", color: "green", dur: "7.2s", dx: "-10px", dy: "-8px" },
+    { left: "89%", top: "24%", w: "76px", h: "60px", rot: "-15", scale: "1", op: "0.52", color: "blue", dur: "6.5s", dx: "-8px", dy: "8px" },
+    { left: "8%", top: "46%", w: "70px", h: "56px", rot: "11", scale: "0.94", op: "0.48", color: "green", dur: "7.6s", dx: "8px", dy: "-10px" },
+    { left: "52%", top: "48%", w: "74px", h: "58px", rot: "-12", scale: "0.95", op: "0.5", color: "blue", dur: "7.1s", dx: "10px", dy: "-8px" },
+    { left: "88%", top: "62%", w: "72px", h: "58px", rot: "13", scale: "0.95", op: "0.5", color: "green", dur: "7.5s", dx: "-8px", dy: "-10px" },
+    { left: "14%", top: "74%", w: "76px", h: "60px", rot: "-12", scale: "0.96", op: "0.52", color: "blue", dur: "6.8s", dx: "9px", dy: "-8px" },
+    { left: "62%", top: "74%", w: "70px", h: "56px", rot: "14", scale: "0.94", op: "0.48", color: "green", dur: "7.3s", dx: "-9px", dy: "-8px" }
+  ]
     .map(b => {
       const cls = b.color === "green" ? "cs-bf--green" : "cs-bf--blue";
       return `
@@ -3933,37 +3955,10 @@ function buildCategorySortAmbientHTML() {
     })
     .join("");
 
-  return `<div class="cs-ambient-layer" aria-hidden="true">${itemsHTML}</div>`;
-}
-
-// Hiệu ứng CHỈ NẰM BÊN TRONG THẺ CARD: vòng tròn vàng rõ đẹp như hình 2 & cỏ + hoa trong suốt cạnh dưới
-function buildCategorySortCardFXHTML() {
-  const cardOrbs = [
-    { left: "14%", top: "24%", size: "44px", x: "8px", y: "-10px", dur: "10.5s" },
-    { left: "34%", top: "30%", size: "30px", x: "-8px", y: "8px", dur: "9s" },
-    { left: "66%", top: "22%", size: "42px", x: "9px", y: "-10px", dur: "12s" },
-    { left: "82%", top: "48%", size: "38px", x: "-8px", y: "9px", dur: "11s" },
-    { left: "26%", top: "68%", size: "36px", x: "10px", y: "-8px", dur: "10s" },
-    { left: "74%", top: "68%", size: "46px", x: "-9px", y: "-8px", dur: "11.5s" }
-  ]
-    .map(
-      orb => `
-      <span class="cs-gold-orb" style="
-        left:${orb.left};
-        top:${orb.top};
-        width:${orb.size};
-        height:${orb.size};
-        --orb-x:${orb.x};
-        --orb-y:${orb.y};
-        --orb-dur:${orb.dur};
-      "></span>
-    `
-    )
-    .join("");
-
   return `
     <div class="cs-card-fx" aria-hidden="true">
       ${cardOrbs}
+      ${cardButterflies}
       <div class="cs-card-meadow">
         <svg class="cs-card-meadow-svg" viewBox="0 0 1080 115" preserveAspectRatio="none">
           <defs>
@@ -4080,7 +4075,6 @@ function startCategorySort() {
 
   container.innerHTML = `
     <div class="cs-wrapper">
-      ${buildCategorySortAmbientHTML()}
       <div class="card cs-card">
         ${buildCategorySortCardFXHTML()}
         ${buildCornerImagesHTML()}
