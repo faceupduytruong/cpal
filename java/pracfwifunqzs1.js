@@ -5682,6 +5682,10 @@ function isReplaySpeakButton(target) {
   );
 })();
 
+// ===================================================================
+// HIỆU ỨNG TUYẾT & NHÁNH CHỈA AQUAMAN CHO GAME VI
+// ===================================================================
+
 // Tạo 4 nhánh cây kiểu cái chỉa Aquaman bám đá tuyết trong suốt tỏa ra ở mỗi góc
 function createFrostedCornerBranchSvg(cornerPos, uid) {
   let transform = "";
@@ -5724,43 +5728,36 @@ function createFrostedCornerBranchSvg(cornerPos, uid) {
       </defs>
 
       <g transform="${transform}">
-        <!-- Mảng đá tuyết trong suốt bao quanh gốc & 4 nhánh chỉa -->
         <path d="M0,2 C28,6 64,14 106,24 C68,26 36,30 0,34 Z" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.65)" stroke-width="0.7"/>
         <path d="M2,8 C36,24 76,48 124,84 C84,68 46,48 2,26 Z" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.65)" stroke-width="0.7"/>
         <path d="M2,12 C18,48 34,88 48,136 C28,96 14,56 2,24 Z" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.65)" stroke-width="0.7"/>
 
-        <!-- Thân gốc cứng cáp ở góc -->
         <path d="M0,6 C14,14 26,24 38,36" fill="none" stroke="url(#${gMain})" stroke-width="4.8" stroke-linecap="round"/>
 
-        <!-- NHÁNH 1 (trên cùng): như ngạnh chỉa vươn ngang-lên, có ngạnh phụ chĩa đôi -->
         <path d="M22,22 C54,14 92,12 134,16" fill="none" stroke="url(#${gProng})" stroke-width="3.2" stroke-linecap="round"/>
         <polygon points="134,16 146,13 139,20 148,22 132,20" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.9)" stroke-width="0.8"/>
         <path d="M74,14 C84,5 96,2 110,3" fill="none" stroke="url(#${gProng})" stroke-width="1.9" stroke-linecap="round"/>
         <path d="M104,14 C113,8 122,7 131,9" fill="none" stroke="url(#${gProng})" stroke-width="1.6" stroke-linecap="round"/>
         <path d="M96,15 C103,21 109,27 114,34" fill="none" stroke="url(#${gProng})" stroke-width="1.5" stroke-linecap="round"/>
 
-        <!-- NHÁNH 2 (chéo trên): nhánh chỉa lớn tỏa chéo giữa khung -->
         <path d="M28,26 C66,42 108,66 154,102" fill="none" stroke="url(#${gMain})" stroke-width="3.6" stroke-linecap="round"/>
         <polygon points="154,102 167,104 157,109 164,116 149,106" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.92)" stroke-width="0.85"/>
         <path d="M68,45 C84,35 102,32 122,36" fill="none" stroke="url(#${gProng})" stroke-width="2.1" stroke-linecap="round"/>
         <path d="M96,60 C114,54 132,54 150,60" fill="none" stroke="url(#${gProng})" stroke-width="1.9" stroke-linecap="round"/>
         <path d="M108,68 C114,80 119,92 123,106" fill="none" stroke="url(#${gProng})" stroke-width="1.7" stroke-linecap="round"/>
 
-        <!-- NHÁNH 3 (chéo dưới): nhánh chỉa lớn tỏa xuống-chéo -->
         <path d="M24,30 C46,66 72,106 104,152" fill="none" stroke="url(#${gMain})" stroke-width="3.5" stroke-linecap="round"/>
         <polygon points="104,152 112,163 102,158 101,168 98,153" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.92)" stroke-width="0.85"/>
         <path d="M48,68 C64,66 80,69 96,76" fill="none" stroke="url(#${gProng})" stroke-width="2" stroke-linecap="round"/>
         <path d="M68,100 C84,100 98,105 112,113" fill="none" stroke="url(#${gProng})" stroke-width="1.8" stroke-linecap="round"/>
         <path d="M64,94 C54,104 48,116 44,130" fill="none" stroke="url(#${gProng})" stroke-width="1.7" stroke-linecap="round"/>
 
-        <!-- NHÁNH 4 (dưới cùng): nhánh chỉa rủ dọc cạnh bên -->
         <path d="M18,34 C16,72 19,112 28,156" fill="none" stroke="url(#${gProng})" stroke-width="3.1" stroke-linecap="round"/>
         <polygon points="28,156 31,169 25,161 21,170 23,155" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.9)" stroke-width="0.8"/>
         <path d="M19,78 C31,74 43,75 55,80" fill="none" stroke="url(#${gProng})" stroke-width="1.8" stroke-linecap="round"/>
         <path d="M21,114 C33,113 45,117 56,124" fill="none" stroke="url(#${gProng})" stroke-width="1.7" stroke-linecap="round"/>
         <path d="M20,106 C11,115 6,126 3,138" fill="none" stroke="url(#${gProng})" stroke-width="1.5" stroke-linecap="round"/>
 
-        <!-- Tinh thể đá tuyết trong suốt & điểm sáng lấp lánh dọc các nhánh -->
         <polygon points="86,10 93,6 97,12 90,16" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.9)" stroke-width="0.8"/>
         <polygon points="118,34 127,30 130,38 121,42" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.9)" stroke-width="0.8"/>
         <polygon points="115,88 123,84 126,93 118,97" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.88)" stroke-width="0.8"/>
@@ -5784,7 +5781,6 @@ function createFrostedCornerBranchSvg(cornerPos, uid) {
   `;
 }
 
-// Gắn hiệu ứng nền nhiều vòng tròn lung linh, tuyết phủ trên/dưới & 4 nhánh chỉa Aquaman ở 4 góc cho box bất kỳ
 function attachUsageNoteViSnowLayers(boxEl) {
   if (!boxEl) return;
 
@@ -5861,10 +5857,188 @@ function attachUsageNoteViSnowLayers(boxEl) {
   boxEl.appendChild(frostBranches);
 }
 
-// Gắn hiệu ứng tuyết lên alertBox khi người dùng đang chơi Ghi chú cách dùng (VI)
-function applyUsageNoteViAlertBoxSnowEffect() {
+// ===================================================================
+// HIỆU ỨNG CÀNH LÁ XANH NGỌC DỊU SÁNG CHO GAME EN & ALERT BOX EN
+// ===================================================================
+
+// Tạo cụm cành lá xanh mướt có gân lá rõ nét rủ xuống / tỏa ra ở 4 góc (theo hình 2)
+function createBotanicalCornerLeafSvg(cornerPos, uid) {
+  let transform = "";
+  if (cornerPos === "tr") {
+    transform = "translate(210, 0) scale(-1, 1)";
+  } else if (cornerPos === "bl") {
+    transform = "translate(0, 210) scale(1, -1)";
+  } else if (cornerPos === "br") {
+    transform = "translate(210, 210) scale(-1, -1)";
+  }
+
+  const gLeafA = `leafA_${uid}`;
+  const gLeafB = `leafB_${uid}`;
+  const gLeafSoft = `leafSoft_${uid}`;
+
+  return `
+    <svg xmlns="http://www.w3.org/2000/svg" width="210" height="210" viewBox="0 0 210 210" style="width:100%;height:100%;display:block;overflow:visible;">
+      <defs>
+        <linearGradient id="${gLeafA}" x1="0" y1="0" x2="0.4" y2="1">
+          <stop offset="0%" stop-color="#3f9d77" stop-opacity="0.92"/>
+          <stop offset="58%" stop-color="#78caa9" stop-opacity="0.82"/>
+          <stop offset="100%" stop-color="#bfead7" stop-opacity="0.62"/>
+        </linearGradient>
+        <linearGradient id="${gLeafB}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#5bb891" stop-opacity="0.86"/>
+          <stop offset="65%" stop-color="#9ad9be" stop-opacity="0.72"/>
+          <stop offset="100%" stop-color="#d6f4e6" stop-opacity="0.52"/>
+        </linearGradient>
+        <linearGradient id="${gLeafSoft}" x1="0" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stop-color="#a8dfc8" stop-opacity="0.48"/>
+          <stop offset="100%" stop-color="#dff6ec" stop-opacity="0.18"/>
+        </linearGradient>
+      </defs>
+
+      <g transform="${transform}">
+        <!-- Bóng lá mờ tạo chiều sâu phía sau như ảnh mẫu -->
+        <path d="M12,6 C48,22 76,54 96,96 C62,74 34,48 12,6 Z" fill="url(#${gLeafSoft})"/>
+        <path d="M6,24 C24,66 36,108 42,152 C22,114 10,72 6,24 Z" fill="url(#${gLeafSoft})"/>
+
+        <!-- Thân cành mảnh dẻ uốn cong -->
+        <path d="M4,4 C26,18 46,38 64,64" fill="none" stroke="rgba(54, 125, 96, 0.78)" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M18,14 C22,46 25,78 28,112" fill="none" stroke="rgba(68, 142, 112, 0.72)" stroke-width="1.35" stroke-linecap="round"/>
+        <path d="M36,28 C64,34 92,44 118,58" fill="none" stroke="rgba(68, 142, 112, 0.7)" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M24,62 C44,78 60,98 74,122" fill="none" stroke="rgba(76, 150, 120, 0.65)" stroke-width="1.2" stroke-linecap="round"/>
+
+        <!-- Lá 1: lá lớn rủ xuống gần góc trái -->
+        <g transform="translate(38, 42) rotate(28)">
+          <path d="M0,0 C15,8 22,26 18,48 C15,62 7,72 0,78 C-7,72 -15,62 -18,48 C-22,26 -15,8 0,0 Z"
+            fill="url(#${gLeafA})" stroke="rgba(47, 116, 88, 0.45)" stroke-width="0.8"/>
+          <path d="M0,2 L0,73" fill="none" stroke="rgba(235, 255, 246, 0.72)" stroke-width="1"/>
+          <path d="M0,18 L-10,12 M0,18 L10,12 M0,32 L-13,25 M0,32 L13,25 M0,46 L-12,39 M0,46 L12,39 M0,59 L-8,54 M0,59 L8,54"
+            fill="none" stroke="rgba(235, 255, 246, 0.55)" stroke-width="0.75" stroke-linecap="round"/>
+        </g>
+
+        <!-- Lá 2: lá rủ dài phía trên giữa -->
+        <g transform="translate(86, 18) rotate(14)">
+          <path d="M0,0 C13,8 19,24 16,44 C13,56 6,65 0,70 C-6,65 -13,56 -16,44 C-19,24 -13,8 0,0 Z"
+            fill="url(#${gLeafB})" stroke="rgba(56, 130, 100, 0.4)" stroke-width="0.8"/>
+          <path d="M0,2 L0,65" fill="none" stroke="rgba(240, 255, 248, 0.72)" stroke-width="0.95"/>
+          <path d="M0,16 L-9,11 M0,16 L9,11 M0,30 L-11,24 M0,30 L11,24 M0,44 L-10,38 M0,44 L10,38 M0,56 L-6,51 M0,56 L6,51"
+            fill="none" stroke="rgba(240, 255, 248, 0.52)" stroke-width="0.7" stroke-linecap="round"/>
+        </g>
+
+        <!-- Lá 3: lá vươn ngang-chéo sang phải -->
+        <g transform="translate(104, 48) rotate(68)">
+          <path d="M0,0 C12,7 17,21 14,38 C11,48 5,56 0,60 C-5,56 -11,48 -14,38 C-17,21 -12,7 0,0 Z"
+            fill="url(#${gLeafA})" stroke="rgba(47, 116, 88, 0.42)" stroke-width="0.75"/>
+          <path d="M0,2 L0,55" fill="none" stroke="rgba(235, 255, 246, 0.7)" stroke-width="0.9"/>
+          <path d="M0,15 L-8,10 M0,15 L8,10 M0,28 L-10,22 M0,28 L10,22 M0,41 L-8,36 M0,41 L8,36"
+            fill="none" stroke="rgba(235, 255, 246, 0.5)" stroke-width="0.7" stroke-linecap="round"/>
+        </g>
+
+        <!-- Lá 4: lá rủ dọc cạnh bên -->
+        <g transform="translate(24, 96) rotate(12)">
+          <path d="M0,0 C12,7 18,22 15,40 C12,51 6,59 0,64 C-6,59 -12,51 -15,40 C-18,22 -12,7 0,0 Z"
+            fill="url(#${gLeafB})" stroke="rgba(56, 130, 100, 0.42)" stroke-width="0.75"/>
+          <path d="M0,2 L0,59" fill="none" stroke="rgba(240, 255, 248, 0.7)" stroke-width="0.9"/>
+          <path d="M0,15 L-8,10 M0,15 L8,10 M0,28 L-10,22 M0,28 L10,22 M0,41 L-8,36 M0,41 L8,36"
+            fill="none" stroke="rgba(240, 255, 248, 0.5)" stroke-width="0.7" stroke-linecap="round"/>
+        </g>
+
+        <!-- Lá 5: lá nhỏ chéo giữa tạo lớp tiền cảnh nhẹ -->
+        <g transform="translate(64, 98) rotate(42)">
+          <path d="M0,0 C10,6 14,18 12,32 C9,41 4,48 0,52 C-4,48 -9,41 -12,32 C-14,18 -10,6 0,0 Z"
+            fill="url(#${gLeafA})" stroke="rgba(47, 116, 88, 0.38)" stroke-width="0.7"/>
+          <path d="M0,2 L0,47" fill="none" stroke="rgba(235, 255, 246, 0.68)" stroke-width="0.85"/>
+          <path d="M0,14 L-7,9 M0,14 L7,9 M0,26 L-8,21 M0,26 L8,21 M0,37 L-6,32 M0,37 L6,32"
+            fill="none" stroke="rgba(235, 255, 246, 0.48)" stroke-width="0.65" stroke-linecap="round"/>
+        </g>
+      </g>
+    </svg>
+  `;
+}
+
+// Gắn nền xanh ngọc dịu sáng + cành lá xanh 4 góc cho box bất kỳ (game EN & alert box EN)
+function attachUsageNoteEnBotanicalLayers(boxEl) {
+  if (!boxEl) return;
+
+  boxEl.querySelectorAll(".en-leaf-bg, .en-leaf-branches").forEach(el => el.remove());
+
+  const leafBg = document.createElement("div");
+  leafBg.className = "en-leaf-bg";
+
+  // Các vòng bóng lá mờ & giọt sáng dịu nhẹ trên nền xanh ngọc
+  for (let b = 0; b < 16; b++) {
+    const softBlob = document.createElement("span");
+    const size = (Math.random() * 34 + 14).toFixed(1);
+    const alpha = (Math.random() * 0.16 + 0.06).toFixed(2);
+    softBlob.style.cssText = `
+      position: absolute;
+      left: ${(Math.random() * 88 + 6).toFixed(1)}%;
+      top: ${(Math.random() * 84 + 8).toFixed(1)}%;
+      width: ${size}px;
+      height: ${(Number(size) * 0.78).toFixed(1)}px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(132, 206, 176, ${alpha}) 0%, rgba(226, 248, 238, 0.04) 70%, transparent 100%);
+      pointer-events: none;
+    `;
+    leafBg.appendChild(softBlob);
+  }
+
+  for (let s = 0; s < 20; s++) {
+    const dew = document.createElement("span");
+    const size = (Math.random() * 3 + 1.4).toFixed(1);
+    const alpha = (Math.random() * 0.45 + 0.25).toFixed(2);
+    dew.style.cssText = `
+      position: absolute;
+      left: ${(Math.random() * 94 + 3).toFixed(1)}%;
+      top: ${(Math.random() * 88 + 6).toFixed(1)}%;
+      width: ${size}px;
+      height: ${size}px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, ${alpha});
+      box-shadow: 0 0 5px rgba(255, 255, 255, 0.75);
+      pointer-events: none;
+    `;
+    leafBg.appendChild(dew);
+  }
+
+  const leafBranches = document.createElement("div");
+  leafBranches.className = "en-leaf-branches";
+
+  const cornerConfigs = [
+    { pos: "tl", style: "left: -10px; top: -10px; width: 152px; height: 152px; opacity: 0.96;" },
+    { pos: "tr", style: "right: -10px; top: -10px; width: 152px; height: 152px; opacity: 0.96;" },
+    { pos: "bl", style: "left: -10px; bottom: -10px; width: 146px; height: 146px; opacity: 0.9;" },
+    { pos: "br", style: "right: -10px; bottom: -10px; width: 146px; height: 146px; opacity: 0.9;" }
+  ];
+
+  cornerConfigs.forEach((cfg, idx) => {
+    const cornerEl = document.createElement("div");
+    cornerEl.className = `en-leaf-corner en-leaf-${cfg.pos}`;
+    cornerEl.style.cssText = cfg.style;
+    cornerEl.innerHTML = createBotanicalCornerLeafSvg(cfg.pos, `${idx}_${Math.floor(Math.random() * 10000)}`);
+    leafBranches.appendChild(cornerEl);
+  });
+
+  boxEl.appendChild(leafBg);
+  boxEl.appendChild(leafBranches);
+}
+
+// ===================================================================
+// GẮN HIỆU ỨNG CHO ALERT BOX THEO GAME ĐANG CHẠY (EN HOẶC VI)
+// ===================================================================
+
+function clearAlertBoxThemeLayers(boxEl) {
+  if (!boxEl) return;
+  boxEl.classList.remove("vi-snow-alert-box", "en-botanical-alert-box");
+  boxEl
+    .querySelectorAll(
+      ".vi-snow-bg, .vi-snow-edge-top, .vi-snow-edge-bottom, .vi-frost-branches, .en-leaf-bg, .en-leaf-branches"
+    )
+    .forEach(el => el.remove());
+}
+
+function applyUsageNoteAlertBoxEffect() {
   const gameEl = document.getElementById("game");
-  if (!gameEl || gameEl.dataset.activeGame !== "usage-note-vi") return;
+  const activeGame = gameEl ? gameEl.dataset.activeGame : "";
 
   const alertBox = document.getElementById("alertBox");
   if (!alertBox) return;
@@ -5873,22 +6047,40 @@ function applyUsageNoteViAlertBoxSnowEffect() {
     alertBox.querySelector(".alert-content, .alert-box-content, .modal-content, .popup-content, [role='dialog']") ||
     alertBox;
 
-  innerDialog.classList.add("vi-snow-alert-box");
-  attachUsageNoteViSnowLayers(innerDialog);
+  if (activeGame === "usage-note-vi") {
+    innerDialog.classList.remove("en-botanical-alert-box");
+    innerDialog.querySelectorAll(".en-leaf-bg, .en-leaf-branches").forEach(el => el.remove());
+    innerDialog.classList.add("vi-snow-alert-box");
+    attachUsageNoteViSnowLayers(innerDialog);
+  } else if (activeGame === "usage-note-en") {
+    innerDialog.classList.remove("vi-snow-alert-box");
+    innerDialog.querySelectorAll(".vi-snow-bg, .vi-snow-edge-top, .vi-snow-edge-bottom, .vi-frost-branches").forEach(
+      el => el.remove()
+    );
+    innerDialog.classList.add("en-botanical-alert-box");
+    attachUsageNoteEnBotanicalLayers(innerDialog);
+  } else {
+    clearAlertBoxThemeLayers(innerDialog);
+  }
 }
 
-// Tự động bắt mọi lần showAlertBox(...) trong game Ghi chú cách dùng (VI) (cả đúng lẫn sai)
-(function bindUsageNoteViAlertBoxHook() {
-  if (typeof window.showAlertBox === "function" && !window.showAlertBox.__viSnowWrapped) {
+// Giữ tên hàm cũ để tương thích mọi lời gọi trước đó
+function applyUsageNoteViAlertBoxSnowEffect() {
+  applyUsageNoteAlertBoxEffect();
+}
+
+// Tự động bắt mọi lần showAlertBox(...) trong game EN hoặc VI (cả đúng lẫn sai)
+(function bindUsageNoteAlertBoxHook() {
+  if (typeof window.showAlertBox === "function" && !window.showAlertBox.__usageNoteThemedWrapped) {
     const originalShowAlertBox = window.showAlertBox;
     const wrappedShowAlertBox = function (...args) {
       const result = originalShowAlertBox.apply(this, args);
       requestAnimationFrame(() => {
-        applyUsageNoteViAlertBoxSnowEffect();
+        applyUsageNoteAlertBoxEffect();
       });
       return result;
     };
-    wrappedShowAlertBox.__viSnowWrapped = true;
+    wrappedShowAlertBox.__usageNoteThemedWrapped = true;
     window.showAlertBox = wrappedShowAlertBox;
   }
 })();
@@ -5959,6 +6151,8 @@ function startUsageNoteEn() {
       </div>
     `;
 
+    attachUsageNoteEnBotanicalLayers(card);
+
     const choiceButtons = card.querySelectorAll(".usage-note-en-choice-btn");
     choiceButtons.forEach(btn => {
       btn.addEventListener("click", () => {
@@ -5993,6 +6187,7 @@ function startUsageNoteEn() {
           `;
 
           showAlertBox(content, item);
+          applyUsageNoteAlertBoxEffect();
 
           if (typeof addPoint === "function") {
             addPoint(item.word);
@@ -6021,6 +6216,7 @@ function startUsageNoteEn() {
           `;
 
           showAlertBox(content, item);
+          applyUsageNoteAlertBoxEffect();
           currentItem = { ...item, resultType: "quiz_wrong", wrongChoice: pickedWord };
           speakWrongMessage();
         }
@@ -6136,7 +6332,7 @@ function startUsageNoteVi() {
           `;
 
           showAlertBox(content, item);
-          applyUsageNoteViAlertBoxSnowEffect();
+          applyUsageNoteAlertBoxEffect();
 
           if (typeof addPoint === "function") {
             addPoint(item.word);
@@ -6165,7 +6361,7 @@ function startUsageNoteVi() {
           `;
 
           showAlertBox(content, item);
-          applyUsageNoteViAlertBoxSnowEffect();
+          applyUsageNoteAlertBoxEffect();
           currentItem = { ...item, resultType: "quiz_wrong", wrongChoice: pickedWord };
           speakWrongMessage();
         }
