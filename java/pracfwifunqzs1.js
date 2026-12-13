@@ -5600,26 +5600,47 @@ function speakUsageNoteResult(item, includeEnglishNote) {
   speakSequence(list);
 }
 
-// Gắn lớp nền hạt tuyết + viền tuyết trên/dưới cho card Ghi chú cách dùng (VI)
+// Gắn hiệu ứng nền tuyết lung linh (hạt tuyết sắc nét + bokeh mờ) và viền tuyết trên/dưới
 function applyUsageNoteViSnowEffect(card) {
   const snowBg = document.createElement("div");
   snowBg.className = "vi-snow-bg";
 
-  for (let s = 0; s < 14; s++) {
+  // Hạt tuyết sắc nét nhiều kích cỡ (giống các chấm tuyết nhỏ sáng rõ ở hình 4)
+  for (let i = 0; i < 34; i++) {
     const flake = document.createElement("span");
-    const size = (Math.random() * 5 + 2).toFixed(1);
+    const size = (Math.random() * 3.4 + 1.2).toFixed(1);
+    const alpha = (Math.random() * 0.55 + 0.35).toFixed(2);
     flake.style.cssText = `
       position: absolute;
-      left: ${(Math.random() * 94 + 3).toFixed(1)}%;
-      top: ${(Math.random() * 86 + 7).toFixed(1)}%;
+      left: ${(Math.random() * 96 + 2).toFixed(1)}%;
+      top: ${(Math.random() * 90 + 5).toFixed(1)}%;
       width: ${size}px;
       height: ${size}px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, ${(Math.random() * 0.45 + 0.25).toFixed(2)});
-      box-shadow: 0 0 ${Math.round(Number(size) * 1.8)}px rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, ${alpha});
+      box-shadow: 0 0 ${Math.max(2, Math.round(Number(size) * 2.2))}px rgba(255, 255, 255, 0.85);
       pointer-events: none;
     `;
     snowBg.appendChild(flake);
+  }
+
+  // Đốm sáng tuyết mờ ảo (bokeh) tạo chiều sâu lung linh
+  for (let b = 0; b < 9; b++) {
+    const bokeh = document.createElement("span");
+    const size = (Math.random() * 14 + 8).toFixed(1);
+    const alpha = (Math.random() * 0.22 + 0.1).toFixed(2);
+    bokeh.style.cssText = `
+      position: absolute;
+      left: ${(Math.random() * 92 + 4).toFixed(1)}%;
+      top: ${(Math.random() * 84 + 8).toFixed(1)}%;
+      width: ${size}px;
+      height: ${size}px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, ${alpha}) 0%, rgba(220, 245, 255, 0) 72%);
+      filter: blur(1.2px);
+      pointer-events: none;
+    `;
+    snowBg.appendChild(bokeh);
   }
 
   const snowTop = document.createElement("div");
@@ -5634,7 +5655,7 @@ function applyUsageNoteViSnowEffect(card) {
 }
 
 // ===================================================================
-// TRÒ CHƠI 1: USAGE NOTE (TIẾNG ANH - "word" & "usageNote")
+// TRÒ CHƠI 2: USAGE NOTE (TIẾNG ANH - "word" & "usageNote")
 // ===================================================================
 
 function startUsageNoteEn() {
@@ -5774,9 +5795,9 @@ function startUsageNoteEn() {
 }
 window.startUsageNoteEn = startUsageNoteEn;
 
-// ======================================================================
-// TRÒ CHƠI 2: USAGE NOTE (TIẾNG VIỆT - "word" & "usageNoteTranslation")
-// ======================================================================
+// ===================================================================
+// TRÒ CHƠI 3: USAGE NOTE (TIẾNG VIỆT - "word" & "usageNoteTranslation")
+// ===================================================================
 
 function startUsageNoteVi() {
   const fieldKey = "usageNoteTranslation";
