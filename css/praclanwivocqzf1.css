@@ -3168,16 +3168,122 @@ body.dark-mode .ws-board-item.solved {
 
 /* ==================== CATEGORY SORT (PHÂN LOẠI TỪ) ==================== */
 .cs-wrapper {
+  position: relative;
   width: 100%;
-  padding-bottom: 48px;
+  min-height: 100vh;
+  padding: 28px 16px 68px 16px;
+  box-sizing: border-box;
+  overflow: hidden;
+  isolation: isolate;
 }
 
+/* Lớp nền hiệu ứng bướm xanh dương + xanh lá, vòng tròn vàng gradient & cỏ hoa dưới đáy */
+.cs-ambient-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0.78;
+}
+
+body.dark-mode .cs-ambient-layer {
+  opacity: 0.88;
+}
+
+/* Các vòng tròn bokeh vàng gradient trong suốt (giống ảnh 3) */
+.cs-gold-orb {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 32%,
+    rgba(255, 248, 190, 0.52) 0%,
+    rgba(255, 213, 79, 0.28) 45%,
+    rgba(255, 160, 0, 0.08) 72%,
+    rgba(255, 160, 0, 0) 100%
+  );
+  filter: blur(1.5px);
+  animation: csOrbFloat var(--orb-dur, 12s) ease-in-out infinite;
+}
+
+@keyframes csOrbFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(var(--orb-x, 12px), var(--orb-y, -16px), 0) scale(1.06);
+  }
+}
+
+/* SVG bướm xanh dương, bướm xanh lá xen kẽ & cỏ hoa trong suốt phía dưới */
+.cs-ambient-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cs-butterfly-blue {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: csFlutterBlue var(--flap-dur, 6.5s) ease-in-out infinite;
+}
+
+.cs-butterfly-green {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: csFlutterGreen var(--flap-dur, 7.2s) ease-in-out infinite;
+}
+
+@keyframes csFlutterBlue {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-3deg);
+  }
+  50% {
+    transform: translate3d(14px, -12px, 0) rotate(4deg);
+  }
+}
+
+@keyframes csFlutterGreen {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(3deg);
+  }
+  50% {
+    transform: translate3d(-14px, -14px, 0) rotate(-4deg);
+  }
+}
+
+/* Cụm cỏ & hoa trong suốt bám cạnh dưới giống ảnh 5 */
+.cs-bottom-meadow {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 155px;
+  z-index: 1;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.cs-meadow-svg {
+  width: 100%;
+  min-width: 1100px;
+  height: 155px;
+  display: block;
+}
+
+/* Thẻ chính Category Sort */
 .card.cs-card {
+  position: relative;
+  z-index: 2;
   width: 1080px;
   max-width: 95vw;
   min-height: 400px;
   margin: 22px auto 32px auto;
-  padding: 28px 32px;
+  padding: 36px 38px;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.28);
   backdrop-filter: blur(14px);
@@ -3196,6 +3302,45 @@ body.dark-mode .card.cs-card {
   border-color: rgba(255, 255, 255, 0.18);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
   color: #ffffff;
+}
+
+/* 4 hình trang trí ở 4 góc giống ảnh 2 */
+.cs-corner-img {
+  position: absolute;
+  width: 74px;
+  height: 74px;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0.92;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
+}
+
+.cs-corner-img.cs-corner-tl {
+  top: -20px;
+  left: -20px;
+}
+
+.cs-corner-img.cs-corner-tr {
+  top: -20px;
+  right: -20px;
+}
+
+.cs-corner-img.cs-corner-bl {
+  bottom: -20px;
+  left: -20px;
+}
+
+.cs-corner-img.cs-corner-br {
+  bottom: -20px;
+  right: -20px;
+}
+
+/* Tự ẩn ảnh góc nếu chưa điền đường dẫn hoặc link lỗi */
+.cs-corner-img[src=""],
+.cs-corner-img:not([src]),
+.cs-corner-img.is-broken {
+  display: none;
 }
 
 .cs-header {
@@ -3363,7 +3508,11 @@ body.dark-mode .cs-dropped-item {
 
 @media (max-width: 600px) {
   .card.cs-card {
-    padding: 20px 14px;
+    padding: 24px 16px;
+  }
+  .cs-corner-img {
+    width: 54px;
+    height: 54px;
   }
   .cs-title {
     font-size: 28px;
@@ -3376,6 +3525,10 @@ body.dark-mode .cs-dropped-item {
   }
   .cs-board {
     grid-template-columns: 1fr;
+  }
+  .cs-bottom-meadow,
+  .cs-meadow-svg {
+    height: 115px;
   }
 }
 
