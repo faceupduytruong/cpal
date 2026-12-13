@@ -4263,7 +4263,7 @@ body.dark-mode .card.sb-bee-card {
    - Card VI (.usage-note-vi-card):
      + Tuyết & nhũ băng phủ liền mạch suốt cạnh trên (chảy xuống)
      + Tuyết bám tích tụ tự nhiên theo trọng lực suốt cạnh dưới
-     + Cụm nhánh cây bám đá tuyết trong suốt 2 cạnh trái/phải
+     + Nhánh cây bám đá tuyết trong suốt rậm rạp, có chiều sâu ở 4 góc
      + Nền nhiều vòng tròn & hạt tuyết lung linh
    =================================================================== */
 
@@ -4338,15 +4338,15 @@ body.dark-mode .card.sb-bee-card {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='960' height='22' viewBox='0 0 960 22'%3E%3Cdefs%3E%3ClinearGradient id='botSnow' x1='0' y1='1' x2='0' y2='0'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='60%25' stop-color='%23eef8ff'/%3E%3Cstop offset='100%25' stop-color='%23b5def7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23botSnow)' d='M0,22 L960,22 L960,15 C938,15 924,9 906,11 C892,12.5 882,16 866,14 C848,11.5 834,6 814,8 C796,9.8 784,15.5 764,13.5 C742,11.3 726,5.5 704,7.5 C684,9.3 670,15 648,13 C624,10.8 606,5 582,7 C560,8.8 544,15 520,13 C494,10.8 474,4.5 448,6.8 C426,8.8 412,15.5 388,13.5 C362,11.3 342,5.5 316,7.5 C294,9.2 278,15 254,13 C228,10.8 208,5 182,7.2 C160,9 144,15 120,13 C94,10.8 74,6 48,8 C26,9.7 12,14 0,13 Z'/%3E%3C/svg%3E");
 }
 
-/* Vùng chứa cụm nhánh cây bám đá tuyết trong suốt dọc 2 cạnh */
+/* Vùng chứa nhánh cây bám đá tuyết trong suốt ở 4 góc */
 .usage-note-vi-card .vi-frost-branches {
   position: absolute;
-  inset: -8px -14px;
+  inset: -12px -18px;
   pointer-events: none;
   z-index: 4;
 }
 
-.usage-note-vi-card .vi-frost-cluster {
+.usage-note-vi-card .vi-frost-corner {
   position: absolute;
   pointer-events: none;
 }
