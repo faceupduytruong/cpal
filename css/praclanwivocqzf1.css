@@ -3217,7 +3217,7 @@ body.dark-mode .card.cs-card {
   z-index: 0;
 }
 
-/* SVG bướm cánh thon dài cân đối + xuất hiện, bay lượn rồi biến mất theo từng đợt */
+/* SVG bướm cánh thon dài cân đối + đom đóm phát sáng nhịp tim bên trong card */
 .cs-card-bf-svg {
   position: absolute;
   inset: 0;
@@ -3225,73 +3225,41 @@ body.dark-mode .card.cs-card {
   height: 100%;
   z-index: 0;
   display: block;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.35s ease;
-}
-
-.cs-card-bf-svg.is-bursting {
-  opacity: 1;
 }
 
 .cs-firefly-bf {
   transform-box: fill-box;
   transform-origin: center;
-  opacity: 0;
+  animation: csFireflyBeat var(--beat-dur, 2.8s) ease-in-out infinite;
+  animation-delay: var(--beat-delay, 0s);
 }
 
-.cs-card-bf-svg.is-bursting .cs-firefly-bf {
-  animation:
-    csBfAppearSoarFade var(--burst-dur, 3.4s) cubic-bezier(0.22, 1, 0.36, 1) forwards,
-    csFireflyGlowPulse var(--beat-dur, 1.4s) ease-in-out infinite;
-  animation-delay: var(--burst-delay, 0s), var(--beat-delay, 0s);
-}
-
-/* Xuất hiện -> bay lượn theo đường cong nhẹ -> biến mất */
-@keyframes csBfAppearSoarFade {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0) rotate(calc(var(--bf-rot, 0deg) - 6deg)) scale(calc(var(--bf-scale, 1) * 0.65));
-  }
-  20% {
-    opacity: var(--bf-max-op, 0.86);
-    transform: translate3d(calc(var(--soar-x, 18px) * 0.28), calc(var(--soar-y, -20px) * 0.28), 0)
-      rotate(calc(var(--bf-rot, 0deg) + 3deg))
-      scale(calc(var(--bf-scale, 1) * 1.06));
-  }
-  55% {
-    opacity: var(--bf-max-op, 0.86);
-    transform: translate3d(calc(var(--soar-x, 18px) * 0.72), calc(var(--soar-y, -20px) * 0.72), 0)
-      rotate(calc(var(--bf-rot, 0deg) - 4deg))
-      scale(calc(var(--bf-scale, 1) * 1.02));
-  }
-  82% {
-    opacity: calc(var(--bf-max-op, 0.86) * 0.45);
-    transform: translate3d(var(--soar-x, 18px), var(--soar-y, -20px), 0)
-      rotate(calc(var(--bf-rot, 0deg) + 4deg))
-      scale(calc(var(--bf-scale, 1) * 0.94));
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(calc(var(--soar-x, 18px) * 1.25), calc(var(--soar-y, -20px) * 1.25 - 8px), 0)
-      rotate(calc(var(--bf-rot, 0deg) + 6deg))
-      scale(calc(var(--bf-scale, 1) * 0.72));
-  }
-}
-
-/* Phát sáng kiểu đom đóm nhịp tim theo màu riêng từng con */
-@keyframes csFireflyGlowPulse {
+/* Nhịp tim đập đôi (lub-dub) + phát sáng kiểu đom đóm theo màu từng con */
+@keyframes csFireflyBeat {
   0%, 100% {
-    filter: drop-shadow(0 0 4px var(--bf-glow, rgba(79, 195, 247, 0.45)));
+    opacity: var(--bf-min-op, 0.34);
+    transform: translate3d(0, 0, 0) rotate(var(--bf-rot, 0deg)) scale(var(--bf-scale, 1));
+    filter: drop-shadow(0 0 3px var(--bf-glow, rgba(79, 195, 247, 0.35)));
   }
-  25% {
+  14% {
+    opacity: var(--bf-max-op, 0.82);
+    transform: translate3d(2px, -3px, 0) rotate(calc(var(--bf-rot, 0deg) + 2deg)) scale(calc(var(--bf-scale, 1) * 1.07));
+    filter: drop-shadow(0 0 13px var(--bf-glow, rgba(79, 195, 247, 0.85)));
+  }
+  28% {
+    opacity: calc((var(--bf-min-op, 0.34) + var(--bf-max-op, 0.82)) * 0.55);
+    transform: translate3d(4px, -5px, 0) rotate(calc(var(--bf-rot, 0deg) - 1deg)) scale(calc(var(--bf-scale, 1) * 0.99));
+    filter: drop-shadow(0 0 5px var(--bf-glow, rgba(79, 195, 247, 0.45)));
+  }
+  42% {
+    opacity: var(--bf-max-op, 0.82);
+    transform: translate3d(6px, -7px, 0) rotate(calc(var(--bf-rot, 0deg) + 3deg)) scale(calc(var(--bf-scale, 1) * 1.06));
     filter: drop-shadow(0 0 15px var(--bf-glow, rgba(79, 195, 247, 0.9)));
   }
-  50% {
-    filter: drop-shadow(0 0 6px var(--bf-glow, rgba(79, 195, 247, 0.5)));
-  }
-  75% {
-    filter: drop-shadow(0 0 17px var(--bf-glow, rgba(79, 195, 247, 0.95)));
+  70% {
+    opacity: var(--bf-min-op, 0.34);
+    transform: translate3d(3px, -2px, 0) rotate(calc(var(--bf-rot, 0deg) - 2deg)) scale(var(--bf-scale, 1));
+    filter: drop-shadow(0 0 4px var(--bf-glow, rgba(79, 195, 247, 0.35)));
   }
 }
 
