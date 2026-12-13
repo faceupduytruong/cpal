@@ -5600,58 +5600,194 @@ function speakUsageNoteResult(item, includeEnglishNote) {
   speakSequence(list);
 }
 
-// Gắn hiệu ứng nền tuyết lung linh (hạt tuyết sắc nét + bokeh mờ) và viền tuyết trên/dưới
+// Tạo SVG cụm tuyết đọng & giọt băng chảy tự nhiên (mô phỏng nét đọng tuyết trên hình 2)
+function createNaturalSnowPatchSvg(variant, isBottom) {
+  const rotateAttr = isBottom ? ` transform="translate(180, 42) scale(-1, -1)"` : "";
+
+  const pathsByVariant = [
+    // Mẫu 1: Gối tuyết dày bên trái + giọt băng dài rủ xuống + lớp tuyết mỏng vát sang phải
+    `
+      <path fill="#ffffff" stroke="rgba(165, 215, 242, 0.55)" stroke-width="0.8"
+        d="M2,1 C24,0 56,0 88,1 C106,1.5 118,5 116,9 C114,12 104,11 101,15 C99,18 101,27 98.5,27 C96,27 95.5,16 91,13 C86,10 83,18 81,18 C79,18 78.5,11 72,10 C62,9 54,14 44,12 C39,11 37,22 35,22 C33,22 32.5,12 25,11 C15,10 8,16 4,14 C2,13 2,6 2,1 Z"/>
+      <circle cx="98.5" cy="30.5" r="1.4" fill="rgba(225, 246, 255, 0.85)"/>
+    `,
+    // Mẫu 2: Đụn tuyết nhô giữa + giọt băng mảnh nhỏ giọt
+    `
+      <path fill="#f7fcff" stroke="rgba(160, 212, 240, 0.5)" stroke-width="0.8"
+        d="M6,1 C32,0 64,0 96,1 C124,1.5 148,1 172,2 C175,5 171,10 162,9 C152,8 144,13 134,11 C129,10 127.5,21 125.5,21 C123.5,21 123,11 114,10 C100,9 84,15 68,12 C62,11 60.5,25 58.2,25 C56,25 55.2,12 45,11 C28,10 14,14 6,1 Z"/>
+      <circle cx="58.2" cy="28.5" r="1.5" fill="rgba(225, 246, 255, 0.85)"/>
+    `,
+    // Mẫu 3: Tuyết đọng nhẹ & bất đối xứng, có vệt tuyết bám lan dài
+    `
+      <path fill="#ffffff" stroke="rgba(165, 215, 242, 0.5)" stroke-width="0.8"
+        d="M0,1 C38,0 84,0 132,1 C154,1.5 170,4 174,8 C176,10 164,10 152,11 C138,12 128,17 116,14 C111,13 109.5,20 107.8,20 C106,20 105.5,12.5 96,11.5 C78,10 56,15 36,12 C31,11.2 29.5,18 27.8,18 C26,18 25.5,11 15,10 C7,9.2 2,12 0,10 Z"/>
+    `
+  ];
+
+  const chosen = pathsByVariant[variant % pathsByVariant.length];
+  return `
+    <svg xmlns="http://www.w3.org/2000/svg" width="180" height="42" viewBox="0 0 180 42" style="width:100%;height:100%;display:block;overflow:visible;">
+      <g${rotateAttr}>${chosen}</g>
+    </svg>
+  `;
+}
+
+// Tạo SVG nhánh cây bám đá tuyết trong suốt quanh 2 cạnh trái/phải
+function createFrostedBranchSvg(isRightSide, flipVertical) {
+  const sx = isRightSide ? -1 : 1;
+  const sy = flipVertical ? -1 : 1;
+  const tx = isRightSide ? 110 : 0;
+  const ty = flipVertical ? 140 : 0;
+
+  return `
+    <svg xmlns="http://www.w3.org/2000/svg" width="110" height="140" viewBox="0 0 110 140" style="width:100%;height:100%;display:block;overflow:visible;">
+      <defs>
+        <linearGradient id="crystalFrostGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/>
+          <stop offset="55%" stop-color="#dcf2ff" stop-opacity="0.72"/>
+          <stop offset="100%" stop-color="#9ad4f5" stop-opacity="0.45"/>
+        </linearGradient>
+      </defs>
+      <g transform="translate(${tx}, ${ty}) scale(${sx}, ${sy})">
+        <!-- Thân nhánh chính uốn nhẹ -->
+        <path d="M4,18 C24,28 46,48 76,82" fill="none" stroke="url(#crystalFrostGrad)" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M4,18 C24,28 46,48 76,82" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.1" stroke-linecap="round"/>
+
+        <!-- Các nhánh phụ -->
+        <path d="M22,28 C28,16 36,10 44,7" fill="none" stroke="url(#crystalFrostGrad)" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M36,40 C48,34 60,33 72,35" fill="none" stroke="url(#crystalFrostGrad)" stroke-width="2.3" stroke-linecap="round"/>
+        <path d="M48,52 C44,65 42,76 43,88" fill="none" stroke="url(#crystalFrostGrad)" stroke-width="2.1" stroke-linecap="round"/>
+        <path d="M60,65 C72,62 84,65 94,71" fill="none" stroke="url(#crystalFrostGrad)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M68,74 C66,87 69,98 75,108" fill="none" stroke="url(#crystalFrostGrad)" stroke-width="1.8" stroke-linecap="round"/>
+
+        <!-- Tinh thể / đá tuyết trong suốt bám quanh nhánh -->
+        <polygon points="32,16 36,11 40,15 36,20" fill="rgba(232,248,255,0.78)" stroke="rgba(255,255,255,0.9)" stroke-width="0.7"/>
+        <polygon points="54,34 60,30 63,36 57,39" fill="rgba(220,244,255,0.72)" stroke="rgba(255,255,255,0.88)" stroke-width="0.7"/>
+        <polygon points="44,68 49,65 50,72 45,74" fill="rgba(225,246,255,0.75)" stroke="rgba(255,255,255,0.9)" stroke-width="0.7"/>
+        <polygon points="78,66 84,64 86,70 80,72" fill="rgba(215,242,255,0.7)" stroke="rgba(255,255,255,0.85)" stroke-width="0.7"/>
+        <circle cx="18" cy="25" r="2.6" fill="rgba(255,255,255,0.85)"/>
+        <circle cx="42" cy="44" r="2.2" fill="rgba(255,255,255,0.8)"/>
+        <circle cx="57" cy="61" r="2.5" fill="rgba(255,255,255,0.85)"/>
+        <circle cx="75" cy="82" r="2.1" fill="rgba(255,255,255,0.8)"/>
+      </g>
+    </svg>
+  `;
+}
+
+// Gắn hiệu ứng tuyết đọng tự nhiên trên/dưới, nền hạt tròn lung linh & nhánh cây đá tuyết 2 cạnh
 function applyUsageNoteViSnowEffect(card) {
   const snowBg = document.createElement("div");
   snowBg.className = "vi-snow-bg";
 
-  // Hạt tuyết sắc nét nhiều kích cỡ (giống các chấm tuyết nhỏ sáng rõ ở hình 4)
-  for (let i = 0; i < 34; i++) {
+  // Tăng dày các hình tròn tuyết sắc nét nhỏ & vừa lung linh khắp card
+  for (let i = 0; i < 48; i++) {
     const flake = document.createElement("span");
-    const size = (Math.random() * 3.4 + 1.2).toFixed(1);
-    const alpha = (Math.random() * 0.55 + 0.35).toFixed(2);
+    const size = (Math.random() * 3.6 + 1.2).toFixed(1);
+    const alpha = (Math.random() * 0.6 + 0.35).toFixed(2);
     flake.style.cssText = `
       position: absolute;
       left: ${(Math.random() * 96 + 2).toFixed(1)}%;
-      top: ${(Math.random() * 90 + 5).toFixed(1)}%;
+      top: ${(Math.random() * 92 + 4).toFixed(1)}%;
       width: ${size}px;
       height: ${size}px;
       border-radius: 50%;
       background: rgba(255, 255, 255, ${alpha});
-      box-shadow: 0 0 ${Math.max(2, Math.round(Number(size) * 2.2))}px rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 ${Math.max(2, Math.round(Number(size) * 2.4))}px rgba(255, 255, 255, 0.9);
       pointer-events: none;
     `;
     snowBg.appendChild(flake);
   }
 
-  // Đốm sáng tuyết mờ ảo (bokeh) tạo chiều sâu lung linh
-  for (let b = 0; b < 9; b++) {
-    const bokeh = document.createElement("span");
-    const size = (Math.random() * 14 + 8).toFixed(1);
-    const alpha = (Math.random() * 0.22 + 0.1).toFixed(2);
-    bokeh.style.cssText = `
+  // Các hình tròn sáng mờ (bokeh tròn) giống hiệu ứng ánh sáng tuyết lung linh
+  for (let b = 0; b < 18; b++) {
+    const circle = document.createElement("span");
+    const size = (Math.random() * 18 + 7).toFixed(1);
+    const alpha = (Math.random() * 0.25 + 0.1).toFixed(2);
+    circle.style.cssText = `
       position: absolute;
       left: ${(Math.random() * 92 + 4).toFixed(1)}%;
-      top: ${(Math.random() * 84 + 8).toFixed(1)}%;
+      top: ${(Math.random() * 88 + 6).toFixed(1)}%;
       width: ${size}px;
       height: ${size}px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 255, 255, ${alpha}) 0%, rgba(220, 245, 255, 0) 72%);
-      filter: blur(1.2px);
+      background: radial-gradient(circle, rgba(255, 255, 255, ${alpha}) 0%, rgba(220, 246, 255, 0.08) 55%, rgba(255, 255, 255, 0) 75%);
+      box-shadow: inset 0 0 4px rgba(255, 255, 255, 0.25);
       pointer-events: none;
     `;
-    snowBg.appendChild(bokeh);
+    snowBg.appendChild(circle);
   }
 
+  // Cạnh trên: tuyết đọng tự nhiên, không lặp đều
   const snowTop = document.createElement("div");
   snowTop.className = "vi-snow-edge-top";
+  const topSegments = [
+    { left: "2%", width: "26%", variant: 0 },
+    { left: "34%", width: "22%", variant: 1 },
+    { left: "63%", width: "33%", variant: 2 }
+  ];
+  topSegments.forEach(seg => {
+    const patch = document.createElement("div");
+    patch.className = "vi-snow-patch";
+    patch.style.cssText = `
+      left: ${seg.left};
+      width: ${seg.width};
+      top: 0;
+      height: 36px;
+      transform: scaleY(${(Math.random() * 0.25 + 0.88).toFixed(2)});
+      transform-origin: top center;
+      filter: drop-shadow(0 2px 3px rgba(110, 180, 225, 0.32));
+    `;
+    patch.innerHTML = createNaturalSnowPatchSvg(seg.variant + Math.floor(Math.random() * 2), false);
+    snowTop.appendChild(patch);
+  });
 
+  // Cạnh dưới: tuyết đọng tự nhiên riêng biệt (không đối xứng gương với cạnh trên)
   const snowBottom = document.createElement("div");
   snowBottom.className = "vi-snow-edge-bottom";
+  const bottomSegments = [
+    { left: "5%", width: "30%", variant: 2 },
+    { left: "41%", width: "24%", variant: 0 },
+    { left: "70%", width: "25%", variant: 1 }
+  ];
+  bottomSegments.forEach(seg => {
+    const patch = document.createElement("div");
+    patch.className = "vi-snow-patch";
+    patch.style.cssText = `
+      left: ${seg.left};
+      width: ${seg.width};
+      bottom: 0;
+      height: 36px;
+      transform: scaleY(${(Math.random() * 0.25 + 0.88).toFixed(2)});
+      transform-origin: bottom center;
+      filter: drop-shadow(0 -1px 3px rgba(110, 180, 225, 0.28));
+    `;
+    patch.innerHTML = createNaturalSnowPatchSvg(seg.variant + Math.floor(Math.random() * 2), true);
+    snowBottom.appendChild(patch);
+  });
+
+  // Các nhánh cây bám đá tuyết trong suốt quanh 2 cạnh trái & phải
+  const frostBranches = document.createElement("div");
+  frostBranches.className = "vi-frost-branches";
+
+  const branchConfigs = [
+    { style: "left: -14px; top: 8%; width: 92px; height: 118px; opacity: 0.88;", right: false, flip: false },
+    { style: "left: -12px; bottom: 10%; width: 86px; height: 110px; opacity: 0.82;", right: false, flip: true },
+    { style: "right: -14px; top: 14%; width: 92px; height: 118px; opacity: 0.88;", right: true, flip: false },
+    { style: "right: -12px; bottom: 8%; width: 86px; height: 110px; opacity: 0.82;", right: true, flip: true }
+  ];
+
+  branchConfigs.forEach(cfg => {
+    const branchEl = document.createElement("div");
+    branchEl.className = "vi-frost-branch-item";
+    branchEl.style.cssText = cfg.style;
+    branchEl.innerHTML = createFrostedBranchSvg(cfg.right, cfg.flip);
+    frostBranches.appendChild(branchEl);
+  });
 
   card.appendChild(snowBg);
   card.appendChild(snowTop);
   card.appendChild(snowBottom);
+  card.appendChild(frostBranches);
 }
 
 // ===================================================================
