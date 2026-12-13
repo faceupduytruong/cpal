@@ -3854,6 +3854,8 @@ const CS_CORNER_IMAGES = {
   bottomRight: "https://www.dropbox.com/scl/fi/fhjmpl41jr4uowp3118v6/bottomRight.png?rlkey=wa6u0qzjy8jvlj1sdn52zrhdi&st=m4qt8m9z&raw=1"
 };
 
+let csButterflyBurstTimer = null;
+
 function normalizeCategoryType(rawType) {
   const t = String(rawType || "").trim().toLowerCase();
   if (t === "noun" || t === "n" || t === "danh từ") return "noun";
@@ -3893,7 +3895,28 @@ function scrollCategorySortIntoView(targetEl) {
   });
 }
 
-// Vẽ bướm cánh thon dài cân đối (giống hình 1) + phát sáng đom đóm theo màu riêng & nhịp tim
+// Kích hoạt đàn bướm xuất hiện, bay lượn rồi biến mất mỗi lần mở game hoặc chuyển sang đợt 4 từ mới
+function triggerCategorySortButterflyBurst(durationMs = 3500) {
+  const svgEl = document.getElementById("csCardButterflySvg");
+  if (!svgEl) return;
+
+  if (csButterflyBurstTimer) {
+    clearTimeout(csButterflyBurstTimer);
+    csButterflyBurstTimer = null;
+  }
+
+  svgEl.classList.remove("is-bursting");
+  // Ép reflow để khởi động lại animation mượt mà mỗi khi chuyển đợt từ
+  void svgEl.offsetWidth;
+  svgEl.classList.add("is-bursting");
+
+  csButterflyBurstTimer = setTimeout(() => {
+    svgEl.classList.remove("is-bursting");
+    csButterflyBurstTimer = null;
+  }, durationMs);
+}
+
+// Vẽ bướm cánh thon dài cân đối + phát sáng đom đóm theo màu riêng & nhịp tim
 function renderSleekFireflyButterfliesSVG(list) {
   return list
     .map(b => {
@@ -3902,17 +3925,20 @@ function renderSleekFireflyButterfliesSVG(list) {
         <g class="cs-firefly-bf" style="
           --bf-rot:${b.rot || 0}deg;
           --bf-scale:${b.scale || 1};
-          --bf-min-op:${b.minOp || 0.34};
-          --bf-max-op:${b.maxOp || 0.84};
+          --bf-max-op:${b.maxOp || 0.86};
           --bf-glow:${b.glow};
-          --beat-dur:${b.dur || "2.8s"};
-          --beat-delay:${b.delay || "0s"};
+          --soar-x:${b.soarX || "22px"};
+          --soar-y:${b.soarY || "-24px"};
+          --burst-dur:${b.burstDur || "3.2s"};
+          --burst-delay:${b.burstDelay || "0s"};
+          --beat-dur:${b.beatDur || "1.35s"};
+          --beat-delay:${b.beatDelay || "0s"};
         " transform="translate(${b.x}, ${b.y})">
-          <!-- Cánh trên thon dài, vát nhọn thanh thoát kiểu hình 1 -->
+          <!-- Cánh trên thon dài, vát nhọn thanh thoát -->
           <path d="M0,2 C-16,-24 -56,-34 -64,-16 C-70,-2 -44,12 -4,8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.55)" stroke-width="1" />
           <path d="M0,2 C16,-24 56,-34 64,-16 C70,-2 44,12 4,8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.55)" stroke-width="1" />
 
-          <!-- Cánh dưới thon cân đối, hơi thu nhọn về phía sau -->
+          <!-- Cánh dưới thon cân đối -->
           <path d="M-2,8 C-22,12 -48,24 -42,42 C-36,56 -12,42 -2,14 Z" fill="url(#${gradId})" fill-opacity="0.88" stroke="rgba(255,255,255,0.42)" stroke-width="0.9" />
           <path d="M2,8 C22,12 48,24 42,42 C36,56 12,42 2,14 Z" fill="url(#${gradId})" fill-opacity="0.88" stroke="rgba(255,255,255,0.42)" stroke-width="0.9" />
 
@@ -3936,7 +3962,6 @@ function renderSleekFireflyButterfliesSVG(list) {
 
 // Hiệu ứng CHỈ NẰM BÊN TRONG NỀN THẺ CARD
 function buildCategorySortCardFXHTML() {
-  // Tăng số lượng bong bóng vòng tròn vàng phát sáng lung linh
   const cardOrbs = [
     { left: "8%", top: "16%", size: "44px", x: "8px", y: "-10px", dur: "4.2s", delay: "0s" },
     { left: "19%", top: "34%", size: "28px", x: "-7px", y: "8px", dur: "5.1s", delay: "0.7s" },
@@ -3969,31 +3994,30 @@ function buildCategorySortCardFXHTML() {
     )
     .join("");
 
-  // Tăng số lượng bướm đủ màu, cánh thon dài cân đối, phát sáng đom đóm nhịp tim theo màu riêng
   const cardButterflies = [
-    { x: 95, y: 95, scale: 0.72, rot: -16, palette: "blue", glow: "rgba(64, 196, 255, 0.85)", minOp: 0.36, maxOp: 0.86, dur: "2.7s", delay: "0s" },
-    { x: 235, y: 120, scale: 0.58, rot: 14, palette: "green", glow: "rgba(105, 240, 174, 0.85)", minOp: 0.32, maxOp: 0.82, dur: "3.1s", delay: "0.5s" },
-    { x: 385, y: 85, scale: 0.66, rot: -10, palette: "gold", glow: "rgba(255, 215, 64, 0.88)", minOp: 0.35, maxOp: 0.85, dur: "2.9s", delay: "1.1s" },
-    { x: 545, y: 105, scale: 0.76, rot: 12, palette: "violet", glow: "rgba(234, 128, 252, 0.85)", minOp: 0.34, maxOp: 0.84, dur: "3.2s", delay: "0.3s" },
-    { x: 710, y: 90, scale: 0.64, rot: -14, palette: "blue", glow: "rgba(64, 196, 255, 0.85)", minOp: 0.36, maxOp: 0.86, dur: "2.6s", delay: "1.6s" },
-    { x: 875, y: 115, scale: 0.7, rot: 16, palette: "green", glow: "rgba(105, 240, 174, 0.85)", minOp: 0.34, maxOp: 0.84, dur: "3.0s", delay: "0.8s" },
-    { x: 995, y: 165, scale: 0.62, rot: -18, palette: "gold", glow: "rgba(255, 215, 64, 0.88)", minOp: 0.35, maxOp: 0.85, dur: "2.8s", delay: "1.9s" },
+    { x: 95, y: 95, scale: 0.72, rot: -16, palette: "blue", glow: "rgba(64, 196, 255, 0.88)", maxOp: 0.86, soarX: "26px", soarY: "-28px", burstDur: "3.1s", burstDelay: "0s", beatDur: "1.3s", beatDelay: "0s" },
+    { x: 235, y: 120, scale: 0.58, rot: 14, palette: "green", glow: "rgba(105, 240, 174, 0.88)", maxOp: 0.84, soarX: "-24px", soarY: "-26px", burstDur: "3.2s", burstDelay: "0.14s", beatDur: "1.45s", beatDelay: "0.2s" },
+    { x: 385, y: 85, scale: 0.66, rot: -10, palette: "gold", glow: "rgba(255, 215, 64, 0.9)", maxOp: 0.86, soarX: "22px", soarY: "-30px", burstDur: "3.0s", burstDelay: "0.26s", beatDur: "1.25s", beatDelay: "0.4s" },
+    { x: 545, y: 105, scale: 0.76, rot: 12, palette: "violet", glow: "rgba(234, 128, 252, 0.88)", maxOp: 0.85, soarX: "-20px", soarY: "-28px", burstDur: "3.3s", burstDelay: "0.08s", beatDur: "1.5s", beatDelay: "0.1s" },
+    { x: 710, y: 90, scale: 0.64, rot: -14, palette: "blue", glow: "rgba(64, 196, 255, 0.88)", maxOp: 0.86, soarX: "28px", soarY: "-24px", burstDur: "3.1s", burstDelay: "0.22s", beatDur: "1.35s", beatDelay: "0.5s" },
+    { x: 875, y: 115, scale: 0.7, rot: 16, palette: "green", glow: "rgba(105, 240, 174, 0.88)", maxOp: 0.84, soarX: "-26px", soarY: "-26px", burstDur: "3.2s", burstDelay: "0.18s", beatDur: "1.4s", beatDelay: "0.3s" },
+    { x: 995, y: 165, scale: 0.62, rot: -18, palette: "gold", glow: "rgba(255, 215, 64, 0.9)", maxOp: 0.86, soarX: "-22px", soarY: "-28px", burstDur: "3.0s", burstDelay: "0.3s", beatDur: "1.3s", beatDelay: "0.6s" },
 
-    { x: 85, y: 265, scale: 0.64, rot: 12, palette: "violet", glow: "rgba(234, 128, 252, 0.85)", minOp: 0.32, maxOp: 0.82, dur: "3.3s", delay: "1.2s" },
-    { x: 315, y: 245, scale: 0.56, rot: -12, palette: "blue", glow: "rgba(64, 196, 255, 0.85)", minOp: 0.3, maxOp: 0.8, dur: "2.8s", delay: "0.6s" },
-    { x: 635, y: 255, scale: 0.6, rot: 15, palette: "green", glow: "rgba(105, 240, 174, 0.85)", minOp: 0.32, maxOp: 0.82, dur: "3.0s", delay: "1.5s" },
-    { x: 945, y: 295, scale: 0.68, rot: -14, palette: "blue", glow: "rgba(64, 196, 255, 0.85)", minOp: 0.35, maxOp: 0.85, dur: "2.7s", delay: "0.9s" },
+    { x: 85, y: 265, scale: 0.64, rot: 12, palette: "violet", glow: "rgba(234, 128, 252, 0.88)", maxOp: 0.84, soarX: "24px", soarY: "-24px", burstDur: "3.2s", burstDelay: "0.12s", beatDur: "1.45s", beatDelay: "0.2s" },
+    { x: 315, y: 245, scale: 0.56, rot: -12, palette: "blue", glow: "rgba(64, 196, 255, 0.88)", maxOp: 0.82, soarX: "20px", soarY: "-26px", burstDur: "3.0s", burstDelay: "0.25s", beatDur: "1.25s", beatDelay: "0.4s" },
+    { x: 635, y: 255, scale: 0.6, rot: 15, palette: "green", glow: "rgba(105, 240, 174, 0.88)", maxOp: 0.84, soarX: "-22px", soarY: "-26px", burstDur: "3.1s", burstDelay: "0.16s", beatDur: "1.35s", beatDelay: "0.1s" },
+    { x: 945, y: 295, scale: 0.68, rot: -14, palette: "blue", glow: "rgba(64, 196, 255, 0.88)", maxOp: 0.86, soarX: "-26px", soarY: "-24px", burstDur: "3.2s", burstDelay: "0.2s", beatDur: "1.4s", beatDelay: "0.5s" },
 
-    { x: 155, y: 395, scale: 0.68, rot: -14, palette: "green", glow: "rgba(105, 240, 174, 0.85)", minOp: 0.34, maxOp: 0.84, dur: "3.1s", delay: "0.4s" },
-    { x: 430, y: 385, scale: 0.62, rot: 11, palette: "gold", glow: "rgba(255, 215, 64, 0.88)", minOp: 0.35, maxOp: 0.85, dur: "2.9s", delay: "1.7s" },
-    { x: 745, y: 390, scale: 0.66, rot: -12, palette: "violet", glow: "rgba(234, 128, 252, 0.85)", minOp: 0.33, maxOp: 0.83, dur: "3.2s", delay: "1.0s" },
-    { x: 930, y: 395, scale: 0.6, rot: 14, palette: "green", glow: "rgba(105, 240, 174, 0.85)", minOp: 0.32, maxOp: 0.82, dur: "2.8s", delay: "2.0s" }
+    { x: 155, y: 395, scale: 0.68, rot: -14, palette: "green", glow: "rgba(105, 240, 174, 0.88)", maxOp: 0.85, soarX: "24px", soarY: "-26px", burstDur: "3.1s", burstDelay: "0.1s", beatDur: "1.3s", beatDelay: "0.3s" },
+    { x: 430, y: 385, scale: 0.62, rot: 11, palette: "gold", glow: "rgba(255, 215, 64, 0.9)", maxOp: 0.86, soarX: "22px", soarY: "-24px", burstDur: "3.0s", burstDelay: "0.28s", beatDur: "1.25s", beatDelay: "0.6s" },
+    { x: 745, y: 390, scale: 0.66, rot: -12, palette: "violet", glow: "rgba(234, 128, 252, 0.88)", maxOp: 0.84, soarX: "-22px", soarY: "-26px", burstDur: "3.2s", burstDelay: "0.15s", beatDur: "1.45s", beatDelay: "0.2s" },
+    { x: 930, y: 395, scale: 0.6, rot: 14, palette: "green", glow: "rgba(105, 240, 174, 0.88)", maxOp: 0.84, soarX: "-24px", soarY: "-24px", burstDur: "3.1s", burstDelay: "0.24s", beatDur: "1.35s", beatDelay: "0.4s" }
   ];
 
   return `
     <div class="cs-card-fx" aria-hidden="true">
       ${cardOrbs}
-      <svg class="cs-card-bf-svg" viewBox="0 0 1080 500" preserveAspectRatio="xMidYMid slice">
+      <svg id="csCardButterflySvg" class="cs-card-bf-svg" viewBox="0 0 1080 500" preserveAspectRatio="xMidYMid slice">
         <defs>
           <linearGradient id="csBfGrad_blue" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#84ffff" stop-opacity="0.92" />
@@ -4128,6 +4152,7 @@ function startCategorySort() {
   let batchStartIndex = 0;
   let wrongCount = 0;
   let selectedChipObj = null;
+  let isFirstBatchRender = true;
 
   const container = document.getElementById("game");
   container.style.setProperty("padding-top", "20px", "important");
@@ -4241,6 +4266,16 @@ function startCategorySort() {
 
       wordListEl.appendChild(wordEl);
     });
+
+    // Khi mới gọi trò chơi hoặc chuyển sang đợt 4 từ mới: bướm xuất hiện, bay lượn rồi biến mất
+    if (isFirstBatchRender) {
+      isFirstBatchRender = false;
+      triggerCategorySortButterflyBurst(3500);
+    } else {
+      setTimeout(() => {
+        triggerCategorySortButterflyBurst(3500);
+      }, 120);
+    }
   }
 
   function evaluateDrop(data, box, targetType, matchedEntry) {
@@ -4275,7 +4310,7 @@ function startCategorySort() {
         return;
       }
 
-      // Khi hết 4 từ của đợt hiện tại thì tự động nạp 4 từ tiếp theo, giữ nguyên các từ đã đúng ở 3 cột
+      // Khi hết 4 từ của đợt hiện tại thì tự động nạp 4 từ tiếp theo và kích hoạt bướm bay lượn rồi biến mất
       if (wordListEl.children.length === 0) {
         batchStartIndex += batchSize;
         renderCurrentBatch();
