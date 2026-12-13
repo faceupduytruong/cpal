@@ -3854,53 +3854,6 @@ const CS_CORNER_IMAGES = {
   bottomRight: "https://www.dropbox.com/scl/fi/fhjmpl41jr4uowp3118v6/bottomRight.png?rlkey=wa6u0qzjy8jvlj1sdn52zrhdi&st=m4qt8m9z&raw=1"
 };
 
-// SVG data-URI trong suốt mờ: bướm xanh dương chuyển màu (như hình 2, 3) & bướm xanh (như hình 4/5)
-const CS_BLUE_BUTTERFLY_URI = `url("data:image/svg+xml;utf8,${encodeURIComponent(`
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 120">
-    <defs>
-      <linearGradient id="gBlue" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#84ffff" stop-opacity="0.88" />
-        <stop offset="50%" stop-color="#29b6f6" stop-opacity="0.72" />
-        <stop offset="100%" stop-color="#01579b" stop-opacity="0.58" />
-      </linearGradient>
-    </defs>
-    <path d="M70,54 C48,20 8,18 14,54 C18,74 48,72 68,59 Z" fill="url(#gBlue)" stroke="#e0f7fa" stroke-opacity="0.55" stroke-width="1.3" />
-    <path d="M70,54 C92,20 132,18 126,54 C122,74 92,72 72,59 Z" fill="url(#gBlue)" stroke="#e0f7fa" stroke-opacity="0.55" stroke-width="1.3" />
-    <path d="M68,58 C52,66 24,82 32,102 C40,114 60,92 68,66 Z" fill="url(#gBlue)" fill-opacity="0.84" stroke="#e0f7fa" stroke-opacity="0.45" stroke-width="1.1" />
-    <path d="M72,58 C88,66 116,82 108,102 C100,114 80,92 72,66 Z" fill="url(#gBlue)" fill-opacity="0.84" stroke="#e0f7fa" stroke-opacity="0.45" stroke-width="1.1" />
-    <circle cx="28" cy="42" r="2.6" fill="#ffffff" fill-opacity="0.75" />
-    <circle cx="36" cy="36" r="1.9" fill="#ffffff" fill-opacity="0.65" />
-    <circle cx="42" cy="88" r="2.2" fill="#ffffff" fill-opacity="0.65" />
-    <circle cx="112" cy="42" r="2.6" fill="#ffffff" fill-opacity="0.75" />
-    <circle cx="104" cy="36" r="1.9" fill="#ffffff" fill-opacity="0.65" />
-    <circle cx="98" cy="88" r="2.2" fill="#ffffff" fill-opacity="0.65" />
-    <ellipse cx="70" cy="66" rx="3" ry="20" fill="#ffffff" fill-opacity="0.65" />
-    <path d="M69,46 Q60,33 55,31 M71,46 Q80,33 85,31" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.6" fill="none" />
-  </svg>
-`)}")`;
-
-const CS_GREEN_BUTTERFLY_URI = `url("data:image/svg+xml;utf8,${encodeURIComponent(`
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 120">
-    <defs>
-      <linearGradient id="gGreen" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#b9f6ca" stop-opacity="0.88" />
-        <stop offset="52%" stop-color="#4db6ac" stop-opacity="0.72" />
-        <stop offset="100%" stop-color="#2e7d32" stop-opacity="0.58" />
-      </linearGradient>
-    </defs>
-    <path d="M70,54 C48,20 8,18 14,54 C18,74 48,72 68,59 Z" fill="url(#gGreen)" stroke="#e8f5e9" stroke-opacity="0.55" stroke-width="1.3" />
-    <path d="M70,54 C92,20 132,18 126,54 C122,74 92,72 72,59 Z" fill="url(#gGreen)" stroke="#e8f5e9" stroke-opacity="0.55" stroke-width="1.3" />
-    <path d="M68,58 C52,66 24,82 32,102 C40,114 60,92 68,66 Z" fill="url(#gGreen)" fill-opacity="0.84" stroke="#e8f5e9" stroke-opacity="0.45" stroke-width="1.1" />
-    <path d="M72,58 C88,66 116,82 108,102 C100,114 80,92 72,66 Z" fill="url(#gGreen)" fill-opacity="0.84" stroke="#e8f5e9" stroke-opacity="0.45" stroke-width="1.1" />
-    <circle cx="28" cy="42" r="2.4" fill="#ffffff" fill-opacity="0.7" />
-    <circle cx="42" cy="88" r="2" fill="#ffffff" fill-opacity="0.6" />
-    <circle cx="112" cy="42" r="2.4" fill="#ffffff" fill-opacity="0.7" />
-    <circle cx="98" cy="88" r="2" fill="#ffffff" fill-opacity="0.6" />
-    <ellipse cx="70" cy="66" rx="3" ry="20" fill="#ffffff" fill-opacity="0.65" />
-    <path d="M69,46 Q60,33 55,31 M71,46 Q80,33 85,31" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.6" fill="none" />
-  </svg>
-`)}")`;
-
 function normalizeCategoryType(rawType) {
   const t = String(rawType || "").trim().toLowerCase();
   if (t === "noun" || t === "n" || t === "danh từ") return "noun";
@@ -3943,36 +3896,39 @@ function scrollCategorySortIntoView(targetEl) {
 // Bướm trong suốt mờ xen kẽ xanh dương chuyển màu & xanh trong nền
 function buildCategorySortAmbientHTML() {
   const butterflies = [
-    { left: "3%", top: "10%", size: "118px", rot: "-14", color: "blue", op: "0.52", dur: "6.6s", dx: "14px", dy: "-12px" },
-    { left: "16%", top: "24%", size: "92px", rot: "12", color: "green", op: "0.48", dur: "7.4s", dx: "-12px", dy: "-10px" },
-    { left: "33%", top: "7%", size: "84px", rot: "-8", color: "blue", op: "0.44", dur: "7.8s", dx: "12px", dy: "10px" },
-    { left: "52%", top: "6%", size: "124px", rot: "-11", color: "green", op: "0.5", dur: "6.9s", dx: "-14px", dy: "-12px" },
-    { left: "71%", top: "11%", size: "98px", rot: "15", color: "blue", op: "0.52", dur: "7.2s", dx: "14px", dy: "-10px" },
-    { left: "87%", top: "16%", size: "114px", rot: "-15", color: "green", op: "0.48", dur: "6.5s", dx: "-12px", dy: "12px" },
-    { left: "4%", top: "48%", size: "96px", rot: "10", color: "green", op: "0.46", dur: "7.6s", dx: "12px", dy: "-12px" },
-    { left: "90%", top: "46%", size: "104px", rot: "-16", color: "blue", op: "0.5", dur: "6.8s", dx: "-14px", dy: "-10px" },
-    { left: "6%", top: "78%", size: "112px", rot: "-12", color: "blue", op: "0.5", dur: "6.7s", dx: "14px", dy: "-12px" },
-    { left: "25%", top: "84%", size: "90px", rot: "13", color: "green", op: "0.46", dur: "7.5s", dx: "-12px", dy: "10px" },
-    { left: "48%", top: "86%", size: "108px", rot: "-10", color: "blue", op: "0.48", dur: "7.1s", dx: "12px", dy: "-12px" },
-    { left: "70%", top: "83%", size: "94px", rot: "15", color: "green", op: "0.46", dur: "7.7s", dx: "-14px", dy: "-10px" },
-    { left: "86%", top: "77%", size: "116px", rot: "-15", color: "blue", op: "0.52", dur: "6.5s", dx: "12px", dy: "-12px" }
+    { left: "2%", top: "12%", w: "92px", h: "74px", rot: "-14", scale: "1", op: "0.62", color: "blue", dur: "6.6s", dx: "12px", dy: "-10px" },
+    { left: "6%", top: "36%", w: "78px", h: "64px", rot: "12", scale: "0.95", op: "0.58", color: "green", dur: "7.4s", dx: "10px", dy: "-12px" },
+    { left: "3%", top: "64%", w: "88px", h: "72px", rot: "-12", scale: "1", op: "0.6", color: "blue", dur: "6.8s", dx: "12px", dy: "10px" },
+    { left: "14%", top: "84%", w: "76px", h: "62px", rot: "14", scale: "0.92", op: "0.56", color: "green", dur: "7.6s", dx: "10px", dy: "-10px" },
+    { left: "36%", top: "6%", w: "74px", h: "60px", rot: "-10", scale: "0.9", op: "0.54", color: "green", dur: "7.2s", dx: "-10px", dy: "10px" },
+    { left: "60%", top: "5%", w: "86px", h: "70px", rot: "12", scale: "0.96", op: "0.58", color: "blue", dur: "6.9s", dx: "10px", dy: "-10px" },
+    { left: "89%", top: "14%", w: "92px", h: "74px", rot: "-15", scale: "1", op: "0.62", color: "green", dur: "6.5s", dx: "-12px", dy: "-10px" },
+    { left: "91%", top: "38%", w: "82px", h: "66px", rot: "14", scale: "0.95", op: "0.58", color: "blue", dur: "7.5s", dx: "-10px", dy: "10px" },
+    { left: "89%", top: "65%", w: "90px", h: "72px", rot: "-14", scale: "1", op: "0.6", color: "green", dur: "6.7s", dx: "-12px", dy: "-12px" },
+    { left: "78%", top: "85%", w: "80px", h: "64px", rot: "12", scale: "0.94", op: "0.56", color: "blue", dur: "7.3s", dx: "-10px", dy: "-10px" }
   ];
 
   const itemsHTML = butterflies
     .map(b => {
-      const imgUri = b.color === "green" ? CS_GREEN_BUTTERFLY_URI : CS_BLUE_BUTTERFLY_URI;
+      const cls = b.color === "green" ? "cs-bf--green" : "cs-bf--blue";
       return `
-        <div class="cs-bg-butterfly" style="
+        <div class="cs-bf ${cls}" style="
           left:${b.left};
           top:${b.top};
-          --bf-size:${b.size};
+          --bf-w:${b.w};
+          --bf-h:${b.h};
           --bf-rot:${b.rot}deg;
-          --bf-opacity:${b.op};
+          --bf-scale:${b.scale};
+          --bf-op:${b.op};
           --bf-dur:${b.dur};
-          --bf-drift-x:${b.dx};
-          --bf-drift-y:${b.dy};
-          background-image:${imgUri};
-        "></div>
+          --bf-dx:${b.dx};
+          --bf-dy:${b.dy};
+        ">
+          <span class="cs-bf-wing top-left"></span>
+          <span class="cs-bf-wing top-right"></span>
+          <span class="cs-bf-wing bot-left"></span>
+          <span class="cs-bf-wing bot-right"></span>
+        </div>
       `;
     })
     .join("");
@@ -3980,15 +3936,15 @@ function buildCategorySortAmbientHTML() {
   return `<div class="cs-ambient-layer" aria-hidden="true">${itemsHTML}</div>`;
 }
 
-// Hiệu ứng CHỈ NẰM BÊN TRONG THẺ CARD: vòng tròn vàng gradient mờ & cỏ + hoa trong suốt cạnh dưới
+// Hiệu ứng CHỈ NẰM BÊN TRONG THẺ CARD: vòng tròn vàng rõ đẹp như hình 2 & cỏ + hoa trong suốt cạnh dưới
 function buildCategorySortCardFXHTML() {
   const cardOrbs = [
-    { left: "12%", top: "20%", size: "52px", x: "8px", y: "-10px", dur: "10.5s" },
-    { left: "35%", top: "26%", size: "34px", x: "-8px", y: "8px", dur: "9s" },
-    { left: "64%", top: "18%", size: "46px", x: "9px", y: "-10px", dur: "12s" },
-    { left: "84%", top: "40%", size: "40px", x: "-8px", y: "9px", dur: "11s" },
-    { left: "24%", top: "64%", size: "44px", x: "10px", y: "-8px", dur: "10s" },
-    { left: "73%", top: "66%", size: "48px", x: "-9px", y: "-8px", dur: "11.5s" }
+    { left: "14%", top: "24%", size: "44px", x: "8px", y: "-10px", dur: "10.5s" },
+    { left: "34%", top: "30%", size: "30px", x: "-8px", y: "8px", dur: "9s" },
+    { left: "66%", top: "22%", size: "42px", x: "9px", y: "-10px", dur: "12s" },
+    { left: "82%", top: "48%", size: "38px", x: "-8px", y: "9px", dur: "11s" },
+    { left: "26%", top: "68%", size: "36px", x: "10px", y: "-8px", dur: "10s" },
+    { left: "74%", top: "68%", size: "46px", x: "-9px", y: "-8px", dur: "11.5s" }
   ]
     .map(
       orb => `
