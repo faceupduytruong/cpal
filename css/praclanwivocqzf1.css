@@ -4268,8 +4268,8 @@ body.dark-mode .card.sb-bee-card {
 
    - Card EN (.usage-note-en-card) & Alert Box EN (.en-botanical-alert-box):
      + Giữ nền trong suốt như cũ + lớp mờ siêu nhẹ để thấy lá rơi rõ
-     + Cành lá thon dài kiểu màu nước xanh ngọc / xanh lục ở 4 góc (hình 3)
-     + Các chiếc lá nhỏ rơi nhẹ nhàng & xoay nghiêng (hình 2)
+     + Cành lá thon dài kiểu màu nước tủa rộng 4 góc & bao quanh viền khung
+     + Lá rơi thật từ phía trên xuống phía dưới hết chiều cao khung
    =================================================================== */
 
 .usage-note-vi-card,
@@ -4364,7 +4364,7 @@ body.dark-mode .card.sb-bee-card {
 }
 
 /* ===================================================================
-   Hiệu ứng nền trong suốt mờ nhẹ + lá rơi + cành lá thon 4 góc cho EN
+   Hiệu ứng nền trong suốt mờ nhẹ + lá rơi hết khung + cành lá 4 cạnh cho EN
    =================================================================== */
 
 .usage-note-en-card,
@@ -4374,7 +4374,7 @@ body.dark-mode .card.sb-bee-card {
   z-index: 1;
 }
 
-/* Nền giữ trong suốt như cũ + lớp mờ sáng nhẹ để lá rơi nổi rõ mà không đổi màu nền */
+/* Nền giữ trong suốt như cũ + lớp mờ siêu nhẹ để lá rơi rõ mà không đổi màu nền */
 .usage-note-en-card .en-leaf-bg,
 .en-botanical-alert-box .en-leaf-bg {
   position: absolute;
@@ -4383,8 +4383,8 @@ body.dark-mode .card.sb-bee-card {
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(1.4px);
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(1px);
 }
 
 /* Nội dung card & alert box EN nổi lên trên nền lá rơi */
@@ -4394,24 +4394,26 @@ body.dark-mode .card.sb-bee-card {
   z-index: 2;
 }
 
-/* Lá nhỏ rơi nhẹ nhàng & lắc lư xoay nghiêng như hình 2 */
-@keyframes enLeafDriftFall {
+/* Lá rơi từ mép trên xuống tận đáy khung theo khoảng cách pixel thật của khung */
+@keyframes enLeafDriftFallFull {
   0% {
-    transform: translate3d(0, -18px, 0) rotate(var(--leaf-rot-start, -25deg));
+    transform: translate3d(0, -20px, 0) rotate(var(--leaf-rot-start, -25deg));
     opacity: 0;
   }
-  12% {
+  10% {
     opacity: var(--leaf-opacity, 0.85);
   }
   50% {
-    transform: translate3d(var(--leaf-sway, 16px), 48%, 0) rotate(var(--leaf-rot-mid, 38deg));
+    transform: translate3d(var(--leaf-sway, 18px), calc(var(--leaf-fall-dist, 420px) * 0.52), 0)
+      rotate(var(--leaf-rot-mid, 42deg));
     opacity: var(--leaf-opacity, 0.85);
   }
-  88% {
+  90% {
     opacity: var(--leaf-opacity, 0.85);
   }
   100% {
-    transform: translate3d(calc(var(--leaf-sway, 16px) * -0.5), 115%, 0) rotate(var(--leaf-rot-end, -18deg));
+    transform: translate3d(calc(var(--leaf-sway, 18px) * -0.45), calc(var(--leaf-fall-dist, 420px) + 18px), 0)
+      rotate(var(--leaf-rot-end, -18deg));
     opacity: 0;
   }
 }
@@ -4419,25 +4421,25 @@ body.dark-mode .card.sb-bee-card {
 .usage-note-en-card .en-falling-leaf,
 .en-botanical-alert-box .en-falling-leaf {
   position: absolute;
-  top: -16px;
+  top: -18px;
   pointer-events: none;
-  animation-name: enLeafDriftFall;
+  animation-name: enLeafDriftFallFull;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
   will-change: transform, opacity;
 }
 
-/* Vùng chứa cành lá thon dài kiểu màu nước ở 4 góc */
+/* Vùng chứa các nhánh lá tủa rộng 4 góc & chạy dọc 4 cạnh bao quanh khung */
 .usage-note-en-card .en-leaf-branches,
 .en-botanical-alert-box .en-leaf-branches {
   position: absolute;
-  inset: -12px -16px;
+  inset: -14px -18px;
   pointer-events: none;
   z-index: 4;
 }
 
-.usage-note-en-card .en-leaf-corner,
-.en-botanical-alert-box .en-leaf-corner {
+.usage-note-en-card .en-leaf-part,
+.en-botanical-alert-box .en-leaf-part {
   position: absolute;
   pointer-events: none;
 }
