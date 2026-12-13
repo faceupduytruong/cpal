@@ -5857,78 +5857,125 @@ function attachUsageNoteViSnowLayers(boxEl) {
 }
 
 // ===================================================================
-// HIỆU ỨNG NỀN TRONG SUỐT MỜ NHẸ + LÁ RƠI + CÀNH LÁ THON 4 GÓC (EN)
+// HIỆU ỨNG NỀN TRONG SUỐT MỜ NHẸ + LÁ RƠI HẾT KHUNG + CÀNH LÁ 4 CẠNH (EN)
 // ===================================================================
 
-// Tạo cụm cành lá thon dài thuôn nhọn đầu kiểu màu nước xanh ngọc / xanh lục như hình 3
-function createBotanicalCornerLeafSvg(cornerPos, uid) {
-  let transform = "";
-  if (cornerPos === "tr") {
-    transform = "translate(210, 0) scale(-1, 1)";
-  } else if (cornerPos === "bl") {
-    transform = "translate(0, 210) scale(1, -1)";
-  } else if (cornerPos === "br") {
-    transform = "translate(210, 210) scale(-1, -1)";
-  }
-
+// Tạo cụm lá màu nước kiểu hình 2 (nhiều tầng đậm nhạt, lá thon thuôn nhọn rủ/tỏa rộng)
+function createWatercolorLeafClusterSvg(uid, variant) {
   const gDeep = `wcDeep_${uid}`;
-  const gAqua = `wcAqua_${uid}`;
-  const gPale = `wcPale_${uid}`;
+  const gMid = `wcMid_${uid}`;
+  const gLight = `wcLight_${uid}`;
+  const gShadow = `wcShadow_${uid}`;
 
-  // Hàm vẽ 1 chiếc lá thon dài thuôn nhọn hai đầu kiểu màu nước có gân giữa nhẹ
-  const slenderLeaf = (x, y, deg, scale, fillId, strokeCol) => `
+  const leaf = (x, y, deg, scale, fillId, strokeCol) => `
     <g transform="translate(${x}, ${y}) rotate(${deg}) scale(${scale})">
-      <path d="M0,0 C7,7 9,18 6,31 C4,40 1.8,46 0,50 C-1.8,46 -4,40 -6,31 C-9,18 -7,7 0,0 Z"
+      <path d="M0,0 C7.5,7 9.5,18.5 6.2,32 C4.2,41 1.8,47 0,51 C-1.8,47 -4.2,41 -6.2,32 C-9.5,18.5 -7.5,7 0,0 Z"
         fill="url(#${fillId})" stroke="${strokeCol}" stroke-width="0.6"/>
-      <path d="M0,2 L0,46" fill="none" stroke="rgba(236, 255, 248, 0.65)" stroke-width="0.75" stroke-linecap="round"/>
+      <path d="M0,2 L0,47" fill="none" stroke="rgba(238, 255, 248, 0.68)" stroke-width="0.75" stroke-linecap="round"/>
     </g>
   `;
 
+  if (variant === "corner") {
+    // Cụm góc tủa rộng vươn sâu cả ngang và dọc như ảnh mẫu
+    return `
+      <svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="0 0 260 260" style="width:100%;height:100%;display:block;overflow:visible;">
+        <defs>
+          <linearGradient id="${gDeep}" x1="0" y1="0" x2="0.4" y2="1">
+            <stop offset="0%" stop-color="#197658" stop-opacity="0.92"/>
+            <stop offset="58%" stop-color="#3fa382" stop-opacity="0.82"/>
+            <stop offset="100%" stop-color="#96d7be" stop-opacity="0.62"/>
+          </linearGradient>
+          <linearGradient id="${gMid}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#369b7c" stop-opacity="0.86"/>
+            <stop offset="62%" stop-color="#76c5a9" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#c3ecde" stop-opacity="0.52"/>
+          </linearGradient>
+          <linearGradient id="${gLight}" x1="0" y1="0" x2="0.6" y2="1">
+            <stop offset="0%" stop-color="#78c4a8" stop-opacity="0.58"/>
+            <stop offset="100%" stop-color="#d8f4ea" stop-opacity="0.28"/>
+          </linearGradient>
+          <linearGradient id="${gShadow}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#9ad7bf" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="#e3f7ef" stop-opacity="0.1"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Lớp lá bóng mờ tạo chiều sâu phía sau -->
+        ${leaf(56, 22, 66, 1.05, gShadow, "none")}
+        ${leaf(92, 34, 58, 0.98, gShadow, "none")}
+        ${leaf(24, 58, 6, 1.08, gShadow, "none")}
+        ${leaf(36, 94, 14, 0.96, gShadow, "none")}
+        ${leaf(72, 72, 36, 1.02, gShadow, "none")}
+
+        <!-- Các cành mảnh tủa rộng -->
+        <path d="M2,2 C38,14 78,24 126,32" fill="none" stroke="rgba(28, 96, 73, 0.75)" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M2,2 C16,42 28,84 38,132" fill="none" stroke="rgba(28, 96, 73, 0.75)" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M24,10 C54,36 82,66 106,102" fill="none" stroke="rgba(45, 118, 92, 0.68)" stroke-width="1.15" stroke-linecap="round"/>
+        <path d="M12,42 C42,54 70,70 96,90" fill="none" stroke="rgba(45, 118, 92, 0.65)" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M56,18 C78,26 98,38 116,54" fill="none" stroke="rgba(55, 128, 102, 0.6)" stroke-width="1" stroke-linecap="round"/>
+
+        <!-- Nhánh trên vươn ngang rộng -->
+        ${leaf(24, 9, 64, 0.88, gDeep, "rgba(22, 82, 62, 0.4)")}
+        ${leaf(48, 15, 56, 0.98, gMid, "rgba(32, 102, 78, 0.35)")}
+        ${leaf(74, 21, 50, 0.92, gLight, "rgba(65, 138, 112, 0.3)")}
+        ${leaf(98, 26, 58, 0.86, gMid, "rgba(32, 102, 78, 0.35)")}
+        ${leaf(120, 31, 46, 0.76, gLight, "rgba(65, 138, 112, 0.3)")}
+        ${leaf(62, 18, 18, 0.78, gMid, "rgba(32, 102, 78, 0.35)")}
+        ${leaf(92, 25, 24, 0.74, gLight, "rgba(65, 138, 112, 0.3)")}
+
+        <!-- Nhánh bên rủ dọc sâu -->
+        ${leaf(8, 24, -14, 0.92, gDeep, "rgba(22, 82, 62, 0.4)")}
+        ${leaf(15, 50, -6, 1.04, gMid, "rgba(32, 102, 78, 0.35)")}
+        ${leaf(22, 78, -12, 0.95, gLight, "rgba(65, 138, 112, 0.3)")}
+        ${leaf(29, 104, -18, 0.86, gMid, "rgba(32, 102, 78, 0.35)")}
+        ${leaf(36, 126, -24, 0.76, gLight, "rgba(65, 138, 112, 0.3)")}
+        ${leaf(18, 62, 34, 0.8, gMid, "rgba(32, 102, 78, 0.35)")}
+        ${leaf(26, 92, 28, 0.74, gLight, "rgba(65, 138, 112, 0.3)")}
+
+        <!-- Nhánh chéo giữa tỏa rộng -->
+        ${leaf(42, 32, 30, 0.92, gDeep, "rgba(22, 82, 62, 0.4)")}
+        ${leaf(64, 56, 36, 0.88, gMid, "rgba(32, 102, 78, 0.35)")}
+        ${leaf(84, 80, 28, 0.82, gLight, "rgba(65, 138, 112, 0.3)")}
+        ${leaf(102, 98, 22, 0.74, gMid, "rgba(32, 102, 78, 0.35)")}
+      </svg>
+    `;
+  }
+
+  // Dải nhánh chạy dọc cạnh trên, cạnh dưới hoặc hai bên để bao quanh toàn khung
   return `
-    <svg xmlns="http://www.w3.org/2000/svg" width="210" height="210" viewBox="0 0 210 210" style="width:100%;height:100%;display:block;overflow:visible;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="260" height="110" viewBox="0 0 260 110" style="width:100%;height:100%;display:block;overflow:visible;">
       <defs>
-        <linearGradient id="${gDeep}" x1="0" y1="0" x2="0.5" y2="1">
-          <stop offset="0%" stop-color="#1e7d5e" stop-opacity="0.9"/>
-          <stop offset="55%" stop-color="#45a886" stop-opacity="0.8"/>
-          <stop offset="100%" stop-color="#9ad9c1" stop-opacity="0.6"/>
+        <linearGradient id="${gDeep}" x1="0" y1="0" x2="0.4" y2="1">
+          <stop offset="0%" stop-color="#197658" stop-opacity="0.88"/>
+          <stop offset="65%" stop-color="#43a887" stop-opacity="0.76"/>
+          <stop offset="100%" stop-color="#9ad8c1" stop-opacity="0.54"/>
         </linearGradient>
-        <linearGradient id="${gAqua}" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#3ca082" stop-opacity="0.84"/>
-          <stop offset="60%" stop-color="#7ec9ae" stop-opacity="0.72"/>
-          <stop offset="100%" stop-color="#c6ede0" stop-opacity="0.52"/>
+        <linearGradient id="${gMid}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#3ba081" stop-opacity="0.8"/>
+          <stop offset="70%" stop-color="#7ec9ae" stop-opacity="0.64"/>
+          <stop offset="100%" stop-color="#c9efe1" stop-opacity="0.42"/>
         </linearGradient>
-        <linearGradient id="${gPale}" x1="0" y1="0" x2="0.4" y2="1">
-          <stop offset="0%" stop-color="#7bc4a9" stop-opacity="0.62"/>
-          <stop offset="100%" stop-color="#d7f3ea" stop-opacity="0.34"/>
+        <linearGradient id="${gLight}" x1="0" y1="0" x2="0.5" y2="1">
+          <stop offset="0%" stop-color="#7bc5aa" stop-opacity="0.52"/>
+          <stop offset="100%" stop-color="#daf4eb" stop-opacity="0.22"/>
         </linearGradient>
       </defs>
 
-      <g transform="${transform}">
-        <!-- Các cành mảnh uốn cong rủ xuống và tỏa ngang -->
-        <path d="M2,2 C28,12 56,22 88,30" fill="none" stroke="rgba(34, 102, 78, 0.72)" stroke-width="1.35" stroke-linecap="round"/>
-        <path d="M4,4 C16,34 26,68 34,106" fill="none" stroke="rgba(34, 102, 78, 0.72)" stroke-width="1.35" stroke-linecap="round"/>
-        <path d="M22,10 C42,32 58,58 72,88" fill="none" stroke="rgba(54, 128, 102, 0.65)" stroke-width="1.1" stroke-linecap="round"/>
-        <path d="M12,38 C32,46 50,58 66,74" fill="none" stroke="rgba(54, 128, 102, 0.62)" stroke-width="1.05" stroke-linecap="round"/>
+      <path d="M4,8 C68,14 148,18 254,10" fill="none" stroke="rgba(34, 106, 81, 0.65)" stroke-width="1.25" stroke-linecap="round"/>
+      <path d="M36,12 C56,28 74,48 88,72" fill="none" stroke="rgba(48, 122, 96, 0.58)" stroke-width="1" stroke-linecap="round"/>
+      <path d="M138,15 C158,32 174,52 188,76" fill="none" stroke="rgba(48, 122, 96, 0.58)" stroke-width="1" stroke-linecap="round"/>
+      <path d="M214,13 C228,28 238,46 246,66" fill="none" stroke="rgba(48, 122, 96, 0.55)" stroke-width="0.95" stroke-linecap="round"/>
 
-        <!-- Cành trên tỏa ngang: nhiều lá thon xếp dọc -->
-        ${slenderLeaf(24, 9, 56, 0.85, gDeep, "rgba(25, 86, 65, 0.4)")}
-        ${slenderLeaf(46, 15, 48, 0.95, gAqua, "rgba(35, 105, 80, 0.35)")}
-        ${slenderLeaf(68, 21, 42, 0.88, gPale, "rgba(65, 138, 112, 0.3)")}
-        ${slenderLeaf(88, 29, 52, 0.78, gAqua, "rgba(35, 105, 80, 0.35)")}
-        ${slenderLeaf(54, 18, 16, 0.74, gPale, "rgba(65, 138, 112, 0.3)")}
-
-        <!-- Cành bên rủ xuống: nhiều lá thon thuôn nhọn -->
-        ${slenderLeaf(8, 22, -16, 0.9, gDeep, "rgba(25, 86, 65, 0.4)")}
-        ${slenderLeaf(15, 46, -8, 1.02, gAqua, "rgba(35, 105, 80, 0.35)")}
-        ${slenderLeaf(23, 72, -14, 0.92, gPale, "rgba(65, 138, 112, 0.3)")}
-        ${slenderLeaf(32, 98, -22, 0.82, gAqua, "rgba(35, 105, 80, 0.35)")}
-        ${slenderLeaf(18, 56, 36, 0.76, gPale, "rgba(65, 138, 112, 0.3)")}
-
-        <!-- Cụm nhánh chéo giữa góc -->
-        ${slenderLeaf(38, 32, 26, 0.88, gDeep, "rgba(25, 86, 65, 0.4)")}
-        ${slenderLeaf(56, 56, 32, 0.84, gAqua, "rgba(35, 105, 80, 0.35)")}
-        ${slenderLeaf(70, 82, 22, 0.74, gPale, "rgba(65, 138, 112, 0.3)")}
-      </g>
+      ${leaf(22, 10, 14, 0.84, gDeep, "rgba(22, 82, 62, 0.36)")}
+      ${leaf(46, 14, 24, 0.92, gMid, "rgba(32, 102, 78, 0.32)")}
+      ${leaf(68, 36, 18, 0.82, gLight, "rgba(65, 138, 112, 0.28)")}
+      ${leaf(84, 62, 10, 0.74, gMid, "rgba(32, 102, 78, 0.32)")}
+      ${leaf(112, 13, 36, 0.88, gDeep, "rgba(22, 82, 62, 0.36)")}
+      ${leaf(146, 16, 22, 0.94, gMid, "rgba(32, 102, 78, 0.32)")}
+      ${leaf(168, 42, 14, 0.82, gLight, "rgba(65, 138, 112, 0.28)")}
+      ${leaf(184, 66, 6, 0.72, gMid, "rgba(32, 102, 78, 0.32)")}
+      ${leaf(206, 13, 32, 0.86, gDeep, "rgba(22, 82, 62, 0.36)")}
+      ${leaf(234, 12, 18, 0.84, gLight, "rgba(65, 138, 112, 0.28)")}
     </svg>
   `;
 }
@@ -5953,7 +6000,16 @@ function createFallingLeafSvg(uid, isWarmGreen) {
   `;
 }
 
-// Gắn lớp nền trong suốt mờ nhẹ + lá rơi + cành lá thon 4 góc cho box EN (card & alert box)
+// Cập nhật khoảng cách rơi theo chiều cao thật của khung để lá rơi từ trên xuống đáy khung
+function syncFallingLeafDistances(boxEl, leafBg) {
+  if (!boxEl || !leafBg) return;
+  const heightPx = Math.max(220, boxEl.clientHeight || boxEl.getBoundingClientRect().height || 420);
+  leafBg.querySelectorAll(".en-falling-leaf").forEach(leaf => {
+    leaf.style.setProperty("--leaf-fall-dist", `${heightPx}px`);
+  });
+}
+
+// Gắn lớp nền trong suốt mờ nhẹ + lá rơi hết khung + cành lá bao quanh 4 cạnh & tủa rộng 4 góc cho EN
 function attachUsageNoteEnBotanicalLayers(boxEl) {
   if (!boxEl) return;
 
@@ -5962,8 +6018,8 @@ function attachUsageNoteEnBotanicalLayers(boxEl) {
   const leafBg = document.createElement("div");
   leafBg.className = "en-leaf-bg";
 
-  // Thêm các chiếc lá nhỏ rơi nhẹ nhàng & xoay nghiêng xuyên suốt chiều cao khung
-  const leafCount = 16;
+  // Các chiếc lá rơi từ trên xuống tận đáy khung
+  const leafCount = 20;
   for (let i = 0; i < leafCount; i++) {
     const leafEl = document.createElement("span");
     leafEl.className = "en-falling-leaf";
@@ -5971,10 +6027,10 @@ function attachUsageNoteEnBotanicalLayers(boxEl) {
     const w = (Math.random() * 9 + 11).toFixed(1);
     const h = (Number(w) * 0.72).toFixed(1);
     const leftPct = (Math.random() * 90 + 5).toFixed(1);
-    const duration = (Math.random() * 5.5 + 5.5).toFixed(2);
-    const delay = (-Math.random() * 8).toFixed(2);
-    const opacity = (Math.random() * 0.35 + 0.55).toFixed(2);
-    const sway = ((Math.random() > 0.5 ? 1 : -1) * (Math.random() * 18 + 8)).toFixed(1);
+    const duration = (Math.random() * 5 + 6).toFixed(2);
+    const delay = (-Math.random() * 9).toFixed(2);
+    const opacity = (Math.random() * 0.32 + 0.58).toFixed(2);
+    const sway = ((Math.random() > 0.5 ? 1 : -1) * (Math.random() * 20 + 8)).toFixed(1);
     const rotStart = (Math.random() * 70 - 35).toFixed(0);
     const rotMid = (Math.random() * 110 - 55).toFixed(0);
     const rotEnd = (Math.random() * 90 - 45).toFixed(0);
@@ -5999,23 +6055,67 @@ function attachUsageNoteEnBotanicalLayers(boxEl) {
   const leafBranches = document.createElement("div");
   leafBranches.className = "en-leaf-branches";
 
-  const cornerConfigs = [
-    { pos: "tl", style: "left: -10px; top: -10px; width: 156px; height: 156px; opacity: 0.96;" },
-    { pos: "tr", style: "right: -10px; top: -10px; width: 156px; height: 156px; opacity: 0.96;" },
-    { pos: "bl", style: "left: -10px; bottom: -10px; width: 150px; height: 150px; opacity: 0.92;" },
-    { pos: "br", style: "right: -10px; bottom: -10px; width: 150px; height: 150px; opacity: 0.92;" }
+  // 4 cụm góc tủa rộng + các dải lá nối dọc cạnh trên, cạnh dưới và 2 bên để bao quanh toàn khung
+  const branchParts = [
+    {
+      style: "left: -10px; top: -10px; width: 215px; height: 215px; opacity: 0.96;",
+      svg: createWatercolorLeafClusterSvg(`tl_${Math.floor(Math.random() * 10000)}`, "corner")
+    },
+    {
+      style: "right: -10px; top: -10px; width: 215px; height: 215px; transform: scaleX(-1); opacity: 0.96;",
+      svg: createWatercolorLeafClusterSvg(`tr_${Math.floor(Math.random() * 10000)}`, "corner")
+    },
+    {
+      style: "left: -10px; bottom: -10px; width: 205px; height: 205px; transform: scaleY(-1); opacity: 0.92;",
+      svg: createWatercolorLeafClusterSvg(`bl_${Math.floor(Math.random() * 10000)}`, "corner")
+    },
+    {
+      style: "right: -10px; bottom: -10px; width: 205px; height: 205px; transform: scale(-1, -1); opacity: 0.92;",
+      svg: createWatercolorLeafClusterSvg(`br_${Math.floor(Math.random() * 10000)}`, "corner")
+    },
+    // Dải lá nối dọc cạnh trên ở giữa
+    {
+      style: "left: 50%; top: -8px; width: 250px; height: 95px; transform: translateX(-50%); opacity: 0.88;",
+      svg: createWatercolorLeafClusterSvg(`topMid_${Math.floor(Math.random() * 10000)}`, "edge")
+    },
+    // Dải lá nối dọc cạnh dưới ở giữa
+    {
+      style: "left: 50%; bottom: -8px; width: 250px; height: 95px; transform: translateX(-50%) scaleY(-1); opacity: 0.86;",
+      svg: createWatercolorLeafClusterSvg(`botMid_${Math.floor(Math.random() * 10000)}`, "edge")
+    },
+    // Dải lá chạy dọc cạnh trái
+    {
+      style: "left: -12px; top: 50%; width: 210px; height: 95px; transform: translateY(-50%) rotate(90deg); opacity: 0.84;",
+      svg: createWatercolorLeafClusterSvg(`leftMid_${Math.floor(Math.random() * 10000)}`, "edge")
+    },
+    // Dải lá chạy dọc cạnh phải
+    {
+      style: "right: -12px; top: 50%; width: 210px; height: 95px; transform: translateY(-50%) rotate(-90deg); opacity: 0.84;",
+      svg: createWatercolorLeafClusterSvg(`rightMid_${Math.floor(Math.random() * 10000)}`, "edge")
+    }
   ];
 
-  cornerConfigs.forEach((cfg, idx) => {
-    const cornerEl = document.createElement("div");
-    cornerEl.className = `en-leaf-corner en-leaf-${cfg.pos}`;
-    cornerEl.style.cssText = cfg.style;
-    cornerEl.innerHTML = createBotanicalCornerLeafSvg(cfg.pos, `${idx}_${Math.floor(Math.random() * 10000)}`);
-    leafBranches.appendChild(cornerEl);
+  branchParts.forEach(part => {
+    const el = document.createElement("div");
+    el.className = "en-leaf-part";
+    el.style.cssText = part.style;
+    el.innerHTML = part.svg;
+    leafBranches.appendChild(el);
   });
 
   boxEl.appendChild(leafBg);
   boxEl.appendChild(leafBranches);
+
+  requestAnimationFrame(() => {
+    syncFallingLeafDistances(boxEl, leafBg);
+  });
+
+  if (typeof ResizeObserver !== "undefined") {
+    const ro = new ResizeObserver(() => {
+      syncFallingLeafDistances(boxEl, leafBg);
+    });
+    ro.observe(boxEl);
+  }
 }
 
 // ===================================================================
