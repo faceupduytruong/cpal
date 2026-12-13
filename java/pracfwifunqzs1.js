@@ -5600,6 +5600,49 @@ function speakUsageNoteResult(item, includeEnglishNote) {
   speakSequence(list);
 }
 
+// Kiểm tra xem phần tử click có phải là nút "Nói lại" không
+function isReplaySpeakButton(target) {
+  if (!target || typeof target.closest !== "function") return false;
+  const btn = target.closest("button, button2, [role='button'], a");
+  if (!btn) return false;
+  const label = (btn.textContent || "").trim().toLowerCase();
+  const idOrClass = `${btn.id || ""} ${btn.className || ""}`.toLowerCase();
+  return (
+    label === "nói lại" ||
+    label.includes("nói lại") ||
+    idOrClass.includes("speak-again") ||
+    idOrClass.includes("replay")
+  );
+}
+
+// Khi ấn "Nói lại" lúc đang chọn đúng ở game Ghi chú cách dùng (VI), đọc lại đúng trình tự word -> usageNote -> example
+(function bindUsageNoteViReplayHook() {
+  if (window.__usageNoteViReplayBound) return;
+  window.__usageNoteViReplayBound = true;
+
+  document.addEventListener(
+    "click",
+    event => {
+      if (!isReplaySpeakButton(event.target)) return;
+
+      const gameEl = document.getElementById("game");
+      const isViGame = gameEl && gameEl.dataset.activeGame === "usage-note-vi";
+      const item = typeof currentItem !== "undefined" ? currentItem : null;
+
+      if (isViGame && item && item.resultType === "usage_note_vi_correct") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        if (typeof speechSynthesis !== "undefined" && typeof speechSynthesis.cancel === "function") {
+          speechSynthesis.cancel();
+        }
+        speakUsageNoteResult(item, true);
+      }
+    },
+    true
+  );
+})();
+
 // Tạo 4 nhánh cây kiểu cái chỉa Aquaman bám đá tuyết trong suốt tỏa ra ở mỗi góc
 function createFrostedCornerBranchSvg(cornerPos, uid) {
   let transform = "";
@@ -6060,8 +6103,7 @@ function startUsageNoteVi() {
             addPoint(item.word);
           }
 
-          currentItem = { ...item, resultType: "quiz_correct" };
-          // Phát âm theo thứ tự: word -> Usage Note (EN) -> example
+          currentItem = { ...item, resultType: "usage_note_vi_correct" };
           speakUsageNoteResult(item, true);
         } else {
           btn.style.border = "2px solid red";
