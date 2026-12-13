@@ -5702,8 +5702,15 @@ function createFrostedCornerBranchSvg(cornerPos, uid) {
   `;
 }
 
-// Gắn hiệu ứng nền nhiều vòng tròn lung linh, tuyết phủ trên/dưới & 4 nhánh chỉa Aquaman ở 4 góc
-function applyUsageNoteViSnowEffect(card) {
+// Gắn hiệu ứng nền nhiều vòng tròn lung linh, tuyết phủ trên/dưới & 4 nhánh chỉa Aquaman ở 4 góc cho box bất kỳ
+function attachUsageNoteViSnowLayers(boxEl) {
+  if (!boxEl) return;
+
+  // Xóa lớp tuyết cũ nếu đã gắn trước đó để tránh trùng lặp khi bấm lại
+  boxEl
+    .querySelectorAll(".vi-snow-bg, .vi-snow-edge-top, .vi-snow-edge-bottom, .vi-frost-branches")
+    .forEach(el => el.remove());
+
   const snowBg = document.createElement("div");
   snowBg.className = "vi-snow-bg";
 
@@ -5753,7 +5760,7 @@ function applyUsageNoteViSnowEffect(card) {
   const snowBottom = document.createElement("div");
   snowBottom.className = "vi-snow-edge-bottom";
 
-  // 4 nhánh cây kiểu cái chỉa Aquaman bám đá tuyết trong suốt ở 4 góc card
+  // 4 nhánh cây kiểu cái chỉa Aquaman bám đá tuyết trong suốt ở 4 góc
   const frostBranches = document.createElement("div");
   frostBranches.className = "vi-frost-branches";
 
@@ -5772,11 +5779,44 @@ function applyUsageNoteViSnowEffect(card) {
     frostBranches.appendChild(cornerEl);
   });
 
-  card.appendChild(snowBg);
-  card.appendChild(snowTop);
-  card.appendChild(snowBottom);
-  card.appendChild(frostBranches);
+  boxEl.appendChild(snowBg);
+  boxEl.appendChild(snowTop);
+  boxEl.appendChild(snowBottom);
+  boxEl.appendChild(frostBranches);
 }
+
+// Gắn hiệu ứng tuyết lên alertBox khi người dùng đang chơi Ghi chú cách dùng (VI)
+function applyUsageNoteViAlertBoxSnowEffect() {
+  const gameEl = document.getElementById("game");
+  if (!gameEl || gameEl.dataset.activeGame !== "usage-note-vi") return;
+
+  const alertBox = document.getElementById("alertBox");
+  if (!alertBox) return;
+
+  // Tìm khung hộp thoại thực tế bên trong alertBox nếu có, nếu không thì áp trực tiếp lên alertBox
+  const innerDialog =
+    alertBox.querySelector(".alert-content, .alert-box-content, .modal-content, .popup-content, [role='dialog']") ||
+    alertBox;
+
+  innerDialog.classList.add("vi-snow-alert-box");
+  attachUsageNoteViSnowLayers(innerDialog);
+}
+
+// Tự động bắt mọi lần showAlertBox(...) trong game Ghi chú cách dùng (VI) (cả đúng lẫn sai)
+(function bindUsageNoteViAlertBoxHook() {
+  if (typeof window.showAlertBox === "function" && !window.showAlertBox.__viSnowWrapped) {
+    const originalShowAlertBox = window.showAlertBox;
+    const wrappedShowAlertBox = function (...args) {
+      const result = originalShowAlertBox.apply(this, args);
+      requestAnimationFrame(() => {
+        applyUsageNoteViAlertBoxSnowEffect();
+      });
+      return result;
+    };
+    wrappedShowAlertBox.__viSnowWrapped = true;
+    window.showAlertBox = wrappedShowAlertBox;
+  }
+})();
 
 // ===================================================================
 // TRÒ CHƠI 2: USAGE NOTE (TIẾNG ANH - "word" & "usageNote")
@@ -5985,7 +6025,7 @@ function startUsageNoteVi() {
       </div>
     `;
 
-    applyUsageNoteViSnowEffect(card);
+    attachUsageNoteViSnowLayers(card);
 
     const choiceButtons = card.querySelectorAll(".usage-note-vi-choice-btn");
     choiceButtons.forEach(btn => {
@@ -6021,6 +6061,7 @@ function startUsageNoteVi() {
           `;
 
           showAlertBox(content, item);
+          applyUsageNoteViAlertBoxSnowEffect();
 
           if (typeof addPoint === "function") {
             addPoint(item.word);
@@ -6049,6 +6090,7 @@ function startUsageNoteVi() {
           `;
 
           showAlertBox(content, item);
+          applyUsageNoteViAlertBoxSnowEffect();
           currentItem = { ...item, resultType: "quiz_wrong", wrongChoice: pickedWord };
           speakWrongMessage();
         }
