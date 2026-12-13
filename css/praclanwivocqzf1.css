@@ -4265,6 +4265,11 @@ body.dark-mode .card.sb-bee-card {
      + Tuyết bám tích tụ tự nhiên theo trọng lực suốt cạnh dưới
      + 4 nhánh cây kiểu cái chỉa Aquaman tua tủa bám đá tuyết ở 4 góc
      + Nền nhiều vòng tròn & hạt tuyết lung linh
+
+   - Card EN (.usage-note-en-card) & Alert Box EN (.en-botanical-alert-box):
+     + Nền xanh ngọc / bạc hà dịu sáng + mảng bóng lá mờ tạo chiều sâu
+     + Cành lá xanh tươi có gân lá rõ nét tỏa rủ từ 4 góc (4 nhánh/cụm lá mỗi góc)
+     + Hạt phấn sáng / giọt sương bokeh nhẹ trên nền
    =================================================================== */
 
 .usage-note-vi-card,
@@ -4274,7 +4279,7 @@ body.dark-mode .card.sb-bee-card {
   z-index: 1;
 }
 
-/* Lớp nền hạt tròn tuyết & nhiều vòng tròn sáng mờ lung linh */
+/* Lớp nền hạt tròn tuyết & nhiều vòng tròn sáng mờ lung linh (VI) */
 .usage-note-vi-card .vi-snow-bg,
 .vi-snow-alert-box .vi-snow-bg {
   position: absolute;
@@ -4302,7 +4307,7 @@ body.dark-mode .card.sb-bee-card {
     radial-gradient(circle at 88% 82%, rgba(255, 255, 255, 0.95) 0 2px, transparent 3.6px);
 }
 
-/* Nội dung card & alert box nổi lên trên nền tuyết */
+/* Nội dung card & alert box VI nổi lên trên nền tuyết */
 .usage-note-vi-card > *:not(.vi-snow-bg):not(.vi-snow-edge-top):not(.vi-snow-edge-bottom):not(.vi-frost-branches),
 .vi-snow-alert-box > *:not(.vi-snow-bg):not(.vi-snow-edge-top):not(.vi-snow-edge-bottom):not(.vi-frost-branches) {
   position: relative;
@@ -4358,6 +4363,55 @@ body.dark-mode .card.sb-bee-card {
   pointer-events: none;
 }
 
+/* ===================================================================
+   Hiệu ứng nền & cành lá xanh ngọc dịu sáng cho Card EN & Alert Box EN
+   =================================================================== */
+
+.usage-note-en-card,
+.en-botanical-alert-box {
+  position: relative;
+  overflow: visible;
+  z-index: 1;
+}
+
+/* Lớp nền xanh bạc hà sáng dịu + bóng lá mờ ảo tạo chiều sâu */
+.usage-note-en-card .en-leaf-bg,
+.en-botanical-alert-box .en-leaf-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse at 20% 15%, rgba(255, 255, 255, 0.72) 0%, rgba(226, 248, 238, 0.35) 45%, transparent 72%),
+    radial-gradient(ellipse at 82% 20%, rgba(168, 226, 202, 0.38) 0%, transparent 62%),
+    radial-gradient(ellipse at 50% 85%, rgba(154, 218, 193, 0.34) 0%, transparent 68%),
+    linear-gradient(155deg, rgba(223, 246, 236, 0.58) 0%, rgba(242, 252, 247, 0.44) 52%, rgba(203, 238, 223, 0.56) 100%);
+}
+
+/* Nội dung card & alert box EN nổi lên trên nền lá */
+.usage-note-en-card > *:not(.en-leaf-bg):not(.en-leaf-branches),
+.en-botanical-alert-box > *:not(.en-leaf-bg):not(.en-leaf-branches) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Vùng chứa cành lá xanh 4 góc */
+.usage-note-en-card .en-leaf-branches,
+.en-botanical-alert-box .en-leaf-branches {
+  position: absolute;
+  inset: -12px -16px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.usage-note-en-card .en-leaf-corner,
+.en-botanical-alert-box .en-leaf-corner {
+  position: absolute;
+  pointer-events: none;
+}
+
 /* Chỗ trống để bạn tùy chỉnh style riêng cho các thành phần trong card VI */
 .usage-note-vi-badge {}
 .usage-note-vi-prompt {}
@@ -4365,7 +4419,6 @@ body.dark-mode .card.sb-bee-card {
 .usage-note-vi-choice-btn {}
 
 /* Chỗ trống để bạn tùy chỉnh style riêng cho card & thành phần của game EN */
-.usage-note-en-card {}
 .usage-note-en-badge {}
 .usage-note-en-prompt {}
 .usage-note-en-choices-group {}
