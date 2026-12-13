@@ -4267,9 +4267,9 @@ body.dark-mode .card.sb-bee-card {
      + Nền nhiều vòng tròn & hạt tuyết lung linh
 
    - Card EN (.usage-note-en-card) & Alert Box EN (.en-botanical-alert-box):
-     + Nền xanh ngọc / bạc hà dịu sáng + mảng bóng lá mờ tạo chiều sâu
-     + Cành lá xanh tươi có gân lá rõ nét tỏa rủ từ 4 góc (4 nhánh/cụm lá mỗi góc)
-     + Hạt phấn sáng / giọt sương bokeh nhẹ trên nền
+     + Giữ nền trong suốt như cũ + lớp mờ siêu nhẹ để thấy lá rơi rõ
+     + Cành lá thon dài kiểu màu nước xanh ngọc / xanh lục ở 4 góc (hình 3)
+     + Các chiếc lá nhỏ rơi nhẹ nhàng & xoay nghiêng (hình 2)
    =================================================================== */
 
 .usage-note-vi-card,
@@ -4364,7 +4364,7 @@ body.dark-mode .card.sb-bee-card {
 }
 
 /* ===================================================================
-   Hiệu ứng nền & cành lá xanh ngọc dịu sáng cho Card EN & Alert Box EN
+   Hiệu ứng nền trong suốt mờ nhẹ + lá rơi + cành lá thon 4 góc cho EN
    =================================================================== */
 
 .usage-note-en-card,
@@ -4374,7 +4374,7 @@ body.dark-mode .card.sb-bee-card {
   z-index: 1;
 }
 
-/* Lớp nền xanh bạc hà sáng dịu + bóng lá mờ ảo tạo chiều sâu */
+/* Nền giữ trong suốt như cũ + lớp mờ sáng nhẹ để lá rơi nổi rõ mà không đổi màu nền */
 .usage-note-en-card .en-leaf-bg,
 .en-botanical-alert-box .en-leaf-bg {
   position: absolute;
@@ -4383,21 +4383,51 @@ body.dark-mode .card.sb-bee-card {
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
-  background:
-    radial-gradient(ellipse at 20% 15%, rgba(255, 255, 255, 0.72) 0%, rgba(226, 248, 238, 0.35) 45%, transparent 72%),
-    radial-gradient(ellipse at 82% 20%, rgba(168, 226, 202, 0.38) 0%, transparent 62%),
-    radial-gradient(ellipse at 50% 85%, rgba(154, 218, 193, 0.34) 0%, transparent 68%),
-    linear-gradient(155deg, rgba(223, 246, 236, 0.58) 0%, rgba(242, 252, 247, 0.44) 52%, rgba(203, 238, 223, 0.56) 100%);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(1.4px);
 }
 
-/* Nội dung card & alert box EN nổi lên trên nền lá */
+/* Nội dung card & alert box EN nổi lên trên nền lá rơi */
 .usage-note-en-card > *:not(.en-leaf-bg):not(.en-leaf-branches),
 .en-botanical-alert-box > *:not(.en-leaf-bg):not(.en-leaf-branches) {
   position: relative;
   z-index: 2;
 }
 
-/* Vùng chứa cành lá xanh 4 góc */
+/* Lá nhỏ rơi nhẹ nhàng & lắc lư xoay nghiêng như hình 2 */
+@keyframes enLeafDriftFall {
+  0% {
+    transform: translate3d(0, -18px, 0) rotate(var(--leaf-rot-start, -25deg));
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--leaf-opacity, 0.85);
+  }
+  50% {
+    transform: translate3d(var(--leaf-sway, 16px), 48%, 0) rotate(var(--leaf-rot-mid, 38deg));
+    opacity: var(--leaf-opacity, 0.85);
+  }
+  88% {
+    opacity: var(--leaf-opacity, 0.85);
+  }
+  100% {
+    transform: translate3d(calc(var(--leaf-sway, 16px) * -0.5), 115%, 0) rotate(var(--leaf-rot-end, -18deg));
+    opacity: 0;
+  }
+}
+
+.usage-note-en-card .en-falling-leaf,
+.en-botanical-alert-box .en-falling-leaf {
+  position: absolute;
+  top: -16px;
+  pointer-events: none;
+  animation-name: enLeafDriftFall;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+/* Vùng chứa cành lá thon dài kiểu màu nước ở 4 góc */
 .usage-note-en-card .en-leaf-branches,
 .en-botanical-alert-box .en-leaf-branches {
   position: absolute;
