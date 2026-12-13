@@ -3171,43 +3171,19 @@ body.dark-mode .ws-board-item.solved {
   position: relative;
   width: 100%;
   min-height: 100vh;
-  padding: 28px 16px 76px 16px;
+  padding: 28px 16px 56px 16px;
   box-sizing: border-box;
   overflow-x: hidden;
   isolation: isolate;
 }
 
-/* Lớp nền trang toàn màn hình (bướm xanh dương + xanh lá, bokeh vàng, cỏ & hoa dưới đáy) */
+/* Lớp nền bên ngoài: bướm trong suốt mờ xen kẽ xanh dương chuyển màu & xanh ngọc/lục */
 .cs-ambient-layer {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-}
-
-/* Các vòng tròn bokeh vàng gradient trong suốt (giống ảnh 3 / 1.jpg) */
-.cs-gold-orb {
-  position: absolute;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 30% 30%,
-    rgba(255, 250, 200, 0.72) 0%,
-    rgba(255, 213, 79, 0.42) 48%,
-    rgba(255, 167, 38, 0.14) 75%,
-    rgba(255, 167, 38, 0) 100%
-  );
-  filter: blur(1px);
-  animation: csOrbFloat var(--orb-dur, 11s) ease-in-out infinite;
-}
-
-@keyframes csOrbFloat {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(var(--orb-x, 14px), var(--orb-y, -16px), 0) scale(1.08);
-  }
 }
 
 .cs-ambient-svg {
@@ -3221,52 +3197,31 @@ body.dark-mode .ws-board-item.solved {
 .cs-butterfly-blue {
   transform-box: fill-box;
   transform-origin: center;
-  animation: csFlutterBlue var(--flap-dur, 6.5s) ease-in-out infinite;
+  animation: csFlutterBlue var(--flap-dur, 7s) ease-in-out infinite;
 }
 
 .cs-butterfly-green {
   transform-box: fill-box;
   transform-origin: center;
-  animation: csFlutterGreen var(--flap-dur, 7.2s) ease-in-out infinite;
+  animation: csFlutterGreen var(--flap-dur, 7.6s) ease-in-out infinite;
 }
 
 @keyframes csFlutterBlue {
   0%, 100% {
-    transform: translate3d(0, 0, 0) rotate(-4deg);
+    transform: translate3d(0, 0, 0) rotate(-3deg);
   }
   50% {
-    transform: translate3d(16px, -14px, 0) rotate(5deg);
+    transform: translate3d(14px, -12px, 0) rotate(4deg);
   }
 }
 
 @keyframes csFlutterGreen {
   0%, 100% {
-    transform: translate3d(0, 0, 0) rotate(4deg);
+    transform: translate3d(0, 0, 0) rotate(3deg);
   }
   50% {
-    transform: translate3d(-16px, -14px, 0) rotate(-5deg);
+    transform: translate3d(-14px, -12px, 0) rotate(-4deg);
   }
-}
-
-/* Cỏ xanh & hoa gradient trong suốt ở cạnh phía dưới (giống ảnh 5 / 3.jpg) */
-.cs-bottom-meadow {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 165px;
-  z-index: 1;
-  pointer-events: none;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-
-.cs-meadow-svg {
-  width: 100%;
-  min-width: 1100px;
-  height: 165px;
-  display: block;
 }
 
 /* Thẻ chính Category Sort */
@@ -3277,10 +3232,10 @@ body.dark-mode .ws-board-item.solved {
   max-width: 95vw;
   min-height: 400px;
   margin: 22px auto 32px auto;
-  padding: 36px 38px;
+  padding: 36px 38px 46px 38px;
   border-radius: 16px;
   overflow: visible;
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.24);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border: 1.5px solid rgba(255, 255, 255, 0.45);
@@ -3299,7 +3254,7 @@ body.dark-mode .card.cs-card {
   color: #ffffff;
 }
 
-/* Lớp hiệu ứng NẰM BÊN TRONG NỀN THẺ (.card.cs-card) */
+/* Lớp hiệu ứng CHỈ NẰM BÊN TRONG THẺ CARD (vòng tròn vàng mờ & cỏ hoa cạnh dưới) */
 .cs-card-fx {
   position: absolute;
   inset: 0;
@@ -3309,24 +3264,39 @@ body.dark-mode .card.cs-card {
   z-index: 0;
 }
 
-.cs-card-fx-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
+/* Vòng tròn vàng gradient mềm mại, trong suốt bên trong card */
+.cs-gold-orb {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 35%,
+    rgba(255, 245, 175, 0.42) 0%,
+    rgba(255, 213, 79, 0.22) 52%,
+    rgba(255, 179, 0, 0.06) 78%,
+    rgba(255, 179, 0, 0) 100%
+  );
+  filter: blur(2px);
+  animation: csOrbFloat var(--orb-dur, 11s) ease-in-out infinite;
 }
 
-.cs-card-fx .cs-gold-orb {
-  opacity: 0.9;
+@keyframes csOrbFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(var(--orb-x, 10px), var(--orb-y, -12px), 0) scale(1.06);
+  }
 }
 
+/* Cỏ xanh & hoa gradient trong suốt nằm gọn ở cạnh dưới card */
 .cs-card-meadow {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 118px;
+  height: 112px;
   pointer-events: none;
-  z-index: 0;
+  z-index: 1;
 }
 
 .cs-card-meadow-svg {
@@ -3336,7 +3306,7 @@ body.dark-mode .card.cs-card {
 }
 
 /* Đưa toàn bộ nội dung của thẻ lên trên lớp hiệu ứng nền thẻ */
-.card.cs-card > *:not(.cs-card-fx):not(.cs-card-meadow):not(.cs-corner-img) {
+.card.cs-card > *:not(.cs-card-fx):not(.cs-corner-img) {
   position: relative;
   z-index: 2;
 }
@@ -3544,7 +3514,7 @@ body.dark-mode .cs-dropped-item {
 
 @media (max-width: 600px) {
   .card.cs-card {
-    padding: 24px 16px;
+    padding: 24px 16px 38px 16px;
   }
   .cs-corner-img {
     width: 54px;
@@ -3562,12 +3532,8 @@ body.dark-mode .cs-dropped-item {
   .cs-board {
     grid-template-columns: 1fr;
   }
-  .cs-bottom-meadow,
-  .cs-meadow-svg {
-    height: 120px;
-  }
   .cs-card-meadow {
-    height: 90px;
+    height: 86px;
   }
 }
 
