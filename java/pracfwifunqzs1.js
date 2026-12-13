@@ -5600,6 +5600,39 @@ function speakUsageNoteResult(item, includeEnglishNote) {
   speakSequence(list);
 }
 
+// Gắn lớp nền hạt tuyết + viền tuyết trên/dưới cho card Ghi chú cách dùng (VI)
+function applyUsageNoteViSnowEffect(card) {
+  const snowBg = document.createElement("div");
+  snowBg.className = "vi-snow-bg";
+
+  for (let s = 0; s < 14; s++) {
+    const flake = document.createElement("span");
+    const size = (Math.random() * 5 + 2).toFixed(1);
+    flake.style.cssText = `
+      position: absolute;
+      left: ${(Math.random() * 94 + 3).toFixed(1)}%;
+      top: ${(Math.random() * 86 + 7).toFixed(1)}%;
+      width: ${size}px;
+      height: ${size}px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, ${(Math.random() * 0.45 + 0.25).toFixed(2)});
+      box-shadow: 0 0 ${Math.round(Number(size) * 1.8)}px rgba(255, 255, 255, 0.8);
+      pointer-events: none;
+    `;
+    snowBg.appendChild(flake);
+  }
+
+  const snowTop = document.createElement("div");
+  snowTop.className = "vi-snow-edge-top";
+
+  const snowBottom = document.createElement("div");
+  snowBottom.className = "vi-snow-edge-bottom";
+
+  card.appendChild(snowBg);
+  card.appendChild(snowTop);
+  card.appendChild(snowBottom);
+}
+
 // ===================================================================
 // TRÒ CHƠI 1: USAGE NOTE (TIẾNG ANH - "word" & "usageNote")
 // ===================================================================
@@ -5637,7 +5670,6 @@ function startUsageNoteEn() {
   const selected = shuffled.slice(0, 30);
 
   selected.forEach((item, index) => {
-    // Giữ class "card" và "usage-note-card" cũ, thêm "usage-note-en-card" để dễ style riêng
     const card = document.createElement("div");
     card.className = "card usage-note-card usage-note-en-card";
 
@@ -5779,7 +5811,6 @@ function startUsageNoteVi() {
   const selected = shuffled.slice(0, 30);
 
   selected.forEach((item, index) => {
-    // Giữ class "card" và "usage-note-card" cũ, thêm "usage-note-vi-card" để dễ style riêng
     const card = document.createElement("div");
     card.className = "card usage-note-card usage-note-vi-card";
 
@@ -5808,6 +5839,8 @@ function startUsageNoteVi() {
         ${buttonsHtml}
       </div>
     `;
+
+    applyUsageNoteViSnowEffect(card);
 
     const choiceButtons = card.querySelectorAll(".usage-note-vi-choice-btn");
     choiceButtons.forEach(btn => {
