@@ -5588,7 +5588,7 @@ function buildWordChoices(correctItem, pool) {
   return options.sort(() => Math.random() - 0.5);
 }
 
-// Đọc phát âm tiếng Anh chuẩn (en-US) cho từ vựng, usageNote (nếu ở game EN) và câu ví dụ
+// Đọc phát âm tiếng Anh chuẩn (en-US): từ vựng -> Usage Note (EN) -> câu ví dụ
 function speakUsageNoteResult(item, includeEnglishNote) {
   if (!item) return;
   const list = [];
@@ -5706,7 +5706,6 @@ function createFrostedCornerBranchSvg(cornerPos, uid) {
 function attachUsageNoteViSnowLayers(boxEl) {
   if (!boxEl) return;
 
-  // Xóa lớp tuyết cũ nếu đã gắn trước đó để tránh trùng lặp khi bấm lại
   boxEl
     .querySelectorAll(".vi-snow-bg, .vi-snow-edge-top, .vi-snow-edge-bottom, .vi-frost-branches")
     .forEach(el => el.remove());
@@ -5714,7 +5713,6 @@ function attachUsageNoteViSnowLayers(boxEl) {
   const snowBg = document.createElement("div");
   snowBg.className = "vi-snow-bg";
 
-  // Nhiều hạt tuyết tròn nhỏ sắc nét
   for (let i = 0; i < 42; i++) {
     const flake = document.createElement("span");
     const size = (Math.random() * 3.4 + 1.2).toFixed(1);
@@ -5733,7 +5731,6 @@ function attachUsageNoteViSnowLayers(boxEl) {
     snowBg.appendChild(flake);
   }
 
-  // Nhiều hình tròn sáng mờ lung linh (bokeh tròn đa kích cỡ)
   for (let c = 0; c < 24; c++) {
     const ring = document.createElement("span");
     const size = (Math.random() * 24 + 8).toFixed(1);
@@ -5752,15 +5749,12 @@ function attachUsageNoteViSnowLayers(boxEl) {
     snowBg.appendChild(ring);
   }
 
-  // Tuyết & nhũ băng phủ liền mạch toàn cạnh trên
   const snowTop = document.createElement("div");
   snowTop.className = "vi-snow-edge-top";
 
-  // Tuyết bám tích tụ tự nhiên theo chiều trọng lực phủ toàn cạnh dưới
   const snowBottom = document.createElement("div");
   snowBottom.className = "vi-snow-edge-bottom";
 
-  // 4 nhánh cây kiểu cái chỉa Aquaman bám đá tuyết trong suốt ở 4 góc
   const frostBranches = document.createElement("div");
   frostBranches.className = "vi-frost-branches";
 
@@ -5793,7 +5787,6 @@ function applyUsageNoteViAlertBoxSnowEffect() {
   const alertBox = document.getElementById("alertBox");
   if (!alertBox) return;
 
-  // Tìm khung hộp thoại thực tế bên trong alertBox nếu có, nếu không thì áp trực tiếp lên alertBox
   const innerDialog =
     alertBox.querySelector(".alert-content, .alert-box-content, .modal-content, .popup-content, [role='dialog']") ||
     alertBox;
@@ -6068,7 +6061,8 @@ function startUsageNoteVi() {
           }
 
           currentItem = { ...item, resultType: "quiz_correct" };
-          speakUsageNoteResult(item, false);
+          // Phát âm theo thứ tự: word -> Usage Note (EN) -> example
+          speakUsageNoteResult(item, true);
         } else {
           btn.style.border = "2px solid red";
           btn.style.opacity = "0.7";
