@@ -4267,9 +4267,9 @@ body.dark-mode .card.sb-bee-card {
      + Nền nhiều vòng tròn & hạt tuyết lung linh
 
    - Card EN (.usage-note-en-card) & Alert Box EN (.en-botanical-alert-box):
-     + Giữ nền trong suốt như cũ + lớp mờ siêu nhẹ để thấy lá rơi rõ
+     + Giữ nền trong suốt như cũ + tối ưu GPU mượt mà (không lag)
      + Cành lá thon dài kiểu màu nước tủa rộng 4 góc & bao quanh viền khung
-     + Lá rơi thật từ phía trên xuống phía dưới hết chiều cao khung
+     + 10 lá rơi la đà, chậm rãi từ từ từ trên xuống đáy khung
    =================================================================== */
 
 .usage-note-vi-card,
@@ -4364,7 +4364,7 @@ body.dark-mode .card.sb-bee-card {
 }
 
 /* ===================================================================
-   Hiệu ứng nền trong suốt mờ nhẹ + lá rơi hết khung + cành lá 4 cạnh cho EN
+   Hiệu ứng nền trong suốt mờ nhẹ + lá rơi la đà + cành lá 4 cạnh cho EN
    =================================================================== */
 
 .usage-note-en-card,
@@ -4374,7 +4374,7 @@ body.dark-mode .card.sb-bee-card {
   z-index: 1;
 }
 
-/* Nền giữ trong suốt như cũ + lớp mờ siêu nhẹ để lá rơi rõ mà không đổi màu nền */
+/* Nền giữ trong suốt như cũ (bỏ backdrop-filter để cuộn mượt không lag) */
 .usage-note-en-card .en-leaf-bg,
 .en-botanical-alert-box .en-leaf-bg {
   position: absolute;
@@ -4383,8 +4383,8 @@ body.dark-mode .card.sb-bee-card {
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(1px);
+  background: rgba(255, 255, 255, 0.04);
+  contain: layout style paint;
 }
 
 /* Nội dung card & alert box EN nổi lên trên nền lá rơi */
@@ -4394,26 +4394,31 @@ body.dark-mode .card.sb-bee-card {
   z-index: 2;
 }
 
-/* Lá rơi từ mép trên xuống tận đáy khung theo khoảng cách pixel thật của khung */
+/* Lá rơi la đà chậm rãi, lắc lư nhẹ nhàng từ mép trên xuống tận đáy khung */
 @keyframes enLeafDriftFallFull {
   0% {
-    transform: translate3d(0, -20px, 0) rotate(var(--leaf-rot-start, -25deg));
+    transform: translate3d(0, -18px, 0) rotate(var(--leaf-rot-start, -22deg));
     opacity: 0;
   }
   10% {
-    opacity: var(--leaf-opacity, 0.85);
+    opacity: var(--leaf-opacity, 0.82);
   }
-  50% {
-    transform: translate3d(var(--leaf-sway, 18px), calc(var(--leaf-fall-dist, 420px) * 0.52), 0)
-      rotate(var(--leaf-rot-mid, 42deg));
-    opacity: var(--leaf-opacity, 0.85);
+  28% {
+    transform: translate3d(var(--leaf-sway, 16px), calc(var(--leaf-fall-dist, 420px) * 0.26), 0)
+      rotate(var(--leaf-rot-mid, 28deg));
   }
-  90% {
-    opacity: var(--leaf-opacity, 0.85);
+  55% {
+    transform: translate3d(calc(var(--leaf-sway, 16px) * -0.55), calc(var(--leaf-fall-dist, 420px) * 0.54), 0)
+      rotate(calc(var(--leaf-rot-start, -22deg) * 0.8));
+  }
+  80% {
+    transform: translate3d(calc(var(--leaf-sway, 16px) * 0.65), calc(var(--leaf-fall-dist, 420px) * 0.82), 0)
+      rotate(var(--leaf-rot-end, 20deg));
+    opacity: var(--leaf-opacity, 0.82);
   }
   100% {
-    transform: translate3d(calc(var(--leaf-sway, 18px) * -0.45), calc(var(--leaf-fall-dist, 420px) + 18px), 0)
-      rotate(var(--leaf-rot-end, -18deg));
+    transform: translate3d(calc(var(--leaf-sway, 16px) * -0.25), calc(var(--leaf-fall-dist, 420px) + 16px), 0)
+      rotate(var(--leaf-rot-mid, 28deg));
     opacity: 0;
   }
 }
@@ -4421,12 +4426,16 @@ body.dark-mode .card.sb-bee-card {
 .usage-note-en-card .en-falling-leaf,
 .en-botanical-alert-box .en-falling-leaf {
   position: absolute;
-  top: -18px;
+  top: -16px;
   pointer-events: none;
   animation-name: enLeafDriftFallFull;
-  animation-timing-function: ease-in-out;
+  animation-timing-function: linear;
   animation-iteration-count: infinite;
-  will-change: transform, opacity;
+}
+
+/* Tự động tạm dừng lá rơi ở các thẻ ngoài màn hình để tiết kiệm CPU/GPU */
+.usage-note-en-card.en-leaf-paused .en-falling-leaf {
+  animation-play-state: paused;
 }
 
 /* Vùng chứa các nhánh lá tủa rộng 4 góc & chạy dọc 4 cạnh bao quanh khung */
@@ -4436,6 +4445,7 @@ body.dark-mode .card.sb-bee-card {
   inset: -14px -18px;
   pointer-events: none;
   z-index: 4;
+  contain: layout style;
 }
 
 .usage-note-en-card .en-leaf-part,
