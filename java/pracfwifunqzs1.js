@@ -5600,64 +5600,111 @@ function speakUsageNoteResult(item, includeEnglishNote) {
   speakSequence(list);
 }
 
-// Tạo 1 CỤM nhánh cây bám đá tuyết trong suốt (gồm nhiều cành phân nhánh & tinh thể băng)
-function createFrostedBranchClusterSvg(isRightSide, flipVertical) {
-  const sx = isRightSide ? -1 : 1;
-  const sy = flipVertical ? -1 : 1;
-  const tx = isRightSide ? 150 : 0;
-  const ty = flipVertical ? 180 : 0;
+// Tạo nhánh cây bám đá tuyết trong suốt nhiều tầng, rậm rạp & lấp lánh như cành tuyết 4 góc
+function createFrostedCornerBranchSvg(cornerPos, uid) {
+  // cornerPos: 'tl' | 'tr' | 'bl' | 'br'
+  let transform = "";
+  if (cornerPos === "tr") {
+    transform = "translate(190, 0) scale(-1, 1)";
+  } else if (cornerPos === "bl") {
+    transform = "translate(0, 190) scale(1, -1)";
+  } else if (cornerPos === "br") {
+    transform = "translate(190, 190) scale(-1, -1)";
+  }
+
+  const gMain = `frostMain_${uid}`;
+  const gSub = `frostSub_${uid}`;
+  const gGlass = `frostGlass_${uid}`;
+  const gGlow = `frostGlow_${uid}`;
 
   return `
-    <svg xmlns="http://www.w3.org/2000/svg" width="150" height="180" viewBox="0 0 150 180" style="width:100%;height:100%;display:block;overflow:visible;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="190" height="190" viewBox="0 0 190 190" style="width:100%;height:100%;display:block;overflow:visible;">
       <defs>
-        <linearGradient id="iceBranchMain" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id="${gMain}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
+          <stop offset="48%" stop-color="#e8f7ff" stop-opacity="0.82"/>
+          <stop offset="100%" stop-color="#9ad4f5" stop-opacity="0.45"/>
+        </linearGradient>
+        <linearGradient id="${gSub}" x1="0" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+          <stop offset="65%" stop-color="#d2eeff" stop-opacity="0.62"/>
+          <stop offset="100%" stop-color="#8cc9ee" stop-opacity="0.32"/>
+        </linearGradient>
+        <linearGradient id="${gGlass}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.78"/>
+          <stop offset="50%" stop-color="#cdeaff" stop-opacity="0.44"/>
+          <stop offset="100%" stop-color="#7ec1eb" stop-opacity="0.22"/>
+        </linearGradient>
+        <radialGradient id="${gGlow}" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
-          <stop offset="50%" stop-color="#e3f5ff" stop-opacity="0.72"/>
-          <stop offset="100%" stop-color="#9ad4f5" stop-opacity="0.42"/>
-        </linearGradient>
-        <linearGradient id="iceCrystalFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.82"/>
-          <stop offset="100%" stop-color="#bce6ff" stop-opacity="0.38"/>
-        </linearGradient>
+          <stop offset="45%" stop-color="#dff3ff" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+        </radialGradient>
       </defs>
-      <g transform="translate(${tx}, ${ty}) scale(${sx}, ${sy})">
-        <!-- Cành chính tầng trên -->
-        <path d="M4,22 C32,30 62,48 104,78" fill="none" stroke="url(#iceBranchMain)" stroke-width="3.4" stroke-linecap="round"/>
-        <path d="M24,29 C32,15 43,8 55,5" fill="none" stroke="url(#iceBranchMain)" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M36,21 C38,13 42,9 46,7" fill="none" stroke="url(#iceBranchMain)" stroke-width="1.4" stroke-linecap="round"/>
-        <path d="M48,40 C63,32 78,30 94,33" fill="none" stroke="url(#iceBranchMain)" stroke-width="2.3" stroke-linecap="round"/>
-        <path d="M68,32 C74,24 81,20 88,19" fill="none" stroke="url(#iceBranchMain)" stroke-width="1.5" stroke-linecap="round"/>
-        <path d="M68,52 C65,67 65,80 69,94" fill="none" stroke="url(#iceBranchMain)" stroke-width="2.1" stroke-linecap="round"/>
-        <path d="M66,70 C57,76 52,82 49,89" fill="none" stroke="url(#iceBranchMain)" stroke-width="1.4" stroke-linecap="round"/>
-        <path d="M86,65 C101,62 115,65 128,72" fill="none" stroke="url(#iceBranchMain)" stroke-width="1.9" stroke-linecap="round"/>
 
-        <!-- Cành phụ tầng dưới tạo thành cụm nhánh dày dặn tự nhiên -->
-        <path d="M6,58 C30,68 54,88 82,124" fill="none" stroke="url(#iceBranchMain)" stroke-width="2.8" stroke-linecap="round"/>
-        <path d="M22,66 C28,53 36,46 46,43" fill="none" stroke="url(#iceBranchMain)" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M38,80 C50,75 62,76 74,80" fill="none" stroke="url(#iceBranchMain)" stroke-width="1.9" stroke-linecap="round"/>
-        <path d="M54,95 C50,110 50,123 54,136" fill="none" stroke="url(#iceBranchMain)" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M68,108 C82,107 95,112 106,120" fill="none" stroke="url(#iceBranchMain)" stroke-width="1.6" stroke-linecap="round"/>
+      <g transform="${transform}">
+        <!-- Lớp đá tuyết trong suốt phủ mảng dọc thân cành tạo độ dày băng giá -->
+        <path d="M0,4 C28,12 58,30 96,62 C112,75 128,92 146,114 C132,104 116,92 100,82 C72,64 42,46 0,34 Z"
+          fill="url(#${gGlass})" stroke="rgba(255,255,255,0.65)" stroke-width="0.8"/>
 
-        <!-- Các viên đá tuyết / tinh thể băng trong suốt bám quanh nhánh -->
-        <polygon points="36,15 41,9 46,14 41,20" fill="url(#iceCrystalFill)" stroke="rgba(255,255,255,0.9)" stroke-width="0.8"/>
-        <polygon points="72,31 79,26 83,33 76,37" fill="url(#iceCrystalFill)" stroke="rgba(255,255,255,0.9)" stroke-width="0.8"/>
-        <polygon points="64,74 70,70 72,78 66,81" fill="url(#iceCrystalFill)" stroke="rgba(255,255,255,0.88)" stroke-width="0.8"/>
-        <polygon points="98,64 105,61 108,68 101,71" fill="url(#iceCrystalFill)" stroke="rgba(255,255,255,0.85)" stroke-width="0.8"/>
-        <polygon points="34,54 39,49 43,54 38,59" fill="url(#iceCrystalFill)" stroke="rgba(255,255,255,0.88)" stroke-width="0.8"/>
-        <polygon points="51,114 56,110 58,118 53,121" fill="url(#iceCrystalFill)" stroke="rgba(255,255,255,0.85)" stroke-width="0.8"/>
+        <!-- Thân cành chính uốn lượn tự nhiên từ góc tỏa vào card -->
+        <path d="M2,12 C34,20 68,38 112,72 C132,88 150,106 168,128"
+          fill="none" stroke="url(#${gMain})" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M2,12 C34,20 68,38 112,72 C132,88 150,106 168,128"
+          fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.2" stroke-linecap="round"/>
 
-        <!-- Hạt băng sương lấp lánh trên cành -->
-        <circle cx="20" cy="27" r="2.5" fill="rgba(255,255,255,0.9)"/>
-        <circle cx="56" cy="44" r="2.2" fill="rgba(255,255,255,0.85)"/>
-        <circle cx="88" cy="67" r="2.6" fill="rgba(255,255,255,0.9)"/>
-        <circle cx="28" cy="70" r="2.2" fill="rgba(255,255,255,0.85)"/>
-        <circle cx="62" cy="103" r="2.4" fill="rgba(255,255,255,0.88)"/>
+        <!-- Nhánh lớn hướng lên trên -->
+        <path d="M26,18 C36,6 48,1 62,1" fill="none" stroke="url(#${gMain})" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M38,11 C43,5 48,3 54,3" fill="none" stroke="url(#${gSub})" stroke-width="1.7" stroke-linecap="round"/>
+        <path d="M46,8 C50,12 53,16 56,21" fill="none" stroke="url(#${gSub})" stroke-width="1.5" stroke-linecap="round"/>
+
+        <!-- Nhánh lớn hướng ra giữa ngang -->
+        <path d="M58,34 C78,24 98,21 120,25" fill="none" stroke="url(#${gMain})" stroke-width="3" stroke-linecap="round"/>
+        <path d="M82,25 C92,16 102,12 114,12" fill="none" stroke="url(#${gSub})" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M98,23 C108,28 117,34 126,42" fill="none" stroke="url(#${gSub})" stroke-width="1.7" stroke-linecap="round"/>
+
+        <!-- Nhánh lớn rủ xuống dưới -->
+        <path d="M84,52 C81,74 82,94 88,116" fill="none" stroke="url(#${gMain})" stroke-width="2.9" stroke-linecap="round"/>
+        <path d="M83,76 C71,84 63,93 58,104" fill="none" stroke="url(#${gSub})" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M85,92 C95,99 103,108 110,119" fill="none" stroke="url(#${gSub})" stroke-width="1.7" stroke-linecap="round"/>
+
+        <!-- Nhánh phụ phía xa & đầu cành -->
+        <path d="M114,74 C134,68 152,70 168,78" fill="none" stroke="url(#${gSub})" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M132,71 C142,62 152,58 162,58" fill="none" stroke="url(#${gSub})" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M128,86 C127,104 130,120 138,136" fill="none" stroke="url(#${gSub})" stroke-width="2" stroke-linecap="round"/>
+        <path d="M148,106 C162,105 174,109 184,116" fill="none" stroke="url(#${gSub})" stroke-width="1.6" stroke-linecap="round"/>
+
+        <!-- Các chùm đá tuyết / tinh thể băng trong suốt bám quanh cành & ngọn nhánh -->
+        <polygon points="44,4 52,0 57,6 49,10" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.9)" stroke-width="0.8"/>
+        <polygon points="94,16 104,10 109,18 99,23" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.9)" stroke-width="0.8"/>
+        <polygon points="118,23 127,20 130,28 121,31" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.85)" stroke-width="0.8"/>
+        <polygon points="81,82 88,78 91,87 84,90" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.9)" stroke-width="0.8"/>
+        <polygon points="62,94 69,91 71,99 64,102" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.82)" stroke-width="0.8"/>
+        <polygon points="114,72 123,68 126,76 117,80" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.85)" stroke-width="0.8"/>
+        <polygon points="131,116 138,113 141,122 134,125" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.82)" stroke-width="0.8"/>
+
+        <!-- Mảng sương băng & đốm sáng lấp lánh bám trên cành -->
+        <circle cx="22" cy="16" r="5.5" fill="url(#${gGlow})"/>
+        <circle cx="58" cy="34" r="6.5" fill="url(#${gGlow})"/>
+        <circle cx="84" cy="54" r="6" fill="url(#${gGlow})"/>
+        <circle cx="114" cy="74" r="7" fill="url(#${gGlow})"/>
+        <circle cx="148" cy="106" r="5.5" fill="url(#${gGlow})"/>
+
+        <!-- Hạt tuyết/băng nhỏ li ti bám dọc nhánh -->
+        <circle cx="35" cy="14" r="2.2" fill="#ffffff"/>
+        <circle cx="52" cy="5" r="2" fill="#ffffff"/>
+        <circle cx="74" cy="28" r="2.4" fill="#ffffff"/>
+        <circle cx="104" cy="27" r="2.1" fill="#ffffff"/>
+        <circle cx="85" cy="70" r="2.3" fill="#ffffff"/>
+        <circle cx="88" cy="104" r="2.1" fill="#ffffff"/>
+        <circle cx="136" cy="96" r="2.2" fill="#ffffff"/>
+        <circle cx="164" cy="122" r="2.4" fill="#ffffff"/>
       </g>
     </svg>
   `;
 }
 
-// Gắn hiệu ứng nền nhiều vòng tròn lung linh, tuyết phủ trên/dưới & cụm nhánh cây đá tuyết 2 cạnh
+// Gắn hiệu ứng nền nhiều vòng tròn lung linh, tuyết phủ trên/dưới & nhánh cây đá tuyết 4 góc
 function applyUsageNoteViSnowEffect(card) {
   const snowBg = document.createElement("div");
   snowBg.className = "vi-snow-bg";
@@ -5708,23 +5755,23 @@ function applyUsageNoteViSnowEffect(card) {
   const snowBottom = document.createElement("div");
   snowBottom.className = "vi-snow-edge-bottom";
 
-  // Cụm nhánh cây bám đá tuyết trong suốt quanh 2 cạnh trái & phải
+  // Nhánh cây bám đá tuyết trong suốt ở 4 góc card
   const frostBranches = document.createElement("div");
   frostBranches.className = "vi-frost-branches";
 
-  const clusterConfigs = [
-    { style: "left: -16px; top: 4%; width: 122px; height: 148px; opacity: 0.92;", right: false, flip: false },
-    { style: "left: -14px; bottom: 5%; width: 116px; height: 140px; opacity: 0.88;", right: false, flip: true },
-    { style: "right: -16px; top: 8%; width: 122px; height: 148px; opacity: 0.92;", right: true, flip: false },
-    { style: "right: -14px; bottom: 4%; width: 116px; height: 140px; opacity: 0.88;", right: true, flip: true }
+  const cornerConfigs = [
+    { pos: "tl", style: "left: -10px; top: -10px; width: 148px; height: 148px; opacity: 0.95;" },
+    { pos: "tr", style: "right: -10px; top: -10px; width: 148px; height: 148px; opacity: 0.95;" },
+    { pos: "bl", style: "left: -10px; bottom: -10px; width: 142px; height: 142px; opacity: 0.9;" },
+    { pos: "br", style: "right: -10px; bottom: -10px; width: 142px; height: 142px; opacity: 0.9;" }
   ];
 
-  clusterConfigs.forEach(cfg => {
-    const clusterEl = document.createElement("div");
-    clusterEl.className = "vi-frost-cluster";
-    clusterEl.style.cssText = cfg.style;
-    clusterEl.innerHTML = createFrostedBranchClusterSvg(cfg.right, cfg.flip);
-    frostBranches.appendChild(clusterEl);
+  cornerConfigs.forEach((cfg, idx) => {
+    const cornerEl = document.createElement("div");
+    cornerEl.className = `vi-frost-corner vi-frost-${cfg.pos}`;
+    cornerEl.style.cssText = cfg.style;
+    cornerEl.innerHTML = createFrostedCornerBranchSvg(cfg.pos, `${idx}_${Math.floor(Math.random() * 10000)}`);
+    frostBranches.appendChild(cornerEl);
   });
 
   card.appendChild(snowBg);
