@@ -5588,17 +5588,60 @@ function buildWordChoices(correctItem, pool) {
   return options.sort(() => Math.random() - 0.5);
 }
 
-// Đọc phát âm tiếng Anh chuẩn (en-US): từ vựng -> Usage Note (EN) -> câu ví dụ
-function speakUsageNoteResult(item, includeEnglishNote) {
-  if (!item) return;
+// Tạo mảng phát âm theo đúng thứ tự: word -> usageNote -> example
+function buildUsageNoteSpeakList(item, includeEnglishNote) {
+  if (!item) return [];
   const list = [];
   if (item.word) list.push({ text: item.word, lang: "en-US" });
   if (includeEnglishNote && item.usageNote) {
     list.push({ text: item.usageNote, lang: "en-US" });
   }
   if (item.example) list.push({ text: item.example, lang: "en-US" });
+  return list;
+}
+
+// Đọc phát âm tiếng Anh chuẩn (en-US): từ vựng -> Usage Note (EN) -> câu ví dụ
+function speakUsageNoteResult(item, includeEnglishNote) {
+  const list = buildUsageNoteSpeakList(item, includeEnglishNote);
+  if (list.length === 0) return;
+
+  window.__usageNoteViExpectedList = list;
+  window.__usageNoteViLockUntil = Date.now() + 900;
+
+  if (typeof speechSynthesis !== "undefined" && typeof speechSynthesis.cancel === "function") {
+    speechSynthesis.cancel();
+  }
   speakSequence(list);
 }
+
+// Chặn handler khác ghi đè sai thứ tự ngay lúc bấm "Nói lại" ở game VI
+(function guardSpeakSequenceOrder() {
+  if (typeof window.speakSequence !== "function" || window.speakSequence.__viOrderGuarded) return;
+
+  const rawSpeakSequence = window.speakSequence;
+  const guardedSpeakSequence = function (list, ...rest) {
+    const gameEl = document.getElementById("game");
+    const isViGame = gameEl && gameEl.dataset.activeGame === "usage-note-vi";
+    const item = typeof currentItem !== "undefined" ? currentItem : null;
+
+    if (
+      isViGame &&
+      item &&
+      item.resultType === "usage_note_vi_correct" &&
+      window.__usageNoteViLockUntil &&
+      Date.now() < window.__usageNoteViLockUntil &&
+      Array.isArray(window.__usageNoteViExpectedList) &&
+      window.__usageNoteViExpectedList.length > 0
+    ) {
+      return rawSpeakSequence.call(this, window.__usageNoteViExpectedList, ...rest);
+    }
+
+    return rawSpeakSequence.call(this, list, ...rest);
+  };
+
+  guardedSpeakSequence.__viOrderGuarded = true;
+  window.speakSequence = guardedSpeakSequence;
+})();
 
 // Kiểm tra xem phần tử click có phải là nút "Nói lại" không
 function isReplaySpeakButton(target) {
@@ -5632,10 +5675,6 @@ function isReplaySpeakButton(target) {
       if (isViGame && item && item.resultType === "usage_note_vi_correct") {
         event.preventDefault();
         event.stopImmediatePropagation();
-
-        if (typeof speechSynthesis !== "undefined" && typeof speechSynthesis.cancel === "function") {
-          speechSynthesis.cancel();
-        }
         speakUsageNoteResult(item, true);
       }
     },
