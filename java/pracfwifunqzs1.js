@@ -5600,40 +5600,39 @@ function speakUsageNoteResult(item, includeEnglishNote) {
   speakSequence(list);
 }
 
-// Tạo nhánh cây bám đá tuyết trong suốt nhiều tầng, rậm rạp & lấp lánh như cành tuyết 4 góc
+// Tạo 4 nhánh cây kiểu cái chỉa Aquaman bám đá tuyết trong suốt tỏa ra ở mỗi góc
 function createFrostedCornerBranchSvg(cornerPos, uid) {
-  // cornerPos: 'tl' | 'tr' | 'bl' | 'br'
   let transform = "";
   if (cornerPos === "tr") {
-    transform = "translate(190, 0) scale(-1, 1)";
+    transform = "translate(210, 0) scale(-1, 1)";
   } else if (cornerPos === "bl") {
-    transform = "translate(0, 190) scale(1, -1)";
+    transform = "translate(0, 210) scale(1, -1)";
   } else if (cornerPos === "br") {
-    transform = "translate(190, 190) scale(-1, -1)";
+    transform = "translate(210, 210) scale(-1, -1)";
   }
 
-  const gMain = `frostMain_${uid}`;
-  const gSub = `frostSub_${uid}`;
-  const gGlass = `frostGlass_${uid}`;
-  const gGlow = `frostGlow_${uid}`;
+  const gMain = `aqMain_${uid}`;
+  const gProng = `aqProng_${uid}`;
+  const gGlass = `aqGlass_${uid}`;
+  const gGlow = `aqGlow_${uid}`;
 
   return `
-    <svg xmlns="http://www.w3.org/2000/svg" width="190" height="190" viewBox="0 0 190 190" style="width:100%;height:100%;display:block;overflow:visible;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="210" height="210" viewBox="0 0 210 210" style="width:100%;height:100%;display:block;overflow:visible;">
       <defs>
         <linearGradient id="${gMain}" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
-          <stop offset="48%" stop-color="#e8f7ff" stop-opacity="0.82"/>
+          <stop offset="50%" stop-color="#e5f6ff" stop-opacity="0.82"/>
           <stop offset="100%" stop-color="#9ad4f5" stop-opacity="0.45"/>
         </linearGradient>
-        <linearGradient id="${gSub}" x1="0" y1="0" x2="0.8" y2="1">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
-          <stop offset="65%" stop-color="#d2eeff" stop-opacity="0.62"/>
-          <stop offset="100%" stop-color="#8cc9ee" stop-opacity="0.32"/>
+        <linearGradient id="${gProng}" x1="0" y1="0" x2="1" y2="0.8">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+          <stop offset="60%" stop-color="#cbeaff" stop-opacity="0.72"/>
+          <stop offset="100%" stop-color="#84c5ed" stop-opacity="0.38"/>
         </linearGradient>
         <linearGradient id="${gGlass}" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.78"/>
-          <stop offset="50%" stop-color="#cdeaff" stop-opacity="0.44"/>
-          <stop offset="100%" stop-color="#7ec1eb" stop-opacity="0.22"/>
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.82"/>
+          <stop offset="55%" stop-color="#c9e9ff" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#76bce8" stop-opacity="0.22"/>
         </linearGradient>
         <radialGradient id="${gGlow}" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
@@ -5643,68 +5642,67 @@ function createFrostedCornerBranchSvg(cornerPos, uid) {
       </defs>
 
       <g transform="${transform}">
-        <!-- Lớp đá tuyết trong suốt phủ mảng dọc thân cành tạo độ dày băng giá -->
-        <path d="M0,4 C28,12 58,30 96,62 C112,75 128,92 146,114 C132,104 116,92 100,82 C72,64 42,46 0,34 Z"
-          fill="url(#${gGlass})" stroke="rgba(255,255,255,0.65)" stroke-width="0.8"/>
+        <!-- Mảng đá tuyết trong suốt bao quanh gốc & 4 nhánh chỉa -->
+        <path d="M0,2 C28,6 64,14 106,24 C68,26 36,30 0,34 Z" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.65)" stroke-width="0.7"/>
+        <path d="M2,8 C36,24 76,48 124,84 C84,68 46,48 2,26 Z" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.65)" stroke-width="0.7"/>
+        <path d="M2,12 C18,48 34,88 48,136 C28,96 14,56 2,24 Z" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.65)" stroke-width="0.7"/>
 
-        <!-- Thân cành chính uốn lượn tự nhiên từ góc tỏa vào card -->
-        <path d="M2,12 C34,20 68,38 112,72 C132,88 150,106 168,128"
-          fill="none" stroke="url(#${gMain})" stroke-width="4.2" stroke-linecap="round"/>
-        <path d="M2,12 C34,20 68,38 112,72 C132,88 150,106 168,128"
-          fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.2" stroke-linecap="round"/>
+        <!-- Thân gốc cứng cáp ở góc -->
+        <path d="M0,6 C14,14 26,24 38,36" fill="none" stroke="url(#${gMain})" stroke-width="4.8" stroke-linecap="round"/>
 
-        <!-- Nhánh lớn hướng lên trên -->
-        <path d="M26,18 C36,6 48,1 62,1" fill="none" stroke="url(#${gMain})" stroke-width="2.8" stroke-linecap="round"/>
-        <path d="M38,11 C43,5 48,3 54,3" fill="none" stroke="url(#${gSub})" stroke-width="1.7" stroke-linecap="round"/>
-        <path d="M46,8 C50,12 53,16 56,21" fill="none" stroke="url(#${gSub})" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- NHÁNH 1 (trên cùng): như ngạnh chỉa vươn ngang-lên, có ngạnh phụ chĩa đôi -->
+        <path d="M22,22 C54,14 92,12 134,16" fill="none" stroke="url(#${gProng})" stroke-width="3.2" stroke-linecap="round"/>
+        <polygon points="134,16 146,13 139,20 148,22 132,20" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.9)" stroke-width="0.8"/>
+        <path d="M74,14 C84,5 96,2 110,3" fill="none" stroke="url(#${gProng})" stroke-width="1.9" stroke-linecap="round"/>
+        <path d="M104,14 C113,8 122,7 131,9" fill="none" stroke="url(#${gProng})" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M96,15 C103,21 109,27 114,34" fill="none" stroke="url(#${gProng})" stroke-width="1.5" stroke-linecap="round"/>
 
-        <!-- Nhánh lớn hướng ra giữa ngang -->
-        <path d="M58,34 C78,24 98,21 120,25" fill="none" stroke="url(#${gMain})" stroke-width="3" stroke-linecap="round"/>
-        <path d="M82,25 C92,16 102,12 114,12" fill="none" stroke="url(#${gSub})" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M98,23 C108,28 117,34 126,42" fill="none" stroke="url(#${gSub})" stroke-width="1.7" stroke-linecap="round"/>
+        <!-- NHÁNH 2 (chéo trên): nhánh chỉa lớn tỏa chéo giữa khung -->
+        <path d="M28,26 C66,42 108,66 154,102" fill="none" stroke="url(#${gMain})" stroke-width="3.6" stroke-linecap="round"/>
+        <polygon points="154,102 167,104 157,109 164,116 149,106" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.92)" stroke-width="0.85"/>
+        <path d="M68,45 C84,35 102,32 122,36" fill="none" stroke="url(#${gProng})" stroke-width="2.1" stroke-linecap="round"/>
+        <path d="M96,60 C114,54 132,54 150,60" fill="none" stroke="url(#${gProng})" stroke-width="1.9" stroke-linecap="round"/>
+        <path d="M108,68 C114,80 119,92 123,106" fill="none" stroke="url(#${gProng})" stroke-width="1.7" stroke-linecap="round"/>
 
-        <!-- Nhánh lớn rủ xuống dưới -->
-        <path d="M84,52 C81,74 82,94 88,116" fill="none" stroke="url(#${gMain})" stroke-width="2.9" stroke-linecap="round"/>
-        <path d="M83,76 C71,84 63,93 58,104" fill="none" stroke="url(#${gSub})" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M85,92 C95,99 103,108 110,119" fill="none" stroke="url(#${gSub})" stroke-width="1.7" stroke-linecap="round"/>
+        <!-- NHÁNH 3 (chéo dưới): nhánh chỉa lớn tỏa xuống-chéo -->
+        <path d="M24,30 C46,66 72,106 104,152" fill="none" stroke="url(#${gMain})" stroke-width="3.5" stroke-linecap="round"/>
+        <polygon points="104,152 112,163 102,158 101,168 98,153" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.92)" stroke-width="0.85"/>
+        <path d="M48,68 C64,66 80,69 96,76" fill="none" stroke="url(#${gProng})" stroke-width="2" stroke-linecap="round"/>
+        <path d="M68,100 C84,100 98,105 112,113" fill="none" stroke="url(#${gProng})" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M64,94 C54,104 48,116 44,130" fill="none" stroke="url(#${gProng})" stroke-width="1.7" stroke-linecap="round"/>
 
-        <!-- Nhánh phụ phía xa & đầu cành -->
-        <path d="M114,74 C134,68 152,70 168,78" fill="none" stroke="url(#${gSub})" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M132,71 C142,62 152,58 162,58" fill="none" stroke="url(#${gSub})" stroke-width="1.4" stroke-linecap="round"/>
-        <path d="M128,86 C127,104 130,120 138,136" fill="none" stroke="url(#${gSub})" stroke-width="2" stroke-linecap="round"/>
-        <path d="M148,106 C162,105 174,109 184,116" fill="none" stroke="url(#${gSub})" stroke-width="1.6" stroke-linecap="round"/>
+        <!-- NHÁNH 4 (dưới cùng): nhánh chỉa rủ dọc cạnh bên -->
+        <path d="M18,34 C16,72 19,112 28,156" fill="none" stroke="url(#${gProng})" stroke-width="3.1" stroke-linecap="round"/>
+        <polygon points="28,156 31,169 25,161 21,170 23,155" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.9)" stroke-width="0.8"/>
+        <path d="M19,78 C31,74 43,75 55,80" fill="none" stroke="url(#${gProng})" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M21,114 C33,113 45,117 56,124" fill="none" stroke="url(#${gProng})" stroke-width="1.7" stroke-linecap="round"/>
+        <path d="M20,106 C11,115 6,126 3,138" fill="none" stroke="url(#${gProng})" stroke-width="1.5" stroke-linecap="round"/>
 
-        <!-- Các chùm đá tuyết / tinh thể băng trong suốt bám quanh cành & ngọn nhánh -->
-        <polygon points="44,4 52,0 57,6 49,10" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.9)" stroke-width="0.8"/>
-        <polygon points="94,16 104,10 109,18 99,23" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.9)" stroke-width="0.8"/>
-        <polygon points="118,23 127,20 130,28 121,31" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.85)" stroke-width="0.8"/>
-        <polygon points="81,82 88,78 91,87 84,90" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.9)" stroke-width="0.8"/>
-        <polygon points="62,94 69,91 71,99 64,102" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.82)" stroke-width="0.8"/>
-        <polygon points="114,72 123,68 126,76 117,80" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.85)" stroke-width="0.8"/>
-        <polygon points="131,116 138,113 141,122 134,125" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.82)" stroke-width="0.8"/>
+        <!-- Tinh thể đá tuyết trong suốt & điểm sáng lấp lánh dọc các nhánh -->
+        <polygon points="86,10 93,6 97,12 90,16" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.9)" stroke-width="0.8"/>
+        <polygon points="118,34 127,30 130,38 121,42" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.9)" stroke-width="0.8"/>
+        <polygon points="115,88 123,84 126,93 118,97" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.88)" stroke-width="0.8"/>
+        <polygon points="88,72 96,69 99,77 91,80" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.88)" stroke-width="0.8"/>
+        <polygon points="48,76 56,73 59,81 51,84" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.85)" stroke-width="0.8"/>
+        <polygon points="48,118 55,115 58,123 51,126" fill="url(#${gGlass})" stroke="rgba(255,255,255,0.85)" stroke-width="0.8"/>
 
-        <!-- Mảng sương băng & đốm sáng lấp lánh bám trên cành -->
-        <circle cx="22" cy="16" r="5.5" fill="url(#${gGlow})"/>
-        <circle cx="58" cy="34" r="6.5" fill="url(#${gGlow})"/>
-        <circle cx="84" cy="54" r="6" fill="url(#${gGlow})"/>
-        <circle cx="114" cy="74" r="7" fill="url(#${gGlow})"/>
-        <circle cx="148" cy="106" r="5.5" fill="url(#${gGlow})"/>
+        <circle cx="38" cy="36" r="7" fill="url(#${gGlow})"/>
+        <circle cx="96" cy="54" r="6.5" fill="url(#${gGlow})"/>
+        <circle cx="68" cy="96" r="6.5" fill="url(#${gGlow})"/>
+        <circle cx="22" cy="108" r="6" fill="url(#${gGlow})"/>
 
-        <!-- Hạt tuyết/băng nhỏ li ti bám dọc nhánh -->
-        <circle cx="35" cy="14" r="2.2" fill="#ffffff"/>
-        <circle cx="52" cy="5" r="2" fill="#ffffff"/>
-        <circle cx="74" cy="28" r="2.4" fill="#ffffff"/>
-        <circle cx="104" cy="27" r="2.1" fill="#ffffff"/>
-        <circle cx="85" cy="70" r="2.3" fill="#ffffff"/>
-        <circle cx="88" cy="104" r="2.1" fill="#ffffff"/>
-        <circle cx="136" cy="96" r="2.2" fill="#ffffff"/>
-        <circle cx="164" cy="122" r="2.4" fill="#ffffff"/>
+        <circle cx="66" cy="16" r="2.2" fill="#ffffff"/>
+        <circle cx="112" cy="14" r="2" fill="#ffffff"/>
+        <circle cx="82" cy="48" r="2.4" fill="#ffffff"/>
+        <circle cx="136" cy="86" r="2.3" fill="#ffffff"/>
+        <circle cx="82" cy="120" r="2.2" fill="#ffffff"/>
+        <circle cx="24" cy="136" r="2.1" fill="#ffffff"/>
       </g>
     </svg>
   `;
 }
 
-// Gắn hiệu ứng nền nhiều vòng tròn lung linh, tuyết phủ trên/dưới & nhánh cây đá tuyết 4 góc
+// Gắn hiệu ứng nền nhiều vòng tròn lung linh, tuyết phủ trên/dưới & 4 nhánh chỉa Aquaman ở 4 góc
 function applyUsageNoteViSnowEffect(card) {
   const snowBg = document.createElement("div");
   snowBg.className = "vi-snow-bg";
@@ -5755,15 +5753,15 @@ function applyUsageNoteViSnowEffect(card) {
   const snowBottom = document.createElement("div");
   snowBottom.className = "vi-snow-edge-bottom";
 
-  // Nhánh cây bám đá tuyết trong suốt ở 4 góc card
+  // 4 nhánh cây kiểu cái chỉa Aquaman bám đá tuyết trong suốt ở 4 góc card
   const frostBranches = document.createElement("div");
   frostBranches.className = "vi-frost-branches";
 
   const cornerConfigs = [
-    { pos: "tl", style: "left: -10px; top: -10px; width: 148px; height: 148px; opacity: 0.95;" },
-    { pos: "tr", style: "right: -10px; top: -10px; width: 148px; height: 148px; opacity: 0.95;" },
-    { pos: "bl", style: "left: -10px; bottom: -10px; width: 142px; height: 142px; opacity: 0.9;" },
-    { pos: "br", style: "right: -10px; bottom: -10px; width: 142px; height: 142px; opacity: 0.9;" }
+    { pos: "tl", style: "left: -12px; top: -12px; width: 164px; height: 164px; opacity: 0.96;" },
+    { pos: "tr", style: "right: -12px; top: -12px; width: 164px; height: 164px; opacity: 0.96;" },
+    { pos: "bl", style: "left: -12px; bottom: -12px; width: 158px; height: 158px; opacity: 0.92;" },
+    { pos: "br", style: "right: -12px; bottom: -12px; width: 158px; height: 158px; opacity: 0.92;" }
   ];
 
   cornerConfigs.forEach((cfg, idx) => {
