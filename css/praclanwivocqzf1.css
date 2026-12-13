@@ -3177,21 +3177,53 @@ body.dark-mode .ws-board-item.solved {
   isolation: isolate;
 }
 
-/* Lớp bướm trong suốt mờ nằm trong nền của Category Sort */
-.cs-ambient-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  overflow: hidden;
+/* Thẻ chính Category Sort */
+.card.cs-card {
+  position: relative;
+  z-index: 2;
+  width: 1080px;
+  max-width: 95vw;
+  min-height: 400px;
+  margin: 22px auto 32px auto;
+  padding: 36px 38px 46px 38px;
+  border-radius: 16px;
+  overflow: visible;
+  background: rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  color: #111111;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
-/* Con bướm CSS thuần: 4 cánh trong suốt mờ, có thân mảnh */
+body.dark-mode .card.cs-card {
+  background: rgba(15, 23, 36, 0.42);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  color: #ffffff;
+}
+
+/* Lớp hiệu ứng CHỈ NẰM BÊN TRONG NỀN THẺ CARD (bướm trong suốt mờ xen kẽ vòng tròn vàng mờ & cỏ hoa đáy card) */
+.cs-card-fx {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Con bướm CSS thuần nằm bên trong nền thẻ card */
 .cs-bf {
   position: absolute;
-  width: var(--bf-w, 84px);
-  height: var(--bf-h, 68px);
-  opacity: var(--bf-op, 0.56);
+  z-index: 0;
+  width: var(--bf-w, 80px);
+  height: var(--bf-h, 64px);
+  opacity: var(--bf-op, 0.52);
   transform: translate3d(0, 0, 0) rotate(var(--bf-rot, 0deg)) scale(var(--bf-scale, 1));
   animation: csBfFloat var(--bf-dur, 7s) ease-in-out infinite;
 }
@@ -3240,39 +3272,39 @@ body.dark-mode .ws-board-item.solved {
   transform-origin: left top;
 }
 
-/* Bướm xanh dương chuyển màu trong suốt mờ (như hình 2, 3) */
+/* Bướm cánh xanh dương chuyển màu trong suốt mờ (như hình 2, 3) */
 .cs-bf--blue .cs-bf-wing {
   background: linear-gradient(
     135deg,
-    rgba(132, 255, 255, 0.72) 0%,
-    rgba(41, 182, 246, 0.54) 55%,
+    rgba(132, 255, 255, 0.74) 0%,
+    rgba(41, 182, 246, 0.56) 55%,
     rgba(1, 87, 155, 0.42) 100%
   );
-  border-color: rgba(224, 247, 250, 0.65);
-  box-shadow: 0 0 12px rgba(41, 182, 246, 0.25);
+  border-color: rgba(224, 247, 250, 0.68);
+  box-shadow: 0 0 12px rgba(41, 182, 246, 0.24);
 }
 
 /* Bướm màu xanh trong suốt mờ xen kẽ (như hình 4/5) */
 .cs-bf--green .cs-bf-wing {
   background: linear-gradient(
     135deg,
-    rgba(185, 246, 202, 0.72) 0%,
-    rgba(77, 182, 172, 0.54) 55%,
+    rgba(185, 246, 202, 0.74) 0%,
+    rgba(77, 182, 172, 0.56) 55%,
     rgba(46, 125, 50, 0.42) 100%
   );
-  border-color: rgba(232, 245, 233, 0.65);
-  box-shadow: 0 0 12px rgba(102, 187, 106, 0.24);
+  border-color: rgba(232, 245, 233, 0.68);
+  box-shadow: 0 0 12px rgba(102, 187, 106, 0.22);
 }
 
-/* Thân bướm mảnh giữa hai cánh */
+/* Thân bướm mảnh */
 .cs-bf::after {
   content: "";
   position: absolute;
   left: 50%;
   top: 22%;
-  width: 3px;
+  width: 2.6px;
   height: 56%;
-  margin-left: -1.5px;
+  margin-left: -1.3px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.62);
 }
@@ -3282,55 +3314,16 @@ body.dark-mode .ws-board-item.solved {
     transform: translate3d(0, 0, 0) rotate(var(--bf-rot, 0deg)) scale(var(--bf-scale, 1));
   }
   50% {
-    transform: translate3d(var(--bf-dx, 12px), var(--bf-dy, -10px), 0)
+    transform: translate3d(var(--bf-dx, 10px), var(--bf-dy, -10px), 0)
       rotate(calc(var(--bf-rot, 0deg) + 4deg))
       scale(calc(var(--bf-scale, 1) * 1.04));
   }
 }
 
-/* Thẻ chính Category Sort */
-.card.cs-card {
-  position: relative;
-  z-index: 2;
-  width: 1080px;
-  max-width: 95vw;
-  min-height: 400px;
-  margin: 22px auto 32px auto;
-  padding: 36px 38px 46px 38px;
-  border-radius: 16px;
-  overflow: visible;
-  background: rgba(255, 255, 255, 0.24);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1.5px solid rgba(255, 255, 255, 0.45);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
-  color: #111111;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
-}
-
-body.dark-mode .card.cs-card {
-  background: rgba(15, 23, 36, 0.42);
-  border-color: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-  color: #ffffff;
-}
-
-/* Lớp hiệu ứng CHỈ NẰM BÊN TRONG THẺ CARD (vòng tròn vàng rõ đẹp như hình 2 & cỏ hoa cạnh dưới) */
-.cs-card-fx {
-  position: absolute;
-  inset: 0;
-  border-radius: 16px;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* Vòng tròn vàng gradient rõ nét, ấm áp như hình 2 */
+/* Vòng tròn vàng gradient rõ đẹp xen kẽ bên trong nền thẻ card */
 .cs-gold-orb {
   position: absolute;
+  z-index: 0;
   border-radius: 50%;
   background: radial-gradient(
     circle at 32% 30%,
@@ -3369,6 +3362,7 @@ body.dark-mode .card.cs-card {
   display: block;
 }
 
+/* Đưa toàn bộ nội dung chính của thẻ lên trên lớp hiệu ứng nền thẻ */
 .card.cs-card > *:not(.cs-card-fx):not(.cs-corner-img) {
   position: relative;
   z-index: 2;
