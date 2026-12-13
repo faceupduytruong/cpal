@@ -3893,16 +3893,65 @@ function scrollCategorySortIntoView(targetEl) {
   });
 }
 
-// Hiệu ứng CHỈ NẰM BÊN TRONG NỀN THẺ CARD:
-// bướm trong suốt mờ (xanh dương chuyển màu xen kẽ xanh) + vòng tròn vàng mờ + cỏ & hoa ở đáy card
+// Vẽ bướm cánh thon dài cân đối (giống hình 1) + phát sáng đom đóm theo màu riêng & nhịp tim
+function renderSleekFireflyButterfliesSVG(list) {
+  return list
+    .map(b => {
+      const gradId = `csBfGrad_${b.palette}`;
+      return `
+        <g class="cs-firefly-bf" style="
+          --bf-rot:${b.rot || 0}deg;
+          --bf-scale:${b.scale || 1};
+          --bf-min-op:${b.minOp || 0.34};
+          --bf-max-op:${b.maxOp || 0.84};
+          --bf-glow:${b.glow};
+          --beat-dur:${b.dur || "2.8s"};
+          --beat-delay:${b.delay || "0s"};
+        " transform="translate(${b.x}, ${b.y})">
+          <!-- Cánh trên thon dài, vát nhọn thanh thoát kiểu hình 1 -->
+          <path d="M0,2 C-16,-24 -56,-34 -64,-16 C-70,-2 -44,12 -4,8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.55)" stroke-width="1" />
+          <path d="M0,2 C16,-24 56,-34 64,-16 C70,-2 44,12 4,8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.55)" stroke-width="1" />
+
+          <!-- Cánh dưới thon cân đối, hơi thu nhọn về phía sau -->
+          <path d="M-2,8 C-22,12 -48,24 -42,42 C-36,56 -12,42 -2,14 Z" fill="url(#${gradId})" fill-opacity="0.88" stroke="rgba(255,255,255,0.42)" stroke-width="0.9" />
+          <path d="M2,8 C22,12 48,24 42,42 C36,56 12,42 2,14 Z" fill="url(#${gradId})" fill-opacity="0.88" stroke="rgba(255,255,255,0.42)" stroke-width="0.9" />
+
+          <!-- Gân cánh mảnh & chấm sáng dọc viền cánh -->
+          <path d="M-3,6 Q-32,-8 -52,-14 M3,6 Q32,-8 52,-14" stroke="rgba(255,255,255,0.45)" stroke-width="0.9" fill="none" />
+          <circle cx="-54" cy="-12" r="1.8" fill="rgba(255,255,255,0.85)" />
+          <circle cx="-44" cy="-18" r="1.4" fill="rgba(255,255,255,0.75)" />
+          <circle cx="-34" cy="36" r="1.5" fill="rgba(255,255,255,0.75)" />
+          <circle cx="54" cy="-12" r="1.8" fill="rgba(255,255,255,0.85)" />
+          <circle cx="44" cy="-18" r="1.4" fill="rgba(255,255,255,0.75)" />
+          <circle cx="34" cy="36" r="1.5" fill="rgba(255,255,255,0.75)" />
+
+          <!-- Thân & râu mảnh -->
+          <ellipse cx="0" cy="14" rx="2.2" ry="18" fill="rgba(255,255,255,0.75)" />
+          <path d="M-1,-3 Q-10,-18 -18,-22 M1,-3 Q10,-18 18,-22" stroke="rgba(255,255,255,0.72)" stroke-width="1.2" fill="none" />
+        </g>
+      `;
+    })
+    .join("");
+}
+
+// Hiệu ứng CHỈ NẰM BÊN TRONG NỀN THẺ CARD
 function buildCategorySortCardFXHTML() {
+  // Tăng số lượng bong bóng vòng tròn vàng phát sáng lung linh
   const cardOrbs = [
-    { left: "13%", top: "22%", size: "46px", x: "8px", y: "-10px", dur: "10.5s" },
-    { left: "35%", top: "28%", size: "32px", x: "-8px", y: "8px", dur: "9s" },
-    { left: "65%", top: "20%", size: "44px", x: "9px", y: "-10px", dur: "12s" },
-    { left: "83%", top: "46%", size: "40px", x: "-8px", y: "9px", dur: "11s" },
-    { left: "25%", top: "66%", size: "38px", x: "10px", y: "-8px", dur: "10s" },
-    { left: "73%", top: "66%", size: "48px", x: "-9px", y: "-8px", dur: "11.5s" }
+    { left: "8%", top: "16%", size: "44px", x: "8px", y: "-10px", dur: "4.2s", delay: "0s" },
+    { left: "19%", top: "34%", size: "28px", x: "-7px", y: "8px", dur: "5.1s", delay: "0.7s" },
+    { left: "29%", top: "14%", size: "36px", x: "9px", y: "-8px", dur: "4.6s", delay: "1.3s" },
+    { left: "43%", top: "28%", size: "24px", x: "-6px", y: "-9px", dur: "3.9s", delay: "0.4s" },
+    { left: "57%", top: "15%", size: "42px", x: "8px", y: "-10px", dur: "4.8s", delay: "1.1s" },
+    { left: "71%", top: "26%", size: "32px", x: "-8px", y: "8px", dur: "4.4s", delay: "1.8s" },
+    { left: "84%", top: "18%", size: "46px", x: "-9px", y: "-9px", dur: "5.3s", delay: "0.2s" },
+    { left: "91%", top: "45%", size: "34px", x: "-7px", y: "9px", dur: "4.1s", delay: "1.5s" },
+    { left: "12%", top: "62%", size: "38px", x: "9px", y: "-8px", dur: "4.7s", delay: "0.9s" },
+    { left: "26%", top: "74%", size: "30px", x: "7px", y: "-10px", dur: "5s", delay: "2.1s" },
+    { left: "49%", top: "66%", size: "35px", x: "-8px", y: "-8px", dur: "4.3s", delay: "0.6s" },
+    { left: "67%", top: "73%", size: "28px", x: "8px", y: "-9px", dur: "4.9s", delay: "1.6s" },
+    { left: "79%", top: "64%", size: "48px", x: "-9px", y: "-8px", dur: "4.5s", delay: "1.2s" },
+    { left: "88%", top: "76%", size: "32px", x: "-6px", y: "-10px", dur: "5.2s", delay: "0.3s" }
   ]
     .map(
       orb => `
@@ -3914,51 +3963,62 @@ function buildCategorySortCardFXHTML() {
         --orb-x:${orb.x};
         --orb-y:${orb.y};
         --orb-dur:${orb.dur};
+        --orb-delay:${orb.delay};
       "></span>
     `
     )
     .join("");
 
+  // Tăng số lượng bướm đủ màu, cánh thon dài cân đối, phát sáng đom đóm nhịp tim theo màu riêng
   const cardButterflies = [
-    { left: "4%", top: "14%", w: "78px", h: "62px", rot: "-14", scale: "1", op: "0.54", color: "blue", dur: "6.6s", dx: "10px", dy: "-8px" },
-    { left: "22%", top: "16%", w: "68px", h: "54px", rot: "12", scale: "0.95", op: "0.5", color: "green", dur: "7.4s", dx: "-8px", dy: "-10px" },
-    { left: "48%", top: "12%", w: "82px", h: "66px", rot: "-10", scale: "1", op: "0.54", color: "blue", dur: "6.9s", dx: "10px", dy: "8px" },
-    { left: "74%", top: "15%", w: "72px", h: "58px", rot: "14", scale: "0.95", op: "0.5", color: "green", dur: "7.2s", dx: "-10px", dy: "-8px" },
-    { left: "89%", top: "24%", w: "76px", h: "60px", rot: "-15", scale: "1", op: "0.52", color: "blue", dur: "6.5s", dx: "-8px", dy: "8px" },
-    { left: "8%", top: "46%", w: "70px", h: "56px", rot: "11", scale: "0.94", op: "0.48", color: "green", dur: "7.6s", dx: "8px", dy: "-10px" },
-    { left: "52%", top: "48%", w: "74px", h: "58px", rot: "-12", scale: "0.95", op: "0.5", color: "blue", dur: "7.1s", dx: "10px", dy: "-8px" },
-    { left: "88%", top: "62%", w: "72px", h: "58px", rot: "13", scale: "0.95", op: "0.5", color: "green", dur: "7.5s", dx: "-8px", dy: "-10px" },
-    { left: "14%", top: "74%", w: "76px", h: "60px", rot: "-12", scale: "0.96", op: "0.52", color: "blue", dur: "6.8s", dx: "9px", dy: "-8px" },
-    { left: "62%", top: "74%", w: "70px", h: "56px", rot: "14", scale: "0.94", op: "0.48", color: "green", dur: "7.3s", dx: "-9px", dy: "-8px" }
-  ]
-    .map(b => {
-      const cls = b.color === "green" ? "cs-bf--green" : "cs-bf--blue";
-      return `
-        <div class="cs-bf ${cls}" style="
-          left:${b.left};
-          top:${b.top};
-          --bf-w:${b.w};
-          --bf-h:${b.h};
-          --bf-rot:${b.rot}deg;
-          --bf-scale:${b.scale};
-          --bf-op:${b.op};
-          --bf-dur:${b.dur};
-          --bf-dx:${b.dx};
-          --bf-dy:${b.dy};
-        ">
-          <span class="cs-bf-wing top-left"></span>
-          <span class="cs-bf-wing top-right"></span>
-          <span class="cs-bf-wing bot-left"></span>
-          <span class="cs-bf-wing bot-right"></span>
-        </div>
-      `;
-    })
-    .join("");
+    { x: 95, y: 95, scale: 0.72, rot: -16, palette: "blue", glow: "rgba(64, 196, 255, 0.85)", minOp: 0.36, maxOp: 0.86, dur: "2.7s", delay: "0s" },
+    { x: 235, y: 120, scale: 0.58, rot: 14, palette: "green", glow: "rgba(105, 240, 174, 0.85)", minOp: 0.32, maxOp: 0.82, dur: "3.1s", delay: "0.5s" },
+    { x: 385, y: 85, scale: 0.66, rot: -10, palette: "gold", glow: "rgba(255, 215, 64, 0.88)", minOp: 0.35, maxOp: 0.85, dur: "2.9s", delay: "1.1s" },
+    { x: 545, y: 105, scale: 0.76, rot: 12, palette: "violet", glow: "rgba(234, 128, 252, 0.85)", minOp: 0.34, maxOp: 0.84, dur: "3.2s", delay: "0.3s" },
+    { x: 710, y: 90, scale: 0.64, rot: -14, palette: "blue", glow: "rgba(64, 196, 255, 0.85)", minOp: 0.36, maxOp: 0.86, dur: "2.6s", delay: "1.6s" },
+    { x: 875, y: 115, scale: 0.7, rot: 16, palette: "green", glow: "rgba(105, 240, 174, 0.85)", minOp: 0.34, maxOp: 0.84, dur: "3.0s", delay: "0.8s" },
+    { x: 995, y: 165, scale: 0.62, rot: -18, palette: "gold", glow: "rgba(255, 215, 64, 0.88)", minOp: 0.35, maxOp: 0.85, dur: "2.8s", delay: "1.9s" },
+
+    { x: 85, y: 265, scale: 0.64, rot: 12, palette: "violet", glow: "rgba(234, 128, 252, 0.85)", minOp: 0.32, maxOp: 0.82, dur: "3.3s", delay: "1.2s" },
+    { x: 315, y: 245, scale: 0.56, rot: -12, palette: "blue", glow: "rgba(64, 196, 255, 0.85)", minOp: 0.3, maxOp: 0.8, dur: "2.8s", delay: "0.6s" },
+    { x: 635, y: 255, scale: 0.6, rot: 15, palette: "green", glow: "rgba(105, 240, 174, 0.85)", minOp: 0.32, maxOp: 0.82, dur: "3.0s", delay: "1.5s" },
+    { x: 945, y: 295, scale: 0.68, rot: -14, palette: "blue", glow: "rgba(64, 196, 255, 0.85)", minOp: 0.35, maxOp: 0.85, dur: "2.7s", delay: "0.9s" },
+
+    { x: 155, y: 395, scale: 0.68, rot: -14, palette: "green", glow: "rgba(105, 240, 174, 0.85)", minOp: 0.34, maxOp: 0.84, dur: "3.1s", delay: "0.4s" },
+    { x: 430, y: 385, scale: 0.62, rot: 11, palette: "gold", glow: "rgba(255, 215, 64, 0.88)", minOp: 0.35, maxOp: 0.85, dur: "2.9s", delay: "1.7s" },
+    { x: 745, y: 390, scale: 0.66, rot: -12, palette: "violet", glow: "rgba(234, 128, 252, 0.85)", minOp: 0.33, maxOp: 0.83, dur: "3.2s", delay: "1.0s" },
+    { x: 930, y: 395, scale: 0.6, rot: 14, palette: "green", glow: "rgba(105, 240, 174, 0.85)", minOp: 0.32, maxOp: 0.82, dur: "2.8s", delay: "2.0s" }
+  ];
 
   return `
     <div class="cs-card-fx" aria-hidden="true">
       ${cardOrbs}
-      ${cardButterflies}
+      <svg class="cs-card-bf-svg" viewBox="0 0 1080 500" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="csBfGrad_blue" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#84ffff" stop-opacity="0.92" />
+            <stop offset="52%" stop-color="#29b6f6" stop-opacity="0.76" />
+            <stop offset="100%" stop-color="#0277bd" stop-opacity="0.62" />
+          </linearGradient>
+          <linearGradient id="csBfGrad_green" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ccff90" stop-opacity="0.92" />
+            <stop offset="52%" stop-color="#26a69a" stop-opacity="0.76" />
+            <stop offset="100%" stop-color="#2e7d32" stop-opacity="0.62" />
+          </linearGradient>
+          <linearGradient id="csBfGrad_gold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fffde7" stop-opacity="0.94" />
+            <stop offset="52%" stop-color="#ffd54f" stop-opacity="0.78" />
+            <stop offset="100%" stop-color="#ff8f00" stop-opacity="0.64" />
+          </linearGradient>
+          <linearGradient id="csBfGrad_violet" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f8bbd0" stop-opacity="0.92" />
+            <stop offset="52%" stop-color="#ce93d8" stop-opacity="0.76" />
+            <stop offset="100%" stop-color="#7b1fa2" stop-opacity="0.62" />
+          </linearGradient>
+        </defs>
+        ${renderSleekFireflyButterfliesSVG(cardButterflies)}
+      </svg>
+
       <div class="cs-card-meadow">
         <svg class="cs-card-meadow-svg" viewBox="0 0 1080 115" preserveAspectRatio="none">
           <defs>
