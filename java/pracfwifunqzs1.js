@@ -3854,6 +3854,53 @@ const CS_CORNER_IMAGES = {
   bottomRight: "https://www.dropbox.com/scl/fi/fhjmpl41jr4uowp3118v6/bottomRight.png?rlkey=wa6u0qzjy8jvlj1sdn52zrhdi&st=m4qt8m9z&raw=1"
 };
 
+// SVG data-URI trong suốt mờ: bướm xanh dương chuyển màu (như hình 2, 3) & bướm xanh (như hình 4/5)
+const CS_BLUE_BUTTERFLY_URI = `url("data:image/svg+xml;utf8,${encodeURIComponent(`
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 120">
+    <defs>
+      <linearGradient id="gBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#84ffff" stop-opacity="0.88" />
+        <stop offset="50%" stop-color="#29b6f6" stop-opacity="0.72" />
+        <stop offset="100%" stop-color="#01579b" stop-opacity="0.58" />
+      </linearGradient>
+    </defs>
+    <path d="M70,54 C48,20 8,18 14,54 C18,74 48,72 68,59 Z" fill="url(#gBlue)" stroke="#e0f7fa" stroke-opacity="0.55" stroke-width="1.3" />
+    <path d="M70,54 C92,20 132,18 126,54 C122,74 92,72 72,59 Z" fill="url(#gBlue)" stroke="#e0f7fa" stroke-opacity="0.55" stroke-width="1.3" />
+    <path d="M68,58 C52,66 24,82 32,102 C40,114 60,92 68,66 Z" fill="url(#gBlue)" fill-opacity="0.84" stroke="#e0f7fa" stroke-opacity="0.45" stroke-width="1.1" />
+    <path d="M72,58 C88,66 116,82 108,102 C100,114 80,92 72,66 Z" fill="url(#gBlue)" fill-opacity="0.84" stroke="#e0f7fa" stroke-opacity="0.45" stroke-width="1.1" />
+    <circle cx="28" cy="42" r="2.6" fill="#ffffff" fill-opacity="0.75" />
+    <circle cx="36" cy="36" r="1.9" fill="#ffffff" fill-opacity="0.65" />
+    <circle cx="42" cy="88" r="2.2" fill="#ffffff" fill-opacity="0.65" />
+    <circle cx="112" cy="42" r="2.6" fill="#ffffff" fill-opacity="0.75" />
+    <circle cx="104" cy="36" r="1.9" fill="#ffffff" fill-opacity="0.65" />
+    <circle cx="98" cy="88" r="2.2" fill="#ffffff" fill-opacity="0.65" />
+    <ellipse cx="70" cy="66" rx="3" ry="20" fill="#ffffff" fill-opacity="0.65" />
+    <path d="M69,46 Q60,33 55,31 M71,46 Q80,33 85,31" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.6" fill="none" />
+  </svg>
+`)}")`;
+
+const CS_GREEN_BUTTERFLY_URI = `url("data:image/svg+xml;utf8,${encodeURIComponent(`
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 120">
+    <defs>
+      <linearGradient id="gGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#b9f6ca" stop-opacity="0.88" />
+        <stop offset="52%" stop-color="#4db6ac" stop-opacity="0.72" />
+        <stop offset="100%" stop-color="#2e7d32" stop-opacity="0.58" />
+      </linearGradient>
+    </defs>
+    <path d="M70,54 C48,20 8,18 14,54 C18,74 48,72 68,59 Z" fill="url(#gGreen)" stroke="#e8f5e9" stroke-opacity="0.55" stroke-width="1.3" />
+    <path d="M70,54 C92,20 132,18 126,54 C122,74 92,72 72,59 Z" fill="url(#gGreen)" stroke="#e8f5e9" stroke-opacity="0.55" stroke-width="1.3" />
+    <path d="M68,58 C52,66 24,82 32,102 C40,114 60,92 68,66 Z" fill="url(#gGreen)" fill-opacity="0.84" stroke="#e8f5e9" stroke-opacity="0.45" stroke-width="1.1" />
+    <path d="M72,58 C88,66 116,82 108,102 C100,114 80,92 72,66 Z" fill="url(#gGreen)" fill-opacity="0.84" stroke="#e8f5e9" stroke-opacity="0.45" stroke-width="1.1" />
+    <circle cx="28" cy="42" r="2.4" fill="#ffffff" fill-opacity="0.7" />
+    <circle cx="42" cy="88" r="2" fill="#ffffff" fill-opacity="0.6" />
+    <circle cx="112" cy="42" r="2.4" fill="#ffffff" fill-opacity="0.7" />
+    <circle cx="98" cy="88" r="2" fill="#ffffff" fill-opacity="0.6" />
+    <ellipse cx="70" cy="66" rx="3" ry="20" fill="#ffffff" fill-opacity="0.65" />
+    <path d="M69,46 Q60,33 55,31 M71,46 Q80,33 85,31" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.6" fill="none" />
+  </svg>
+`)}")`;
+
 function normalizeCategoryType(rawType) {
   const t = String(rawType || "").trim().toLowerCase();
   if (t === "noun" || t === "n" || t === "danh từ") return "noun";
@@ -3893,78 +3940,44 @@ function scrollCategorySortIntoView(targetEl) {
   });
 }
 
-// Vẽ bướm trong suốt mờ: bướm xanh dương chuyển màu (như hình 2, 3) xen kẽ bướm xanh (như hình 4/5)
-function renderButterflySVGGroup(list, prefixId) {
-  return list
+// Bướm trong suốt mờ xen kẽ xanh dương chuyển màu & xanh trong nền
+function buildCategorySortAmbientHTML() {
+  const butterflies = [
+    { left: "3%", top: "10%", size: "118px", rot: "-14", color: "blue", op: "0.52", dur: "6.6s", dx: "14px", dy: "-12px" },
+    { left: "16%", top: "24%", size: "92px", rot: "12", color: "green", op: "0.48", dur: "7.4s", dx: "-12px", dy: "-10px" },
+    { left: "33%", top: "7%", size: "84px", rot: "-8", color: "blue", op: "0.44", dur: "7.8s", dx: "12px", dy: "10px" },
+    { left: "52%", top: "6%", size: "124px", rot: "-11", color: "green", op: "0.5", dur: "6.9s", dx: "-14px", dy: "-12px" },
+    { left: "71%", top: "11%", size: "98px", rot: "15", color: "blue", op: "0.52", dur: "7.2s", dx: "14px", dy: "-10px" },
+    { left: "87%", top: "16%", size: "114px", rot: "-15", color: "green", op: "0.48", dur: "6.5s", dx: "-12px", dy: "12px" },
+    { left: "4%", top: "48%", size: "96px", rot: "10", color: "green", op: "0.46", dur: "7.6s", dx: "12px", dy: "-12px" },
+    { left: "90%", top: "46%", size: "104px", rot: "-16", color: "blue", op: "0.5", dur: "6.8s", dx: "-14px", dy: "-10px" },
+    { left: "6%", top: "78%", size: "112px", rot: "-12", color: "blue", op: "0.5", dur: "6.7s", dx: "14px", dy: "-12px" },
+    { left: "25%", top: "84%", size: "90px", rot: "13", color: "green", op: "0.46", dur: "7.5s", dx: "-12px", dy: "10px" },
+    { left: "48%", top: "86%", size: "108px", rot: "-10", color: "blue", op: "0.48", dur: "7.1s", dx: "12px", dy: "-12px" },
+    { left: "70%", top: "83%", size: "94px", rot: "15", color: "green", op: "0.46", dur: "7.7s", dx: "-14px", dy: "-10px" },
+    { left: "86%", top: "77%", size: "116px", rot: "-15", color: "blue", op: "0.52", dur: "6.5s", dx: "12px", dy: "-12px" }
+  ];
+
+  const itemsHTML = butterflies
     .map(b => {
-      const isGreen = b.color === "green";
-      const gradId = isGreen ? `${prefixId}GreenGrad` : `${prefixId}BlueGrad`;
-      const cls = isGreen ? "cs-butterfly-green" : "cs-butterfly-blue";
-      const op = b.opacity || 0.44;
+      const imgUri = b.color === "green" ? CS_GREEN_BUTTERFLY_URI : CS_BLUE_BUTTERFLY_URI;
       return `
-        <g class="${cls}" opacity="${op}" style="--flap-dur:${b.dur || "7s"};" transform="translate(${b.x}, ${b.y}) rotate(${b.rot || 0}) scale(${b.scale || 1})">
-          <!-- Cánh trên -->
-          <path d="M0,0 C-20,-34 -68,-34 -60,2 C-55,22 -22,20 -2,5 Z" fill="url(#${gradId})" stroke="rgba(224,247,250,0.45)" stroke-width="1" />
-          <path d="M0,0 C20,-34 68,-34 60,2 C55,22 22,20 2,5 Z" fill="url(#${gradId})" stroke="rgba(224,247,250,0.45)" stroke-width="1" />
-          <!-- Cánh dưới -->
-          <path d="M0,3 C-16,12 -48,28 -38,48 C-28,62 -8,38 -2,12 Z" fill="url(#${gradId})" fill-opacity="0.86" stroke="rgba(224,247,250,0.35)" stroke-width="0.9" />
-          <path d="M0,3 C16,12 48,28 38,48 C28,62 8,38 2,12 Z" fill="url(#${gradId})" fill-opacity="0.86" stroke="rgba(224,247,250,0.35)" stroke-width="0.9" />
-          <!-- Các chấm sáng mờ trên mép cánh kiểu bướm xanh dương hình 2 & 3 -->
-          <circle cx="-44" cy="-12" r="2.2" fill="rgba(255,255,255,0.65)" />
-          <circle cx="-35" cy="-18" r="1.6" fill="rgba(255,255,255,0.55)" />
-          <circle cx="-28" cy="34" r="1.8" fill="rgba(255,255,255,0.55)" />
-          <circle cx="44" cy="-12" r="2.2" fill="rgba(255,255,255,0.65)" />
-          <circle cx="35" cy="-18" r="1.6" fill="rgba(255,255,255,0.55)" />
-          <circle cx="28" cy="34" r="1.8" fill="rgba(255,255,255,0.55)" />
-          <!-- Thân & râu mảnh -->
-          <ellipse cx="0" cy="12" rx="2.4" ry="19" fill="rgba(255,255,255,0.55)" />
-          <path d="M-1,-8 Q-9,-21 -14,-23 M1,-8 Q9,-21 14,-23" stroke="rgba(255,255,255,0.55)" stroke-width="1.3" fill="none" />
-        </g>
+        <div class="cs-bg-butterfly" style="
+          left:${b.left};
+          top:${b.top};
+          --bf-size:${b.size};
+          --bf-rot:${b.rot}deg;
+          --bf-opacity:${b.op};
+          --bf-dur:${b.dur};
+          --bf-drift-x:${b.dx};
+          --bf-drift-y:${b.dy};
+          background-image:${imgUri};
+        "></div>
       `;
     })
     .join("");
-}
 
-// Nền bên ngoài card: nhiều bướm trong suốt mờ xen kẽ xanh dương chuyển màu & xanh
-function buildCategorySortAmbientHTML() {
-  const bgButterflies = [
-    { x: 95, y: 125, scale: 1.05, rot: -14, color: "blue", dur: "6.6s", opacity: 0.46 },
-    { x: 245, y: 215, scale: 0.78, rot: 12, color: "green", dur: "7.4s", opacity: 0.42 },
-    { x: 420, y: 115, scale: 0.65, rot: -8, color: "blue", dur: "7.8s", opacity: 0.36 },
-    { x: 640, y: 95, scale: 1.12, rot: -11, color: "blue", dur: "6.8s", opacity: 0.45 },
-    { x: 860, y: 140, scale: 0.84, rot: 15, color: "green", dur: "7.5s", opacity: 0.42 },
-    { x: 1080, y: 110, scale: 0.96, rot: -14, color: "blue", dur: "6.4s", opacity: 0.46 },
-    { x: 1285, y: 175, scale: 1.08, rot: 14, color: "green", dur: "7.2s", opacity: 0.44 },
-    { x: 110, y: 390, scale: 0.88, rot: 10, color: "green", dur: "7.6s", opacity: 0.42 },
-    { x: 1320, y: 410, scale: 0.92, rot: -16, color: "blue", dur: "6.9s", opacity: 0.45 },
-    { x: 165, y: 650, scale: 1.02, rot: -12, color: "blue", dur: "6.7s", opacity: 0.44 },
-    { x: 440, y: 690, scale: 0.8, rot: 13, color: "green", dur: "7.5s", opacity: 0.4 },
-    { x: 760, y: 675, scale: 0.95, rot: -10, color: "blue", dur: "7.1s", opacity: 0.43 },
-    { x: 1040, y: 695, scale: 0.86, rot: 15, color: "green", dur: "7.7s", opacity: 0.42 },
-    { x: 1270, y: 645, scale: 1.0, rot: -15, color: "blue", dur: "6.5s", opacity: 0.45 }
-  ];
-
-  return `
-    <div class="cs-ambient-layer" aria-hidden="true">
-      <svg class="cs-ambient-svg" viewBox="0 0 1400 800" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <!-- Bướm cánh xanh dương chuyển màu kiểu hình 2 & 3 -->
-          <linearGradient id="bgBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#84ffff" stop-opacity="0.85" />
-            <stop offset="45%" stop-color="#29b6f6" stop-opacity="0.72" />
-            <stop offset="100%" stop-color="#01579b" stop-opacity="0.58" />
-          </linearGradient>
-          <!-- Bướm màu xanh ngọc / xanh lá trong suốt mờ xen kẽ -->
-          <linearGradient id="bgGreenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#a7ffeb" stop-opacity="0.82" />
-            <stop offset="50%" stop-color="#4db6ac" stop-opacity="0.68" />
-            <stop offset="100%" stop-color="#2e7d32" stop-opacity="0.55" />
-          </linearGradient>
-        </defs>
-        ${renderButterflySVGGroup(bgButterflies, "bg")}
-      </svg>
-    </div>
-  `;
+  return `<div class="cs-ambient-layer" aria-hidden="true">${itemsHTML}</div>`;
 }
 
 // Hiệu ứng CHỈ NẰM BÊN TRONG THẺ CARD: vòng tròn vàng gradient mờ & cỏ + hoa trong suốt cạnh dưới
@@ -4009,10 +4022,8 @@ function buildCategorySortCardFXHTML() {
             </linearGradient>
           </defs>
 
-          <!-- Nền cỏ xanh trong suốt bám đáy card -->
           <path d="M0,115 L0,64 Q180,44 360,68 T720,58 T1080,66 L1080,115 Z" fill="url(#cardGrassGrad)" />
 
-          <!-- Ngọn cỏ mảnh trong suốt -->
           <g fill="none" stroke="rgba(165, 214, 167, 0.52)" stroke-width="2.6" stroke-linecap="round">
             <path d="M55,115 Q42,76 28,56" />
             <path d="M165,115 Q180,72 196,52" />
@@ -4023,7 +4034,6 @@ function buildCategorySortCardFXHTML() {
             <path d="M975,115 Q962,76 948,56" />
           </g>
 
-          <!-- Hoa trong suốt màu gradient bên trong card -->
           <g transform="translate(135, 68) scale(0.85)">
             <line x1="0" y1="0" x2="0" y2="47" stroke="rgba(165, 214, 167, 0.5)" stroke-width="2.2" />
             <circle cx="0" cy="-10" r="7.5" fill="url(#cardFlowerGrad)" />
@@ -4159,7 +4169,7 @@ function startCategorySort() {
   const progressEl = document.getElementById("cs-progress");
 
   function updateStatus() {
-    progressEl.textContent = `Đã hoàn thành: ${completedCount}/${targetTotal} từ • Sai: 0`.replace("Sai: 0", `Sai: ${wrongCount}`);
+    progressEl.textContent = `Đã hoàn thành: ${completedCount}/${targetTotal} từ • Sai: ${wrongCount}`;
   }
 
   function clearChipSelection() {
