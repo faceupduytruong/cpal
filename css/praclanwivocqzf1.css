@@ -4259,22 +4259,24 @@ body.dark-mode .card.sb-bee-card {
 }
 
 /* ===================================================================
-   FULL CSS CHO TRÒ CHƠI USAGE NOTE (EN & VI)
-   - Card VI (.usage-note-vi-card):
+   FULL CSS CHO TRÒ CHƠI USAGE NOTE (EN & VI) + ALERT BOX KẾT QUẢ
+   - Card VI (.usage-note-vi-card) & Alert Box VI (.vi-snow-alert-box):
      + Tuyết & nhũ băng phủ liền mạch suốt cạnh trên (chảy xuống)
      + Tuyết bám tích tụ tự nhiên theo trọng lực suốt cạnh dưới
      + 4 nhánh cây kiểu cái chỉa Aquaman tua tủa bám đá tuyết ở 4 góc
      + Nền nhiều vòng tròn & hạt tuyết lung linh
    =================================================================== */
 
-.usage-note-vi-card {
+.usage-note-vi-card,
+.vi-snow-alert-box {
   position: relative;
   overflow: visible;
   z-index: 1;
 }
 
 /* Lớp nền hạt tròn tuyết & nhiều vòng tròn sáng mờ lung linh */
-.usage-note-vi-card .vi-snow-bg {
+.usage-note-vi-card .vi-snow-bg,
+.vi-snow-alert-box .vi-snow-bg {
   position: absolute;
   inset: 0;
   border-radius: inherit;
@@ -4300,14 +4302,16 @@ body.dark-mode .card.sb-bee-card {
     radial-gradient(circle at 88% 82%, rgba(255, 255, 255, 0.95) 0 2px, transparent 3.6px);
 }
 
-/* Nội dung card nổi lên trên nền tuyết */
-.usage-note-vi-card > *:not(.vi-snow-bg):not(.vi-snow-edge-top):not(.vi-snow-edge-bottom):not(.vi-frost-branches) {
+/* Nội dung card & alert box nổi lên trên nền tuyết */
+.usage-note-vi-card > *:not(.vi-snow-bg):not(.vi-snow-edge-top):not(.vi-snow-edge-bottom):not(.vi-frost-branches),
+.vi-snow-alert-box > *:not(.vi-snow-bg):not(.vi-snow-edge-top):not(.vi-snow-edge-bottom):not(.vi-frost-branches) {
   position: relative;
   z-index: 2;
 }
 
 /* Tuyết đọng & nhũ băng phủ liền mạch suốt cạnh trên (chu kỳ rộng 960px bất đối xứng) */
-.usage-note-vi-card .vi-snow-edge-top {
+.usage-note-vi-card .vi-snow-edge-top,
+.vi-snow-alert-box .vi-snow-edge-top {
   position: absolute;
   top: -3px;
   left: -2px;
@@ -4323,7 +4327,8 @@ body.dark-mode .card.sb-bee-card {
 }
 
 /* Tuyết bám đọng theo chiều trọng lực suốt cạnh dưới (tích tụ trên mép dưới, lồi nhô tự nhiên) */
-.usage-note-vi-card .vi-snow-edge-bottom {
+.usage-note-vi-card .vi-snow-edge-bottom,
+.vi-snow-alert-box .vi-snow-edge-bottom {
   position: absolute;
   bottom: -2px;
   left: -2px;
@@ -4339,14 +4344,16 @@ body.dark-mode .card.sb-bee-card {
 }
 
 /* Vùng chứa 4 nhánh cây kiểu cái chỉa Aquaman bám đá tuyết ở 4 góc */
-.usage-note-vi-card .vi-frost-branches {
+.usage-note-vi-card .vi-frost-branches,
+.vi-snow-alert-box .vi-frost-branches {
   position: absolute;
   inset: -14px -20px;
   pointer-events: none;
   z-index: 4;
 }
 
-.usage-note-vi-card .vi-frost-corner {
+.usage-note-vi-card .vi-frost-corner,
+.vi-snow-alert-box .vi-frost-corner {
   position: absolute;
   pointer-events: none;
 }
