@@ -3848,10 +3848,10 @@ function startListeningQuiz() {
 
 // TỰ ĐIỀN ĐƯỜNG DẪN 4 ẢNH Ở 4 GÓC VÀO ĐÂY (trên-trái, trên-phải, dưới-trái, dưới-phải)
 const CS_CORNER_IMAGES = {
-  topLeft: "",
-  topRight: "",
-  bottomLeft: "",
-  bottomRight: ""
+  topLeft: "https://www.dropbox.com/scl/fi/16qk5ri8hjx16wg4apq1o/topLeft.jpg?rlkey=vt0vnohm801qkn7a7emntswcc&st=o3cagoou&raw=1",
+  topRight: "https://www.dropbox.com/scl/fi/3ryw6vdh7ao9k80ypgxai/topRight.png?rlkey=fmn5dth8g1b5wvkxbo01a4lrq&st=m1ckbksg&raw=1",
+  bottomLeft: "https://www.dropbox.com/scl/fi/je9yrlla879r6u05mjvfj/bottomLeft.webp?rlkey=zhwmey2l22pganp84tu6die18&st=63l7xegb&raw=1",
+  bottomRight: "https://www.dropbox.com/scl/fi/fhjmpl41jr4uowp3118v6/bottomRight.png?rlkey=wa6u0qzjy8jvlj1sdn52zrhdi&st=m4qt8m9z&raw=1"
 };
 
 function normalizeCategoryType(rawType) {
@@ -3893,17 +3893,161 @@ function scrollCategorySortIntoView(targetEl) {
   });
 }
 
-// Tạo hiệu ứng nền trong suốt: bướm xanh dương + xanh lá xen kẽ, vòng tròn vàng gradient & cỏ hoa dưới đáy
+function renderButterflySVGGroup(list, prefixId) {
+  return list
+    .map((b, idx) => {
+      const isGreen = b.color === "green";
+      const gradId = isGreen ? `${prefixId}GreenGrad` : `${prefixId}BlueGrad`;
+      const cls = isGreen ? "cs-butterfly-green" : "cs-butterfly-blue";
+      return `
+        <g class="${cls}" style="--flap-dur:${b.dur || "6.8s"};" transform="translate(${b.x}, ${b.y}) rotate(${b.rot || 0}) scale(${b.scale || 1})">
+          <!-- Cánh trên trái & phải -->
+          <path d="M0,0 C-22,-32 -66,-34 -60,2 C-56,22 -22,20 -2,5 Z" fill="url(#${gradId})" />
+          <path d="M0,0 C22,-32 66,-34 60,2 C56,22 22,20 2,5 Z" fill="url(#${gradId})" />
+          <!-- Cánh dưới trái & phải -->
+          <path d="M0,3 C-18,12 -50,28 -40,48 C-30,62 -8,38 -2,12 Z" fill="url(#${gradId})" fill-opacity="0.82" />
+          <path d="M0,3 C18,12 50,28 40,48 C30,62 8,38 2,12 Z" fill="url(#${gradId})" fill-opacity="0.82" />
+          <!-- Đốm sáng mờ trên cánh -->
+          <circle cx="-36" cy="-8" r="3.5" fill="rgba(255,255,255,0.55)" />
+          <circle cx="36" cy="-8" r="3.5" fill="rgba(255,255,255,0.55)" />
+          <circle cx="-24" cy="28" r="2.5" fill="rgba(255,255,255,0.45)" />
+          <circle cx="24" cy="28" r="2.5" fill="rgba(255,255,255,0.45)" />
+          <!-- Thân & râu -->
+          <ellipse cx="0" cy="12" rx="2.8" ry="20" fill="rgba(255,255,255,0.6)" />
+          <path d="M-1,-8 Q-9,-21 -15,-23 M1,-8 Q9,-21 15,-23" stroke="rgba(255,255,255,0.6)" stroke-width="1.5" fill="none" />
+        </g>
+      `;
+    })
+    .join("");
+}
+
+function renderMeadowSVGContent(prefixId, includeTallStems) {
+  const stems = includeTallStems
+    ? `
+      <g fill="none" stroke="rgba(129, 236, 150, 0.56)" stroke-width="3.2" stroke-linecap="round">
+        <path d="M45,165 Q28,112 12,82" />
+        <path d="M68,165 Q76,105 94,74" />
+        <path d="M165,165 Q148,108 128,78" />
+        <path d="M290,165 Q308,100 328,70" />
+        <path d="M430,165 Q412,110 392,82" />
+        <path d="M560,165 Q578,98 598,68" />
+        <path d="M710,165 Q692,106 674,76" />
+        <path d="M860,165 Q880,102 900,72" />
+        <path d="M1010,165 Q990,110 970,80" />
+        <path d="M1165,165 Q1185,100 1205,70" />
+        <path d="M1310,165 Q1292,108 1272,78" />
+        <path d="M1410,165 Q1425,104 1438,76" />
+      </g>
+    `
+    : `
+      <g fill="none" stroke="rgba(129, 236, 150, 0.55)" stroke-width="3" stroke-linecap="round">
+        <path d="M60,120 Q46,76 32,54" />
+        <path d="M190,120 Q206,72 222,50" />
+        <path d="M360,120 Q344,76 328,54" />
+        <path d="M540,120 Q558,70 576,48" />
+        <path d="M720,120 Q704,76 688,54" />
+        <path d="M900,120 Q918,72 936,50" />
+      </g>
+    `;
+
+  const flowers = includeTallStems
+    ? `
+      <g transform="translate(215, 102)">
+        <line x1="0" y1="0" x2="0" y2="63" stroke="rgba(129, 236, 150, 0.55)" stroke-width="2.6" />
+        <circle cx="0" cy="-12" r="9" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="11" cy="-4" r="9" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="7" cy="10" r="9" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="-7" cy="10" r="9" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="-11" cy="-4" r="9" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="0" cy="0" r="5.5" fill="rgba(255, 245, 120, 0.85)" />
+      </g>
+      <g transform="translate(615, 92) scale(1.15)">
+        <line x1="0" y1="0" x2="0" y2="65" stroke="rgba(129, 236, 150, 0.55)" stroke-width="2.6" />
+        <circle cx="0" cy="-12" r="9" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="11" cy="-4" r="9" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="7" cy="10" r="9" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="-7" cy="10" r="9" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="-11" cy="-4" r="9" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="0" cy="0" r="5.5" fill="rgba(255, 245, 120, 0.85)" />
+      </g>
+      <g transform="translate(990, 100) scale(0.98)">
+        <line x1="0" y1="0" x2="0" y2="62" stroke="rgba(129, 236, 150, 0.55)" stroke-width="2.6" />
+        <circle cx="0" cy="-12" r="9" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="11" cy="-4" r="9" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="7" cy="10" r="9" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="-7" cy="10" r="9" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="-11" cy="-4" r="9" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="0" cy="0" r="5.5" fill="rgba(255, 245, 120, 0.85)" />
+      </g>
+      <g transform="translate(1285, 94) scale(1.1)">
+        <line x1="0" y1="0" x2="0" y2="68" stroke="rgba(129, 236, 150, 0.55)" stroke-width="2.6" />
+        <circle cx="0" cy="-12" r="9" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="11" cy="-4" r="9" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="7" cy="10" r="9" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="-7" cy="10" r="9" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="-11" cy="-4" r="9" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="0" cy="0" r="5.5" fill="rgba(255, 245, 120, 0.85)" />
+      </g>
+    `
+    : `
+      <g transform="translate(145, 72) scale(0.9)">
+        <line x1="0" y1="0" x2="0" y2="48" stroke="rgba(129, 236, 150, 0.55)" stroke-width="2.4" />
+        <circle cx="0" cy="-10" r="7.5" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="9.5" cy="-3" r="7.5" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="6" cy="8.5" r="7.5" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="-6" cy="8.5" r="7.5" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="-9.5" cy="-3" r="7.5" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="0" cy="0" r="4.5" fill="rgba(255, 245, 120, 0.85)" />
+      </g>
+      <g transform="translate(520, 68) scale(1.02)">
+        <line x1="0" y1="0" x2="0" y2="52" stroke="rgba(129, 236, 150, 0.55)" stroke-width="2.4" />
+        <circle cx="0" cy="-10" r="7.5" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="9.5" cy="-3" r="7.5" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="6" cy="8.5" r="7.5" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="-6" cy="8.5" r="7.5" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="-9.5" cy="-3" r="7.5" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="0" cy="0" r="4.5" fill="rgba(255, 245, 120, 0.85)" />
+      </g>
+      <g transform="translate(865, 74) scale(0.94)">
+        <line x1="0" y1="0" x2="0" y2="46" stroke="rgba(129, 236, 150, 0.55)" stroke-width="2.4" />
+        <circle cx="0" cy="-10" r="7.5" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="9.5" cy="-3" r="7.5" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="6" cy="8.5" r="7.5" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="-6" cy="8.5" r="7.5" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="-9.5" cy="-3" r="7.5" fill="url(#${prefixId}FlowerGrad)" />
+        <circle cx="0" cy="0" r="4.5" fill="rgba(255, 245, 120, 0.85)" />
+      </g>
+    `;
+
+  return `
+    <defs>
+      <linearGradient id="${prefixId}GrassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#66bb6a" stop-opacity="0.58" />
+        <stop offset="100%" stop-color="#1b5e20" stop-opacity="0.72" />
+      </linearGradient>
+      <linearGradient id="${prefixId}FlowerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f48fb1" stop-opacity="0.82" />
+        <stop offset="55%" stop-color="#ce93d8" stop-opacity="0.72" />
+        <stop offset="100%" stop-color="#ffffff" stop-opacity="0.82" />
+      </linearGradient>
+    </defs>
+    <path d="M0,165 L0,96 Q180,68 360,100 T720,88 T1080,102 T1440,86 L1440,165 Z" fill="url(#${prefixId}GrassGrad)" />
+    ${stems}
+    ${flowers}
+  `;
+}
+
+// Hiệu ứng nền toàn trang
 function buildCategorySortAmbientHTML() {
   const goldOrbs = [
-    { left: "8%", top: "14%", size: "68px", x: "14px", y: "-14px", dur: "11s" },
-    { left: "24%", top: "36%", size: "42px", x: "-10px", y: "12px", dur: "9.5s" },
-    { left: "48%", top: "12%", size: "56px", x: "12px", y: "-18px", dur: "13s" },
-    { left: "72%", top: "24%", size: "78px", x: "-16px", y: "-10px", dur: "12.5s" },
-    { left: "86%", top: "52%", size: "48px", x: "10px", y: "14px", dur: "10.5s" },
-    { left: "16%", top: "64%", size: "54px", x: "15px", y: "-12px", dur: "14s" },
-    { left: "62%", top: "68%", size: "64px", x: "-12px", y: "-15px", dur: "11.5s" },
-    { left: "36%", top: "78%", size: "40px", x: "10px", y: "-10px", dur: "9s" }
+    { left: "7%", top: "14%", size: "74px", x: "14px", y: "-14px", dur: "11s" },
+    { left: "22%", top: "38%", size: "48px", x: "-12px", y: "12px", dur: "9.5s" },
+    { left: "48%", top: "10%", size: "62px", x: "12px", y: "-18px", dur: "13s" },
+    { left: "74%", top: "22%", size: "84px", x: "-16px", y: "-10px", dur: "12.5s" },
+    { left: "88%", top: "50%", size: "54px", x: "10px", y: "14px", dur: "10.5s" },
+    { left: "14%", top: "66%", size: "60px", x: "15px", y: "-12px", dur: "14s" },
+    { left: "65%", top: "70%", size: "70px", x: "-12px", y: "-15px", dur: "11.5s" },
+    { left: "38%", top: "80%", size: "46px", x: "10px", y: "-10px", dur: "9s" }
   ]
     .map(
       orb => `
@@ -3920,128 +4064,104 @@ function buildCategorySortAmbientHTML() {
     )
     .join("");
 
-  // Bướm xanh dương & bướm xanh lá xen kẽ (trong suốt mờ)
   const butterflies = [
-    { x: 140, y: 150, scale: 0.95, rot: -14, color: "blue", dur: "6.4s" },
-    { x: 340, y: 240, scale: 0.72, rot: 12, color: "green", dur: "7.2s" },
-    { x: 640, y: 130, scale: 1.05, rot: -10, color: "blue", dur: "6.8s" },
-    { x: 920, y: 210, scale: 0.82, rot: 16, color: "green", dur: "7.6s" },
-    { x: 1180, y: 165, scale: 0.92, rot: -15, color: "blue", dur: "6.2s" },
-    { x: 230, y: 470, scale: 0.78, rot: 14, color: "green", dur: "7.4s" },
-    { x: 520, y: 510, scale: 0.88, rot: -12, color: "blue", dur: "6.9s" },
-    { x: 810, y: 460, scale: 0.76, rot: 10, color: "green", dur: "7.8s" },
-    { x: 1110, y: 490, scale: 0.9, rot: -18, color: "blue", dur: "6.6s" }
-  ]
-    .map(b => {
-      const isGreen = b.color === "green";
-      const wingGradId = isGreen ? "csGreenWingGrad" : "csBlueWingGrad";
-      const cls = isGreen ? "cs-butterfly-green" : "cs-butterfly-blue";
-      return `
-        <g class="${cls}" style="--flap-dur:${b.dur};" transform="translate(${b.x}, ${b.y}) rotate(${b.rot}) scale(${b.scale})">
-          <path d="M0,0 C-18,-26 -56,-28 -52,2 C-49,18 -20,16 -2,4 Z" fill="url(#${wingGradId})" fill-opacity="0.42" />
-          <path d="M0,2 C-16,10 -44,24 -36,42 C-28,54 -8,34 -2,10 Z" fill="url(#${wingGradId})" fill-opacity="0.34" />
-          <path d="M0,0 C18,-26 56,-28 52,2 C49,18 20,16 2,4 Z" fill="url(#${wingGradId})" fill-opacity="0.42" />
-          <path d="M0,2 C16,10 44,24 36,42 C28,54 8,34 2,10 Z" fill="url(#${wingGradId})" fill-opacity="0.34" />
-          <ellipse cx="0" cy="10" rx="2.5" ry="18" fill="rgba(255,255,255,0.45)" />
-          <path d="M-1,-7 Q-8,-18 -13,-20 M1,-7 Q8,-18 13,-20" stroke="rgba(255,255,255,0.45)" stroke-width="1.3" fill="none" />
-        </g>
-      `;
-    })
-    .join("");
+    { x: 130, y: 145, scale: 1.0, rot: -14, color: "blue", dur: "6.4s" },
+    { x: 320, y: 230, scale: 0.82, rot: 12, color: "green", dur: "7.2s" },
+    { x: 650, y: 120, scale: 1.12, rot: -10, color: "blue", dur: "6.8s" },
+    { x: 940, y: 195, scale: 0.9, rot: 16, color: "green", dur: "7.6s" },
+    { x: 1210, y: 155, scale: 0.98, rot: -15, color: "blue", dur: "6.2s" },
+    { x: 210, y: 480, scale: 0.85, rot: 14, color: "green", dur: "7.4s" },
+    { x: 540, y: 520, scale: 0.95, rot: -12, color: "blue", dur: "6.9s" },
+    { x: 840, y: 465, scale: 0.84, rot: 10, color: "green", dur: "7.8s" },
+    { x: 1140, y: 495, scale: 0.96, rot: -18, color: "blue", dur: "6.6s" }
+  ];
 
   return `
     <div class="cs-ambient-layer" aria-hidden="true">
       ${goldOrbs}
       <svg class="cs-ambient-svg" viewBox="0 0 1400 800" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <linearGradient id="csBlueWingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#80d8ff" stop-opacity="0.85" />
-            <stop offset="55%" stop-color="#29b6f6" stop-opacity="0.65" />
-            <stop offset="100%" stop-color="#0277bd" stop-opacity="0.55" />
+          <linearGradient id="bgBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#80d8ff" stop-opacity="0.88" />
+            <stop offset="55%" stop-color="#29b6f6" stop-opacity="0.72" />
+            <stop offset="100%" stop-color="#0277bd" stop-opacity="0.62" />
           </linearGradient>
-          <linearGradient id="csGreenWingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#ccff90" stop-opacity="0.85" />
-            <stop offset="55%" stop-color="#66bb6a" stop-opacity="0.65" />
-            <stop offset="100%" stop-color="#2e7d32" stop-opacity="0.55" />
+          <linearGradient id="bgGreenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ccff90" stop-opacity="0.88" />
+            <stop offset="55%" stop-color="#66bb6a" stop-opacity="0.72" />
+            <stop offset="100%" stop-color="#2e7d32" stop-opacity="0.62" />
           </linearGradient>
         </defs>
-        ${butterflies}
+        ${renderButterflySVGGroup(butterflies, "bg")}
       </svg>
     </div>
 
     <div class="cs-bottom-meadow" aria-hidden="true">
-      <svg class="cs-meadow-svg" viewBox="0 0 1440 160" preserveAspectRatio="none">
+      <svg class="cs-meadow-svg" viewBox="0 0 1440 165" preserveAspectRatio="none">
+        ${renderMeadowSVGContent("bgMeadow", true)}
+      </svg>
+    </div>
+  `;
+}
+
+// Hiệu ứng nền nằm ngay bên trong thẻ .card.cs-card
+function buildCategorySortCardFXHTML() {
+  const cardOrbs = [
+    { left: "10%", top: "18%", size: "56px", x: "10px", y: "-10px", dur: "10s" },
+    { left: "34%", top: "24%", size: "38px", x: "-8px", y: "10px", dur: "8.5s" },
+    { left: "66%", top: "16%", size: "52px", x: "10px", y: "-12px", dur: "12s" },
+    { left: "86%", top: "42%", size: "44px", x: "-10px", y: "10px", dur: "11s" },
+    { left: "22%", top: "68%", size: "48px", x: "12px", y: "-8px", dur: "10.5s" },
+    { left: "75%", top: "72%", size: "54px", x: "-10px", y: "-10px", dur: "11.5s" }
+  ]
+    .map(
+      orb => `
+      <span class="cs-gold-orb" style="
+        left:${orb.left};
+        top:${orb.top};
+        width:${orb.size};
+        height:${orb.size};
+        --orb-x:${orb.x};
+        --orb-y:${orb.y};
+        --orb-dur:${orb.dur};
+      "></span>
+    `
+    )
+    .join("");
+
+  const cardButterflies = [
+    { x: 140, y: 110, scale: 0.78, rot: -12, color: "blue", dur: "6.5s" },
+    { x: 390, y: 175, scale: 0.68, rot: 14, color: "green", dur: "7.2s" },
+    { x: 690, y: 120, scale: 0.82, rot: -10, color: "blue", dur: "6.8s" },
+    { x: 930, y: 210, scale: 0.72, rot: 15, color: "green", dur: "7.6s" },
+    { x: 250, y: 360, scale: 0.7, rot: 12, color: "green", dur: "7.1s" },
+    { x: 560, y: 390, scale: 0.78, rot: -14, color: "blue", dur: "6.7s" },
+    { x: 850, y: 370, scale: 0.72, rot: 10, color: "green", dur: "7.4s" }
+  ];
+
+  return `
+    <div class="cs-card-fx" aria-hidden="true">
+      ${cardOrbs}
+      <svg class="cs-card-fx-svg" viewBox="0 0 1080 520" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <linearGradient id="csGrassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#66bb6a" stop-opacity="0.48" />
-            <stop offset="100%" stop-color="#1b5e20" stop-opacity="0.65" />
+          <linearGradient id="cardBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#80d8ff" stop-opacity="0.82" />
+            <stop offset="55%" stop-color="#29b6f6" stop-opacity="0.65" />
+            <stop offset="100%" stop-color="#0277bd" stop-opacity="0.52" />
           </linearGradient>
-          <linearGradient id="csFlowerPetalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#f8bbd0" stop-opacity="0.72" />
-            <stop offset="50%" stop-color="#ce93d8" stop-opacity="0.58" />
-            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.68" />
+          <linearGradient id="cardGreenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ccff90" stop-opacity="0.82" />
+            <stop offset="55%" stop-color="#66bb6a" stop-opacity="0.65" />
+            <stop offset="100%" stop-color="#2e7d32" stop-opacity="0.52" />
           </linearGradient>
         </defs>
+        ${renderButterflySVGGroup(cardButterflies, "card")}
+      </svg>
+    </div>
 
-        <!-- Lớp nền cỏ xanh trong suốt -->
-        <path d="M0,160 L0,98 Q180,74 360,102 T720,92 T1080,104 T1440,88 L1440,160 Z" fill="url(#csGrassGrad)" />
-
-        <!-- Các ngọn cỏ mảnh trong suốt trải dài cạnh dưới -->
-        <g fill="none" stroke="rgba(129, 199, 132, 0.52)" stroke-width="3" stroke-linecap="round">
-          <path d="M45,160 Q32,115 18,92" />
-          <path d="M62,160 Q68,108 82,82" />
-          <path d="M155,160 Q145,112 130,86" />
-          <path d="M270,160 Q285,106 302,78" />
-          <path d="M410,160 Q395,115 378,90" />
-          <path d="M540,160 Q555,104 572,76" />
-          <path d="M690,160 Q676,110 660,84" />
-          <path d="M830,160 Q848,108 866,80" />
-          <path d="M980,160 Q964,114 948,88" />
-          <path d="M1135,160 Q1152,106 1170,78" />
-          <path d="M1285,160 Q1270,112 1254,86" />
-          <path d="M1395,160 Q1408,110 1422,84" />
-        </g>
-
-        <!-- Các bông hoa trong suốt màu gradient (tím - hồng - trắng) -->
-        <g transform="translate(195, 108)">
-          <line x1="0" y1="0" x2="0" y2="52" stroke="rgba(102, 187, 106, 0.5)" stroke-width="2.5" />
-          <circle cx="0" cy="-11" r="8" fill="url(#csFlowerPetalGrad)" />
-          <circle cx="11" cy="-3" r="8" fill="url(#csFlowerPetalGrad)" />
-          <circle cx="7" cy="10" r="8" fill="url(#csFlowerPetalGrad)" />
-          <circle cx="-7" cy="10" r="8" fill="url(#csFlowerPetalGrad)" />
-          <circle cx="-11" cy="-3" r="8" fill="url(#csFlowerPetalGrad)" />
-          <circle cx="0" cy="0" r="5" fill="rgba(255, 241, 118, 0.78)" />
-        </g>
-
-        <g transform="translate(590, 98) scale(1.12)">
-          <line x1="0" y1="0" x2="0" y2="62" stroke="rgba(102, 187, 106, 0.5)" stroke-width="2.5" />
-          <circle cx="0" cy="-11" r="8" fill="url(#csFlowerPetalGrad)" />
-          <circle cx="11" cy="-3" r="8" fill="url(#csFlowerPetalGrad)" />
-          <circle cx="7" cy="10" r="8" fill="url(#csFlowerPetalGrad)" />
-          <circle cx="-7" cy="10" r="8" fill="url(#csFlowerPetalGrad)" />
-          <circle cx="-11" cy="-3" r="8" fill="url(#csFlowerPetalGrad)" />
-          <circle cx="0" cy="0" r="5" fill="rgba(255, 241, 118, 0.78)" />
-        </g>
-
-        <g transform="translate(960, 106) scale(0.95)">
-          <line x1="0" y1="0" x2="0" y2="54" stroke="rgba(102, 187, 106, 0.5)" stroke-width="2.5" />
-          <circle cx="0" cy="-11" r="8" fill="url(#csFlowerPetalGrad)" />
-          <circle cx="11" cy="-3" r="8" fill="url(#csFlowerPetalGrad)" />
-          <circle cx="7" cy="10" r="8" fill="url(#csFlowerPetalGrad)" />
-          <circle cx="-7" cy="10" r="8" fill="url(#csFlowerPetalGrad)" />
-          <circle cx="-11" cy="-3" r="8" fill="url(#csFlowerPetalGrad)" />
-          <circle cx="0" cy="0" r="5" fill="rgba(255, 241, 118, 0.78)" />
-        </g>
-
-        <g transform="translate(1265, 96) scale(1.08)">
-          <line x1="0" y1="0" x2="0" y2="64" stroke="rgba(102, 187, 106, 0.5)" stroke-width="2.5" />
-          <circle cx="0" cy="-11" r="8" fill="url(#csFlowerPetalGrad)" />
-          <circle cx="11" cy="-3" r="8" fill="url(#csFlowerPetalGrad)" />
-          <circle cx="7" cy="10" r="8" fill="url(#csFlowerPetalGrad)" />
-          <circle cx="-7" cy="10" r="8" fill="url(#csFlowerPetalGrad)" />
-          <circle cx="-11" cy="-3" r="8" fill="url(#csFlowerPetalGrad)" />
-          <circle cx="0" cy="0" r="5" fill="rgba(255, 241, 118, 0.78)" />
-        </g>
+    <div class="cs-card-meadow" aria-hidden="true">
+      <svg class="cs-card-meadow-svg" viewBox="0 0 1080 120" preserveAspectRatio="none">
+        ${renderMeadowSVGContent("cardMeadow", false)}
       </svg>
     </div>
   `;
@@ -4104,6 +4224,7 @@ function startCategorySort() {
     <div class="cs-wrapper">
       ${buildCategorySortAmbientHTML()}
       <div class="card cs-card">
+        ${buildCategorySortCardFXHTML()}
         ${buildCornerImagesHTML()}
         <div class="cs-header">
           <h2 class="cs-title">Category Sort</h2>
