@@ -3970,6 +3970,22 @@ function extractCategoryWordFields(rawItem) {
   };
 }
 
+function pruneExtraSystemButtons(alertEl) {
+  if (!alertEl) return;
+  const csContent = alertEl.querySelector(".cs-alert-content");
+  if (!csContent) return;
+
+  // Xóa các nút Nói lại / Đóng dư thừa do hàm showAlertBox() gốc chèn thêm ngoài .cs-alert-actions
+  const allButtons = Array.from(alertEl.querySelectorAll("button"));
+  allButtons.forEach(btn => {
+    const insideCsActions = Boolean(btn.closest(".cs-alert-actions"));
+    const txt = String(btn.textContent || "").trim().toLowerCase();
+    if (!insideCsActions && (txt === "nói lại" || txt === "đóng" || txt === "ok" || txt === "close")) {
+      btn.remove();
+    }
+  });
+}
+
 function closeSharedAlertBox(alertEl) {
   stopCategorySpeech();
   if (alertEl) {
@@ -4085,6 +4101,7 @@ function openCategorySortInSharedAlertBox(options) {
     if (!alertEl.innerHTML.includes("cs-alert-content")) {
       alertEl.innerHTML = innerHtml;
     }
+    pruneExtraSystemButtons(alertEl);
     alertEl.style.display = "block";
 
     const speakBtn = alertEl.querySelector("[data-cs-speak]");
