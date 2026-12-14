@@ -3594,17 +3594,38 @@ body.dark-mode .cs-dropped-item {
   filter: brightness(1.07);
 }
 
-/* ==================== NỘI DUNG CATEGORY SORT BÊN TRONG #alertBox ==================== */
-#alertBox.cs-alert-active {
-  background: rgba(255, 255, 255, 0.52);
+/* ==================== STYLE TÁCH BIỆT CHO #alertBox KHI MỞ TỪ CATEGORY SORT ==================== */
+/* Chỉ áp dụng khi #alertBox có .cs-alert-active; tắt hoàn toàn hiệu ứng lá rơi/viền lá của theme khác */
+#alertBox.cs-alert-active,
+#alertBox.cs-alert-active::before,
+#alertBox.cs-alert-active::after {
+  background-image: none !important;
+  background-color: rgba(255, 255, 255, 0.45) !important;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  border-image: none !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
   color: #111813;
 }
 
-body.dark-mode #alertBox.cs-alert-active {
-  background: rgba(16, 24, 38, 0.56);
+#alertBox.cs-alert-active::before,
+#alertBox.cs-alert-active::after {
+  content: none !important;
+  display: none !important;
+}
+
+body.dark-mode #alertBox.cs-alert-active,
+body.dark-mode #alertBox.cs-alert-active::before,
+body.dark-mode #alertBox.cs-alert-active::after {
+  background-image: none !important;
+  background-color: rgba(15, 23, 38, 0.48) !important;
+  border-image: none !important;
   color: #f8fafc;
+}
+
+/* Ẩn các lớp lá rơi / trang trí ngoại lai nếu hàm showAlertBox() chèn vào trong #alertBox */
+#alertBox.cs-alert-active > :not(.cs-alert-content):not(button):not(.button2):not([class*="btn"]) {
+  display: none !important;
 }
 
 .cs-alert-content,
@@ -3614,6 +3635,10 @@ body.dark-mode #alertBox.cs-alert-active {
 }
 
 .cs-alert-content {
+  position: relative;
+  z-index: 2;
+  background: transparent !important;
+  background-image: none !important;
   text-align: center;
   line-height: 1.45;
   padding: 6px 18px;
