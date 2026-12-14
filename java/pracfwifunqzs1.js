@@ -3854,128 +3854,268 @@ const CS_CORNER_IMAGES = {
   bottomRight: "https://www.dropbox.com/scl/fi/fhjmpl41jr4uowp3118v6/bottomRight.png?rlkey=wa6u0qzjy8jvlj1sdn52zrhdi&st=m4qt8m9z&raw=1"
 };
 
-let csSpeechSessionId = 0;
-let csAlertCloseHandler = null;
-let csCurrentSpeechInfo = null;
-let csGlobalAlertDelegationInstalled = false;
-let csLeafCleanupTimer = null;
+let __csLastAlertItem = null;
+let __csSpeakTimer = null;
 
-function stopCategorySpeech() {
-  csSpeechSessionId++;
-  try {
-    if ("speechSynthesis" in window) {
-      speechSynthesis.cancel();
-      if (typeof speechSynthesis.resume === "function") {
-        speechSynthesis.resume();
-      }
-    }
-  } catch (_) {}
+function csEscapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
-function speakSingleSegment(text, sessionId, onDone) {
-  if (sessionId !== csSpeechSessionId) return;
-  const cleanText = String(text || "").trim();
-  if (!cleanText) {
-    if (typeof onDone === "function") onDone();
-    return;
+function csFirstNonEmpty(obj, keys) {
+  if (!obj || typeof obj !== "object") return "";
+  for (const k of keys) {
+    if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
+      return String(obj[k]).trim();
+    }
   }
+  return "";
+}
 
-  let finished = false;
-  const finishOnce = () => {
-    if (finished) return;
-    finished = true;
-    if (sessionId === csSpeechSessionId && typeof onDone === "function") {
-      onDone();
-    }
+function csExtractWordPayload(item) {
+  const usageEn = csFirstNonEmpty(item, [
+    "usageNoteEn",
+    "usage_note_en",
+    "usageNote",
+    "usage_note",
+    "noteEn",
+    "note_en"
+  ]);
+  const usageVi = csFirstNonEmpty(item, [
+    "usageNoteVi",
+    "usage_note_vi",
+    "ghiChuVi",
+    "ghi_chu_vi",
+    "noteVi",
+    "note_vi",
+    "note"
+  ]);
+  const exampleText = csFirstNonEmpty(item, [
+    "example",
+    "exampleEn",
+    "example_en",
+    "sentence",
+    "sample"
+  ]);
+  const exampleVi = csFirstNonEmpty(item, [
+    "exampleVi",
+    "example_vi",
+    "exampleMeaning",
+    "example_meaning",
+    "dichViDu",
+    "dich_vi_du",
+    "translation"
+  ]);
+  const phonetic = csFirstNonEmpty(item, [
+    "phonetic",
+    "ipa",
+    "pronunciation",
+    "pinyin"
+  ]);
+
+  return {
+    word: String(item.word || "").trim(),
+    type: normalizeCategoryType(item.type),
+    meaning: String(item.meaning || "").trim(),
+    phonetic,
+    usageNote: usageEn,
+    usageNoteVi: usageVi,
+    example: exampleText,
+    exampleVi
   };
+}
 
+function csStopSpeech() {
+  if (__csSpeakTimer) {
+    clearTimeout(__csSpeakTimer);
+    __csSpeakTimer = null;
+  }
   try {
-    if ("speechSynthesis" in window) {
-      if (typeof speechSynthesis.getVoices === "function") {
-        speechSynthesis.getVoices();
-      }
-      if (typeof speechSynthesis.resume === "function" && speechSynthesis.paused) {
-        speechSynthesis.resume();
-      }
-
-      const utter = new SpeechSynthesisUtterance(cleanText);
-      utter.lang = "en-US";
-      utter.rate = 1;
-      utter.pitch = 1;
-
-      const fallbackTimer = setTimeout(() => {
-        finishOnce();
-      }, Math.max(2600, cleanText.length * 105));
-
-      utter.onend = () => {
-        clearTimeout(fallbackTimer);
-        finishOnce();
-      };
-      utter.onerror = () => {
-        clearTimeout(fallbackTimer);
-        finishOnce();
-      };
-
-      speechSynthesis.speak(utter);
-      return;
+    if (typeof speechSynthesis !== "undefined" && typeof speechSynthesis.cancel === "function") {
+      speechSynthesis.cancel();
     }
   } catch (_) {}
-
-  try {
-    const fnCandidates = [
-      window.speakText,
-      window.speak,
-      window.readText,
-      window.pronounceWord,
-      window.playTTS
-    ];
-    for (const fn of fnCandidates) {
-      if (typeof fn === "function") {
-        const res = fn(cleanText, "en-US");
-        if (res && typeof res.then === "function") {
-          res.then(finishOnce).catch(finishOnce);
-          return;
-        }
-        break;
-      }
-    }
-  } catch (_) {}
-
-  finishOnce();
 }
 
 // Phát âm tuần tự theo đúng thứ tự: word -> usageNote -> example
-function speakCategorySequence(itemOrData) {
-  const source = itemOrData || csCurrentSpeechInfo;
-  if (!source) return;
-
-  stopCategorySpeech();
-  const sessionId = csSpeechSessionId;
-
-  const data = extractCategoryWordFields(source);
-  const queue = [data.word, data.usageNote, data.example].filter(
-    part => typeof part === "string" && part.trim().length > 0
-  );
-
+function csSpeakSequenceInOrder(item) {
+  if (!item) return;
+  const queue = [];
+  if (item.word) queue.push({ text: item.word, lang: "en-US" });
+  if (item.usageNote) queue.push({ text: item.usageNote, lang: "en-US" });
+  if (item.example) queue.push({ text: item.example, lang: "en-US" });
   if (queue.length === 0) return;
 
-  let index = 0;
-  const playNext = () => {
-    if (sessionId !== csSpeechSessionId || index >= queue.length) return;
-    const currentText = queue[index++];
-    setTimeout(() => {
-      if (sessionId !== csSpeechSessionId) return;
-      speakSingleSegment(currentText, sessionId, playNext);
-    }, index === 1 ? 30 : 90);
-  };
+  csStopSpeech();
 
-  playNext();
+  if (typeof window.speakSequence === "function") {
+    try {
+      window.speakSequence(queue);
+      return;
+    } catch (_) {}
+  }
+
+  if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
+    let idx = 0;
+    const speakNext = () => {
+      if (idx >= queue.length) return;
+      const entry = queue[idx++];
+      const utter = new SpeechSynthesisUtterance(entry.text);
+      utter.lang = entry.lang || "en-US";
+      utter.onend = () => {
+        __csSpeakTimer = setTimeout(speakNext, 180);
+      };
+      utter.onerror = () => {
+        __csSpeakTimer = setTimeout(speakNext, 180);
+      };
+      speechSynthesis.speak(utter);
+    };
+    speakNext();
+  }
 }
 
-function speakCategoryWord(word) {
-  if (!word) return;
-  stopCategorySpeech();
-  speakSingleSegment(word, csSpeechSessionId, null);
+function csCloseAlertBox() {
+  csStopSpeech();
+  const alertBox = document.getElementById("alertBox");
+  if (!alertBox) return;
+  alertBox.style.display = "none";
+  alertBox.classList.remove("show", "active", "open");
+  const overlay = document.getElementById("overlay") || document.querySelector(".alert-overlay, .modal-backdrop");
+  if (overlay && overlay.dataset.csOpenedOverlay === "1") {
+    overlay.style.display = "none";
+    delete overlay.dataset.csOpenedOverlay;
+  }
+}
+
+function csStripAllAlertEffects(alertBox) {
+  if (!alertBox) return;
+  alertBox.classList.remove("vi-snow-alert-box", "en-botanical-alert-box");
+  alertBox
+    .querySelectorAll(
+      ".vi-snow-bg, .vi-snow-edge-top, .vi-snow-edge-bottom, .vi-frost-branches, .en-leaf-bg, .en-leaf-branches"
+    )
+    .forEach(el => el.remove());
+}
+
+// Hiển thị hộp thoại qua showAlertBox (trống trơn, trong suốt, không hiệu ứng lá cây, nút dùng .button2)
+function csOpenResultAlertBox(htmlContent, payloadForReplay) {
+  __csLastAlertItem = payloadForReplay || null;
+
+  const fullHtml = `
+    <div class="cs-alert-plain">
+      ${htmlContent}
+      <div class="cs-alert-actions">
+        <button type="button" id="cs-alert-replay-btn" class="button2">🔊 Nói lại</button>
+        <button type="button" id="cs-alert-close-btn" class="button2">Đóng</button>
+      </div>
+    </div>
+  `;
+
+  if (typeof window.showAlertBox === "function") {
+    try {
+      window.showAlertBox(fullHtml);
+    } catch (_) {
+      try {
+        window.showAlertBox(fullHtml, "Category Sort");
+      } catch (_) {}
+    }
+  }
+
+  const alertBox = document.getElementById("alertBox");
+  if (alertBox) {
+    csStripAllAlertEffects(alertBox);
+    if (!alertBox.innerHTML.trim()) {
+      alertBox.innerHTML = fullHtml;
+    }
+    alertBox.style.display = "block";
+    alertBox.style.background = "transparent";
+    alertBox.style.backgroundColor = "transparent";
+    alertBox.style.backgroundImage = "none";
+    alertBox.style.boxShadow = "none";
+    alertBox.style.backdropFilter = "none";
+    alertBox.style.webkitBackdropFilter = "none";
+
+    const overlay = document.getElementById("overlay") || document.querySelector(".alert-overlay, .modal-backdrop");
+    if (overlay && getComputedStyle(overlay).display === "none") {
+      overlay.style.display = "block";
+      overlay.dataset.csOpenedOverlay = "1";
+    }
+
+    const replayBtn = alertBox.querySelector("#cs-alert-replay-btn");
+    const closeBtn = alertBox.querySelector("#cs-alert-close-btn");
+
+    if (replayBtn) {
+      replayBtn.onclick = e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (__csLastAlertItem) {
+          csSpeakSequenceInOrder(__csLastAlertItem);
+        }
+      };
+    }
+
+    if (closeBtn) {
+      closeBtn.onclick = e => {
+        e.preventDefault();
+        e.stopPropagation();
+        csCloseAlertBox();
+      };
+    }
+  }
+}
+
+function csShowCorrectAlert(item) {
+  const wordEsc = csEscapeHtml(item.word);
+  const phoneticHtml = item.phonetic
+    ? ` <span class="cs-alert-phonetic">(${csEscapeHtml(item.phonetic)})</span>`
+    : "";
+  const meaningEsc = csEscapeHtml(item.meaning);
+  const usageEnEsc = csEscapeHtml(item.usageNote || "—");
+  const usageViHtml = item.usageNoteVi
+    ? `<div class="cs-alert-line"><span class="cs-alert-label">Ghi chú (VI):</span> ${csEscapeHtml(item.usageNoteVi)}</div>`
+    : "";
+  const exampleHtml = item.example
+    ? `<div class="cs-alert-line"><span class="cs-alert-label">Ví dụ:</span> <b>${csEscapeHtml(item.example)}</b></div>`
+    : "";
+  const exampleViHtml = item.exampleVi
+    ? `<div class="cs-alert-line"><span class="cs-alert-label">Dịch ví dụ:</span> ${csEscapeHtml(item.exampleVi)}</div>`
+    : "";
+
+  const html = `
+    <div class="cs-alert-status cs-alert-status--ok">✓ Chính xác!</div>
+    <div class="cs-alert-word-row"><span class="cs-alert-label">Từ:</span> <strong class="cs-alert-word">${wordEsc}</strong>${phoneticHtml}</div>
+    <div class="cs-alert-line"><span class="cs-alert-label">Nghĩa từ:</span> <b>${meaningEsc}</b></div>
+    <div class="cs-alert-line"><span class="cs-alert-label">Usage Note (EN):</span> ${usageEnEsc}</div>
+    ${usageViHtml}
+    ${exampleHtml}
+    ${exampleViHtml}
+  `;
+
+  csOpenResultAlertBox(html, item);
+}
+
+function csShowWrongAlert(item) {
+  const wordEsc = csEscapeHtml(item.word);
+  const meaningEsc = csEscapeHtml(item.meaning);
+  const usageEnEsc = csEscapeHtml(item.usageNote || "—");
+  const usageViEsc = csEscapeHtml(item.usageNoteVi || "—");
+
+  const html = `
+    <div class="cs-alert-status cs-alert-status--err">✕ Chưa đúng!</div>
+    <div class="cs-alert-word-row"><span class="cs-alert-label">Từ:</span> <strong class="cs-alert-word cs-alert-word--wrong">${wordEsc}</strong></div>
+    <div class="cs-alert-line"><span class="cs-alert-label">Nghĩa:</span> <b>${meaningEsc}</b></div>
+    <hr class="cs-alert-divider" />
+    <div class="cs-alert-line"><span class="cs-alert-label">Usage Note (EN):</span> ${usageEnEsc}</div>
+    <div class="cs-alert-line"><span class="cs-alert-label">Usage Note (VI):</span> ${usageViEsc}</div>
+    <hr class="cs-alert-divider" />
+    <div class="cs-alert-retry">(Hãy kéo từ sang cột phù hợp lại một lần nữa)</div>
+  `;
+
+  csOpenResultAlertBox(html, item);
 }
 
 function normalizeCategoryType(rawType) {
@@ -3986,341 +4126,18 @@ function normalizeCategoryType(rawType) {
   return "";
 }
 
-function escapeCategoryHtml(str) {
-  return String(str ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-function extractCategoryWordFields(rawItem) {
-  const src = rawItem || {};
-  const word = String(src.word ?? "").trim();
-  const pronounce = String(src.pronounce ?? src.ipa ?? src.phonetic ?? "").trim();
-  const meaning = String(src.meaning ?? src.vn ?? "").trim();
-  const usageNote = String(src.usageNote ?? src.usage_note ?? "").trim();
-  const usageNoteTranslation = String(
-    src.usageNoteTranslation ?? src.usage_note_translation ?? ""
-  ).trim();
-  const example = String(src.example ?? src.exampleEn ?? "").trim();
-  const translation = String(src.translation ?? src.exampleVi ?? "").trim();
-
-  return {
-    word,
-    pronounce,
-    meaning,
-    usageNote,
-    usageNoteTranslation,
-    example,
-    translation
-  };
-}
-
-// Dọn các class/element lá rơi mà hàm showAlertBox() hệ thống có thể gán lên #alertBox
-function stripLeafThemeFromAlertBox(alertEl) {
-  if (!alertEl || !alertEl.classList.contains("cs-alert-active")) return;
-
-  alertEl.style.setProperty("background-image", "none", "important");
-  alertEl.style.setProperty("border-image", "none", "important");
-
-  Array.from(alertEl.classList).forEach(cls => {
-    const low = cls.toLowerCase();
-    if (
-      cls !== "cs-alert-active" &&
-      (low.includes("leaf") ||
-        low.includes("leaves") ||
-        low.includes("fall") ||
-        low.includes("nature") ||
-        low.includes("forest") ||
-        low.includes("botanical") ||
-        low.includes("theme-"))
-    ) {
-      alertEl.classList.remove(cls);
+function speakCategoryWord(word) {
+  if (!word) return;
+  try {
+    if (typeof speakText === "function") {
+      speakText(word, "zh-CN");
+    } else if ("speechSynthesis" in window) {
+      speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(word);
+      utter.lang = "zh-CN";
+      speechSynthesis.speak(utter);
     }
-  });
-
-  Array.from(alertEl.children).forEach(child => {
-    if (
-      child.classList.contains("cs-alert-content") ||
-       child.tagName === "BUTTON" ||
-      child.classList.contains("button2")
-    ) {
-      return;
-    }
-    const clsText = String(child.className || "").toLowerCase();
-    const hasButtons = child.querySelectorAll && child.querySelectorAll("button, .button2").length > 0;
-    if (
-      !hasButtons &&
-      (clsText.includes("leaf") ||
-        clsText.includes("leaves") ||
-        clsText.includes("fall") ||
-        clsText.includes("fx") ||
-        clsText.includes("decor") ||
-        clsText.includes("petal") ||
-        clsText.includes("particle"))
-    ) {
-      child.remove();
-    }
-  });
-}
-
-function getAlertScopeRoot(alertEl) {
-  if (!alertEl) return null;
-  const parent = alertEl.parentElement;
-  if (parent && parent !== document.body && parent.querySelectorAll("button, .button2").length > 0) {
-    return parent;
-  }
-  return alertEl;
-}
-
-function closeSharedAlertBox(alertEl) {
-  if (csLeafCleanupTimer) {
-    clearTimeout(csLeafCleanupTimer);
-    csLeafCleanupTimer = null;
-  }
-  stopCategorySpeech();
-  csCurrentSpeechInfo = null;
-  if (alertEl) {
-    alertEl.classList.remove("cs-alert-active");
-    alertEl.style.display = "none";
-  }
-  const cb = csAlertCloseHandler;
-  csAlertCloseHandler = null;
-  if (typeof cb === "function") cb();
-}
-
-function ensureCategoryAlertButtons(alertEl) {
-  if (!alertEl) return;
-  const scopeRoot = getAlertScopeRoot(alertEl);
-  const existingBtns = Array.from(scopeRoot.querySelectorAll("button, .button2")).filter(
-    el =>
-      !el.closest(".cs-board") &&
-      !el.classList.contains("cs-next-btn") &&
-      !el.classList.contains("cs-mini-speak")
-  );
-
-  let seenSpeak = false;
-  let seenClose = false;
-  existingBtns.forEach(btn => {
-    const txt = String(btn.textContent || "").trim().toLowerCase();
-    if (txt.includes("nói lại") || txt.includes("speak") || txt.includes("replay")) {
-      if (seenSpeak) btn.remove();
-      else seenSpeak = true;
-    } else if (txt.includes("đóng") || txt.includes("close")) {
-      if (seenClose) btn.remove();
-      else seenClose = true;
-    }
-  });
-
-    fallbackWrap.innerHTML = "";
-    if (!seenSpeak) {
-      const speakBtn = document.createElement("button");
-      speakBtn.type = "button";
-      speakBtn.className = "button2";
-      speakBtn.textContent = "Nói lại";
-      fallbackWrap.appendChild(speakBtn);
-    }
-    if (!seenClose) {
-      const closeBtn = document.createElement("button");
-      closeBtn.type = "button";
-      closeBtn.className = "button2";
-      closeBtn.textContent = "Đóng";
-      fallbackWrap.appendChild(closeBtn);
-    }
-  }
-}
-
-function isReplayButtonElement(el) {
-  if (!el) return false;
-  const txt = String(el.textContent || "").trim().toLowerCase();
-  const aria = String(el.getAttribute && el.getAttribute("aria-label") || "").trim().toLowerCase();
-  const title = String(el.getAttribute && el.getAttribute("title") || "").trim().toLowerCase();
-  const dataAct = String(el.getAttribute && el.getAttribute("data-action") || "").trim().toLowerCase();
-  return (
-    txt.includes("nói lại") ||
-    aria.includes("nói lại") ||
-    title.includes("nói lại") ||
-    txt.includes("speak") ||
-    txt.includes("replay") ||
-    dataAct.includes("speak") ||
-    dataAct.includes("replay")
-  );
-}
-
-function isCloseButtonElement(el) {
-  if (!el) return false;
-  const txt = String(el.textContent || "").trim().toLowerCase();
-  const aria = String(el.getAttribute && el.getAttribute("aria-label") || "").trim().toLowerCase();
-  const dataAct = String(el.getAttribute && el.getAttribute("data-action") || "").trim().toLowerCase();
-  return txt.includes("đóng") || aria.includes("đóng") || txt.includes("close") || dataAct.includes("close");
-}
-
-function ensureCategoryAlertDelegation() {
-  if (csGlobalAlertDelegationInstalled) return;
-  csGlobalAlertDelegationInstalled = true;
-
-  document.addEventListener(
-    "click",
-    e => {
-      const alertEl = document.getElementById("alertBox");
-      if (!alertEl || !alertEl.classList.contains("cs-alert-active")) return;
-
-      const scopeRoot = getAlertScopeRoot(alertEl);
-      const rawTarget = e.target;
-      const btn =
-        rawTarget && rawTarget.closest
-          ? rawTarget.closest("button, .button2, [role='button']")
-          : null;
-
-      if (!btn) return;
-      if (scopeRoot && !scopeRoot.contains(btn) && !alertEl.contains(btn)) return;
-
-      if (isReplayButtonElement(btn)) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (typeof e.stopImmediatePropagation === "function") {
-          e.stopImmediatePropagation();
-        }
-        speakCategorySequence(csCurrentSpeechInfo);
-      } else if (isCloseButtonElement(btn)) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (typeof e.stopImmediatePropagation === "function") {
-          e.stopImmediatePropagation();
-        }
-        closeSharedAlertBox(alertEl);
-      }
-    },
-    true
-  );
-}
-
-/**
- * Dùng #alertBox và showAlertBox() đã định nghĩa sẵn ở hệ thống chung
- * Dọn theme lá rơi chỉ khi #alertBox thuộc Category Sort; nút "Nói lại" phát âm word -> usageNote -> example
- */
-function openCategorySortInSharedAlertBox(options) {
-  ensureCategoryAlertDelegation();
-
-  const opts = options || {};
-  const isCorrect = Boolean(opts.isCorrect);
-  const info = extractCategoryWordFields(opts);
-  const autoSpeak = opts.autoSpeak !== false;
-
-  csCurrentSpeechInfo = info;
-  csAlertCloseHandler = typeof opts.onClose === "function" ? opts.onClose : null;
-
-  const pronounceHtml = info.pronounce
-    ? `<span class="cs-alert-ipa">${escapeCategoryHtml(info.pronounce)}</span>`
-    : "";
-
-  const noteEnHtml = info.usageNote
-    ? `<div class="cs-alert-note-en"><strong>Usage Note (EN):</strong> ${escapeCategoryHtml(info.usageNote)}</div>`
-    : `<div class="cs-alert-note-en"><strong>Usage Note (EN):</strong> —</div>`;
-
-  const noteViHtml = info.usageNoteTranslation
-    ? `<div class="cs-alert-note-vi"><strong>Usage Note (VI):</strong> ${escapeCategoryHtml(info.usageNoteTranslation)}</div>`
-    : `<div class="cs-alert-note-vi"><strong>Usage Note (VI):</strong> —</div>`;
-
-  let innerHtml = "";
-
-  if (isCorrect) {
-    const exampleEnHtml = info.example
-      ? `<div class="cs-alert-example-en">Ví dụ: <strong>${escapeCategoryHtml(info.example)}</strong></div>`
-      : "";
-    const exampleViHtml = info.translation
-      ? `<div class="cs-alert-example-vi">Dịch ví dụ: ${escapeCategoryHtml(info.translation)}</div>`
-      : "";
-
-    innerHtml = `
-      <div class="cs-alert-content">
-        <div class="cs-alert-badge is-correct">
-          <span class="cs-alert-sign">✓</span>
-          <span>Chính xác!</span>
-        </div>
-        <div class="cs-alert-word-line">
-          <span class="cs-alert-word-label">Từ:</span>
-          <span class="cs-alert-word-value">${escapeCategoryHtml(info.word)}</span>
-          ${pronounceHtml}
-        </div>
-        <div class="cs-alert-meaning">
-          Nghĩa từ: <strong>${escapeCategoryHtml(info.meaning)}</strong>
-        </div>
-        ${noteEnHtml}
-        ${noteViHtml}
-        <hr class="cs-alert-divider" />
-        ${exampleEnHtml}
-        ${exampleViHtml}
-      </div>
-    `;
-  } else {
-    innerHtml = `
-      <div class="cs-alert-content">
-        <div class="cs-alert-badge is-wrong">
-          <span class="cs-alert-sign">✕</span>
-          <span>Chưa đúng!</span>
-        </div>
-        <div class="cs-alert-word-line">
-          <span class="cs-alert-word-label">Từ:</span>
-          <span class="cs-alert-word-value">${escapeCategoryHtml(info.word)}</span>
-          ${pronounceHtml}
-        </div>
-        <div class="cs-alert-meaning">
-          Nghĩa: <strong>${escapeCategoryHtml(info.meaning)}</strong>
-        </div>
-        <hr class="cs-alert-divider" />
-        ${noteEnHtml}
-        ${noteViHtml}
-        <hr class="cs-alert-divider" />
-        <div class="cs-alert-retry-guide">(Hãy kéo từ sang cột phù hợp lại một lần nữa)</div>
-      </div>
-    `;
-  }
-
-  const alertEl = document.getElementById("alertBox");
-
-  if (typeof showAlertBox === "function") {
-    try {
-      showAlertBox(innerHtml);
-    } catch (_) {
-      if (alertEl) {
-        alertEl.innerHTML = innerHtml;
-        alertEl.style.display = "block";
-      }
-    }
-  } else if (alertEl) {
-    alertEl.innerHTML = innerHtml;
-    alertEl.style.display = "block";
-  }
-
-  if (alertEl) {
-    alertEl.classList.add("cs-alert-active");
-
-    if (!alertEl.querySelector(".cs-alert-content")) {
-      alertEl.innerHTML = innerHtml;
-      preservedButtons.forEach(btn => alertEl.appendChild(btn));
-    } else {
-      const oldContent = alertEl.querySelector(".cs-alert-content");
-      oldContent.outerHTML = innerHtml;
-    }
-
-    ensureCategoryAlertButtons(alertEl);
-    stripLeafThemeFromAlertBox(alertEl);
-    alertEl.style.display = "block";
-
-    // Dọn lại thêm một nhịp ngắn sau khi showAlertBox() hoàn tất nếu nó gán class/lá rơi bất đồng bộ
-    if (csLeafCleanupTimer) clearTimeout(csLeafCleanupTimer);
-    csLeafCleanupTimer = setTimeout(() => {
-      stripLeafThemeFromAlertBox(alertEl);
-      ensureCategoryAlertButtons(alertEl);
-    }, 50);
-  }
-
-  if (autoSpeak) {
-    speakCategorySequence(info);
-  }
+  } catch (_) {}
 }
 
 function scrollCategorySortIntoView(targetEl) {
@@ -4337,299 +4154,9 @@ function scrollCategorySortIntoView(targetEl) {
   });
 }
 
-// 15 màu riêng biệt cho 15 chú bướm để không con nào trùng màu nhau
-const CS_UNIQUE_BF_PALETTES = [
-  { c1: "#84ffff", c2: "#29b6f6", c3: "#0277bd" },
-  { c1: "#ccff90", c2: "#26a69a", c3: "#2e7d32" },
-  { c1: "#fffde7", c2: "#ffd54f", c3: "#ff8f00" },
-  { c1: "#f8bbd0", c2: "#ce93d8", c3: "#7b1fa2" },
-  { c1: "#ffe0b2", c2: "#ff8a65", c3: "#d84315" },
-  { c1: "#e1bee7", c2: "#7986cb", c3: "#283593" },
-  { c1: "#b2ebf2", c2: "#00acc1", c3: "#006064" },
-  { c1: "#f4ff81", c2: "#9ccc65", c3: "#558b2f" },
-  { c1: "#fce4ec", c2: "#f06292", c3: "#ad1457" },
-  { c1: "#d1c4e9", c2: "#9575cd", c3: "#4527a0" },
-  { c1: "#b9f6ca", c2: "#00e676", c3: "#1b5e20" },
-  { c1: "#ffe57f", c2: "#ffa000", c3: "#e65100" },
-  { c1: "#e0f7fa", c2: "#4dd0e1", c3: "#00838f" },
-  { c1: "#ffd180", c2: "#ff6e40", c3: "#bf360c" },
-  { c1: "#ea80fc", c2: "#ab47bc", c3: "#4a148c" }
-];
-
-function renderSleekFireflyButterfliesDefsAndSVG(list) {
-  const defs = list
-    .map((b, idx) => {
-      const p = CS_UNIQUE_BF_PALETTES[idx % CS_UNIQUE_BF_PALETTES.length];
-      return `
-        <linearGradient id="csBfUniqueGrad_${idx}" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="${p.c1}" stop-opacity="0.92" />
-          <stop offset="52%" stop-color="${p.c2}" stop-opacity="0.78" />
-          <stop offset="100%" stop-color="${p.c3}" stop-opacity="0.64" />
-        </linearGradient>
-      `;
-    })
-    .join("");
-
-  const bodies = list
-    .map((b, idx) => {
-      const gradId = `csBfUniqueGrad_${idx}`;
-      return `
-        <g class="cs-firefly-bf" style="
-          --bf-rot:${b.rot || 0}deg;
-          --bf-scale:${b.scale || 1};
-          --bf-min-op:${b.minOp || 0.35};
-          --bf-max-op:${b.maxOp || 0.84};
-          --beat-dur:${b.dur || "3s"};
-          --beat-delay:${b.delay || "0s"};
-        " transform="translate(${b.x}, ${b.y})">
-          <path d="M0,2 C-16,-24 -56,-34 -64,-16 C-70,-2 -44,12 -4,8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.55)" stroke-width="1" />
-          <path d="M0,2 C16,-24 56,-34 64,-16 C70,-2 44,12 4,8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.55)" stroke-width="1" />
-          <path d="M-2,8 C-22,12 -48,24 -42,42 C-36,56 -12,42 -2,14 Z" fill="url(#${gradId})" fill-opacity="0.88" stroke="rgba(255,255,255,0.42)" stroke-width="0.9" />
-          <path d="M2,8 C22,12 48,24 42,42 C36,56 12,42 2,14 Z" fill="url(#${gradId})" fill-opacity="0.88" stroke="rgba(255,255,255,0.42)" stroke-width="0.9" />
-          <path d="M-3,6 Q-32,-8 -52,-14 M3,6 Q32,-8 52,-14" stroke="rgba(255,255,255,0.45)" stroke-width="0.9" fill="none" />
-          <circle cx="-54" cy="-12" r="1.8" fill="rgba(255,255,255,0.85)" />
-          <circle cx="-34" cy="36" r="1.5" fill="rgba(255,255,255,0.75)" />
-          <circle cx="54" cy="-12" r="1.8" fill="rgba(255,255,255,0.85)" />
-          <circle cx="34" cy="36" r="1.5" fill="rgba(255,255,255,0.75)" />
-          <ellipse cx="0" cy="14" rx="2.2" ry="18" fill="rgba(255,255,255,0.75)" />
-          <path d="M-1,-3 Q-10,-18 -18,-22 M1,-3 Q10,-18 18,-22" stroke="rgba(255,255,255,0.72)" stroke-width="1.2" fill="none" />
-        </g>
-      `;
-    })
-    .join("");
-
-  return { defs, bodies };
-}
-
-// 26 hình tròn (13 bóng vàng + 13 bóng hồng), phân tán rộng từ mây xuống cỏ, không trùng nhau & mờ tĩnh
-function buildDispersedNonOverlappingOrbsHTML(goldCount = 13, pinkCount = 13) {
-  const specs = [
-    ...Array.from({ length: goldCount }, () => ({ cssClass: "cs-gold-orb", minSize: 24, maxSize: 42 })),
-    ...Array.from({ length: pinkCount }, () => ({ cssClass: "cs-pink-orb", minSize: 24, maxSize: 40 }))
-  ];
-
-  for (let i = specs.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [specs[i], specs[j]] = [specs[j], specs[i]];
-  }
-
-  const refW = 1080;
-  const refH = 500;
-  const minGapPx = 20;
-  const placed = [];
-
-  const verticalBands = [
-    [4, 18],
-    [18, 36],
-    [36, 56],
-    [56, 76],
-    [76, 93]
-  ];
-
-  specs.forEach((spec, idx) => {
-    const size = Math.round(spec.minSize + Math.random() * (spec.maxSize - spec.minSize));
-    const rPx = size / 2;
-    const band = verticalBands[idx % verticalBands.length];
-
-    let bestCandidate = null;
-    let bestMinClearance = -Infinity;
-
-    for (let attempt = 0; attempt < 35; attempt++) {
-      const useFullRange = attempt > 22;
-      const topPct = useFullRange
-        ? 4 + Math.random() * 89
-        : band[0] + Math.random() * (band[1] - band[0]);
-      const leftPct = 3 + Math.random() * 94;
-
-      const cx = (leftPct / 100) * refW;
-      const cy = (topPct / 100) * refH;
-
-      let minClearance = Infinity;
-      for (const p of placed) {
-        const clearance = Math.hypot(cx - p.cx, cy - p.cy) - (rPx + p.rPx);
-        if (clearance < minClearance) minClearance = clearance;
-      }
-
-      if (minClearance >= minGapPx) {
-        bestCandidate = { leftPct, topPct, cx, cy, rPx };
-        break;
-      }
-      if (minClearance > bestMinClearance) {
-        bestMinClearance = minClearance;
-        bestCandidate = { leftPct, topPct, cx, cy, rPx };
-      }
-    }
-
-    placed.push(bestCandidate);
-    spec.left = bestCandidate.leftPct.toFixed(1);
-    spec.top = bestCandidate.topPct.toFixed(1);
-    spec.size = size;
-  });
-
-  return specs
-    .map(
-      orb => `
-      <span class="${orb.cssClass}" style="
-        left:${orb.left}%;
-        top:${orb.top}%;
-        width:${orb.size}px;
-        height:${orb.size}px;
-      "></span>
-    `
-    )
-    .join("");
-}
-
-// Hiệu ứng CHỈ NẰM BÊN TRONG NỀN THẺ CARD
+// Bỏ hiệu ứng lá cây / nền trang trí trong card Category Sort — trống trơn trong suốt
 function buildCategorySortCardFXHTML() {
-  const balancedDispersedOrbsHTML = buildDispersedNonOverlappingOrbsHTML(13, 13);
-
-  // 15 chú bướm mỗi con một màu khác nhau
-  const cardButterflies = [
-    { x: 95, y: 95, scale: 0.72, rot: -16, minOp: 0.36, maxOp: 0.86, dur: "2.7s", delay: "0s" },
-    { x: 235, y: 120, scale: 0.58, rot: 14, minOp: 0.32, maxOp: 0.82, dur: "3.1s", delay: "0.5s" },
-    { x: 385, y: 85, scale: 0.66, rot: -10, minOp: 0.35, maxOp: 0.85, dur: "2.9s", delay: "1.1s" },
-    { x: 545, y: 105, scale: 0.76, rot: 12, minOp: 0.34, maxOp: 0.84, dur: "3.2s", delay: "0.3s" },
-    { x: 710, y: 90, scale: 0.64, rot: -14, minOp: 0.36, maxOp: 0.86, dur: "2.6s", delay: "1.6s" },
-    { x: 875, y: 115, scale: 0.7, rot: 16, minOp: 0.34, maxOp: 0.84, dur: "3.0s", delay: "0.8s" },
-    { x: 995, y: 165, scale: 0.62, rot: -18, minOp: 0.35, maxOp: 0.85, dur: "2.8s", delay: "1.9s" },
-
-    { x: 85, y: 265, scale: 0.64, rot: 12, minOp: 0.32, maxOp: 0.82, dur: "3.3s", delay: "1.2s" },
-    { x: 315, y: 245, scale: 0.56, rot: -12, minOp: 0.3, maxOp: 0.8, dur: "2.8s", delay: "0.6s" },
-    { x: 635, y: 255, scale: 0.6, rot: 15, minOp: 0.32, maxOp: 0.82, dur: "3.0s", delay: "1.5s" },
-    { x: 945, y: 295, scale: 0.68, rot: -14, minOp: 0.35, maxOp: 0.85, dur: "2.7s", delay: "0.9s" },
-
-    { x: 155, y: 395, scale: 0.68, rot: -14, minOp: 0.34, maxOp: 0.84, dur: "3.1s", delay: "0.4s" },
-    { x: 430, y: 385, scale: 0.62, rot: 11, minOp: 0.35, maxOp: 0.85, dur: "2.9s", delay: "1.7s" },
-    { x: 745, y: 390, scale: 0.66, rot: -12, minOp: 0.33, maxOp: 0.83, dur: "3.2s", delay: "1.0s" },
-    { x: 930, y: 395, scale: 0.6, rot: 14, minOp: 0.32, maxOp: 0.82, dur: "2.8s", delay: "2.0s" }
-  ];
-
-  const bfRendered = renderSleekFireflyButterfliesDefsAndSVG(cardButterflies);
-
-  return `
-    <div class="cs-card-fx" aria-hidden="true">
-      <div class="cs-card-sky">
-        <svg class="cs-card-sky-svg" viewBox="0 0 1080 128" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="cardSkyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#4fc3f7" stop-opacity="0.36" />
-              <stop offset="58%" stop-color="#b3e5fc" stop-opacity="0.16" />
-              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
-            </linearGradient>
-            <linearGradient id="cardCloudGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.76" />
-              <stop offset="100%" stop-color="#e1f5fe" stop-opacity="0.25" />
-            </linearGradient>
-            <linearGradient id="cardRainbowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#ff5252" stop-opacity="0.52" />
-              <stop offset="18%" stop-color="#ffab40" stop-opacity="0.52" />
-              <stop offset="36%" stop-color="#ffd740" stop-opacity="0.52" />
-              <stop offset="54%" stop-color="#69f0ae" stop-opacity="0.52" />
-              <stop offset="72%" stop-color="#40c4ff" stop-opacity="0.52" />
-              <stop offset="88%" stop-color="#7c4dff" stop-opacity="0.52" />
-              <stop offset="100%" stop-color="#ea80fc" stop-opacity="0.52" />
-            </linearGradient>
-            <mask id="cardRainbowFadeMask">
-              <linearGradient id="rbMaskGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
-                <stop offset="75%" stop-color="#ffffff" stop-opacity="0.45" />
-                <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
-              </linearGradient>
-              <rect x="0" y="0" width="1080" height="128" fill="url(#rbMaskGrad)" />
-            </mask>
-          </defs>
-
-          <rect x="0" y="0" width="1080" height="128" fill="url(#cardSkyGrad)" />
-
-          <g class="cs-rainbow-arc" mask="url(#cardRainbowFadeMask)" fill="none" stroke-linecap="round">
-            <path d="M90,118 Q540,-18 990,118" stroke="url(#cardRainbowGrad)" stroke-width="24" opacity="0.55" />
-            <path d="M135,118 Q540,-4 945,118" stroke="url(#cardRainbowGrad)" stroke-width="14" opacity="0.42" />
-          </g>
-
-          <g class="cs-cloud-drift-slow" fill="url(#cardCloudGrad)">
-            <path d="M35,44 C35,30 48,22 61,26 C67,14 86,12 96,23 C108,19 122,26 122,38 C130,40 134,48 128,54 L38,54 C30,53 29,47 35,44 Z" />
-            <path d="M385,32 C385,20 397,13 409,16 C415,6 432,5 441,15 C453,12 466,18 466,29 C473,31 476,38 471,43 L388,43 C381,42 380,36 385,32 Z" />
-            <path d="M635,38 C635,25 648,18 661,21 C668,10 688,9 698,20 C711,16 725,24 725,35 C733,37 737,45 731,50 L638,50 C630,49 629,42 635,38 Z" />
-            <path d="M915,44 C915,31 928,24 941,27 C948,16 967,15 977,26 C990,22 1004,29 1004,40 C1012,42 1015,50 1009,55 L918,55 C911,54 910,48 915,44 Z" />
-          </g>
-
-          <g class="cs-cloud-drift-med" fill="url(#cardCloudGrad)" opacity="0.86">
-            <path d="M185,26 C185,15 196,9 207,12 C213,3 229,2 238,11 C249,8 261,14 261,24 C268,26 271,32 266,37 L188,37 C181,36 180,30 185,26 Z" />
-            <path d="M515,24 C515,14 525,8 535,11 C541,3 555,2 563,10 C573,8 584,13 584,22 C590,24 593,29 588,34 L518,34 C511,33 510,28 515,24 Z" />
-            <path d="M785,28 C785,17 796,11 807,14 C813,5 829,4 838,13 C849,10 861,16 861,26 C868,28 871,34 866,39 L788,39 C781,38 780,32 785,28 Z" />
-            <path d="M1010,25 C1010,15 1019,10 1028,12 C1033,5 1046,4 1054,11 C1063,9 1073,14 1073,22 C1078,24 1080,29 1076,33 L1012,33 C1006,32 1005,28 1010,25 Z" />
-          </g>
-        </svg>
-      </div>
-
-      ${balancedDispersedOrbsHTML}
-      <svg class="cs-card-bf-svg" viewBox="0 0 1080 500" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          ${bfRendered.defs}
-        </defs>
-        ${bfRendered.bodies}
-      </svg>
-
-      <div class="cs-card-meadow">
-        <svg class="cs-card-meadow-svg" viewBox="0 0 1080 115" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="cardGrassGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#81c784" stop-opacity="0.46" />
-              <stop offset="100%" stop-color="#1b5e20" stop-opacity="0.62" />
-            </linearGradient>
-            <linearGradient id="cardFlowerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#f8bbd0" stop-opacity="0.72" />
-              <stop offset="55%" stop-color="#ce93d8" stop-opacity="0.62" />
-              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.72" />
-            </linearGradient>
-          </defs>
-
-          <path d="M0,115 L0,64 Q180,44 360,68 T720,58 T1080,66 L1080,115 Z" fill="url(#cardGrassGrad)" />
-
-          <g fill="none" stroke="rgba(165, 214, 167, 0.52)" stroke-width="2.6" stroke-linecap="round">
-            <path d="M55,115 Q42,76 28,56" />
-            <path d="M165,115 Q180,72 196,52" />
-            <path d="M310,115 Q296,76 282,56" />
-            <path d="M475,115 Q490,70 506,50" />
-            <path d="M645,115 Q630,76 616,56" />
-            <path d="M815,115 Q830,72 846,52" />
-            <path d="M975,115 Q962,76 948,56" />
-          </g>
-
-          <g transform="translate(135, 68) scale(0.85)">
-            <line x1="0" y1="0" x2="0" y2="47" stroke="rgba(165, 214, 167, 0.5)" stroke-width="2.2" />
-            <circle cx="0" cy="-10" r="7.5" fill="url(#cardFlowerGrad)" />
-            <circle cx="9.5" cy="-3" r="7.5" fill="url(#cardFlowerGrad)" />
-            <circle cx="6" cy="8.5" r="7.5" fill="url(#cardFlowerGrad)" />
-            <circle cx="-6" cy="8.5" r="7.5" fill="url(#cardFlowerGrad)" />
-            <circle cx="-9.5" cy="-3" r="7.5" fill="url(#cardFlowerGrad)" />
-            <circle cx="0" cy="0" r="4.5" fill="rgba(255, 245, 130, 0.78)" />
-          </g>
-
-          <g transform="translate(540, 64) scale(0.95)">
-            <line x1="0" y1="0" x2="0" y2="51" stroke="rgba(165, 214, 167, 0.5)" stroke-width="2.2" />
-            <circle cx="0" cy="-10" r="7.5" fill="url(#cardFlowerGrad)" />
-            <circle cx="9.5" cy="-3" r="7.5" fill="url(#cardFlowerGrad)" />
-            <circle cx="6" cy="8.5" r="7.5" fill="url(#cardFlowerGrad)" />
-            <circle cx="-6" cy="8.5" r="7.5" fill="url(#cardFlowerGrad)" />
-            <circle cx="-9.5" cy="-3" r="7.5" fill="url(#cardFlowerGrad)" />
-            <circle cx="0" cy="0" r="4.5" fill="rgba(255, 245, 130, 0.78)" />
-          </g>
-
-          <g transform="translate(895, 68) scale(0.88)">
-            <line x1="0" y1="0" x2="0" y2="47" stroke="rgba(165, 214, 167, 0.5)" stroke-width="2.2" />
-            <circle cx="0" cy="-10" r="7.5" fill="url(#cardFlowerGrad)" />
-            <circle cx="9.5" cy="-3" r="7.5" fill="url(#cardFlowerGrad)" />
-            <circle cx="6" cy="8.5" r="7.5" fill="url(#cardFlowerGrad)" />
-            <circle cx="-6" cy="8.5" r="7.5" fill="url(#cardFlowerGrad)" />
-            <circle cx="-9.5" cy="-3" r="7.5" fill="url(#cardFlowerGrad)" />
-            <circle cx="0" cy="0" r="4.5" fill="rgba(255, 245, 130, 0.78)" />
-          </g>
-        </svg>
-      </div>
-    </div>
-  `;
+  return "";
 }
 
 function buildCornerImagesHTML() {
@@ -4655,14 +4182,10 @@ function startCategorySort() {
   );
 
   if (validWords.length === 0) {
-    openCategorySortInSharedAlertBox({
-      isCorrect: false,
-      autoSpeak: false,
-      word: "Category Sort",
-      meaning: "Thiếu dữ liệu từ vựng",
-      usageNote: "Each word item needs valid word, type, and meaning fields.",
-      usageNoteTranslation: "Cần có đủ dữ liệu word, type và meaning để khởi chạy trò chơi."
-    });
+    csOpenResultAlertBox(
+      `<div class="cs-alert-line">⚠️ Không có đủ dữ liệu từ vựng (word, type, meaning) để chơi Category Sort!</div>`,
+      null
+    );
     return;
   }
 
@@ -4748,7 +4271,7 @@ function startCategorySort() {
   };
 
   document.getElementById("cs-next-btn").onclick = () => {
-    stopCategorySpeech();
+    csCloseAlertBox();
     cleanupGhost();
     ghostEl.remove();
     startCategorySort();
@@ -4758,7 +4281,6 @@ function startCategorySort() {
   const progressEl = document.getElementById("cs-progress");
 
   function updateStatus() {
-    progressEl.textContent = `Đã hoàn thành: ${completedCount}/${targetTotal} từ • Sai: 0`;
     progressEl.textContent = `Đã hoàn thành: ${completedCount}/${targetTotal} từ • Sai: ${wrongCount}`;
   }
 
@@ -4841,24 +4363,13 @@ function startCategorySort() {
     const currentBatch = gameDeck.slice(batchStartIndex, batchStartIndex + batchSize);
 
     currentBatch.forEach(item => {
-      const normalizedType = normalizeCategoryType(item.type);
-      const extracted = extractCategoryWordFields(item);
-      const chipPayload = {
-        word: extracted.word,
-        type: normalizedType,
-        pronounce: extracted.pronounce,
-        meaning: extracted.meaning,
-        usageNote: extracted.usageNote,
-        usageNoteTranslation: extracted.usageNoteTranslation,
-        example: extracted.example,
-        translation: extracted.translation
-      };
+      const chipPayload = csExtractWordPayload(item);
 
       const wordEl = document.createElement("div");
       wordEl.className = "cs-word-chip";
 
       const labelSpan = document.createElement("span");
-      labelSpan.textContent = item.word;
+      labelSpan.textContent = chipPayload.word;
 
       const speakBtn = document.createElement("button");
       speakBtn.type = "button";
@@ -4868,7 +4379,7 @@ function startCategorySort() {
       speakBtn.onpointerdown = e => e.stopPropagation();
       speakBtn.onclick = e => {
         e.stopPropagation();
-        speakCategoryWord(item.word);
+        speakCategoryWord(chipPayload.word);
       };
 
       wordEl.appendChild(labelSpan);
@@ -4911,49 +4422,37 @@ function startCategorySort() {
       completedCount++;
       updateStatus();
 
-      const isRoundFinished = completedCount >= targetTotal;
-      if (isRoundFinished && typeof addPoint === "function") {
-        addPoint(`category-sort-completed-${Date.now()}`);
+      csShowCorrectAlert(data);
+
+      if (completedCount >= targetTotal) {
+        if (typeof addPoint === "function") {
+          addPoint(`category-sort-completed-${Date.now()}`);
+        }
+        cleanupGhost();
+        ghostEl.remove();
+        setTimeout(() => {
+          csOpenResultAlertBox(
+            `
+              <div class="cs-alert-status cs-alert-status--ok">🎉 Chúc mừng!</div>
+              <div class="cs-alert-line">Bạn đã hoàn thành đủ <b>${targetTotal}/${targetTotal}</b> từ của <b>Category Sort</b> và được cộng <b>+1 điểm</b> vào điểm tổng!</div>
+            `,
+            null
+          );
+          startCategorySort();
+        }, 400);
+        return;
       }
 
-      openCategorySortInSharedAlertBox({
-        isCorrect: true,
-        autoSpeak: true,
-        ...data,
-        onClose: () => {
-          if (isRoundFinished) {
-            cleanupGhost();
-            ghostEl.remove();
-            openCategorySortInSharedAlertBox({
-              isCorrect: true,
-              autoSpeak: false,
-              word: "Category Sort",
-              meaning: `Hoàn thành đủ ${targetTotal}/${targetTotal} từ (+1 điểm tổng)`,
-              usageNote: "You have completed all 20 words in Category Sort.",
-              usageNoteTranslation: `Chúc mừng bạn đã hoàn thành đủ ${targetTotal}/${targetTotal} từ và nhận +1 điểm vào điểm tổng!`,
-              example: `Completed ${targetTotal} / ${targetTotal} words`,
-              translation: "Bắt đầu lượt chơi mới khi bạn đóng thông báo này.",
-              onClose: () => startCategorySort()
-            });
-            return;
-          }
-
-          if (wordListEl.children.length === 0) {
-            batchStartIndex += batchSize;
-            renderCurrentBatch();
-          }
-        }
-      });
+      if (wordListEl.children.length === 0) {
+        batchStartIndex += batchSize;
+        renderCurrentBatch();
+      }
     } else {
       wrongCount++;
       updateStatus();
       clearChipSelection();
 
-      openCategorySortInSharedAlertBox({
-        isCorrect: false,
-        autoSpeak: true,
-        ...data
-      });
+      csShowWrongAlert(data);
     }
   }
 
