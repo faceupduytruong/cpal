@@ -3858,6 +3858,7 @@ let csSpeechSessionId = 0;
 let csAlertCloseHandler = null;
 let csCurrentSpeechInfo = null;
 let csGlobalAlertDelegationInstalled = false;
+let csLeafCleanupTimer = null;
 
 function stopCategorySpeech() {
   csSpeechSessionId++;
@@ -3890,6 +3891,9 @@ function speakSingleSegment(text, sessionId, onDone) {
 
   try {
     if ("speechSynthesis" in window) {
+      if (typeof speechSynthesis.getVoices === "function") {
+        speechSynthesis.getVoices();
+      }
       if (typeof speechSynthesis.resume === "function" && speechSynthesis.paused) {
         speechSynthesis.resume();
       }
@@ -3901,7 +3905,7 @@ function speakSingleSegment(text, sessionId, onDone) {
 
       const fallbackTimer = setTimeout(() => {
         finishOnce();
-      }, Math.max(2500, cleanText.length * 95));
+      }, Math.max(2600, cleanText.length * 105));
 
       utter.onend = () => {
         clearTimeout(fallbackTimer);
@@ -3918,11 +3922,21 @@ function speakSingleSegment(text, sessionId, onDone) {
   } catch (_) {}
 
   try {
-    if (typeof speakText === "function") {
-      const res = speakText(cleanText, "en-US");
-      if (res && typeof res.then === "function") {
-        res.then(finishOnce).catch(finishOnce);
-        return;
+    const fnCandidates = [
+      window.speakText,
+      window.speak,
+      window.readText,
+      window.pronounceWord,
+      window.playTTS
+    ];
+    for (const fn of fnCandidates) {
+      if (typeof fn === "function") {
+        const res = fn(cleanText, "en-US");
+        if (res && typeof res.then === "function") {
+          res.then(finishOnce).catch(finishOnce);
+          return;
+        }
+        break;
       }
     }
   } catch (_) {}
@@ -3949,7 +3963,10 @@ function speakCategorySequence(itemOrData) {
   const playNext = () => {
     if (sessionId !== csSpeechSessionId || index >= queue.length) return;
     const currentText = queue[index++];
-    speakSingleSegment(currentText, sessionId, playNext);
+    setTimeout(() => {
+      if (sessionId !== csSpeechSessionId) return;
+      speakSingleSegment(currentText, sessionId, playNext);
+    }, index === 1 ? 30 : 90);
   };
 
   playNext();
@@ -4001,7 +4018,69 @@ function extractCategoryWordFields(rawItem) {
   };
 }
 
+// Dọn các class/element lá rơi mà hàm showAlertBox() hệ thống có thể gán lên #alertBox
+function stripLeafThemeFromAlertBox(alertEl) {
+  if (!alertEl || !alertEl.classList.contains("cs-alert-active")) return;
+
+  alertEl.style.setProperty("background-image", "none", "important");
+  alertEl.style.setProperty("border-image", "none", "important");
+
+  Array.from(alertEl.classList).forEach(cls => {
+    const low = cls.toLowerCase();
+    if (
+      cls !== "cs-alert-active" &&
+      (low.includes("leaf") ||
+        low.includes("leaves") ||
+        low.includes("fall") ||
+        low.includes("nature") ||
+        low.includes("forest") ||
+        low.includes("botanical") ||
+        low.includes("theme-"))
+    ) {
+      alertEl.classList.remove(cls);
+    }
+  });
+
+  Array.from(alertEl.children).forEach(child => {
+    if (
+      child.classList.contains("cs-alert-content") ||
+      child.classList.contains("cs-alert-fallback-actions") ||
+      child.tagName === "BUTTON" ||
+      child.classList.contains("button2")
+    ) {
+      return;
+    }
+    const clsText = String(child.className || "").toLowerCase();
+    const hasButtons = child.querySelectorAll && child.querySelectorAll("button, .button2").length > 0;
+    if (
+      !hasButtons &&
+      (clsText.includes("leaf") ||
+        clsText.includes("leaves") ||
+        clsText.includes("fall") ||
+        clsText.includes("fx") ||
+        clsText.includes("decor") ||
+        clsText.includes("petal") ||
+        clsText.includes("particle"))
+    ) {
+      child.remove();
+    }
+  });
+}
+
+function getAlertScopeRoot(alertEl) {
+  if (!alertEl) return null;
+  const parent = alertEl.parentElement;
+  if (parent && parent !== document.body && parent.querySelectorAll("button, .button2").length > 0) {
+    return parent;
+  }
+  return alertEl;
+}
+
 function closeSharedAlertBox(alertEl) {
+  if (csLeafCleanupTimer) {
+    clearTimeout(csLeafCleanupTimer);
+    csLeafCleanupTimer = null;
+  }
   stopCategorySpeech();
   csCurrentSpeechInfo = null;
   if (alertEl) {
@@ -4011,6 +4090,79 @@ function closeSharedAlertBox(alertEl) {
   const cb = csAlertCloseHandler;
   csAlertCloseHandler = null;
   if (typeof cb === "function") cb();
+}
+
+function ensureCategoryAlertButtons(alertEl) {
+  if (!alertEl) return;
+  const scopeRoot = getAlertScopeRoot(alertEl);
+  const existingBtns = Array.from(scopeRoot.querySelectorAll("button, .button2")).filter(
+    el =>
+      !el.closest(".cs-board") &&
+      !el.classList.contains("cs-next-btn") &&
+      !el.classList.contains("cs-mini-speak")
+  );
+
+  let seenSpeak = false;
+  let seenClose = false;
+  existingBtns.forEach(btn => {
+    const txt = String(btn.textContent || "").trim().toLowerCase();
+    if (txt.includes("nói lại") || txt.includes("speak") || txt.includes("replay")) {
+      if (seenSpeak) btn.remove();
+      else seenSpeak = true;
+    } else if (txt.includes("đóng") || txt.includes("close")) {
+      if (seenClose) btn.remove();
+      else seenClose = true;
+    }
+  });
+
+  if (!seenSpeak || !seenClose) {
+    let fallbackWrap = alertEl.querySelector(".cs-alert-fallback-actions");
+    if (!fallbackWrap) {
+      fallbackWrap = document.createElement("div");
+      fallbackWrap.className = "cs-alert-fallback-actions";
+      alertEl.appendChild(fallbackWrap);
+    }
+    fallbackWrap.innerHTML = "";
+    if (!seenSpeak) {
+      const speakBtn = document.createElement("button");
+      speakBtn.type = "button";
+      speakBtn.className = "button2";
+      speakBtn.textContent = "Nói lại";
+      fallbackWrap.appendChild(speakBtn);
+    }
+    if (!seenClose) {
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "button2";
+      closeBtn.textContent = "Đóng";
+      fallbackWrap.appendChild(closeBtn);
+    }
+  }
+}
+
+function isReplayButtonElement(el) {
+  if (!el) return false;
+  const txt = String(el.textContent || "").trim().toLowerCase();
+  const aria = String(el.getAttribute && el.getAttribute("aria-label") || "").trim().toLowerCase();
+  const title = String(el.getAttribute && el.getAttribute("title") || "").trim().toLowerCase();
+  const dataAct = String(el.getAttribute && el.getAttribute("data-action") || "").trim().toLowerCase();
+  return (
+    txt.includes("nói lại") ||
+    aria.includes("nói lại") ||
+    title.includes("nói lại") ||
+    txt.includes("speak") ||
+    txt.includes("replay") ||
+    dataAct.includes("speak") ||
+    dataAct.includes("replay")
+  );
+}
+
+function isCloseButtonElement(el) {
+  if (!el) return false;
+  const txt = String(el.textContent || "").trim().toLowerCase();
+  const aria = String(el.getAttribute && el.getAttribute("aria-label") || "").trim().toLowerCase();
+  const dataAct = String(el.getAttribute && el.getAttribute("data-action") || "").trim().toLowerCase();
+  return txt.includes("đóng") || aria.includes("đóng") || txt.includes("close") || dataAct.includes("close");
 }
 
 function ensureCategoryAlertDelegation() {
@@ -4023,18 +4175,24 @@ function ensureCategoryAlertDelegation() {
       const alertEl = document.getElementById("alertBox");
       if (!alertEl || !alertEl.classList.contains("cs-alert-active")) return;
 
-      const btn = e.target && e.target.closest ? e.target.closest("button, .button2") : null;
-      if (!btn || !alertEl.contains(btn)) return;
+      const scopeRoot = getAlertScopeRoot(alertEl);
+      const rawTarget = e.target;
+      const btn =
+        rawTarget && rawTarget.closest
+          ? rawTarget.closest("button, .button2, [role='button']")
+          : null;
 
-      const label = String(btn.textContent || "").trim().toLowerCase();
-      if (label.includes("nói lại") || label.includes("speak") || label.includes("replay")) {
+      if (!btn) return;
+      if (scopeRoot && !scopeRoot.contains(btn) && !alertEl.contains(btn)) return;
+
+      if (isReplayButtonElement(btn)) {
         e.preventDefault();
         e.stopPropagation();
         if (typeof e.stopImmediatePropagation === "function") {
           e.stopImmediatePropagation();
         }
         speakCategorySequence(csCurrentSpeechInfo);
-      } else if (label.includes("đóng") || label.includes("close")) {
+      } else if (isCloseButtonElement(btn)) {
         e.preventDefault();
         e.stopPropagation();
         if (typeof e.stopImmediatePropagation === "function") {
@@ -4049,7 +4207,7 @@ function ensureCategoryAlertDelegation() {
 
 /**
  * Dùng #alertBox và showAlertBox() đã định nghĩa sẵn ở hệ thống chung
- * Tách biệt hoàn toàn style/nền khi mở từ Category Sort (không dính lá rơi của game khác)
+ * Dọn theme lá rơi chỉ khi #alertBox thuộc Category Sort; nút "Nói lại" phát âm word -> usageNote -> example
  */
 function openCategorySortInSharedAlertBox(options) {
   ensureCategoryAlertDelegation();
@@ -4147,12 +4305,29 @@ function openCategorySortInSharedAlertBox(options) {
 
   if (alertEl) {
     alertEl.classList.add("cs-alert-active");
+
+    const preservedButtons = Array.from(alertEl.querySelectorAll("button, .button2")).filter(
+      el => !el.closest(".cs-alert-content") && !el.closest(".cs-alert-fallback-actions")
+    );
+
     if (!alertEl.querySelector(".cs-alert-content")) {
-      const existingButtons = Array.from(alertEl.querySelectorAll("button, .button2"));
       alertEl.innerHTML = innerHtml;
-      existingButtons.forEach(btn => alertEl.appendChild(btn));
+      preservedButtons.forEach(btn => alertEl.appendChild(btn));
+    } else {
+      const oldContent = alertEl.querySelector(".cs-alert-content");
+      oldContent.outerHTML = innerHtml;
     }
+
+    ensureCategoryAlertButtons(alertEl);
+    stripLeafThemeFromAlertBox(alertEl);
     alertEl.style.display = "block";
+
+    // Dọn lại thêm một nhịp ngắn sau khi showAlertBox() hoàn tất nếu nó gán class/lá rơi bất đồng bộ
+    if (csLeafCleanupTimer) clearTimeout(csLeafCleanupTimer);
+    csLeafCleanupTimer = setTimeout(() => {
+      stripLeafThemeFromAlertBox(alertEl);
+      ensureCategoryAlertButtons(alertEl);
+    }, 50);
   }
 
   if (autoSpeak) {
@@ -4595,6 +4770,7 @@ function startCategorySort() {
   const progressEl = document.getElementById("cs-progress");
 
   function updateStatus() {
+    progressEl.textContent = `Đã hoàn thành: ${completedCount}/${targetTotal} từ • Sai: 0`;
     progressEl.textContent = `Đã hoàn thành: ${completedCount}/${targetTotal} từ • Sai: ${wrongCount}`;
   }
 
