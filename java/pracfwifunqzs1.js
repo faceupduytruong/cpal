@@ -4648,9 +4648,10 @@ function startCategorySort() {
 
   function buildWrongAlertHTML(data) {
     return `
-      <p style="margin:5px 0;color:red;font-size:1.27em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
+      <p style="margin:5px 0;color:red;font-size:1.65em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
       <p style="margin:5px 0;">
         Từ: <b style="font-size:2.6em;color:lime;">${escapeCategoryHTML(data.word)}</b>
+        <b style="font-size:1.6em;color:cyan;">${pronounceText}</b>
       </p>
       <p style="margin:5px 0;">
         Nghĩa: <b>${escapeCategoryHTML(data.meaning)}</b>
