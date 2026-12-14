@@ -3883,7 +3883,7 @@ function scrollCategorySortIntoView(targetEl) {
       scrollGameIntoFullView(el);
     }
     const rect = el.getBoundingClientRect();
-    const targetY = Math.max(0, rect.top + window.scrollY - 25);
+    const targetY = Math.max(0, rect.top + window.scrollY - 20);
     window.scrollTo({ top: targetY, behavior: "smooth" });
   };
 
@@ -3893,18 +3893,50 @@ function scrollCategorySortIntoView(targetEl) {
   });
 }
 
-// Vẽ bướm cánh thon dài cân đối (giống hình 1) + phát sáng đom đóm theo màu riêng & nhịp tim
-function renderSleekFireflyButterfliesSVG(list) {
-  return list
-    .map(b => {
-      const gradId = `csBfGrad_${b.palette}`;
+// Bảng màu riêng biệt cho từng chú bướm để không con nào trùng màu nhau
+const CS_UNIQUE_BF_PALETTES = [
+  { c1: "#84ffff", c2: "#29b6f6", c3: "#0277bd", glow: "rgba(64, 196, 255, 0.85)" },   // Xanh ngọc - xanh dương
+  { c1: "#ccff90", c2: "#26a69a", c3: "#2e7d32", glow: "rgba(105, 240, 174, 0.85)" },  // Xanh lá - ngọc lam
+  { c1: "#fffde7", c2: "#ffd54f", c3: "#ff8f00", glow: "rgba(255, 215, 64, 0.88)" },   // Vàng nắng - hổ phách
+  { c1: "#f8bbd0", c2: "#ce93d8", c3: "#7b1fa2", glow: "rgba(234, 128, 252, 0.85)" },  // Hồng phấn - tím mộng
+  { c1: "#ffe0b2", c2: "#ff8a65", c3: "#d84315", glow: "rgba(255, 138, 101, 0.85)" },  // Cam đào - san hô
+  { c1: "#e1bee7", c2: "#7986cb", c3: "#283593", glow: "rgba(121, 134, 203, 0.85)" },  // Tím oải hương - chàm
+  { c1: "#b2ebf2", c2: "#00acc1", c3: "#006064", glow: "rgba(0, 188, 212, 0.85)" },    // Xanh cổ vịt - ngọc sâu
+  { c1: "#f4ff81", c2: "#9ccc65", c3: "#558b2f", glow: "rgba(174, 234, 0, 0.84)" },    // Vàng chanh - xanh cốm
+  { c1: "#fce4ec", c2: "#f06292", c3: "#ad1457", glow: "rgba(240, 98, 146, 0.85)" },   // Hồng dâu - đỏ mận
+  { c1: "#d1c4e9", c2: "#9575cd", c3: "#4527a0", glow: "rgba(149, 117, 205, 0.85)" },  // Tím hoa cà - tím đậm
+  { c1: "#b9f6ca", c2: "#00e676", c3: "#1b5e20", glow: "rgba(0, 230, 118, 0.85)" },    // Xanh bạc hà - xanh lục
+  { c1: "#ffe57f", c2: "#ffa000", c3: "#e65100", glow: "rgba(255, 160, 0, 0.85)" },    // Vàng kim - cam cháy
+  { c1: "#e0f7fa", c2: "#4dd0e1", c3: "#00838f", glow: "rgba(77, 208, 225, 0.85)" },   // Xanh băng - thiên thanh
+  { c1: "#ffd180", c2: "#ff6e40", c3: "#bf360c", glow: "rgba(255, 110, 64, 0.85)" },   // Cam hoàng hôn - gạch
+  { c1: "#ea80fc", c2: "#ab47bc", c3: "#4a148c", glow: "rgba(224, 64, 251, 0.85)" }    // Hồng tím - tím than
+];
+
+function renderSleekFireflyButterfliesDefsAndSVG(list) {
+  const defs = list
+    .map((b, idx) => {
+      const p = CS_UNIQUE_BF_PALETTES[idx % CS_UNIQUE_BF_PALETTES.length];
+      return `
+        <linearGradient id="csBfUniqueGrad_${idx}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="${p.c1}" stop-opacity="0.92" />
+          <stop offset="52%" stop-color="${p.c2}" stop-opacity="0.78" />
+          <stop offset="100%" stop-color="${p.c3}" stop-opacity="0.64" />
+        </linearGradient>
+      `;
+    })
+    .join("");
+
+  const bodies = list
+    .map((b, idx) => {
+      const p = CS_UNIQUE_BF_PALETTES[idx % CS_UNIQUE_BF_PALETTES.length];
+      const gradId = `csBfUniqueGrad_${idx}`;
       return `
         <g class="cs-firefly-bf" style="
           --bf-rot:${b.rot || 0}deg;
           --bf-scale:${b.scale || 1};
           --bf-min-op:${b.minOp || 0.34};
           --bf-max-op:${b.maxOp || 0.84};
-          --bf-glow:${b.glow};
+          --bf-glow:${p.glow};
           --beat-dur:${b.dur || "2.8s"};
           --beat-delay:${b.delay || "0s"};
         " transform="translate(${b.x}, ${b.y})">
@@ -3932,9 +3964,12 @@ function renderSleekFireflyButterfliesSVG(list) {
       `;
     })
     .join("");
+
+  return { defs, bodies };
 }
 
 // Sinh các hình tròn rải rộng lên tận đám mây trên và xuống tận bãi cỏ dưới, đổi chỗ mỗi lần mở game & luôn giữ khoảng cách không chồng nhau
+// Các hình tròn giữ nguyên trạng thái mờ tĩnh khi chọn trò chơi, không ẩn/hiện theo bướm
 function buildDispersedNonOverlappingOrbsHTML(goldCount, pinkCount) {
   const specs = [
     ...Array.from({ length: goldCount }, () => ({ cssClass: "cs-gold-orb", minSize: 24, maxSize: 44 })),
@@ -3950,7 +3985,7 @@ function buildDispersedNonOverlappingOrbsHTML(goldCount, pinkCount) {
   // Không gian tham chiếu 1080 x 500 để tính khoảng cách không đè lên nhau
   const refW = 1080;
   const refH = 500;
-  const minGapPx = 22; // khoảng cách tối thiểu giữa viền 2 vòng tròn
+  const minGapPx = 22;
   const placed = [];
 
   // Chia các dải vùng phủ rộng lên mây (top ~ 4%..18%) và xuống cỏ (top ~ 80%..93%) + toàn bộ thân thẻ
@@ -3966,13 +4001,11 @@ function buildDispersedNonOverlappingOrbsHTML(goldCount, pinkCount) {
     const size = Math.round(spec.minSize + Math.random() * (spec.maxSize - spec.minSize));
     const rPx = size / 2;
 
-    // Ưu tiên phân bổ đều qua các dải từ trên mây xuống dưới cỏ
     const band = verticalBands[idx % verticalBands.length];
     let bestCandidate = null;
     let bestMinClearance = -Infinity;
 
     for (let attempt = 0; attempt < 90; attempt++) {
-      // Thỉnh thoảng thử toàn dải 4%..93% để đổi vị trí phong phú hơn mỗi lần mở
       const useFullRange = attempt > 55;
       const topPct = useFullRange
         ? 4 + Math.random() * 89
@@ -4012,10 +4045,6 @@ function buildDispersedNonOverlappingOrbsHTML(goldCount, pinkCount) {
     }
 
     spec.size = size;
-    spec.dx = ((Math.random() > 0.5 ? 1 : -1) * (4 + Math.random() * 4)).toFixed(0);
-    spec.dy = ((Math.random() > 0.5 ? -1 : 1) * (4 + Math.random() * 4)).toFixed(0);
-    spec.dur = (4.2 + Math.random() * 1.5).toFixed(1);
-    spec.delay = ((idx * 0.21 + Math.random() * 0.45) % 2.2).toFixed(2);
   });
 
   return specs
@@ -4026,10 +4055,6 @@ function buildDispersedNonOverlappingOrbsHTML(goldCount, pinkCount) {
         top:${orb.top}%;
         width:${orb.size}px;
         height:${orb.size}px;
-        --orb-x:${orb.dx}px;
-        --orb-y:${orb.dy}px;
-        --orb-dur:${orb.dur}s;
-        --orb-delay:${orb.delay}s;
       "></span>
     `
     )
@@ -4040,26 +4065,28 @@ function buildDispersedNonOverlappingOrbsHTML(goldCount, pinkCount) {
 function buildCategorySortCardFXHTML() {
   const balancedDispersedOrbsHTML = buildDispersedNonOverlappingOrbsHTML(14, 12);
 
-  // Tăng số lượng bướm đủ màu, cánh thon dài cân đối, phát sáng đom đóm nhịp tim theo màu riêng
+  // Mỗi chú bướm một màu khác nhau, không trùng màu
   const cardButterflies = [
-    { x: 95, y: 95, scale: 0.72, rot: -16, palette: "blue", glow: "rgba(64, 196, 255, 0.85)", minOp: 0.36, maxOp: 0.86, dur: "2.7s", delay: "0s" },
-    { x: 235, y: 120, scale: 0.58, rot: 14, palette: "green", glow: "rgba(105, 240, 174, 0.85)", minOp: 0.32, maxOp: 0.82, dur: "3.1s", delay: "0.5s" },
-    { x: 385, y: 85, scale: 0.66, rot: -10, palette: "gold", glow: "rgba(255, 215, 64, 0.88)", minOp: 0.35, maxOp: 0.85, dur: "2.9s", delay: "1.1s" },
-    { x: 545, y: 105, scale: 0.76, rot: 12, palette: "violet", glow: "rgba(234, 128, 252, 0.85)", minOp: 0.34, maxOp: 0.84, dur: "3.2s", delay: "0.3s" },
-    { x: 710, y: 90, scale: 0.64, rot: -14, palette: "blue", glow: "rgba(64, 196, 255, 0.85)", minOp: 0.36, maxOp: 0.86, dur: "2.6s", delay: "1.6s" },
-    { x: 875, y: 115, scale: 0.7, rot: 16, palette: "green", glow: "rgba(105, 240, 174, 0.85)", minOp: 0.34, maxOp: 0.84, dur: "3.0s", delay: "0.8s" },
-    { x: 995, y: 165, scale: 0.62, rot: -18, palette: "gold", glow: "rgba(255, 215, 64, 0.88)", minOp: 0.35, maxOp: 0.85, dur: "2.8s", delay: "1.9s" },
+    { x: 95, y: 95, scale: 0.72, rot: -16, minOp: 0.36, maxOp: 0.86, dur: "2.7s", delay: "0s" },
+    { x: 235, y: 120, scale: 0.58, rot: 14, minOp: 0.32, maxOp: 0.82, dur: "3.1s", delay: "0.5s" },
+    { x: 385, y: 85, scale: 0.66, rot: -10, minOp: 0.35, maxOp: 0.85, dur: "2.9s", delay: "1.1s" },
+    { x: 545, y: 105, scale: 0.76, rot: 12, minOp: 0.34, maxOp: 0.84, dur: "3.2s", delay: "0.3s" },
+    { x: 710, y: 90, scale: 0.64, rot: -14, minOp: 0.36, maxOp: 0.86, dur: "2.6s", delay: "1.6s" },
+    { x: 875, y: 115, scale: 0.7, rot: 16, minOp: 0.34, maxOp: 0.84, dur: "3.0s", delay: "0.8s" },
+    { x: 995, y: 165, scale: 0.62, rot: -18, minOp: 0.35, maxOp: 0.85, dur: "2.8s", delay: "1.9s" },
 
-    { x: 85, y: 265, scale: 0.64, rot: 12, palette: "violet", glow: "rgba(234, 128, 252, 0.85)", minOp: 0.32, maxOp: 0.82, dur: "3.3s", delay: "1.2s" },
-    { x: 315, y: 245, scale: 0.56, rot: -12, palette: "blue", glow: "rgba(64, 196, 255, 0.85)", minOp: 0.3, maxOp: 0.8, dur: "2.8s", delay: "0.6s" },
-    { x: 635, y: 255, scale: 0.6, rot: 15, palette: "green", glow: "rgba(105, 240, 174, 0.85)", minOp: 0.32, maxOp: 0.82, dur: "3.0s", delay: "1.5s" },
-    { x: 945, y: 295, scale: 0.68, rot: -14, palette: "blue", glow: "rgba(64, 196, 255, 0.85)", minOp: 0.35, maxOp: 0.85, dur: "2.7s", delay: "0.9s" },
+    { x: 85, y: 265, scale: 0.64, rot: 12, minOp: 0.32, maxOp: 0.82, dur: "3.3s", delay: "1.2s" },
+    { x: 315, y: 245, scale: 0.56, rot: -12, minOp: 0.3, maxOp: 0.8, dur: "2.8s", delay: "0.6s" },
+    { x: 635, y: 255, scale: 0.6, rot: 15, minOp: 0.32, maxOp: 0.82, dur: "3.0s", delay: "1.5s" },
+    { x: 945, y: 295, scale: 0.68, rot: -14, minOp: 0.35, maxOp: 0.85, dur: "2.7s", delay: "0.9s" },
 
-    { x: 155, y: 395, scale: 0.68, rot: -14, palette: "green", glow: "rgba(105, 240, 174, 0.85)", minOp: 0.34, maxOp: 0.84, dur: "3.1s", delay: "0.4s" },
-    { x: 430, y: 385, scale: 0.62, rot: 11, palette: "gold", glow: "rgba(255, 215, 64, 0.88)", minOp: 0.35, maxOp: 0.85, dur: "2.9s", delay: "1.7s" },
-    { x: 745, y: 390, scale: 0.66, rot: -12, palette: "violet", glow: "rgba(234, 128, 252, 0.85)", minOp: 0.33, maxOp: 0.83, dur: "3.2s", delay: "1.0s" },
-    { x: 930, y: 395, scale: 0.6, rot: 14, palette: "green", glow: "rgba(105, 240, 174, 0.85)", minOp: 0.32, maxOp: 0.82, dur: "2.8s", delay: "2.0s" }
+    { x: 155, y: 395, scale: 0.68, rot: -14, minOp: 0.34, maxOp: 0.84, dur: "3.1s", delay: "0.4s" },
+    { x: 430, y: 385, scale: 0.62, rot: 11, minOp: 0.35, maxOp: 0.85, dur: "2.9s", delay: "1.7s" },
+    { x: 745, y: 390, scale: 0.66, rot: -12, minOp: 0.33, maxOp: 0.83, dur: "3.2s", delay: "1.0s" },
+    { x: 930, y: 395, scale: 0.6, rot: 14, minOp: 0.32, maxOp: 0.82, dur: "2.8s", delay: "2.0s" }
   ];
+
+  const bfRendered = renderSleekFireflyButterfliesDefsAndSVG(cardButterflies);
 
   return `
     <div class="cs-card-fx" aria-hidden="true">
@@ -4124,28 +4151,9 @@ function buildCategorySortCardFXHTML() {
       ${balancedDispersedOrbsHTML}
       <svg class="cs-card-bf-svg" viewBox="0 0 1080 500" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <linearGradient id="csBfGrad_blue" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#84ffff" stop-opacity="0.92" />
-            <stop offset="52%" stop-color="#29b6f6" stop-opacity="0.76" />
-            <stop offset="100%" stop-color="#0277bd" stop-opacity="0.62" />
-          </linearGradient>
-          <linearGradient id="csBfGrad_green" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#ccff90" stop-opacity="0.92" />
-            <stop offset="52%" stop-color="#26a69a" stop-opacity="0.76" />
-            <stop offset="100%" stop-color="#2e7d32" stop-opacity="0.62" />
-          </linearGradient>
-          <linearGradient id="csBfGrad_gold" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#fffde7" stop-opacity="0.94" />
-            <stop offset="52%" stop-color="#ffd54f" stop-opacity="0.78" />
-            <stop offset="100%" stop-color="#ff8f00" stop-opacity="0.64" />
-          </linearGradient>
-          <linearGradient id="csBfGrad_violet" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#f8bbd0" stop-opacity="0.92" />
-            <stop offset="52%" stop-color="#ce93d8" stop-opacity="0.76" />
-            <stop offset="100%" stop-color="#7b1fa2" stop-opacity="0.62" />
-          </linearGradient>
+          ${bfRendered.defs}
         </defs>
-        ${renderSleekFireflyButterfliesSVG(cardButterflies)}
+        ${bfRendered.bodies}
       </svg>
 
       <div class="cs-card-meadow">
