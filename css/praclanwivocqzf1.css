@@ -3800,15 +3800,6 @@ body.dark-mode .cs-alert-retry-guide {
   color: #c084fc;
 }
 
-/* Cặp nút .button2 của Category Sort khi showAlertBox() chưa tự tạo nút */
-.cs-alert-fallback-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  margin-top: 18px;
-}
-
 @media (max-width: 900px) {
   .cs-board {
     grid-template-columns: repeat(2, minmax(150px, 1fr));
