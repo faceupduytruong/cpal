@@ -3864,52 +3864,42 @@ function normalizeCategoryType(rawType) {
 
 function speakCategoryWord(word) {
   if (!word) return;
-  if (typeof speakText === "function") {
-    speakText(word, "zh-CN");
-  } else if ("speechSynthesis" in window) {
-    speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(word);
-    utter.lang = "zh-CN";
-    speechSynthesis.speak(utter);
-  }
+  try {
+    if (typeof speakText === "function") {
+      speakText(word, "zh-CN");
+    } else if ("speechSynthesis" in window) {
+      speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(word);
+      utter.lang = "zh-CN";
+      speechSynthesis.speak(utter);
+    }
+  } catch (_) {}
 }
 
 function scrollCategorySortIntoView(targetEl) {
   const el = targetEl || document.getElementById("game");
   if (!el) return;
 
-  const runScroll = () => {
+  requestAnimationFrame(() => {
     if (typeof scrollGameIntoFullView === "function") {
       scrollGameIntoFullView(el);
     }
     const rect = el.getBoundingClientRect();
     const targetY = Math.max(0, rect.top + window.scrollY - 20);
     window.scrollTo({ top: targetY, behavior: "smooth" });
-  };
-
-  requestAnimationFrame(() => {
-    setTimeout(runScroll, 50);
-    setTimeout(runScroll, 220);
   });
 }
 
 // Bảng màu riêng biệt cho từng chú bướm để không con nào trùng màu nhau
 const CS_UNIQUE_BF_PALETTES = [
-  { c1: "#84ffff", c2: "#29b6f6", c3: "#0277bd", glow: "rgba(64, 196, 255, 0.85)" },   // Xanh ngọc - xanh dương
-  { c1: "#ccff90", c2: "#26a69a", c3: "#2e7d32", glow: "rgba(105, 240, 174, 0.85)" },  // Xanh lá - ngọc lam
-  { c1: "#fffde7", c2: "#ffd54f", c3: "#ff8f00", glow: "rgba(255, 215, 64, 0.88)" },   // Vàng nắng - hổ phách
-  { c1: "#f8bbd0", c2: "#ce93d8", c3: "#7b1fa2", glow: "rgba(234, 128, 252, 0.85)" },  // Hồng phấn - tím mộng
-  { c1: "#ffe0b2", c2: "#ff8a65", c3: "#d84315", glow: "rgba(255, 138, 101, 0.85)" },  // Cam đào - san hô
-  { c1: "#e1bee7", c2: "#7986cb", c3: "#283593", glow: "rgba(121, 134, 203, 0.85)" },  // Tím oải hương - chàm
-  { c1: "#b2ebf2", c2: "#00acc1", c3: "#006064", glow: "rgba(0, 188, 212, 0.85)" },    // Xanh cổ vịt - ngọc sâu
-  { c1: "#f4ff81", c2: "#9ccc65", c3: "#558b2f", glow: "rgba(174, 234, 0, 0.84)" },    // Vàng chanh - xanh cốm
-  { c1: "#fce4ec", c2: "#f06292", c3: "#ad1457", glow: "rgba(240, 98, 146, 0.85)" },   // Hồng dâu - đỏ mận
-  { c1: "#d1c4e9", c2: "#9575cd", c3: "#4527a0", glow: "rgba(149, 117, 205, 0.85)" },  // Tím hoa cà - tím đậm
-  { c1: "#b9f6ca", c2: "#00e676", c3: "#1b5e20", glow: "rgba(0, 230, 118, 0.85)" },    // Xanh bạc hà - xanh lục
-  { c1: "#ffe57f", c2: "#ffa000", c3: "#e65100", glow: "rgba(255, 160, 0, 0.85)" },    // Vàng kim - cam cháy
-  { c1: "#e0f7fa", c2: "#4dd0e1", c3: "#00838f", glow: "rgba(77, 208, 225, 0.85)" },   // Xanh băng - thiên thanh
-  { c1: "#ffd180", c2: "#ff6e40", c3: "#bf360c", glow: "rgba(255, 110, 64, 0.85)" },   // Cam hoàng hôn - gạch
-  { c1: "#ea80fc", c2: "#ab47bc", c3: "#4a148c", glow: "rgba(224, 64, 251, 0.85)" }    // Hồng tím - tím than
+  { c1: "#84ffff", c2: "#29b6f6", c3: "#0277bd" },
+  { c1: "#ccff90", c2: "#26a69a", c3: "#2e7d32" },
+  { c1: "#fffde7", c2: "#ffd54f", c3: "#ff8f00" },
+  { c1: "#f8bbd0", c2: "#ce93d8", c3: "#7b1fa2" },
+  { c1: "#ffe0b2", c2: "#ff8a65", c3: "#d84315" },
+  { c1: "#e1bee7", c2: "#7986cb", c3: "#283593" },
+  { c1: "#b2ebf2", c2: "#00acc1", c3: "#006064" },
+  { c1: "#f4ff81", c2: "#9ccc65", c3: "#558b2f" }
 ];
 
 function renderSleekFireflyButterfliesDefsAndSVG(list) {
@@ -3928,36 +3918,25 @@ function renderSleekFireflyButterfliesDefsAndSVG(list) {
 
   const bodies = list
     .map((b, idx) => {
-      const p = CS_UNIQUE_BF_PALETTES[idx % CS_UNIQUE_BF_PALETTES.length];
       const gradId = `csBfUniqueGrad_${idx}`;
       return `
         <g class="cs-firefly-bf" style="
           --bf-rot:${b.rot || 0}deg;
           --bf-scale:${b.scale || 1};
-          --bf-min-op:${b.minOp || 0.34};
+          --bf-min-op:${b.minOp || 0.35};
           --bf-max-op:${b.maxOp || 0.84};
-          --bf-glow:${p.glow};
-          --beat-dur:${b.dur || "2.8s"};
+          --beat-dur:${b.dur || "3s"};
           --beat-delay:${b.delay || "0s"};
         " transform="translate(${b.x}, ${b.y})">
-          <!-- Cánh trên thon dài, vát nhọn thanh thoát kiểu hình 1 -->
           <path d="M0,2 C-16,-24 -56,-34 -64,-16 C-70,-2 -44,12 -4,8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.55)" stroke-width="1" />
           <path d="M0,2 C16,-24 56,-34 64,-16 C70,-2 44,12 4,8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.55)" stroke-width="1" />
-
-          <!-- Cánh dưới thon cân đối, hơi thu nhọn về phía sau -->
           <path d="M-2,8 C-22,12 -48,24 -42,42 C-36,56 -12,42 -2,14 Z" fill="url(#${gradId})" fill-opacity="0.88" stroke="rgba(255,255,255,0.42)" stroke-width="0.9" />
           <path d="M2,8 C22,12 48,24 42,42 C36,56 12,42 2,14 Z" fill="url(#${gradId})" fill-opacity="0.88" stroke="rgba(255,255,255,0.42)" stroke-width="0.9" />
-
-          <!-- Gân cánh mảnh & chấm sáng dọc viền cánh -->
           <path d="M-3,6 Q-32,-8 -52,-14 M3,6 Q32,-8 52,-14" stroke="rgba(255,255,255,0.45)" stroke-width="0.9" fill="none" />
           <circle cx="-54" cy="-12" r="1.8" fill="rgba(255,255,255,0.85)" />
-          <circle cx="-44" cy="-18" r="1.4" fill="rgba(255,255,255,0.75)" />
           <circle cx="-34" cy="36" r="1.5" fill="rgba(255,255,255,0.75)" />
           <circle cx="54" cy="-12" r="1.8" fill="rgba(255,255,255,0.85)" />
-          <circle cx="44" cy="-18" r="1.4" fill="rgba(255,255,255,0.75)" />
           <circle cx="34" cy="36" r="1.5" fill="rgba(255,255,255,0.75)" />
-
-          <!-- Thân & râu mảnh -->
           <ellipse cx="0" cy="14" rx="2.2" ry="18" fill="rgba(255,255,255,0.75)" />
           <path d="M-1,-3 Q-10,-18 -18,-22 M1,-3 Q10,-18 18,-22" stroke="rgba(255,255,255,0.72)" stroke-width="1.2" fill="none" />
         </g>
@@ -3968,11 +3947,11 @@ function renderSleekFireflyButterfliesDefsAndSVG(list) {
   return { defs, bodies };
 }
 
-// Giảm số lượng hình tròn (7 vàng + 5 hồng = 12 bóng), giữ nguyên phân tán mây->cỏ, không chồng nhau & mờ tĩnh
-function buildDispersedNonOverlappingOrbsHTML(goldCount = 7, pinkCount = 5) {
+// 8 hình tròn (5 vàng + 3 hồng), mờ tĩnh, phân tán từ mây xuống cỏ, không trùng nhau
+function buildDispersedNonOverlappingOrbsHTML(goldCount = 5, pinkCount = 3) {
   const specs = [
-    ...Array.from({ length: goldCount }, () => ({ cssClass: "cs-gold-orb", minSize: 24, maxSize: 42 })),
-    ...Array.from({ length: pinkCount }, () => ({ cssClass: "cs-pink-orb", minSize: 24, maxSize: 40 }))
+    ...Array.from({ length: goldCount }, () => ({ cssClass: "cs-gold-orb", minSize: 26, maxSize: 42 })),
+    ...Array.from({ length: pinkCount }, () => ({ cssClass: "cs-pink-orb", minSize: 26, maxSize: 40 }))
   ];
 
   for (let i = specs.length - 1; i > 0; i--) {
@@ -3982,64 +3961,51 @@ function buildDispersedNonOverlappingOrbsHTML(goldCount = 7, pinkCount = 5) {
 
   const refW = 1080;
   const refH = 500;
-  const minGapPx = 28;
+  const minGapPx = 36;
   const placed = [];
 
   const verticalBands = [
-    [4, 18],
-    [18, 36],
-    [36, 56],
-    [56, 76],
-    [76, 93]
+    [5, 18],
+    [18, 38],
+    [38, 60],
+    [60, 78],
+    [78, 92]
   ];
 
   specs.forEach((spec, idx) => {
     const size = Math.round(spec.minSize + Math.random() * (spec.maxSize - spec.minSize));
     const rPx = size / 2;
-
     const band = verticalBands[idx % verticalBands.length];
+
     let bestCandidate = null;
     let bestMinClearance = -Infinity;
 
-    for (let attempt = 0; attempt < 45; attempt++) {
-      const useFullRange = attempt > 28;
-      const topPct = useFullRange
-        ? 4 + Math.random() * 89
-        : band[0] + Math.random() * (band[1] - band[0]);
-      const leftPct = 3 + Math.random() * 94;
+    for (let attempt = 0; attempt < 30; attempt++) {
+      const topPct = band[0] + Math.random() * (band[1] - band[0]);
+      const leftPct = 4 + Math.random() * 92;
 
       const cx = (leftPct / 100) * refW;
       const cy = (topPct / 100) * refH;
 
       let minClearance = Infinity;
       for (const p of placed) {
-        const dist = Math.hypot(cx - p.cx, cy - p.cy);
-        const clearance = dist - (rPx + p.rPx);
-        if (clearance < minClearance) {
-          minClearance = clearance;
-        }
+        const clearance = Math.hypot(cx - p.cx, cy - p.cy) - (rPx + p.rPx);
+        if (clearance < minClearance) minClearance = clearance;
       }
 
       if (minClearance >= minGapPx) {
         bestCandidate = { leftPct, topPct, cx, cy, rPx };
         break;
       }
-
       if (minClearance > bestMinClearance) {
         bestMinClearance = minClearance;
         bestCandidate = { leftPct, topPct, cx, cy, rPx };
       }
     }
 
-    if (bestCandidate) {
-      placed.push(bestCandidate);
-      spec.left = bestCandidate.leftPct.toFixed(1);
-      spec.top = bestCandidate.topPct.toFixed(1);
-    } else {
-      spec.left = (6 + ((idx * 15) % 88)).toFixed(1);
-      spec.top = (6 + ((idx * 19) % 86)).toFixed(1);
-    }
-
+    placed.push(bestCandidate);
+    spec.left = bestCandidate.leftPct.toFixed(1);
+    spec.top = bestCandidate.topPct.toFixed(1);
     spec.size = size;
   });
 
@@ -4059,27 +4025,18 @@ function buildDispersedNonOverlappingOrbsHTML(goldCount = 7, pinkCount = 5) {
 
 // Hiệu ứng CHỈ NẰM BÊN TRONG NỀN THẺ CARD
 function buildCategorySortCardFXHTML() {
-  const balancedDispersedOrbsHTML = buildDispersedNonOverlappingOrbsHTML(7, 5);
+  const balancedDispersedOrbsHTML = buildDispersedNonOverlappingOrbsHTML(5, 3);
 
-  // Mỗi chú bướm một màu khác nhau, không trùng màu
+  // 8 chú bướm mỗi con một màu khác nhau
   const cardButterflies = [
-    { x: 95, y: 95, scale: 0.72, rot: -16, minOp: 0.36, maxOp: 0.86, dur: "2.7s", delay: "0s" },
-    { x: 235, y: 120, scale: 0.58, rot: 14, minOp: 0.32, maxOp: 0.82, dur: "3.1s", delay: "0.5s" },
-    { x: 385, y: 85, scale: 0.66, rot: -10, minOp: 0.35, maxOp: 0.85, dur: "2.9s", delay: "1.1s" },
-    { x: 545, y: 105, scale: 0.76, rot: 12, minOp: 0.34, maxOp: 0.84, dur: "3.2s", delay: "0.3s" },
-    { x: 710, y: 90, scale: 0.64, rot: -14, minOp: 0.36, maxOp: 0.86, dur: "2.6s", delay: "1.6s" },
-    { x: 875, y: 115, scale: 0.7, rot: 16, minOp: 0.34, maxOp: 0.84, dur: "3.0s", delay: "0.8s" },
-    { x: 995, y: 165, scale: 0.62, rot: -18, minOp: 0.35, maxOp: 0.85, dur: "2.8s", delay: "1.9s" },
-
-    { x: 85, y: 265, scale: 0.64, rot: 12, minOp: 0.32, maxOp: 0.82, dur: "3.3s", delay: "1.2s" },
-    { x: 315, y: 245, scale: 0.56, rot: -12, minOp: 0.3, maxOp: 0.8, dur: "2.8s", delay: "0.6s" },
-    { x: 635, y: 255, scale: 0.6, rot: 15, minOp: 0.32, maxOp: 0.82, dur: "3.0s", delay: "1.5s" },
-    { x: 945, y: 295, scale: 0.68, rot: -14, minOp: 0.35, maxOp: 0.85, dur: "2.7s", delay: "0.9s" },
-
-    { x: 155, y: 395, scale: 0.68, rot: -14, minOp: 0.34, maxOp: 0.84, dur: "3.1s", delay: "0.4s" },
-    { x: 430, y: 385, scale: 0.62, rot: 11, minOp: 0.35, maxOp: 0.85, dur: "2.9s", delay: "1.7s" },
-    { x: 745, y: 390, scale: 0.66, rot: -12, minOp: 0.33, maxOp: 0.83, dur: "3.2s", delay: "1.0s" },
-    { x: 930, y: 395, scale: 0.6, rot: 14, minOp: 0.32, maxOp: 0.82, dur: "2.8s", delay: "2.0s" }
+    { x: 105, y: 95, scale: 0.7, rot: -15, minOp: 0.36, maxOp: 0.85, dur: "2.8s", delay: "0s" },
+    { x: 345, y: 88, scale: 0.62, rot: 12, minOp: 0.34, maxOp: 0.82, dur: "3.2s", delay: "0.6s" },
+    { x: 645, y: 92, scale: 0.68, rot: -12, minOp: 0.35, maxOp: 0.84, dur: "2.9s", delay: "1.1s" },
+    { x: 925, y: 112, scale: 0.66, rot: 14, minOp: 0.34, maxOp: 0.83, dur: "3.1s", delay: "0.4s" },
+    { x: 145, y: 385, scale: 0.66, rot: -13, minOp: 0.34, maxOp: 0.83, dur: "3.0s", delay: "0.9s" },
+    { x: 435, y: 380, scale: 0.6, rot: 11, minOp: 0.32, maxOp: 0.8, dur: "3.3s", delay: "1.5s" },
+    { x: 735, y: 388, scale: 0.64, rot: -11, minOp: 0.33, maxOp: 0.82, dur: "2.7s", delay: "0.2s" },
+    { x: 955, y: 345, scale: 0.58, rot: 15, minOp: 0.32, maxOp: 0.8, dur: "3.1s", delay: "1.3s" }
   ];
 
   const bfRendered = renderSleekFireflyButterfliesDefsAndSVG(cardButterflies);
@@ -4117,16 +4074,13 @@ function buildCategorySortCardFXHTML() {
             </mask>
           </defs>
 
-          <!-- Lớp trời xanh trong suốt mờ dần xuống dưới -->
           <rect x="0" y="0" width="1080" height="128" fill="url(#cardSkyGrad)" />
 
-          <!-- Cầu vồng trong suốt nhẹ nhàng vắt ngang vùng trời trên -->
           <g class="cs-rainbow-arc" mask="url(#cardRainbowFadeMask)" fill="none" stroke-linecap="round">
             <path d="M90,118 Q540,-18 990,118" stroke="url(#cardRainbowGrad)" stroke-width="24" opacity="0.55" />
             <path d="M135,118 Q540,-4 945,118" stroke="url(#cardRainbowGrad)" stroke-width="14" opacity="0.42" />
           </g>
 
-          <!-- Cụm mây lớp sau trôi chậm -->
           <g class="cs-cloud-drift-slow" fill="url(#cardCloudGrad)">
             <path d="M35,44 C35,30 48,22 61,26 C67,14 86,12 96,23 C108,19 122,26 122,38 C130,40 134,48 128,54 L38,54 C30,53 29,47 35,44 Z" />
             <path d="M385,32 C385,20 397,13 409,16 C415,6 432,5 441,15 C453,12 466,18 466,29 C473,31 476,38 471,43 L388,43 C381,42 380,36 385,32 Z" />
@@ -4134,7 +4088,6 @@ function buildCategorySortCardFXHTML() {
             <path d="M915,44 C915,31 928,24 941,27 C948,16 967,15 977,26 C990,22 1004,29 1004,40 C1012,42 1015,50 1009,55 L918,55 C911,54 910,48 915,44 Z" />
           </g>
 
-          <!-- Cụm mây lớp trước tăng thêm, trôi ngược chiều nhẹ nhàng -->
           <g class="cs-cloud-drift-med" fill="url(#cardCloudGrad)" opacity="0.86">
             <path d="M185,26 C185,15 196,9 207,12 C213,3 229,2 238,11 C249,8 261,14 261,24 C268,26 271,32 266,37 L188,37 C181,36 180,30 185,26 Z" />
             <path d="M515,24 C515,14 525,8 535,11 C541,3 555,2 563,10 C573,8 584,13 584,22 C590,24 593,29 588,34 L518,34 C511,33 510,28 515,24 Z" />
@@ -4243,7 +4196,6 @@ function startCategorySort() {
   const targetTotal = 20;
   const batchSize = 4;
 
-  // Tạo danh sách 20 từ (lặp lại pool nếu kho từ có ít hơn 20 từ)
   const gameDeck = [];
   while (gameDeck.length < targetTotal) {
     const shuffledPool = [...validWords];
@@ -4261,6 +4213,13 @@ function startCategorySort() {
   let batchStartIndex = 0;
   let wrongCount = 0;
   let selectedChipObj = null;
+
+  // Trạng thái kéo thả mượt bằng Pointer Events (không bị đứng sau vài lượt kéo)
+  let activeDrag = null;
+  let hoverDropBox = null;
+  const ghostEl = document.createElement("div");
+  ghostEl.className = "cs-drag-ghost";
+  document.body.appendChild(ghostEl);
 
   const container = document.getElementById("game");
   container.style.setProperty("padding-top", "20px", "important");
@@ -4285,15 +4244,15 @@ function startCategorySort() {
           </div>
           <div class="cs-column">
             <h3 class="cs-col-title">Noun</h3>
-            <div id="nounBox" class="dropBox"></div>
+            <div id="nounBox" class="dropBox" data-cat-type="noun"></div>
           </div>
           <div class="cs-column">
             <h3 class="cs-col-title">Verb</h3>
-            <div id="verbBox" class="dropBox"></div>
+            <div id="verbBox" class="dropBox" data-cat-type="verb"></div>
           </div>
           <div class="cs-column">
             <h3 class="cs-col-title">Adjective</h3>
-            <div id="adjBox" class="dropBox"></div>
+            <div id="adjBox" class="dropBox" data-cat-type="adj"></div>
           </div>
         </div>
         <div class="cs-footer">
@@ -4304,7 +4263,21 @@ function startCategorySort() {
     </div>
   `;
 
+  const cleanupGhost = () => {
+    ghostEl.style.transform = "translate3d(-9999px, -9999px, 0)";
+    if (hoverDropBox) {
+      hoverDropBox.classList.remove("drag-over");
+      hoverDropBox = null;
+    }
+    if (activeDrag && activeDrag.entry && activeDrag.entry.element) {
+      activeDrag.entry.element.classList.remove("is-dragging-source");
+    }
+    activeDrag = null;
+  };
+
   document.getElementById("cs-next-btn").onclick = () => {
+    cleanupGhost();
+    ghostEl.remove();
     startCategorySort();
   };
 
@@ -4318,6 +4291,72 @@ function startCategorySort() {
   function clearChipSelection() {
     selectedChipObj = null;
     wordListEl.querySelectorAll(".cs-word-chip").forEach(c => c.classList.remove("selected"));
+  }
+
+  function findDropBoxAtPoint(clientX, clientY) {
+    const boxes = [
+      document.getElementById("nounBox"),
+      document.getElementById("verbBox"),
+      document.getElementById("adjBox")
+    ];
+    for (const box of boxes) {
+      if (!box) continue;
+      const r = box.getBoundingClientRect();
+      if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
+        return box;
+      }
+    }
+    return null;
+  }
+
+  function onGlobalPointerMove(e) {
+    if (!activeDrag) return;
+    const dx = e.clientX - activeDrag.startX;
+    const dy = e.clientY - activeDrag.startY;
+
+    if (!activeDrag.moved && Math.hypot(dx, dy) > 6) {
+      activeDrag.moved = true;
+      ghostEl.textContent = activeDrag.entry.payload.word;
+      activeDrag.entry.element.classList.add("is-dragging-source");
+    }
+
+    if (activeDrag.moved) {
+      ghostEl.style.transform = `translate3d(${e.clientX + 12}px, ${e.clientY + 12}px, 0)`;
+      const box = findDropBoxAtPoint(e.clientX, e.clientY);
+      if (hoverDropBox && hoverDropBox !== box) {
+        hoverDropBox.classList.remove("drag-over");
+      }
+      if (box) {
+        box.classList.add("drag-over");
+      }
+      hoverDropBox = box;
+    }
+  }
+
+  function onGlobalPointerUp(e) {
+    if (!activeDrag) return;
+    const currentDrag = activeDrag;
+    const targetBox = currentDrag.moved ? findDropBoxAtPoint(e.clientX, e.clientY) : null;
+
+    document.removeEventListener("pointermove", onGlobalPointerMove);
+    document.removeEventListener("pointerup", onGlobalPointerUp);
+    document.removeEventListener("pointercancel", onGlobalPointerUp);
+
+    cleanupGhost();
+
+    if (currentDrag.moved && targetBox) {
+      const targetType = targetBox.getAttribute("data-cat-type");
+      evaluateDrop(currentDrag.entry.payload, targetBox, targetType, currentDrag.entry);
+    } else if (!currentDrag.moved) {
+      // Xử lý bấm chọn/bỏ chọn từ nhanh
+      const wordEl = currentDrag.entry.element;
+      const isAlreadySelected = wordEl.classList.contains("selected");
+      clearChipSelection();
+      if (!isAlreadySelected) {
+        wordEl.classList.add("selected");
+        selectedChipObj = currentDrag.entry;
+      }
+    }
   }
 
   function renderCurrentBatch() {
@@ -4338,7 +4377,6 @@ function startCategorySort() {
 
       const wordEl = document.createElement("div");
       wordEl.className = "cs-word-chip";
-      wordEl.draggable = true;
 
       const labelSpan = document.createElement("span");
       labelSpan.textContent = item.word;
@@ -4348,7 +4386,8 @@ function startCategorySort() {
       speakBtn.className = "cs-mini-speak";
       speakBtn.textContent = "🔊";
       speakBtn.title = "Nghe phát âm";
-      speakBtn.onclick = (e) => {
+      speakBtn.onpointerdown = e => e.stopPropagation();
+      speakBtn.onclick = e => {
         e.stopPropagation();
         speakCategoryWord(item.word);
       };
@@ -4358,18 +4397,17 @@ function startCategorySort() {
 
       const chipEntry = { payload: chipPayload, element: wordEl };
 
-      wordEl.ondragstart = e => {
-        selectedChipObj = chipEntry;
-        e.dataTransfer.setData("text/plain", JSON.stringify(chipPayload));
-      };
-
-      wordEl.onclick = () => {
-        const isAlreadySelected = wordEl.classList.contains("selected");
-        clearChipSelection();
-        if (!isAlreadySelected) {
-          wordEl.classList.add("selected");
-          selectedChipObj = chipEntry;
-        }
+      wordEl.onpointerdown = e => {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        activeDrag = {
+          entry: chipEntry,
+          startX: e.clientX,
+          startY: e.clientY,
+          moved: false
+        };
+        document.addEventListener("pointermove", onGlobalPointerMove);
+        document.addEventListener("pointerup", onGlobalPointerUp);
+        document.addEventListener("pointercancel", onGlobalPointerUp);
       };
 
       wordListEl.appendChild(wordEl);
@@ -4377,7 +4415,7 @@ function startCategorySort() {
   }
 
   function evaluateDrop(data, box, targetType, matchedEntry) {
-    if (!data || !data.word) return;
+    if (!data || !data.word || !box) return;
 
     if (data.type === targetType) {
       const el = document.createElement("div");
@@ -4401,14 +4439,15 @@ function startCategorySort() {
         if (typeof addPoint === "function") {
           addPoint(`category-sort-completed-${Date.now()}`);
         }
+        cleanupGhost();
+        ghostEl.remove();
         setTimeout(() => {
           alert(`🎉 Chúc mừng! Bạn đã hoàn thành đủ ${targetTotal}/${targetTotal} từ của Category Sort và được cộng +1 điểm vào điểm tổng!`);
           startCategorySort();
-        }, 450);
+        }, 300);
         return;
       }
 
-      // Khi hết 4 từ của đợt hiện tại thì tự động nạp 4 từ tiếp theo, giữ nguyên các từ đã đúng ở 3 cột
       if (wordListEl.children.length === 0) {
         batchStartIndex += batchSize;
         renderCurrentBatch();
@@ -4424,42 +4463,6 @@ function startCategorySort() {
 
   function setupDrop(boxId, type) {
     const box = document.getElementById(boxId);
-
-    box.ondragover = e => {
-      e.preventDefault();
-      box.classList.add("drag-over");
-    };
-
-    box.ondragleave = () => {
-      box.classList.remove("drag-over");
-    };
-
-    box.ondrop = e => {
-      e.preventDefault();
-      box.classList.remove("drag-over");
-
-      let data = null;
-      const rawText = e.dataTransfer.getData("text/plain");
-      if (rawText) {
-        try {
-          data = JSON.parse(rawText);
-        } catch (_) {
-          data = null;
-        }
-      }
-
-      let matchedEntry = null;
-      if (selectedChipObj && selectedChipObj.payload && data && selectedChipObj.payload.word === data.word) {
-        matchedEntry = selectedChipObj;
-      }
-      if (!data && selectedChipObj) {
-        data = selectedChipObj.payload;
-        matchedEntry = selectedChipObj;
-      }
-
-      evaluateDrop(data, box, type, matchedEntry);
-    };
-
     box.onclick = () => {
       if (selectedChipObj && selectedChipObj.payload) {
         evaluateDrop(selectedChipObj.payload, box, type, selectedChipObj);
