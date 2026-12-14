@@ -3936,22 +3936,22 @@ function renderSleekFireflyButterfliesSVG(list) {
 
 // Hiệu ứng CHỈ NẰM BÊN TRONG NỀN THẺ CARD
 function buildCategorySortCardFXHTML() {
-  // Giữ nguyên toàn bộ bong bóng vòng tròn vàng phát sáng lung linh
+  // Giữ nguyên 14 vòng tròn vàng, phân bổ đều hơn qua Noun, Verb và Adjective
   const cardGoldOrbs = [
-    { left: "8%", top: "16%", size: "44px", x: "8px", y: "-10px", dur: "4.2s", delay: "0s" },
-    { left: "19%", top: "34%", size: "28px", x: "-7px", y: "8px", dur: "5.1s", delay: "0.7s" },
-    { left: "29%", top: "14%", size: "36px", x: "9px", y: "-8px", dur: "4.6s", delay: "1.3s" },
-    { left: "43%", top: "28%", size: "24px", x: "-6px", y: "-9px", dur: "3.9s", delay: "0.4s" },
-    { left: "57%", top: "15%", size: "42px", x: "8px", y: "-10px", dur: "4.8s", delay: "1.1s" },
-    { left: "71%", top: "26%", size: "32px", x: "-8px", y: "8px", dur: "4.4s", delay: "1.8s" },
-    { left: "84%", top: "18%", size: "46px", x: "-9px", y: "-9px", dur: "5.3s", delay: "0.2s" },
-    { left: "91%", top: "45%", size: "34px", x: "-7px", y: "9px", dur: "4.1s", delay: "1.5s" },
-    { left: "12%", top: "62%", size: "38px", x: "9px", y: "-8px", dur: "4.7s", delay: "0.9s" },
-    { left: "26%", top: "74%", size: "30px", x: "7px", y: "-10px", dur: "5s", delay: "2.1s" },
-    { left: "49%", top: "66%", size: "35px", x: "-8px", y: "-8px", dur: "4.3s", delay: "0.6s" },
-    { left: "67%", top: "73%", size: "28px", x: "8px", y: "-9px", dur: "4.9s", delay: "1.6s" },
-    { left: "79%", top: "64%", size: "48px", x: "-9px", y: "-8px", dur: "4.5s", delay: "1.2s" },
-    { left: "88%", top: "76%", size: "32px", x: "-6px", y: "-10px", dur: "5.2s", delay: "0.3s" }
+    { left: "8%", top: "24%", size: "40px", x: "8px", y: "-10px", dur: "4.2s", delay: "0s" },
+    { left: "18%", top: "68%", size: "30px", x: "-7px", y: "8px", dur: "5.1s", delay: "0.7s" },
+    { left: "31%", top: "32%", size: "36px", x: "9px", y: "-8px", dur: "4.6s", delay: "1.3s" },
+    { left: "35%", top: "58%", size: "28px", x: "-6px", y: "-9px", dur: "3.9s", delay: "0.4s" },
+    { left: "41%", top: "74%", size: "34px", x: "8px", y: "-10px", dur: "4.8s", delay: "1.1s" },
+    { left: "54%", top: "30%", size: "35px", x: "-8px", y: "8px", dur: "4.4s", delay: "1.8s" },
+    { left: "58%", top: "54%", size: "42px", x: "-9px", y: "-9px", dur: "5.3s", delay: "0.2s" },
+    { left: "63%", top: "73%", size: "32px", x: "-7px", y: "9px", dur: "4.1s", delay: "1.5s" },
+    { left: "77%", top: "28%", size: "36px", x: "9px", y: "-8px", dur: "4.7s", delay: "0.9s" },
+    { left: "81%", top: "52%", size: "30px", x: "7px", y: "-10px", dur: "5s", delay: "2.1s" },
+    { left: "87%", top: "66%", size: "38px", x: "-8px", y: "-8px", dur: "4.3s", delay: "0.6s" },
+    { left: "92%", top: "38%", size: "28px", x: "8px", y: "-9px", dur: "4.9s", delay: "1.6s" },
+    { left: "12%", top: "48%", size: "32px", x: "-9px", y: "-8px", dur: "4.5s", delay: "1.2s" },
+    { left: "46%", top: "44%", size: "26px", x: "-6px", y: "-10px", dur: "5.2s", delay: "0.3s" }
   ]
     .map(
       orb => `
@@ -3969,24 +3969,24 @@ function buildCategorySortCardFXHTML() {
     )
     .join("");
 
-  // Thêm các vòng tròn đỏ mờ mờ xen kẽ cùng các vòng tròn vàng
-  const cardRedOrbs = [
-    { left: "14%", top: "24%", size: "34px", x: "-8px", y: "-9px", dur: "4.6s", delay: "0.5s" },
-    { left: "24%", top: "52%", size: "40px", x: "8px", y: "-8px", dur: "5.2s", delay: "1.2s" },
-    { left: "36%", top: "20%", size: "30px", x: "-7px", y: "8px", dur: "4.3s", delay: "0.9s" },
-    { left: "50%", top: "42%", size: "36px", x: "7px", y: "-10px", dur: "5.4s", delay: "1.7s" },
-    { left: "63%", top: "22%", size: "32px", x: "-9px", y: "-7px", dur: "4.5s", delay: "0.2s" },
-    { left: "76%", top: "48%", size: "42px", x: "8px", y: "-9px", dur: "5.1s", delay: "1.4s" },
-    { left: "86%", top: "32%", size: "28px", x: "-6px", y: "-8px", dur: "4.1s", delay: "0.8s" },
-    { left: "18%", top: "78%", size: "36px", x: "8px", y: "-9px", dur: "4.9s", delay: "1.9s" },
-    { left: "39%", top: "72%", size: "44px", x: "-8px", y: "-8px", dur: "5.3s", delay: "0.6s" },
-    { left: "58%", top: "79%", size: "32px", x: "7px", y: "-10px", dur: "4.4s", delay: "1.1s" },
-    { left: "73%", top: "82%", size: "38px", x: "-9px", y: "-7px", dur: "4.8s", delay: "1.5s" },
-    { left: "93%", top: "64%", size: "34px", x: "-7px", y: "-9px", dur: "5s", delay: "0.4s" }
+  // Giữ nguyên 12 vòng tròn (đổi sang màu cam mờ mờ), phân bổ đều cho Noun, Verb và bớt tụ bên Adjective
+  const cardOrangeOrbs = [
+    { left: "32%", top: "46%", size: "34px", x: "-8px", y: "-9px", dur: "4.6s", delay: "0.5s" },
+    { left: "39%", top: "36%", size: "38px", x: "8px", y: "-8px", dur: "5.2s", delay: "1.2s" },
+    { left: "34%", top: "71%", size: "30px", x: "-7px", y: "8px", dur: "4.3s", delay: "0.9s" },
+    { left: "55%", top: "42%", size: "36px", x: "7px", y: "-10px", dur: "5.4s", delay: "1.7s" },
+    { left: "61%", top: "63%", size: "32px", x: "-9px", y: "-7px", dur: "4.5s", delay: "0.2s" },
+    { left: "56%", top: "76%", size: "38px", x: "8px", y: "-9px", dur: "5.1s", delay: "1.4s" },
+    { left: "78%", top: "40%", size: "28px", x: "-6px", y: "-8px", dur: "4.1s", delay: "0.8s" },
+    { left: "86%", top: "76%", size: "36px", x: "8px", y: "-9px", dur: "4.9s", delay: "1.9s" },
+    { left: "28%", top: "58%", size: "32px", x: "-8px", y: "-8px", dur: "5.3s", delay: "0.6s" },
+    { left: "51%", top: "64%", size: "30px", x: "7px", y: "-10px", dur: "4.4s", delay: "1.1s" },
+    { left: "75%", top: "68%", size: "34px", x: "-9px", y: "-7px", dur: "4.8s", delay: "1.5s" },
+    { left: "93%", top: "54%", size: "32px", x: "-7px", y: "-9px", dur: "5s", delay: "0.4s" }
   ]
     .map(
       orb => `
-      <span class="cs-red-orb" style="
+      <span class="cs-orange-orb" style="
         left:${orb.left};
         top:${orb.top};
         width:${orb.size};
@@ -4082,7 +4082,7 @@ function buildCategorySortCardFXHTML() {
       </div>
 
       ${cardGoldOrbs}
-      ${cardRedOrbs}
+      ${cardOrangeOrbs}
       <svg class="cs-card-bf-svg" viewBox="0 0 1080 500" preserveAspectRatio="xMidYMid slice">
         <defs>
           <linearGradient id="csBfGrad_blue" x1="0%" y1="0%" x2="100%" y2="100%">
