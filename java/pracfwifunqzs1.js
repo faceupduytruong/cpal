@@ -4625,12 +4625,12 @@ function startCategorySort() {
   function buildCorrectAlertHTML(data) {
     const pronounceText = data.pronounce ? `(${escapeCategoryHTML(data.pronounce)})` : "(chưa có pronounce)";
     return `
-      <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!</p>
+      <p style="margin:5px 0;color:lime;font-size:1.21em;">✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!</p>
       <p style="margin:5px 0;">
-        Từ: <b style="font-size:2.4em;color:cyan;">${escapeCategoryHTML(data.word)}</b>
+        Từ: <b style="font-size:2.4em;">${escapeCategoryHTML(data.word)}</b>
         <b style="font-size:1.6em;color:cyan;">${pronounceText}</b>
       </p>
-      <p style="margin:5px 0;">Nghĩa từ: <b style="color:limegreen;">${escapeCategoryHTML(data.meaning)}</b></p>
+      <p style="margin:5px 0;">Nghĩa từ: <b style="color:yellow;">${escapeCategoryHTML(data.meaning)}</b></p>
       <hr style="opacity:0.3; margin:10px 0;">
       <p style="margin:5px 0; font-size:1.1em; text-align:left; color:rebeccapurple;">
         <b>Usage Note (EN):</b> ${escapeCategoryHTML(data.usageNote || "(trống)")}
@@ -4648,9 +4648,9 @@ function startCategorySort() {
 
   function buildWrongAlertHTML(data) {
     return `
-      <p style="margin:5px 0;color:red;font-size:2em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
+      <p style="margin:5px 0;color:red;font-size:1.27em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
       <p style="margin:5px 0;">
-        Từ: <b style="font-size:2.2em;color:lime;">${escapeCategoryHTML(data.word)}</b>
+        Từ: <b style="font-size:2.6em;color:lime;">${escapeCategoryHTML(data.word)}</b>
       </p>
       <p style="margin:5px 0;">
         Nghĩa: <b>${escapeCategoryHTML(data.meaning)}</b>
