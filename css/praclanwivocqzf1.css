@@ -3357,32 +3357,32 @@ body.dark-mode .card.cs-card {
   }
 }
 
-/* Bong bóng vòng tròn cam mờ mờ phát sáng nhẹ xen kẽ bên trong card */
-.cs-orange-orb {
+/* Bong bóng vòng tròn hồng trong suốt phát sáng nhẹ xen kẽ bên trong card */
+.cs-pink-orb {
   position: absolute;
   z-index: 0;
   border-radius: 50%;
   background: radial-gradient(
     circle at 32% 30%,
-    rgba(255, 243, 224, 0.82) 0%,
-    rgba(255, 167, 38, 0.48) 48%,
-    rgba(245, 124, 0, 0.2) 76%,
-    rgba(230, 81, 0, 0) 100%
+    rgba(255, 240, 246, 0.85) 0%,
+    rgba(244, 143, 177, 0.48) 48%,
+    rgba(236, 64, 122, 0.2) 76%,
+    rgba(194, 24, 91, 0) 100%
   );
-  animation: csOrangeBubbleGlow var(--orb-dur, 5s) ease-in-out infinite;
+  animation: csPinkBubbleGlow var(--orb-dur, 5s) ease-in-out infinite;
   animation-delay: var(--orb-delay, 0s);
 }
 
-@keyframes csOrangeBubbleGlow {
+@keyframes csPinkBubbleGlow {
   0%, 100% {
     opacity: 0.42;
     transform: translate3d(0, 0, 0) scale(1);
-    box-shadow: 0 0 10px rgba(255, 167, 38, 0.28), inset 0 0 6px rgba(255, 255, 255, 0.38);
+    box-shadow: 0 0 10px rgba(244, 143, 177, 0.3), inset 0 0 6px rgba(255, 255, 255, 0.42);
   }
   50% {
-    opacity: 0.76;
+    opacity: 0.78;
     transform: translate3d(var(--orb-x, -8px), var(--orb-y, -9px), 0) scale(1.08);
-    box-shadow: 0 0 20px rgba(255, 167, 38, 0.54), 0 0 30px rgba(255, 112, 67, 0.26), inset 0 0 8px rgba(255, 255, 255, 0.58);
+    box-shadow: 0 0 20px rgba(244, 143, 177, 0.56), 0 0 30px rgba(236, 64, 122, 0.25), inset 0 0 8px rgba(255, 255, 255, 0.62);
   }
 }
 
