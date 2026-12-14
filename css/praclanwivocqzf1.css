@@ -3284,7 +3284,7 @@ body.dark-mode .card.cs-card {
   }
 }
 
-/* SVG bướm cánh thon dài cân đối — chỉ animate opacity + transform (không drop-shadow động để luôn mượt) */
+/* SVG bướm cánh thon dài cân đối — chỉ animate opacity + transform */
 .cs-card-bf-svg {
   position: absolute;
   inset: 0;
