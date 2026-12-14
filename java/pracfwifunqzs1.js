@@ -3934,65 +3934,111 @@ function renderSleekFireflyButterfliesSVG(list) {
     .join("");
 }
 
-// Sinh vị trí mới mỗi lần gọi game nhưng chia ô vùng (stratified) để luôn đồng đều & ưa mắt
-function generateBalancedOrbsHTML(count, cssClass, paletteConfig) {
-  const cols = 4;
-  const rows = Math.ceil(count / cols);
-  const cellW = 88 / cols; // trải rộng trong khoảng 6% -> 94% chiều ngang card
-  const cellH = 66 / rows; // trải rộng trong khoảng 16% -> 82% chiều dọc card
+// Sinh các hình tròn rải rộng lên tận đám mây trên và xuống tận bãi cỏ dưới, đổi chỗ mỗi lần mở game & luôn giữ khoảng cách không chồng nhau
+function buildDispersedNonOverlappingOrbsHTML(goldCount, pinkCount) {
+  const specs = [
+    ...Array.from({ length: goldCount }, () => ({ cssClass: "cs-gold-orb", minSize: 24, maxSize: 44 })),
+    ...Array.from({ length: pinkCount }, () => ({ cssClass: "cs-pink-orb", minSize: 24, maxSize: 42 }))
+  ];
 
-  const cells = [];
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      cells.push({ r, c });
-    }
-  }
-
-  // Trộn thứ tự ô rồi lấy đúng số lượng bóng cần vẽ
-  for (let i = cells.length - 1; i > 0; i--) {
+  // Trộn thứ tự vàng/hồng để xen kẽ tự nhiên
+  for (let i = specs.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [cells[i], cells[j]] = [cells[j], cells[i]];
+    [specs[i], specs[j]] = [specs[j], specs[i]];
   }
 
-  return cells.slice(0, count).map((cell, idx) => {
-    const baseLeft = 6 + cell.c * cellW;
-    const baseTop = 16 + cell.r * cellH;
-    // Dao động vừa phải bên trong từng ô để tự nhiên nhưng không bị dồn cụm
-    const jitterLeft = (0.18 + Math.random() * 0.64) * cellW;
-    const jitterTop = (0.18 + Math.random() * 0.64) * cellH;
+  // Không gian tham chiếu 1080 x 500 để tính khoảng cách không đè lên nhau
+  const refW = 1080;
+  const refH = 500;
+  const minGapPx = 22; // khoảng cách tối thiểu giữa viền 2 vòng tròn
+  const placed = [];
 
-    const left = Math.min(94, Math.max(5, baseLeft + jitterLeft)).toFixed(1);
-    const top = Math.min(83, Math.max(15, baseTop + jitterTop)).toFixed(1);
+  // Chia các dải vùng phủ rộng lên mây (top ~ 4%..18%) và xuống cỏ (top ~ 80%..93%) + toàn bộ thân thẻ
+  const verticalBands = [
+    [4, 18],
+    [18, 36],
+    [36, 56],
+    [56, 76],
+    [76, 93]
+  ];
 
-    const minSize = paletteConfig.minSize || 24;
-    const maxSize = paletteConfig.maxSize || 46;
-    const size = Math.round(minSize + Math.random() * (maxSize - minSize));
+  specs.forEach((spec, idx) => {
+    const size = Math.round(spec.minSize + Math.random() * (spec.maxSize - spec.minSize));
+    const rPx = size / 2;
 
-    const dx = ((Math.random() > 0.5 ? 1 : -1) * (6 + Math.random() * 4)).toFixed(0);
-    const dy = ((Math.random() > 0.5 ? -1 : 1) * (7 + Math.random() * 4)).toFixed(0);
-    const dur = (3.9 + Math.random() * 1.5).toFixed(1);
-    const delay = ((idx * 0.23 + Math.random() * 0.5) % 2.2).toFixed(2);
+    // Ưu tiên phân bổ đều qua các dải từ trên mây xuống dưới cỏ
+    const band = verticalBands[idx % verticalBands.length];
+    let bestCandidate = null;
+    let bestMinClearance = -Infinity;
 
-    return `
-      <span class="${cssClass}" style="
-        left:${left}%;
-        top:${top}%;
-        width:${size}px;
-        height:${size}px;
-        --orb-x:${dx}px;
-        --orb-y:${dy}px;
-        --orb-dur:${dur}s;
-        --orb-delay:${delay}s;
+    for (let attempt = 0; attempt < 90; attempt++) {
+      // Thỉnh thoảng thử toàn dải 4%..93% để đổi vị trí phong phú hơn mỗi lần mở
+      const useFullRange = attempt > 55;
+      const topPct = useFullRange
+        ? 4 + Math.random() * 89
+        : band[0] + Math.random() * (band[1] - band[0]);
+      const leftPct = 3 + Math.random() * 94;
+
+      const cx = (leftPct / 100) * refW;
+      const cy = (topPct / 100) * refH;
+
+      let minClearance = Infinity;
+      for (const p of placed) {
+        const dist = Math.hypot(cx - p.cx, cy - p.cy);
+        const clearance = dist - (rPx + p.rPx);
+        if (clearance < minClearance) {
+          minClearance = clearance;
+        }
+      }
+
+      if (minClearance >= minGapPx) {
+        bestCandidate = { leftPct, topPct, cx, cy, rPx };
+        break;
+      }
+
+      if (minClearance > bestMinClearance) {
+        bestMinClearance = minClearance;
+        bestCandidate = { leftPct, topPct, cx, cy, rPx };
+      }
+    }
+
+    if (bestCandidate) {
+      placed.push(bestCandidate);
+      spec.left = bestCandidate.leftPct.toFixed(1);
+      spec.top = bestCandidate.topPct.toFixed(1);
+    } else {
+      spec.left = (5 + ((idx * 13) % 90)).toFixed(1);
+      spec.top = (6 + ((idx * 17) % 86)).toFixed(1);
+    }
+
+    spec.size = size;
+    spec.dx = ((Math.random() > 0.5 ? 1 : -1) * (4 + Math.random() * 4)).toFixed(0);
+    spec.dy = ((Math.random() > 0.5 ? -1 : 1) * (4 + Math.random() * 4)).toFixed(0);
+    spec.dur = (4.2 + Math.random() * 1.5).toFixed(1);
+    spec.delay = ((idx * 0.21 + Math.random() * 0.45) % 2.2).toFixed(2);
+  });
+
+  return specs
+    .map(
+      orb => `
+      <span class="${orb.cssClass}" style="
+        left:${orb.left}%;
+        top:${orb.top}%;
+        width:${orb.size}px;
+        height:${orb.size}px;
+        --orb-x:${orb.dx}px;
+        --orb-y:${orb.dy}px;
+        --orb-dur:${orb.dur}s;
+        --orb-delay:${orb.delay}s;
       "></span>
-    `;
-  }).join("");
+    `
+    )
+    .join("");
 }
 
 // Hiệu ứng CHỈ NẰM BÊN TRONG NỀN THẺ CARD
 function buildCategorySortCardFXHTML() {
-  // 14 bóng vàng + 12 bóng hồng trong suốt, đổi vị trí mỗi lần chọn trò chơi nhưng vẫn rải đều
-  const cardGoldOrbs = generateBalancedOrbsHTML(14, "cs-gold-orb", { minSize: 24, maxSize: 46 });
-  const cardPinkOrbs = generateBalancedOrbsHTML(12, "cs-pink-orb", { minSize: 24, maxSize: 44 });
+  const balancedDispersedOrbsHTML = buildDispersedNonOverlappingOrbsHTML(14, 12);
 
   // Tăng số lượng bướm đủ màu, cánh thon dài cân đối, phát sáng đom đóm nhịp tim theo màu riêng
   const cardButterflies = [
@@ -4075,8 +4121,7 @@ function buildCategorySortCardFXHTML() {
         </svg>
       </div>
 
-      ${cardGoldOrbs}
-      ${cardPinkOrbs}
+      ${balancedDispersedOrbsHTML}
       <svg class="cs-card-bf-svg" viewBox="0 0 1080 500" preserveAspectRatio="xMidYMid slice">
         <defs>
           <linearGradient id="csBfGrad_blue" x1="0%" y1="0%" x2="100%" y2="100%">
