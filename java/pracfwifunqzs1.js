@@ -3854,26 +3854,87 @@ const CS_CORNER_IMAGES = {
   bottomRight: "https://www.dropbox.com/scl/fi/fhjmpl41jr4uowp3118v6/bottomRight.png?rlkey=wa6u0qzjy8jvlj1sdn52zrhdi&st=m4qt8m9z&raw=1"
 };
 
+let csSpeechSessionId = 0;
+
+function stopCategorySpeech() {
+  csSpeechSessionId++;
+  try {
+    if ("speechSynthesis" in window) {
+      speechSynthesis.cancel();
+    }
+  } catch (_) {}
+}
+
+function speakSingleSegment(text, sessionId, onDone) {
+  if (sessionId !== csSpeechSessionId) return;
+  const cleanText = String(text || "").trim();
+  if (!cleanText) {
+    if (typeof onDone === "function") onDone();
+    return;
+  }
+
+  try {
+    if ("speechSynthesis" in window) {
+      const utter = new SpeechSynthesisUtterance(cleanText);
+      utter.lang = "en-US";
+      utter.onend = () => {
+        if (sessionId === csSpeechSessionId && typeof onDone === "function") {
+          onDone();
+        }
+      };
+      utter.onerror = () => {
+        if (sessionId === csSpeechSessionId && typeof onDone === "function") {
+          onDone();
+        }
+      };
+      speechSynthesis.speak(utter);
+      return;
+    }
+
+    if (typeof speakText === "function") {
+      speakText(cleanText, "en-US");
+    }
+  } catch (_) {}
+
+  if (typeof onDone === "function") {
+    onDone();
+  }
+}
+
+// Phát âm tuần tự theo đúng thứ tự: word -> usageNote -> example
+function speakCategorySequence(itemOrData) {
+  stopCategorySpeech();
+  const sessionId = csSpeechSessionId;
+
+  const data = extractCategoryWordFields(itemOrData);
+  const queue = [data.word, data.usageNote, data.example].filter(
+    part => typeof part === "string" && part.trim().length > 0
+  );
+
+  if (queue.length === 0) return;
+
+  let index = 0;
+  const playNext = () => {
+    if (sessionId !== csSpeechSessionId || index >= queue.length) return;
+    const currentText = queue[index++];
+    speakSingleSegment(currentText, sessionId, playNext);
+  };
+
+  playNext();
+}
+
+function speakCategoryWord(word) {
+  if (!word) return;
+  stopCategorySpeech();
+  speakSingleSegment(word, csSpeechSessionId, null);
+}
+
 function normalizeCategoryType(rawType) {
   const t = String(rawType || "").trim().toLowerCase();
   if (t === "noun" || t === "n" || t === "danh từ") return "noun";
   if (t === "verb" || t === "v" || t === "động từ") return "verb";
   if (t === "adj" || t === "adjective" || t === "a" || t === "tính từ") return "adj";
   return "";
-}
-
-function speakCategoryWord(word) {
-  if (!word) return;
-  try {
-    if (typeof speakText === "function") {
-      speakText(word, "zh-CN");
-    } else if ("speechSynthesis" in window) {
-      speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(word);
-      utter.lang = "zh-CN";
-      speechSynthesis.speak(utter);
-    }
-  } catch (_) {}
 }
 
 function escapeCategoryHtml(str) {
@@ -3888,59 +3949,41 @@ function escapeCategoryHtml(str) {
 function extractCategoryWordFields(rawItem) {
   const src = rawItem || {};
   const word = String(src.word ?? "").trim();
-  const meaning = String(src.meaning ?? src.vn ?? src.definitionVi ?? "").trim();
-  const ipa = String(
-    src.ipa ?? src.phonetic ?? src.pronunciation ?? src.pinyin ?? ""
+  const pronounce = String(src.pronounce ?? src.ipa ?? src.phonetic ?? "").trim();
+  const meaning = String(src.meaning ?? src.vn ?? "").trim();
+  const usageNote = String(src.usageNote ?? src.usage_note ?? "").trim();
+  const usageNoteTranslation = String(
+    src.usageNoteTranslation ?? src.usage_note_translation ?? ""
   ).trim();
-  const usageNoteEn = String(
-    src.usageNoteEn ?? src.usage_note_en ?? src.noteEn ?? src.note_en ?? src.usageNote ?? ""
-  ).trim();
-  const usageNoteVi = String(
-    src.usageNoteVi ?? src.usage_note_vi ?? src.noteVi ?? src.note_vi ?? src.ghiChuVi ?? src.note ?? ""
-  ).trim();
-  const exampleEn = String(
-    src.exampleEn ?? src.example_en ?? src.example ?? src.sentenceEn ?? ""
-  ).trim();
-  const exampleVi = String(
-    src.exampleVi ?? src.example_vi ?? src.exampleTranslation ?? src.translation ?? src.sentenceVi ?? ""
-  ).trim();
+  const example = String(src.example ?? src.exampleEn ?? "").trim();
+  const translation = String(src.translation ?? src.exampleVi ?? "").trim();
 
   return {
     word,
-    ipa,
+    pronounce,
     meaning,
-    usageNoteEn,
-    usageNoteVi,
-    exampleEn,
-    exampleVi
+    usageNote,
+    usageNoteTranslation,
+    example,
+    translation
   };
 }
 
 /**
- * Hiển thị hộp thoại showAlertBox theo đúng 2 trạng thái:
- * - isCorrect = true  (giống Hình 2)
- * - isCorrect = false (từ, nghĩa, gạch ngang, usageNoteEn, usageNoteVi, gạch ngang, hướng dẫn kéo lại)
+ * Hộp thoại showAlertBox theo phong cách trong suốt như hình 2:
+ * - Khi đúng (isCorrect = true): hiển thị giống hình 2
+ * - Khi sai (isCorrect = false): từ (word), nghĩa (meaning), gạch ngang,
+ *   Usage Note (EN), Usage Note (VI) từ usageNoteTranslation, gạch ngang,
+ *   (Hãy kéo từ sang cột phù hợp lại một lần nữa)
  */
-function showAlertBox(optionsOrHtml, maybeIsCorrect, maybeMeta) {
+function showAlertBox(options) {
   document.querySelector(".cs-alert-backdrop")?.remove();
 
-  let isCorrect = true;
-  let info = {};
-  let customHtml = "";
-  let onCloseCallback = null;
-
-  if (typeof optionsOrHtml === "object" && optionsOrHtml !== null) {
-    isCorrect = Boolean(optionsOrHtml.isCorrect);
-    info = extractCategoryWordFields(optionsOrHtml);
-    customHtml = optionsOrHtml.html || "";
-    onCloseCallback = typeof optionsOrHtml.onClose === "function" ? optionsOrHtml.onClose : null;
-  } else {
-    isCorrect = Boolean(maybeIsCorrect);
-    info = extractCategoryWordFields(maybeMeta || {});
-    if (typeof optionsOrHtml === "string" && optionsOrHtml.trim()) {
-      customHtml = optionsOrHtml;
-    }
-  }
+  const opts = options || {};
+  const isCorrect = Boolean(opts.isCorrect);
+  const info = extractCategoryWordFields(opts);
+  const onCloseCallback = typeof opts.onClose === "function" ? opts.onClose : null;
+  const autoSpeak = opts.autoSpeak !== false;
 
   const backdrop = document.createElement("div");
   backdrop.className = "cs-alert-backdrop";
@@ -3950,23 +3993,24 @@ function showAlertBox(optionsOrHtml, maybeIsCorrect, maybeMeta) {
   const box = document.createElement("div");
   box.className = `cs-alert-box ${isCorrect ? "is-correct" : "is-wrong"}`;
 
-  if (customHtml) {
-    box.innerHTML = customHtml;
-  } else if (isCorrect) {
-    const ipaHtml = info.ipa
-      ? `<span class="cs-alert-ipa">(${escapeCategoryHtml(info.ipa)})</span>`
+  const pronounceHtml = info.pronounce
+    ? `<span class="cs-alert-ipa">${escapeCategoryHtml(info.pronounce)}</span>`
+    : "";
+
+  const noteEnHtml = info.usageNote
+    ? `<div class="cs-alert-note-en"><strong>Usage Note (EN):</strong> ${escapeCategoryHtml(info.usageNote)}</div>`
+    : `<div class="cs-alert-note-en"><strong>Usage Note (EN):</strong> —</div>`;
+
+  const noteViHtml = info.usageNoteTranslation
+    ? `<div class="cs-alert-note-vi"><strong>Usage Note (VI):</strong> ${escapeCategoryHtml(info.usageNoteTranslation)}</div>`
+    : `<div class="cs-alert-note-vi"><strong>Usage Note (VI):</strong> —</div>`;
+
+  if (isCorrect) {
+    const exampleEnHtml = info.example
+      ? `<div class="cs-alert-example-en">Ví dụ: <strong>${escapeCategoryHtml(info.example)}</strong></div>`
       : "";
-    const noteEnHtml = info.usageNoteEn
-      ? `<div class="cs-alert-note-en"><strong>Usage Note (EN):</strong> ${escapeCategoryHtml(info.usageNoteEn)}</div>`
-      : "";
-    const noteViHtml = info.usageNoteVi
-      ? `<div class="cs-alert-note-vi"><strong>Ghi chú (VI):</strong> ${escapeCategoryHtml(info.usageNoteVi)}</div>`
-      : "";
-    const exampleEnHtml = info.exampleEn
-      ? `<div class="cs-alert-example-en">Ví dụ: <strong>${escapeCategoryHtml(info.exampleEn)}</strong></div>`
-      : "";
-    const exampleViHtml = info.exampleVi
-      ? `<div class="cs-alert-example-vi">Dịch ví dụ: ${escapeCategoryHtml(info.exampleVi)}</div>`
+    const exampleViHtml = info.translation
+      ? `<div class="cs-alert-example-vi">Dịch ví dụ: ${escapeCategoryHtml(info.translation)}</div>`
       : "";
 
     box.innerHTML = `
@@ -3977,31 +4021,22 @@ function showAlertBox(optionsOrHtml, maybeIsCorrect, maybeMeta) {
       <div class="cs-alert-word-line">
         <span class="cs-alert-word-label">Từ:</span>
         <span class="cs-alert-word-value">${escapeCategoryHtml(info.word)}</span>
-        ${ipaHtml}
+        ${pronounceHtml}
       </div>
       <div class="cs-alert-meaning">
         Nghĩa từ: <strong>${escapeCategoryHtml(info.meaning)}</strong>
       </div>
       ${noteEnHtml}
       ${noteViHtml}
+      <hr class="cs-alert-divider" />
       ${exampleEnHtml}
       ${exampleViHtml}
       <div class="cs-alert-actions">
-        <button type="button" class="cs-alert-btn cs-alert-btn-speak" data-cs-alert-speak>Nói lại</button>
-        <button type="button" class="cs-alert-btn cs-alert-btn-close" data-cs-alert-close>Đóng</button>
+        <button type="button" class="button2" data-cs-alert-speak>Nói lại</button>
+        <button type="button" class="button2" data-cs-alert-close>Đóng</button>
       </div>
     `;
   } else {
-    const ipaHtml = info.ipa
-      ? `<span class="cs-alert-ipa">(${escapeCategoryHtml(info.ipa)})</span>`
-      : "";
-    const noteEnHtml = info.usageNoteEn
-      ? `<div class="cs-alert-note-en"><strong>Usage Note (EN):</strong> ${escapeCategoryHtml(info.usageNoteEn)}</div>`
-      : `<div class="cs-alert-note-en"><strong>Usage Note (EN):</strong> —</div>`;
-    const noteViHtml = info.usageNoteVi
-      ? `<div class="cs-alert-note-vi"><strong>Usage Note (VI):</strong> ${escapeCategoryHtml(info.usageNoteVi)}</div>`
-      : `<div class="cs-alert-note-vi"><strong>Usage Note (VI):</strong> —</div>`;
-
     box.innerHTML = `
       <div class="cs-alert-badge is-wrong">
         <span class="cs-alert-sign">✕</span>
@@ -4010,7 +4045,7 @@ function showAlertBox(optionsOrHtml, maybeIsCorrect, maybeMeta) {
       <div class="cs-alert-word-line">
         <span class="cs-alert-word-label">Từ:</span>
         <span class="cs-alert-word-value">${escapeCategoryHtml(info.word)}</span>
-        ${ipaHtml}
+        ${pronounceHtml}
       </div>
       <div class="cs-alert-meaning">
         Nghĩa: <strong>${escapeCategoryHtml(info.meaning)}</strong>
@@ -4021,8 +4056,8 @@ function showAlertBox(optionsOrHtml, maybeIsCorrect, maybeMeta) {
       <hr class="cs-alert-divider" />
       <div class="cs-alert-retry-guide">(Hãy kéo từ sang cột phù hợp lại một lần nữa)</div>
       <div class="cs-alert-actions">
-        <button type="button" class="cs-alert-btn cs-alert-btn-speak" data-cs-alert-speak>Nói lại</button>
-        <button type="button" class="cs-alert-btn cs-alert-btn-close" data-cs-alert-close>Đóng</button>
+        <button type="button" class="button2" data-cs-alert-speak>Nói lại</button>
+        <button type="button" class="button2" data-cs-alert-close>Đóng</button>
       </div>
     `;
   }
@@ -4031,6 +4066,7 @@ function showAlertBox(optionsOrHtml, maybeIsCorrect, maybeMeta) {
   const closeBox = () => {
     if (closed) return;
     closed = true;
+    stopCategorySpeech();
     document.removeEventListener("keydown", onKeyDown);
     backdrop.remove();
     if (onCloseCallback) onCloseCallback();
@@ -4041,7 +4077,7 @@ function showAlertBox(optionsOrHtml, maybeIsCorrect, maybeMeta) {
   };
 
   box.querySelector("[data-cs-alert-speak]")?.addEventListener("click", () => {
-    speakCategoryWord(info.word);
+    speakCategorySequence(info);
   });
 
   box.querySelector("[data-cs-alert-close]")?.addEventListener("click", closeBox);
@@ -4054,6 +4090,10 @@ function showAlertBox(optionsOrHtml, maybeIsCorrect, maybeMeta) {
 
   backdrop.appendChild(box);
   document.body.appendChild(backdrop);
+
+  if (autoSpeak) {
+    speakCategorySequence(info);
+  }
 }
 
 function scrollCategorySortIntoView(targetEl) {
@@ -4390,10 +4430,11 @@ function startCategorySort() {
   if (validWords.length === 0) {
     showAlertBox({
       isCorrect: false,
+      autoSpeak: false,
       word: "Category Sort",
       meaning: "Thiếu dữ liệu từ vựng",
-      usageNoteEn: "Each word item needs valid word, type, and meaning fields.",
-      usageNoteVi: "Cần có đủ dữ liệu word, type và meaning để khởi chạy trò chơi."
+      usageNote: "Each word item needs valid word, type, and meaning fields.",
+      usageNoteTranslation: "Cần có đủ dữ liệu word, type và meaning để khởi chạy trò chơi."
     });
     return;
   }
@@ -4480,6 +4521,7 @@ function startCategorySort() {
   };
 
   document.getElementById("cs-next-btn").onclick = () => {
+    stopCategorySpeech();
     cleanupGhost();
     ghostEl.remove();
     startCategorySort();
@@ -4576,12 +4618,12 @@ function startCategorySort() {
       const chipPayload = {
         word: extracted.word,
         type: normalizedType,
-        ipa: extracted.ipa,
+        pronounce: extracted.pronounce,
         meaning: extracted.meaning,
-        usageNoteEn: extracted.usageNoteEn,
-        usageNoteVi: extracted.usageNoteVi,
-        exampleEn: extracted.exampleEn,
-        exampleVi: extracted.exampleVi
+        usageNote: extracted.usageNote,
+        usageNoteTranslation: extracted.usageNoteTranslation,
+        example: extracted.example,
+        translation: extracted.translation
       };
 
       const wordEl = document.createElement("div");
@@ -4648,6 +4690,7 @@ function startCategorySort() {
 
       showAlertBox({
         isCorrect: true,
+        autoSpeak: true,
         ...data,
         onClose: () => {
           if (isRoundFinished) {
@@ -4655,12 +4698,13 @@ function startCategorySort() {
             ghostEl.remove();
             showAlertBox({
               isCorrect: true,
+              autoSpeak: false,
               word: "Category Sort",
               meaning: `Hoàn thành đủ ${targetTotal}/${targetTotal} từ (+1 điểm tổng)`,
-              usageNoteEn: "Great job completing all 20 words in this round!",
-              usageNoteVi: `Chúc mừng bạn đã hoàn thành đủ ${targetTotal}/${targetTotal} từ và nhận +1 điểm vào điểm tổng!`,
-              exampleEn: `Completed ${targetTotal} / ${targetTotal} words`,
-              exampleVi: "Bắt đầu lượt chơi mới khi bạn đóng thông báo này.",
+              usageNote: "You have completed all 20 words in Category Sort.",
+              usageNoteTranslation: `Chúc mừng bạn đã hoàn thành đủ ${targetTotal}/${targetTotal} từ và nhận +1 điểm vào điểm tổng!`,
+              example: `Completed ${targetTotal} / ${targetTotal} words`,
+              translation: "Bắt đầu lượt chơi mới khi bạn đóng thông báo này.",
               onClose: () => startCategorySort()
             });
             return;
@@ -4679,6 +4723,7 @@ function startCategorySort() {
 
       showAlertBox({
         isCorrect: false,
+        autoSpeak: true,
         ...data
       });
     }
