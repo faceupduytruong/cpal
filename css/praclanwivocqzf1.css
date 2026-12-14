@@ -3594,7 +3594,7 @@ body.dark-mode .cs-dropped-item {
   filter: brightness(1.07);
 }
 
-/* ==================== SHOW ALERT BOX (CATEGORY SORT) ==================== */
+/* ==================== SHOW ALERT BOX (TRONG SUYÊN NHƯ HÌNH 2) ==================== */
 .cs-alert-backdrop {
   position: fixed;
   inset: 0;
@@ -3603,9 +3603,15 @@ body.dark-mode .cs-dropped-item {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(0, 0, 0, 0.42);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.cs-alert-box,
+.cs-alert-box * {
+  font-family: inherit;
+  box-sizing: border-box;
 }
 
 .cs-alert-box {
@@ -3614,34 +3620,33 @@ body.dark-mode .cs-dropped-item {
   max-width: 95vw;
   max-height: 90vh;
   overflow-y: auto;
-  padding: 26px 36px 24px 36px;
+  padding: 24px 36px 22px 36px;
   border-radius: 12px;
   text-align: center;
-  color: #162219;
-  background:
-    radial-gradient(circle at 10% 12%, rgba(255, 255, 255, 0.65) 0%, transparent 45%),
-    radial-gradient(circle at 90% 88%, rgba(165, 214, 167, 0.45) 0%, transparent 50%),
-    linear-gradient(155deg, #d7f2dc 0%, #eef8ee 52%, #cbe9c4 100%);
-  border: 2.5px solid #2e7d32;
+  color: #142218;
+  background: rgba(226, 246, 229, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 2px solid rgba(46, 125, 50, 0.65);
   box-shadow:
-    inset 0 0 0 2px rgba(255, 255, 255, 0.65),
-    0 18px 44px rgba(0, 0, 0, 0.35);
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.55),
+    0 14px 36px rgba(0, 0, 0, 0.24);
   animation: csAlertBoxIn 0.16s ease-out;
 }
 
 body.dark-mode .cs-alert-box {
   color: #f1f8e9;
-  background: linear-gradient(155deg, #193020 0%, #203b28 55%, #15261a 100%);
-  border-color: #66bb6a;
+  background: rgba(24, 44, 30, 0.78);
+  border-color: rgba(129, 199, 132, 0.6);
   box-shadow:
-    inset 0 0 0 2px rgba(255, 255, 255, 0.12),
-    0 18px 44px rgba(0, 0, 0, 0.5);
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.14),
+    0 14px 36px rgba(0, 0, 0, 0.42);
 }
 
 @keyframes csAlertBoxIn {
   from {
     opacity: 0;
-    transform: scale(0.95) translateY(6px);
+    transform: scale(0.96) translateY(6px);
   }
   to {
     opacity: 1;
@@ -3653,10 +3658,11 @@ body.dark-mode .cs-alert-box {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  font-size: 32px;
-  font-weight: 800;
-  margin-bottom: 8px;
+  gap: 8px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-bottom: 6px;
 }
 
 .cs-alert-badge.is-correct {
@@ -3667,12 +3673,12 @@ body.dark-mode .cs-alert-box {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
   background: #16a34a;
   color: #ffffff;
-  font-size: 22px;
+  font-size: 18px;
   line-height: 1;
 }
 
@@ -3682,8 +3688,8 @@ body.dark-mode .cs-alert-box {
 
 .cs-alert-badge.is-wrong .cs-alert-sign {
   color: #e53935;
-  font-size: 34px;
-  font-weight: 900;
+  font-size: 30px;
+  font-weight: 800;
   line-height: 1;
 }
 
@@ -3692,24 +3698,24 @@ body.dark-mode .cs-alert-box {
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   margin: 4px 0 6px 0;
 }
 
 .cs-alert-word-label {
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 600;
-  color: #1f2d23;
+  color: #1b281f;
 }
 
 body.dark-mode .cs-alert-word-label {
-  color: #dce7dc;
+  color: #e2ede4;
 }
 
 .cs-alert-word-value {
-  font-size: 42px;
-  font-weight: 900;
-  line-height: 1.15;
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.2;
   color: #0b160e;
 }
 
@@ -3718,20 +3724,21 @@ body.dark-mode .cs-alert-word-value {
 }
 
 .cs-alert-ipa {
-  font-size: 25px;
-  font-weight: 600;
+  font-size: 22px;
+  font-weight: 500;
   color: #0288d1;
 }
 
 .cs-alert-meaning {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 600;
-  margin: 2px 0 12px 0;
+  line-height: 1.35;
+  margin: 4px 0 10px 0;
 }
 
 .cs-alert-meaning strong {
   color: #15803d;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 body.dark-mode .cs-alert-meaning strong {
@@ -3739,14 +3746,15 @@ body.dark-mode .cs-alert-meaning strong {
 }
 
 .cs-alert-note-en {
-  font-size: 19px;
+  font-size: 18px;
+  font-weight: 400;
   line-height: 1.45;
   margin: 6px 0;
 }
 
 .cs-alert-note-en strong {
-  font-weight: 800;
-  color: #0f2416;
+  font-weight: 700;
+  color: #102417;
 }
 
 body.dark-mode .cs-alert-note-en strong {
@@ -3754,10 +3762,10 @@ body.dark-mode .cs-alert-note-en strong {
 }
 
 .cs-alert-note-vi {
-  font-size: 19px;
+  font-size: 18px;
+  font-weight: 500;
   line-height: 1.45;
   margin: 6px 0;
-  font-weight: 600;
   color: #d97706;
 }
 
@@ -3767,22 +3775,23 @@ body.dark-mode .cs-alert-note-vi {
 
 .cs-alert-divider {
   border: none;
-  border-top: 1.5px solid rgba(30, 86, 49, 0.25);
+  border-top: 1px solid rgba(25, 70, 38, 0.22);
   margin: 12px 0;
 }
 
 body.dark-mode .cs-alert-divider {
-  border-top-color: rgba(255, 255, 255, 0.2);
+  border-top-color: rgba(255, 255, 255, 0.18);
 }
 
 .cs-alert-example-en {
-  font-size: 21px;
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.4;
   margin: 6px 0 4px 0;
 }
 
 .cs-alert-example-en strong {
-  font-weight: 800;
+  font-weight: 700;
   color: #0b160e;
 }
 
@@ -3791,20 +3800,23 @@ body.dark-mode .cs-alert-example-en strong {
 }
 
 .cs-alert-example-vi {
-  font-size: 19px;
-  color: #2d4234;
-  margin: 0 0 10px 0;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #263b2d;
+  margin: 0 0 8px 0;
 }
 
 body.dark-mode .cs-alert-example-vi {
-  color: #c8e6c9;
+  color: #d0e8d4;
 }
 
 .cs-alert-retry-guide {
-  font-size: 21px;
-  font-weight: 700;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.4;
   color: #e67e22;
-  margin: 6px 0 12px 0;
+  margin: 6px 0 10px 0;
 }
 
 body.dark-mode .cs-alert-retry-guide {
@@ -3815,33 +3827,8 @@ body.dark-mode .cs-alert-retry-guide {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 12px;
   margin-top: 14px;
-}
-
-.cs-alert-btn {
-  padding: 9px 22px;
-  font-size: 18px;
-  font-weight: 700;
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 7px;
-  cursor: pointer;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-  transition: transform 0.12s ease, filter 0.12s ease;
-}
-
-.cs-alert-btn:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.06);
-}
-
-.cs-alert-btn-speak {
-  background: linear-gradient(180deg, #66bb6a, #2e7d32);
-}
-
-.cs-alert-btn-close {
-  background: linear-gradient(180deg, #4caf50, #1b5e20);
 }
 
 @media (max-width: 900px) {
@@ -3883,7 +3870,7 @@ body.dark-mode .cs-alert-retry-guide {
     font-size: 30px;
   }
   .cs-alert-badge {
-    font-size: 24px;
+    font-size: 23px;
   }
 }
 
