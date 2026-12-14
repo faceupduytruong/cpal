@@ -3934,71 +3934,65 @@ function renderSleekFireflyButterfliesSVG(list) {
     .join("");
 }
 
+// Sinh vị trí mới mỗi lần gọi game nhưng chia ô vùng (stratified) để luôn đồng đều & ưa mắt
+function generateBalancedOrbsHTML(count, cssClass, paletteConfig) {
+  const cols = 4;
+  const rows = Math.ceil(count / cols);
+  const cellW = 88 / cols; // trải rộng trong khoảng 6% -> 94% chiều ngang card
+  const cellH = 66 / rows; // trải rộng trong khoảng 16% -> 82% chiều dọc card
+
+  const cells = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      cells.push({ r, c });
+    }
+  }
+
+  // Trộn thứ tự ô rồi lấy đúng số lượng bóng cần vẽ
+  for (let i = cells.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cells[i], cells[j]] = [cells[j], cells[i]];
+  }
+
+  return cells.slice(0, count).map((cell, idx) => {
+    const baseLeft = 6 + cell.c * cellW;
+    const baseTop = 16 + cell.r * cellH;
+    // Dao động vừa phải bên trong từng ô để tự nhiên nhưng không bị dồn cụm
+    const jitterLeft = (0.18 + Math.random() * 0.64) * cellW;
+    const jitterTop = (0.18 + Math.random() * 0.64) * cellH;
+
+    const left = Math.min(94, Math.max(5, baseLeft + jitterLeft)).toFixed(1);
+    const top = Math.min(83, Math.max(15, baseTop + jitterTop)).toFixed(1);
+
+    const minSize = paletteConfig.minSize || 24;
+    const maxSize = paletteConfig.maxSize || 46;
+    const size = Math.round(minSize + Math.random() * (maxSize - minSize));
+
+    const dx = ((Math.random() > 0.5 ? 1 : -1) * (6 + Math.random() * 4)).toFixed(0);
+    const dy = ((Math.random() > 0.5 ? -1 : 1) * (7 + Math.random() * 4)).toFixed(0);
+    const dur = (3.9 + Math.random() * 1.5).toFixed(1);
+    const delay = ((idx * 0.23 + Math.random() * 0.5) % 2.2).toFixed(2);
+
+    return `
+      <span class="${cssClass}" style="
+        left:${left}%;
+        top:${top}%;
+        width:${size}px;
+        height:${size}px;
+        --orb-x:${dx}px;
+        --orb-y:${dy}px;
+        --orb-dur:${dur}s;
+        --orb-delay:${delay}s;
+      "></span>
+    `;
+  }).join("");
+}
+
 // Hiệu ứng CHỈ NẰM BÊN TRONG NỀN THẺ CARD
 function buildCategorySortCardFXHTML() {
-  // 14 vòng tròn vàng rải tự nhiên khắp cả thẻ card (không tập trung thành hàng/cột)
-  const cardGoldOrbs = [
-    { left: "6%", top: "19%", size: "44px", x: "8px", y: "-10px", dur: "4.2s", delay: "0s" },
-    { left: "23%", top: "13%", size: "26px", x: "-7px", y: "8px", dur: "5.1s", delay: "0.7s" },
-    { left: "47%", top: "16%", size: "36px", x: "9px", y: "-8px", dur: "4.6s", delay: "1.3s" },
-    { left: "79%", top: "14%", size: "46px", x: "-9px", y: "-9px", dur: "5.3s", delay: "0.2s" },
-    { left: "14%", top: "43%", size: "28px", x: "-6px", y: "-9px", dur: "3.9s", delay: "0.4s" },
-    { left: "34%", top: "29%", size: "42px", x: "8px", y: "-10px", dur: "4.8s", delay: "1.1s" },
-    { left: "61%", top: "38%", size: "24px", x: "-8px", y: "8px", dur: "4.4s", delay: "1.8s" },
-    { left: "93%", top: "27%", size: "34px", x: "-7px", y: "9px", dur: "4.1s", delay: "1.5s" },
-    { left: "9%", top: "74%", size: "38px", x: "9px", y: "-8px", dur: "4.7s", delay: "0.9s" },
-    { left: "29%", top: "67%", size: "26px", x: "7px", y: "-10px", dur: "5s", delay: "2.1s" },
-    { left: "52%", top: "79%", size: "40px", x: "-8px", y: "-8px", dur: "4.3s", delay: "0.6s" },
-    { left: "71%", top: "59%", size: "28px", x: "8px", y: "-9px", dur: "4.9s", delay: "1.6s" },
-    { left: "85%", top: "49%", size: "48px", x: "-9px", y: "-8px", dur: "4.5s", delay: "1.2s" },
-    { left: "95%", top: "77%", size: "30px", x: "-6px", y: "-10px", dur: "5.2s", delay: "0.3s" }
-  ]
-    .map(
-      orb => `
-      <span class="cs-gold-orb" style="
-        left:${orb.left};
-        top:${orb.top};
-        width:${orb.size};
-        height:${orb.size};
-        --orb-x:${orb.x};
-        --orb-y:${orb.y};
-        --orb-dur:${orb.dur};
-        --orb-delay:${orb.delay};
-      "></span>
-    `
-    )
-    .join("");
-
-  // 12 vòng tròn cam mờ mờ rải tự nhiên xen kẽ khắp cả thẻ card
-  const cardOrangeOrbs = [
-    { left: "16%", top: "26%", size: "34px", x: "-8px", y: "-9px", dur: "4.6s", delay: "0.5s" },
-    { left: "38%", top: "14%", size: "28px", x: "8px", y: "-8px", dur: "5.2s", delay: "1.2s" },
-    { left: "68%", top: "19%", size: "38px", x: "-7px", y: "8px", dur: "4.3s", delay: "0.9s" },
-    { left: "4%", top: "57%", size: "32px", x: "7px", y: "-10px", dur: "5.4s", delay: "1.7s" },
-    { left: "26%", top: "48%", size: "42px", x: "-9px", y: "-7px", dur: "4.5s", delay: "0.2s" },
-    { left: "46%", top: "53%", size: "28px", x: "8px", y: "-9px", dur: "5.1s", delay: "1.4s" },
-    { left: "74%", top: "36%", size: "36px", x: "-6px", y: "-8px", dur: "4.1s", delay: "0.8s" },
-    { left: "91%", top: "63%", size: "26px", x: "8px", y: "-9px", dur: "4.9s", delay: "1.9s" },
-    { left: "20%", top: "82%", size: "35px", x: "-8px", y: "-8px", dur: "5.3s", delay: "0.6s" },
-    { left: "41%", top: "69%", size: "24px", x: "7px", y: "-10px", dur: "4.4s", delay: "1.1s" },
-    { left: "64%", top: "75%", size: "44px", x: "-9px", y: "-7px", dur: "4.8s", delay: "1.5s" },
-    { left: "81%", top: "81%", size: "30px", x: "-7px", y: "-9px", dur: "5s", delay: "0.4s" }
-  ]
-    .map(
-      orb => `
-      <span class="cs-orange-orb" style="
-        left:${orb.left};
-        top:${orb.top};
-        width:${orb.size};
-        height:${orb.size};
-        --orb-x:${orb.x};
-        --orb-y:${orb.y};
-        --orb-dur:${orb.dur};
-        --orb-delay:${orb.delay};
-      "></span>
-    `
-    )
-    .join("");
+  // 14 bóng vàng + 12 bóng hồng trong suốt, đổi vị trí mỗi lần chọn trò chơi nhưng vẫn rải đều
+  const cardGoldOrbs = generateBalancedOrbsHTML(14, "cs-gold-orb", { minSize: 24, maxSize: 46 });
+  const cardPinkOrbs = generateBalancedOrbsHTML(12, "cs-pink-orb", { minSize: 24, maxSize: 44 });
 
   // Tăng số lượng bướm đủ màu, cánh thon dài cân đối, phát sáng đom đóm nhịp tim theo màu riêng
   const cardButterflies = [
@@ -4082,7 +4076,7 @@ function buildCategorySortCardFXHTML() {
       </div>
 
       ${cardGoldOrbs}
-      ${cardOrangeOrbs}
+      ${cardPinkOrbs}
       <svg class="cs-card-bf-svg" viewBox="0 0 1080 500" preserveAspectRatio="xMidYMid slice">
         <defs>
           <linearGradient id="csBfGrad_blue" x1="0%" y1="0%" x2="100%" y2="100%">
