@@ -3207,213 +3207,23 @@ body.dark-mode .card.cs-card {
   color: #ffffff;
 }
 
-/* Lớp hiệu ứng CHỈ NẰM BÊN TRONG NỀN THẺ CARD */
-.cs-card-fx {
-  position: absolute;
-  inset: 0;
-  border-radius: 16px;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-  contain: strict;
+/* Bỏ toàn bộ hiệu ứng nền / trang trí bên trong card để trống trơn, trong suốt */
+.cs-card-fx,
+.cs-card-sky,
+.cs-card-sky-svg,
+.cs-card-bf-svg,
+.cs-gold-orb,
+.cs-pink-orb,
+.cs-card-meadow,
+.cs-card-meadow-svg,
+.cs-corner-img {
+  display: none !important;
 }
 
-/* Trời xanh trong suốt, cầu vồng & mây bay nhẹ nhàng nằm gọn ở cạnh trên card */
-.cs-card-sky {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 126px;
-  pointer-events: none;
-  z-index: 1;
-  overflow: hidden;
-}
-
-.cs-card-sky-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.cs-rainbow-arc {
-  transform-box: fill-box;
-  transform-origin: center;
-  will-change: opacity;
-  animation: csRainbowShimmer 8s ease-in-out infinite;
-}
-
-@keyframes csRainbowShimmer {
-  0%, 100% {
-    opacity: 0.42;
-  }
-  50% {
-    opacity: 0.65;
-  }
-}
-
-.cs-cloud-drift-slow {
-  transform-box: fill-box;
-  transform-origin: center;
-  will-change: transform;
-  animation: csCloudDriftA 24s ease-in-out infinite alternate;
-}
-
-.cs-cloud-drift-med {
-  transform-box: fill-box;
-  transform-origin: center;
-  will-change: transform;
-  animation: csCloudDriftB 18s ease-in-out infinite alternate;
-}
-
-@keyframes csCloudDriftA {
-  0% {
-    transform: translate3d(-12px, 0, 0);
-  }
-  100% {
-    transform: translate3d(14px, 0, 0);
-  }
-}
-
-@keyframes csCloudDriftB {
-  0% {
-    transform: translate3d(12px, 0, 0);
-  }
-  100% {
-    transform: translate3d(-14px, 0, 0);
-  }
-}
-
-/* SVG bướm cánh thon dài cân đối — chỉ animate opacity + transform */
-.cs-card-bf-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  display: block;
-}
-
-.cs-firefly-bf {
-  transform-box: fill-box;
-  transform-origin: center;
-  will-change: transform, opacity;
-  animation: csFireflyBeat var(--beat-dur, 3s) ease-in-out infinite;
-  animation-delay: var(--beat-delay, 0s);
-}
-
-@keyframes csFireflyBeat {
-  0%, 100% {
-    opacity: var(--bf-min-op, 0.35);
-    transform: translate3d(0, 0, 0) rotate(var(--bf-rot, 0deg)) scale(var(--bf-scale, 1));
-  }
-  15% {
-    opacity: var(--bf-max-op, 0.84);
-    transform: translate3d(2px, -3px, 0) rotate(calc(var(--bf-rot, 0deg) + 2deg)) scale(calc(var(--bf-scale, 1) * 1.06));
-  }
-  30% {
-    opacity: calc((var(--bf-min-op, 0.35) + var(--bf-max-op, 0.84)) * 0.55);
-    transform: translate3d(4px, -4px, 0) rotate(calc(var(--bf-rot, 0deg) - 1deg)) scale(var(--bf-scale, 1));
-  }
-  45% {
-    opacity: var(--bf-max-op, 0.84);
-    transform: translate3d(5px, -6px, 0) rotate(calc(var(--bf-rot, 0deg) + 2deg)) scale(calc(var(--bf-scale, 1) * 1.05));
-  }
-  75% {
-    opacity: var(--bf-min-op, 0.35);
-    transform: translate3d(2px, -2px, 0) rotate(calc(var(--bf-rot, 0deg) - 1deg)) scale(var(--bf-scale, 1));
-  }
-}
-
-/* Bong bóng vòng tròn vàng mờ ảo tĩnh khi mở trò chơi */
-.cs-gold-orb {
-  position: absolute;
-  z-index: 0;
-  border-radius: 50%;
-  opacity: 0.34;
-  background: radial-gradient(
-    circle at 30% 28%,
-    rgba(255, 253, 224, 0.58) 0%,
-    rgba(255, 224, 102, 0.34) 48%,
-    rgba(255, 179, 0, 0.14) 75%,
-    rgba(255, 160, 0, 0) 100%
-  );
-}
-
-/* Bong bóng vòng tròn hồng theo tông bông hoa bãi cỏ, mờ ảo tĩnh khi mở trò chơi */
-.cs-pink-orb {
-  position: absolute;
-  z-index: 0;
-  border-radius: 50%;
-  opacity: 0.32;
-  background: radial-gradient(
-    circle at 32% 30%,
-    rgba(255, 255, 255, 0.62) 0%,
-    rgba(248, 187, 208, 0.44) 44%,
-    rgba(206, 147, 216, 0.24) 74%,
-    rgba(206, 147, 216, 0) 100%
-  );
-}
-
-/* Cỏ xanh & hoa gradient trong suốt nằm gọn ở cạnh dưới card */
-.cs-card-meadow {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 112px;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.cs-card-meadow-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-/* Đưa toàn bộ nội dung chính của thẻ lên trên lớp hiệu ứng nền thẻ */
+/* Đưa toàn bộ nội dung chính của thẻ lên trên lớp nền thẻ */
 .card.cs-card > *:not(.cs-card-fx):not(.cs-corner-img) {
   position: relative;
   z-index: 2;
-}
-
-/* 4 hình trang trí ở 4 góc */
-.cs-corner-img {
-  position: absolute;
-  width: 74px;
-  height: 74px;
-  object-fit: contain;
-  pointer-events: none;
-  z-index: 6;
-  opacity: 0.95;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.3));
-}
-
-.cs-corner-img.cs-corner-tl {
-  top: -20px;
-  left: -20px;
-}
-
-.cs-corner-img.cs-corner-tr {
-  top: -20px;
-  right: -20px;
-}
-
-.cs-corner-img.cs-corner-bl {
-  bottom: -20px;
-  left: -20px;
-}
-
-.cs-corner-img.cs-corner-br {
-  bottom: -20px;
-  right: -20px;
-}
-
-.cs-corner-img[src=""],
-.cs-corner-img:not([src]),
-.cs-corner-img.is-broken {
-  display: none;
 }
 
 .cs-header {
@@ -3594,210 +3404,85 @@ body.dark-mode .cs-dropped-item {
   filter: brightness(1.07);
 }
 
-/* ==================== STYLE TÁCH BIỆT CHO #alertBox KHI MỞ TỪ CATEGORY SORT ==================== */
-#alertBox.cs-alert-active,
-#alertBox.cs-alert-active::before,
-#alertBox.cs-alert-active::after {
-  background-image: none !important;
-  background-color: rgba(255, 255, 255, 0.45) !important;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-image: none !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
-  color: #111813;
-}
-
-#alertBox.cs-alert-active::before,
-#alertBox.cs-alert-active::after {
-  content: none !important;
-  display: none !important;
-}
-
-body.dark-mode #alertBox.cs-alert-active,
-body.dark-mode #alertBox.cs-alert-active::before,
-body.dark-mode #alertBox.cs-alert-active::after {
-  background-image: none !important;
-  background-color: rgba(15, 23, 38, 0.48) !important;
-  border-image: none !important;
-  color: #f8fafc;
-}
-
-.cs-alert-content,
-.cs-alert-content * {
-  font-family: inherit;
-  box-sizing: border-box;
-}
-
-.cs-alert-content {
-  position: relative;
-  z-index: 2;
+/* ==================== ALERT BOX TRỐNG TRƠN TRONG SUỐT (KHÔNG LÁ CÂY / HIỆU ỨNG) ==================== */
+.cs-alert-plain {
   background: transparent !important;
+  background-color: transparent !important;
   background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
   text-align: center;
-  line-height: 1.45;
-  padding: 6px 18px;
+  line-height: 1.5;
+  padding: 10px 18px;
 }
 
-.cs-alert-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  font-size: 36px;
-  font-weight: 700;
-  line-height: 1.25;
-  margin-bottom: 8px;
+.cs-alert-status {
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 10px;
 }
 
-.cs-alert-badge.is-correct {
-  color: #16a34a;
+.cs-alert-status--ok {
+  color: #1b8a3e;
 }
 
-body.dark-mode .cs-alert-badge.is-correct {
-  color: #4ade80;
+.cs-alert-status--err {
+  color: #d92b4b;
 }
 
-.cs-alert-badge.is-correct .cs-alert-sign {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 5px;
-  background: #16a34a;
-  color: #ffffff;
+.cs-alert-word-row {
+  font-size: 26px;
+  margin: 6px 0;
+}
+
+.cs-alert-word {
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.cs-alert-word--wrong {
+  color: #d92b4b;
+}
+
+.cs-alert-phonetic {
   font-size: 21px;
-  line-height: 1;
-}
-
-.cs-alert-badge.is-wrong {
-  color: #ef4444;
-}
-
-body.dark-mode .cs-alert-badge.is-wrong {
-  color: #f87171;
-}
-
-.cs-alert-badge.is-wrong .cs-alert-sign {
-  color: #ef4444;
-  font-size: 38px;
-  font-weight: 800;
-  line-height: 1;
-}
-
-body.dark-mode .cs-alert-badge.is-wrong .cs-alert-sign {
-  color: #f87171;
-}
-
-.cs-alert-word-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: center;
-  gap: 10px;
-  margin: 6px 0 8px 0;
-}
-
-.cs-alert-word-label {
-  font-size: 30px;
-  font-weight: 700;
-}
-
-.cs-alert-word-value {
-  font-size: 50px;
-  font-weight: 800;
-  line-height: 1.15;
-}
-
-/* Pronounce màu cyan */
-.cs-alert-ipa {
-  font-size: 30px;
+  color: #0288d1;
   font-weight: 600;
-  color: #06b6d4;
 }
 
-body.dark-mode .cs-alert-ipa {
-  color: #22d3ee;
+.cs-alert-line {
+  font-size: 20px;
+  margin: 6px 0;
+  word-break: break-word;
 }
 
-.cs-alert-meaning {
-  font-size: 27px;
-  font-weight: 600;
-  margin: 4px 0 14px 0;
-}
-
-.cs-alert-meaning strong {
-  color: #15803d;
+.cs-alert-label {
   font-weight: 700;
-}
-
-body.dark-mode .cs-alert-meaning strong {
-  color: #4ade80;
-}
-
-.cs-alert-note-en {
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.5;
-  margin: 8px 0;
-}
-
-.cs-alert-note-en strong {
-  font-weight: 700;
-}
-
-/* Usage Note (VI) màu riêng biệt (hồng sen / magenta) */
-.cs-alert-note-vi {
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 1.5;
-  margin: 8px 0;
-  color: #db2777;
-}
-
-body.dark-mode .cs-alert-note-vi {
-  color: #f472b6;
 }
 
 .cs-alert-divider {
-  border: none;
-  border-top: 1px solid rgba(30, 55, 38, 0.25);
-  margin: 14px 0;
+  border: 0;
+  border-top: 1.5px solid rgba(120, 120, 120, 0.45);
+  margin: 14px auto;
+  width: 85%;
 }
 
-body.dark-mode .cs-alert-divider {
-  border-top-color: rgba(255, 255, 255, 0.24);
-}
-
-.cs-alert-example-en {
-  font-size: 26px;
-  font-weight: 500;
-  line-height: 1.45;
-  margin: 8px 0 6px 0;
-}
-
-.cs-alert-example-en strong {
+.cs-alert-retry {
+  font-size: 20px;
   font-weight: 700;
+  color: #c67a00;
+  margin-top: 8px;
 }
 
-.cs-alert-example-vi {
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 1.45;
-  margin: 0 0 12px 0;
-  opacity: 0.94;
-}
-
-/* Dòng (Hãy kéo từ sang cột phù hợp lại một lần nữa) màu riêng biệt (tím violet) */
-.cs-alert-retry-guide {
-  font-size: 25px;
-  font-weight: 700;
-  color: #7c3aed;
-  margin: 8px 0 14px 0;
-}
-
-body.dark-mode .cs-alert-retry-guide {
-  color: #c084fc;
+.cs-alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 20px;
 }
 
 @media (max-width: 900px) {
@@ -3809,10 +3494,6 @@ body.dark-mode .cs-alert-retry-guide {
 @media (max-width: 600px) {
   .card.cs-card {
     padding: 24px 16px 38px 16px;
-  }
-  .cs-corner-img {
-    width: 54px;
-    height: 54px;
   }
   .cs-title {
     font-size: 28px;
@@ -3826,17 +3507,12 @@ body.dark-mode .cs-alert-retry-guide {
   .cs-board {
     grid-template-columns: 1fr;
   }
-  .cs-card-sky {
-    height: 94px;
+  .cs-alert-word {
+    font-size: 25px;
   }
-  .cs-card-meadow {
-    height: 86px;
-  }
-  .cs-alert-word-value {
-    font-size: 34px;
-  }
-  .cs-alert-badge {
-    font-size: 28px;
+  .cs-alert-line,
+  .cs-alert-retry {
+    font-size: 17px;
   }
 }
 
