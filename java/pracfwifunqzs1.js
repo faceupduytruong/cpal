@@ -3876,6 +3876,186 @@ function speakCategoryWord(word) {
   } catch (_) {}
 }
 
+function escapeCategoryHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function extractCategoryWordFields(rawItem) {
+  const src = rawItem || {};
+  const word = String(src.word ?? "").trim();
+  const meaning = String(src.meaning ?? src.vn ?? src.definitionVi ?? "").trim();
+  const ipa = String(
+    src.ipa ?? src.phonetic ?? src.pronunciation ?? src.pinyin ?? ""
+  ).trim();
+  const usageNoteEn = String(
+    src.usageNoteEn ?? src.usage_note_en ?? src.noteEn ?? src.note_en ?? src.usageNote ?? ""
+  ).trim();
+  const usageNoteVi = String(
+    src.usageNoteVi ?? src.usage_note_vi ?? src.noteVi ?? src.note_vi ?? src.ghiChuVi ?? src.note ?? ""
+  ).trim();
+  const exampleEn = String(
+    src.exampleEn ?? src.example_en ?? src.example ?? src.sentenceEn ?? ""
+  ).trim();
+  const exampleVi = String(
+    src.exampleVi ?? src.example_vi ?? src.exampleTranslation ?? src.translation ?? src.sentenceVi ?? ""
+  ).trim();
+
+  return {
+    word,
+    ipa,
+    meaning,
+    usageNoteEn,
+    usageNoteVi,
+    exampleEn,
+    exampleVi
+  };
+}
+
+/**
+ * Hiển thị hộp thoại showAlertBox theo đúng 2 trạng thái:
+ * - isCorrect = true  (giống Hình 2)
+ * - isCorrect = false (từ, nghĩa, gạch ngang, usageNoteEn, usageNoteVi, gạch ngang, hướng dẫn kéo lại)
+ */
+function showAlertBox(optionsOrHtml, maybeIsCorrect, maybeMeta) {
+  document.querySelector(".cs-alert-backdrop")?.remove();
+
+  let isCorrect = true;
+  let info = {};
+  let customHtml = "";
+  let onCloseCallback = null;
+
+  if (typeof optionsOrHtml === "object" && optionsOrHtml !== null) {
+    isCorrect = Boolean(optionsOrHtml.isCorrect);
+    info = extractCategoryWordFields(optionsOrHtml);
+    customHtml = optionsOrHtml.html || "";
+    onCloseCallback = typeof optionsOrHtml.onClose === "function" ? optionsOrHtml.onClose : null;
+  } else {
+    isCorrect = Boolean(maybeIsCorrect);
+    info = extractCategoryWordFields(maybeMeta || {});
+    if (typeof optionsOrHtml === "string" && optionsOrHtml.trim()) {
+      customHtml = optionsOrHtml;
+    }
+  }
+
+  const backdrop = document.createElement("div");
+  backdrop.className = "cs-alert-backdrop";
+  backdrop.setAttribute("role", "dialog");
+  backdrop.setAttribute("aria-modal", "true");
+
+  const box = document.createElement("div");
+  box.className = `cs-alert-box ${isCorrect ? "is-correct" : "is-wrong"}`;
+
+  if (customHtml) {
+    box.innerHTML = customHtml;
+  } else if (isCorrect) {
+    const ipaHtml = info.ipa
+      ? `<span class="cs-alert-ipa">(${escapeCategoryHtml(info.ipa)})</span>`
+      : "";
+    const noteEnHtml = info.usageNoteEn
+      ? `<div class="cs-alert-note-en"><strong>Usage Note (EN):</strong> ${escapeCategoryHtml(info.usageNoteEn)}</div>`
+      : "";
+    const noteViHtml = info.usageNoteVi
+      ? `<div class="cs-alert-note-vi"><strong>Ghi chú (VI):</strong> ${escapeCategoryHtml(info.usageNoteVi)}</div>`
+      : "";
+    const exampleEnHtml = info.exampleEn
+      ? `<div class="cs-alert-example-en">Ví dụ: <strong>${escapeCategoryHtml(info.exampleEn)}</strong></div>`
+      : "";
+    const exampleViHtml = info.exampleVi
+      ? `<div class="cs-alert-example-vi">Dịch ví dụ: ${escapeCategoryHtml(info.exampleVi)}</div>`
+      : "";
+
+    box.innerHTML = `
+      <div class="cs-alert-badge is-correct">
+        <span class="cs-alert-sign">✓</span>
+        <span>Chính xác!</span>
+      </div>
+      <div class="cs-alert-word-line">
+        <span class="cs-alert-word-label">Từ:</span>
+        <span class="cs-alert-word-value">${escapeCategoryHtml(info.word)}</span>
+        ${ipaHtml}
+      </div>
+      <div class="cs-alert-meaning">
+        Nghĩa từ: <strong>${escapeCategoryHtml(info.meaning)}</strong>
+      </div>
+      ${noteEnHtml}
+      ${noteViHtml}
+      ${exampleEnHtml}
+      ${exampleViHtml}
+      <div class="cs-alert-actions">
+        <button type="button" class="cs-alert-btn cs-alert-btn-speak" data-cs-alert-speak>Nói lại</button>
+        <button type="button" class="cs-alert-btn cs-alert-btn-close" data-cs-alert-close>Đóng</button>
+      </div>
+    `;
+  } else {
+    const ipaHtml = info.ipa
+      ? `<span class="cs-alert-ipa">(${escapeCategoryHtml(info.ipa)})</span>`
+      : "";
+    const noteEnHtml = info.usageNoteEn
+      ? `<div class="cs-alert-note-en"><strong>Usage Note (EN):</strong> ${escapeCategoryHtml(info.usageNoteEn)}</div>`
+      : `<div class="cs-alert-note-en"><strong>Usage Note (EN):</strong> —</div>`;
+    const noteViHtml = info.usageNoteVi
+      ? `<div class="cs-alert-note-vi"><strong>Usage Note (VI):</strong> ${escapeCategoryHtml(info.usageNoteVi)}</div>`
+      : `<div class="cs-alert-note-vi"><strong>Usage Note (VI):</strong> —</div>`;
+
+    box.innerHTML = `
+      <div class="cs-alert-badge is-wrong">
+        <span class="cs-alert-sign">✕</span>
+        <span>Chưa đúng!</span>
+      </div>
+      <div class="cs-alert-word-line">
+        <span class="cs-alert-word-label">Từ:</span>
+        <span class="cs-alert-word-value">${escapeCategoryHtml(info.word)}</span>
+        ${ipaHtml}
+      </div>
+      <div class="cs-alert-meaning">
+        Nghĩa: <strong>${escapeCategoryHtml(info.meaning)}</strong>
+      </div>
+      <hr class="cs-alert-divider" />
+      ${noteEnHtml}
+      ${noteViHtml}
+      <hr class="cs-alert-divider" />
+      <div class="cs-alert-retry-guide">(Hãy kéo từ sang cột phù hợp lại một lần nữa)</div>
+      <div class="cs-alert-actions">
+        <button type="button" class="cs-alert-btn cs-alert-btn-speak" data-cs-alert-speak>Nói lại</button>
+        <button type="button" class="cs-alert-btn cs-alert-btn-close" data-cs-alert-close>Đóng</button>
+      </div>
+    `;
+  }
+
+  let closed = false;
+  const closeBox = () => {
+    if (closed) return;
+    closed = true;
+    document.removeEventListener("keydown", onKeyDown);
+    backdrop.remove();
+    if (onCloseCallback) onCloseCallback();
+  };
+
+  const onKeyDown = e => {
+    if (e.key === "Escape") closeBox();
+  };
+
+  box.querySelector("[data-cs-alert-speak]")?.addEventListener("click", () => {
+    speakCategoryWord(info.word);
+  });
+
+  box.querySelector("[data-cs-alert-close]")?.addEventListener("click", closeBox);
+
+  backdrop.addEventListener("click", e => {
+    if (e.target === backdrop) closeBox();
+  });
+
+  document.addEventListener("keydown", onKeyDown);
+
+  backdrop.appendChild(box);
+  document.body.appendChild(backdrop);
+}
+
 function scrollCategorySortIntoView(targetEl) {
   const el = targetEl || document.getElementById("game");
   if (!el) return;
@@ -4208,7 +4388,13 @@ function startCategorySort() {
   );
 
   if (validWords.length === 0) {
-    alert("⚠️ Không có đủ dữ liệu từ vựng (word, type, meaning) để chơi Category Sort!");
+    showAlertBox({
+      isCorrect: false,
+      word: "Category Sort",
+      meaning: "Thiếu dữ liệu từ vựng",
+      usageNoteEn: "Each word item needs valid word, type, and meaning fields.",
+      usageNoteVi: "Cần có đủ dữ liệu word, type và meaning để khởi chạy trò chơi."
+    });
     return;
   }
 
@@ -4386,10 +4572,16 @@ function startCategorySort() {
 
     currentBatch.forEach(item => {
       const normalizedType = normalizeCategoryType(item.type);
+      const extracted = extractCategoryWordFields(item);
       const chipPayload = {
-        word: item.word,
+        word: extracted.word,
         type: normalizedType,
-        meaning: item.meaning
+        ipa: extracted.ipa,
+        meaning: extracted.meaning,
+        usageNoteEn: extracted.usageNoteEn,
+        usageNoteVi: extracted.usageNoteVi,
+        exampleEn: extracted.exampleEn,
+        exampleVi: extracted.exampleVi
       };
 
       const wordEl = document.createElement("div");
@@ -4449,31 +4641,46 @@ function startCategorySort() {
       completedCount++;
       updateStatus();
 
-      alert("✅ Đúng! " + data.word + " là từ duy nhất cần tìm kiếm");
+      const isRoundFinished = completedCount >= targetTotal;
+      if (isRoundFinished && typeof addPoint === "function") {
+        addPoint(`category-sort-completed-${Date.now()}`);
+      }
 
-      if (completedCount >= targetTotal) {
-        if (typeof addPoint === "function") {
-          addPoint(`category-sort-completed-${Date.now()}`);
+      showAlertBox({
+        isCorrect: true,
+        ...data,
+        onClose: () => {
+          if (isRoundFinished) {
+            cleanupGhost();
+            ghostEl.remove();
+            showAlertBox({
+              isCorrect: true,
+              word: "Category Sort",
+              meaning: `Hoàn thành đủ ${targetTotal}/${targetTotal} từ (+1 điểm tổng)`,
+              usageNoteEn: "Great job completing all 20 words in this round!",
+              usageNoteVi: `Chúc mừng bạn đã hoàn thành đủ ${targetTotal}/${targetTotal} từ và nhận +1 điểm vào điểm tổng!`,
+              exampleEn: `Completed ${targetTotal} / ${targetTotal} words`,
+              exampleVi: "Bắt đầu lượt chơi mới khi bạn đóng thông báo này.",
+              onClose: () => startCategorySort()
+            });
+            return;
+          }
+
+          if (wordListEl.children.length === 0) {
+            batchStartIndex += batchSize;
+            renderCurrentBatch();
+          }
         }
-        cleanupGhost();
-        ghostEl.remove();
-        setTimeout(() => {
-          alert(`🎉 Chúc mừng! Bạn đã hoàn thành đủ ${targetTotal}/${targetTotal} từ của Category Sort và được cộng +1 điểm vào điểm tổng!`);
-          startCategorySort();
-        }, 300);
-        return;
-      }
-
-      if (wordListEl.children.length === 0) {
-        batchStartIndex += batchSize;
-        renderCurrentBatch();
-      }
+      });
     } else {
       wrongCount++;
       updateStatus();
       clearChipSelection();
 
-      alert("❌ Sai! 错误! Cuòwù!, Xo-u-ù!! " + data.word + " (" + data.meaning + ") không phải là từ duy nhất cần tìm trong danh sách");
+      showAlertBox({
+        isCorrect: false,
+        ...data
+      });
     }
   }
 
