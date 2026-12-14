@@ -3207,7 +3207,7 @@ body.dark-mode .card.cs-card {
   color: #ffffff;
 }
 
-/* Lớp hiệu ứng CHỈ NẰM BÊN TRONG NỀN THẺ CARD */
+/* Lớp hiệu ứng CHỈ NẰM BÊN TRONG NỀN THẺ CARD — cô lập render để kéo thả luôn mượt */
 .cs-card-fx {
   position: absolute;
   inset: 0;
@@ -3215,6 +3215,8 @@ body.dark-mode .card.cs-card {
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
+  contain: strict;
+  transform: translateZ(0);
 }
 
 /* Trời xanh trong suốt, cầu vồng & mây bay nhẹ nhàng nằm gọn ở cạnh trên card */
@@ -3238,6 +3240,7 @@ body.dark-mode .card.cs-card {
 .cs-rainbow-arc {
   transform-box: fill-box;
   transform-origin: center;
+  will-change: transform, opacity;
   animation: csRainbowShimmer 7s ease-in-out infinite;
 }
 
@@ -3255,12 +3258,14 @@ body.dark-mode .card.cs-card {
 .cs-cloud-drift-slow {
   transform-box: fill-box;
   transform-origin: center;
+  will-change: transform;
   animation: csCloudDriftA 22s ease-in-out infinite alternate;
 }
 
 .cs-cloud-drift-med {
   transform-box: fill-box;
   transform-origin: center;
+  will-change: transform;
   animation: csCloudDriftB 16s ease-in-out infinite alternate;
 }
 
@@ -3290,11 +3295,13 @@ body.dark-mode .card.cs-card {
   height: 100%;
   z-index: 0;
   display: block;
+  transform: translateZ(0);
 }
 
 .cs-firefly-bf {
   transform-box: fill-box;
   transform-origin: center;
+  will-change: transform, opacity;
   animation: csFireflyBeat var(--beat-dur, 2.8s) ease-in-out infinite;
   animation-delay: var(--beat-delay, 0s);
 }
@@ -3309,22 +3316,22 @@ body.dark-mode .card.cs-card {
   14% {
     opacity: var(--bf-max-op, 0.82);
     transform: translate3d(2px, -3px, 0) rotate(calc(var(--bf-rot, 0deg) + 2deg)) scale(calc(var(--bf-scale, 1) * 1.07));
-    filter: drop-shadow(0 0 13px var(--bf-glow, rgba(79, 195, 247, 0.85)));
+    filter: drop-shadow(0 0 11px var(--bf-glow, rgba(79, 195, 247, 0.85)));
   }
   28% {
     opacity: calc((var(--bf-min-op, 0.34) + var(--bf-max-op, 0.82)) * 0.55);
     transform: translate3d(4px, -5px, 0) rotate(calc(var(--bf-rot, 0deg) - 1deg)) scale(calc(var(--bf-scale, 1) * 0.99));
-    filter: drop-shadow(0 0 5px var(--bf-glow, rgba(79, 195, 247, 0.45)));
+    filter: drop-shadow(0 0 4px var(--bf-glow, rgba(79, 195, 247, 0.45)));
   }
   42% {
     opacity: var(--bf-max-op, 0.82);
     transform: translate3d(6px, -7px, 0) rotate(calc(var(--bf-rot, 0deg) + 3deg)) scale(calc(var(--bf-scale, 1) * 1.06));
-    filter: drop-shadow(0 0 15px var(--bf-glow, rgba(79, 195, 247, 0.9)));
+    filter: drop-shadow(0 0 12px var(--bf-glow, rgba(79, 195, 247, 0.9)));
   }
   70% {
     opacity: var(--bf-min-op, 0.34);
     transform: translate3d(3px, -2px, 0) rotate(calc(var(--bf-rot, 0deg) - 2deg)) scale(var(--bf-scale, 1));
-    filter: drop-shadow(0 0 4px var(--bf-glow, rgba(79, 195, 247, 0.35)));
+    filter: drop-shadow(0 0 3px var(--bf-glow, rgba(79, 195, 247, 0.35)));
   }
 }
 
@@ -3341,7 +3348,6 @@ body.dark-mode .card.cs-card {
     rgba(255, 179, 0, 0.14) 75%,
     rgba(255, 160, 0, 0) 100%
   );
-  box-shadow: 0 0 8px rgba(255, 213, 79, 0.16), inset 0 0 5px rgba(255, 255, 255, 0.2);
 }
 
 /* Bong bóng vòng tròn hồng theo tông bông hoa bãi cỏ, mờ ảo tĩnh khi mở trò chơi */
@@ -3357,7 +3363,6 @@ body.dark-mode .card.cs-card {
     rgba(206, 147, 216, 0.24) 74%,
     rgba(206, 147, 216, 0) 100%
   );
-  box-shadow: 0 0 8px rgba(248, 187, 208, 0.16), inset 0 0 5px rgba(255, 255, 255, 0.2);
 }
 
 /* Cỏ xanh & hoa gradient trong suốt nằm gọn ở cạnh dưới card */
@@ -3493,6 +3498,7 @@ body.dark-mode .cs-column {
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
   cursor: grab;
   user-select: none;
+  will-change: transform;
   transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
 }
 
