@@ -4044,8 +4044,7 @@ function stripLeafThemeFromAlertBox(alertEl) {
   Array.from(alertEl.children).forEach(child => {
     if (
       child.classList.contains("cs-alert-content") ||
-      child.classList.contains("cs-alert-fallback-actions") ||
-      child.tagName === "BUTTON" ||
+       child.tagName === "BUTTON" ||
       child.classList.contains("button2")
     ) {
       return;
@@ -4115,13 +4114,6 @@ function ensureCategoryAlertButtons(alertEl) {
     }
   });
 
-  if (!seenSpeak || !seenClose) {
-    let fallbackWrap = alertEl.querySelector(".cs-alert-fallback-actions");
-    if (!fallbackWrap) {
-      fallbackWrap = document.createElement("div");
-      fallbackWrap.className = "cs-alert-fallback-actions";
-      alertEl.appendChild(fallbackWrap);
-    }
     fallbackWrap.innerHTML = "";
     if (!seenSpeak) {
       const speakBtn = document.createElement("button");
@@ -4305,10 +4297,6 @@ function openCategorySortInSharedAlertBox(options) {
 
   if (alertEl) {
     alertEl.classList.add("cs-alert-active");
-
-    const preservedButtons = Array.from(alertEl.querySelectorAll("button, .button2")).filter(
-      el => !el.closest(".cs-alert-content") && !el.closest(".cs-alert-fallback-actions")
-    );
 
     if (!alertEl.querySelector(".cs-alert-content")) {
       alertEl.innerHTML = innerHtml;
