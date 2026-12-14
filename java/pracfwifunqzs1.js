@@ -3855,6 +3855,7 @@ const CS_CORNER_IMAGES = {
 };
 
 let csSpeechSessionId = 0;
+let csAlertCloseHandler = null;
 
 function stopCategorySpeech() {
   csSpeechSessionId++;
@@ -3969,29 +3970,25 @@ function extractCategoryWordFields(rawItem) {
   };
 }
 
-/**
- * Hộp thoại showAlertBox theo phong cách trong suốt như hình 2:
- * - Khi đúng (isCorrect = true): hiển thị giống hình 2
- * - Khi sai (isCorrect = false): từ (word), nghĩa (meaning), gạch ngang,
- *   Usage Note (EN), Usage Note (VI) từ usageNoteTranslation, gạch ngang,
- *   (Hãy kéo từ sang cột phù hợp lại một lần nữa)
- */
-function showAlertBox(options) {
-  document.querySelector(".cs-alert-backdrop")?.remove();
+function closeSharedAlertBox(alertEl) {
+  stopCategorySpeech();
+  if (alertEl) {
+    alertEl.style.display = "none";
+  }
+  const cb = csAlertCloseHandler;
+  csAlertCloseHandler = null;
+  if (typeof cb === "function") cb();
+}
 
+/**
+ * Dùng #alertBox và showAlertBox() đã định nghĩa sẵn ở hệ thống chung
+ */
+function openCategorySortInSharedAlertBox(options) {
   const opts = options || {};
   const isCorrect = Boolean(opts.isCorrect);
   const info = extractCategoryWordFields(opts);
-  const onCloseCallback = typeof opts.onClose === "function" ? opts.onClose : null;
   const autoSpeak = opts.autoSpeak !== false;
-
-  const backdrop = document.createElement("div");
-  backdrop.className = "cs-alert-backdrop";
-  backdrop.setAttribute("role", "dialog");
-  backdrop.setAttribute("aria-modal", "true");
-
-  const box = document.createElement("div");
-  box.className = `cs-alert-box ${isCorrect ? "is-correct" : "is-wrong"}`;
+  csAlertCloseHandler = typeof opts.onClose === "function" ? opts.onClose : null;
 
   const pronounceHtml = info.pronounce
     ? `<span class="cs-alert-ipa">${escapeCategoryHtml(info.pronounce)}</span>`
@@ -4005,6 +4002,8 @@ function showAlertBox(options) {
     ? `<div class="cs-alert-note-vi"><strong>Usage Note (VI):</strong> ${escapeCategoryHtml(info.usageNoteTranslation)}</div>`
     : `<div class="cs-alert-note-vi"><strong>Usage Note (VI):</strong> —</div>`;
 
+  let innerHtml = "";
+
   if (isCorrect) {
     const exampleEnHtml = info.example
       ? `<div class="cs-alert-example-en">Ví dụ: <strong>${escapeCategoryHtml(info.example)}</strong></div>`
@@ -4013,83 +4012,96 @@ function showAlertBox(options) {
       ? `<div class="cs-alert-example-vi">Dịch ví dụ: ${escapeCategoryHtml(info.translation)}</div>`
       : "";
 
-    box.innerHTML = `
-      <div class="cs-alert-badge is-correct">
-        <span class="cs-alert-sign">✓</span>
-        <span>Chính xác!</span>
-      </div>
-      <div class="cs-alert-word-line">
-        <span class="cs-alert-word-label">Từ:</span>
-        <span class="cs-alert-word-value">${escapeCategoryHtml(info.word)}</span>
-        ${pronounceHtml}
-      </div>
-      <div class="cs-alert-meaning">
-        Nghĩa từ: <strong>${escapeCategoryHtml(info.meaning)}</strong>
-      </div>
-      ${noteEnHtml}
-      ${noteViHtml}
-      <hr class="cs-alert-divider" />
-      ${exampleEnHtml}
-      ${exampleViHtml}
-      <div class="cs-alert-actions">
-        <button type="button" class="button2" data-cs-alert-speak>Nói lại</button>
-        <button type="button" class="button2" data-cs-alert-close>Đóng</button>
+    innerHtml = `
+      <div class="cs-alert-content">
+        <div class="cs-alert-badge is-correct">
+          <span class="cs-alert-sign">✓</span>
+          <span>Chính xác!</span>
+        </div>
+        <div class="cs-alert-word-line">
+          <span class="cs-alert-word-label">Từ:</span>
+          <span class="cs-alert-word-value">${escapeCategoryHtml(info.word)}</span>
+          ${pronounceHtml}
+        </div>
+        <div class="cs-alert-meaning">
+          Nghĩa từ: <strong>${escapeCategoryHtml(info.meaning)}</strong>
+        </div>
+        ${noteEnHtml}
+        ${noteViHtml}
+        <hr class="cs-alert-divider" />
+        ${exampleEnHtml}
+        ${exampleViHtml}
+        <div class="cs-alert-actions">
+          <button type="button" class="button2" data-cs-speak>Nói lại</button>
+          <button type="button" class="button2" data-cs-close>Đóng</button>
+        </div>
       </div>
     `;
   } else {
-    box.innerHTML = `
-      <div class="cs-alert-badge is-wrong">
-        <span class="cs-alert-sign">✕</span>
-        <span>Chưa đúng!</span>
-      </div>
-      <div class="cs-alert-word-line">
-        <span class="cs-alert-word-label">Từ:</span>
-        <span class="cs-alert-word-value">${escapeCategoryHtml(info.word)}</span>
-        ${pronounceHtml}
-      </div>
-      <div class="cs-alert-meaning">
-        Nghĩa: <strong>${escapeCategoryHtml(info.meaning)}</strong>
-      </div>
-      <hr class="cs-alert-divider" />
-      ${noteEnHtml}
-      ${noteViHtml}
-      <hr class="cs-alert-divider" />
-      <div class="cs-alert-retry-guide">(Hãy kéo từ sang cột phù hợp lại một lần nữa)</div>
-      <div class="cs-alert-actions">
-        <button type="button" class="button2" data-cs-alert-speak>Nói lại</button>
-        <button type="button" class="button2" data-cs-alert-close>Đóng</button>
+    innerHtml = `
+      <div class="cs-alert-content">
+        <div class="cs-alert-badge is-wrong">
+          <span class="cs-alert-sign">✕</span>
+          <span>Chưa đúng!</span>
+        </div>
+        <div class="cs-alert-word-line">
+          <span class="cs-alert-word-label">Từ:</span>
+          <span class="cs-alert-word-value">${escapeCategoryHtml(info.word)}</span>
+          ${pronounceHtml}
+        </div>
+        <div class="cs-alert-meaning">
+          Nghĩa: <strong>${escapeCategoryHtml(info.meaning)}</strong>
+        </div>
+        <hr class="cs-alert-divider" />
+        ${noteEnHtml}
+        ${noteViHtml}
+        <hr class="cs-alert-divider" />
+        <div class="cs-alert-retry-guide">(Hãy kéo từ sang cột phù hợp lại một lần nữa)</div>
+        <div class="cs-alert-actions">
+          <button type="button" class="button2" data-cs-speak>Nói lại</button>
+          <button type="button" class="button2" data-cs-close>Đóng</button>
+        </div>
       </div>
     `;
   }
 
-  let closed = false;
-  const closeBox = () => {
-    if (closed) return;
-    closed = true;
-    stopCategorySpeech();
-    document.removeEventListener("keydown", onKeyDown);
-    backdrop.remove();
-    if (onCloseCallback) onCloseCallback();
-  };
+  const alertEl = document.getElementById("alertBox");
 
-  const onKeyDown = e => {
-    if (e.key === "Escape") closeBox();
-  };
+  if (typeof showAlertBox === "function") {
+    try {
+      showAlertBox(innerHtml);
+    } catch (_) {
+      if (alertEl) {
+        alertEl.innerHTML = innerHtml;
+        alertEl.style.display = "block";
+      }
+    }
+  } else if (alertEl) {
+    alertEl.innerHTML = innerHtml;
+    alertEl.style.display = "block";
+  }
 
-  box.querySelector("[data-cs-alert-speak]")?.addEventListener("click", () => {
-    speakCategorySequence(info);
-  });
+  if (alertEl) {
+    if (!alertEl.innerHTML.includes("cs-alert-content")) {
+      alertEl.innerHTML = innerHtml;
+    }
+    alertEl.style.display = "block";
 
-  box.querySelector("[data-cs-alert-close]")?.addEventListener("click", closeBox);
+    const speakBtn = alertEl.querySelector("[data-cs-speak]");
+    const closeBtn = alertEl.querySelector("[data-cs-close]");
 
-  backdrop.addEventListener("click", e => {
-    if (e.target === backdrop) closeBox();
-  });
+    if (speakBtn) {
+      speakBtn.onclick = () => {
+        speakCategorySequence(info);
+      };
+    }
 
-  document.addEventListener("keydown", onKeyDown);
-
-  backdrop.appendChild(box);
-  document.body.appendChild(backdrop);
+    if (closeBtn) {
+      closeBtn.onclick = () => {
+        closeSharedAlertBox(alertEl);
+      };
+    }
+  }
 
   if (autoSpeak) {
     speakCategorySequence(info);
@@ -4428,7 +4440,7 @@ function startCategorySort() {
   );
 
   if (validWords.length === 0) {
-    showAlertBox({
+    openCategorySortInSharedAlertBox({
       isCorrect: false,
       autoSpeak: false,
       word: "Category Sort",
@@ -4688,7 +4700,7 @@ function startCategorySort() {
         addPoint(`category-sort-completed-${Date.now()}`);
       }
 
-      showAlertBox({
+      openCategorySortInSharedAlertBox({
         isCorrect: true,
         autoSpeak: true,
         ...data,
@@ -4696,7 +4708,7 @@ function startCategorySort() {
           if (isRoundFinished) {
             cleanupGhost();
             ghostEl.remove();
-            showAlertBox({
+            openCategorySortInSharedAlertBox({
               isCorrect: true,
               autoSpeak: false,
               word: "Category Sort",
@@ -4721,7 +4733,7 @@ function startCategorySort() {
       updateStatus();
       clearChipSelection();
 
-      showAlertBox({
+      openCategorySortInSharedAlertBox({
         isCorrect: false,
         autoSpeak: true,
         ...data
