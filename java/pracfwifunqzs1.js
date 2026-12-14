@@ -4437,7 +4437,7 @@ function startCategorySort() {
     if (data.type === targetType) {
       const el = document.createElement("div");
       el.className = "cs-dropped-item";
-      el.style.color = "#2e7d32";
+      el.style.color = "limegreen";
       el.textContent = `${data.word} → ${data.meaning}`;
       box.appendChild(el);
 
