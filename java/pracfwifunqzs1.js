@@ -3846,6 +3846,14 @@ function startListeningQuiz() {
 // 11. TRÒ CHƠI 11: CATEGORY SORT (PHÂN LOẠI TỪ)
 // ================================================
 
+// TỰ ĐIỀN ĐƯỜNG DẪN 4 ẢNH Ở 4 GÓC VÀO ĐÂY (trên-trái, trên-phải, dưới-trái, dưới-phải)
+const CS_CORNER_IMAGES = {
+  topLeft: "https://www.dropbox.com/scl/fi/16qk5ri8hjx16wg4apq1o/topLeft.jpg?rlkey=vt0vnohm801qkn7a7emntswcc&st=o3cagoou&raw=1",
+  topRight: "https://www.dropbox.com/scl/fi/3ryw6vdh7ao9k80ypgxai/topRight.png?rlkey=fmn5dth8g1b5wvkxbo01a4lrq&st=m1ckbksg&raw=1",
+  bottomLeft: "https://www.dropbox.com/scl/fi/je9yrlla879r6u05mjvfj/bottomLeft.webp?rlkey=zhwmey2l22pganp84tu6die18&st=63l7xegb&raw=1",
+  bottomRight: "https://www.dropbox.com/scl/fi/fhjmpl41jr4uowp3118v6/bottomRight.png?rlkey=wa6u0qzjy8jvlj1sdn52zrhdi&st=m4qt8m9z&raw=1"
+};
+
 let csCurrentSpeakItem = null;
 
 function normalizeCategoryType(rawType) {
@@ -3928,6 +3936,394 @@ function scrollCategorySortIntoView(targetEl) {
   });
 }
 
+// 15 màu riêng biệt cho 15 chú bướm để không con nào trùng màu nhau
+const CS_UNIQUE_BF_PALETTES = [
+  { c1: "#84ffff", c2: "#29b6f6", c3: "#0277bd" },
+  { c1: "#ccff90", c2: "#26a69a", c3: "#2e7d32" },
+  { c1: "#fffde7", c2: "#ffd54f", c3: "#ff8f00" },
+  { c1: "#f8bbd0", c2: "#ce93d8", c3: "#7b1fa2" },
+  { c1: "#ffe0b2", c2: "#ff8a65", c3: "#d84315" },
+  { c1: "#e1bee7", c2: "#7986cb", c3: "#283593" },
+  { c1: "#b2ebf2", c2: "#00acc1", c3: "#006064" },
+  { c1: "#f4ff81", c2: "#9ccc65", c3: "#558b2f" },
+  { c1: "#fce4ec", c2: "#f06292", c3: "#ad1457" },
+  { c1: "#d1c4e9", c2: "#9575cd", c3: "#4527a0" },
+  { c1: "#b9f6ca", c2: "#00e676", c3: "#1b5e20" },
+  { c1: "#ffe57f", c2: "#ffa000", c3: "#e65100" },
+  { c1: "#e0f7fa", c2: "#4dd0e1", c3: "#00838f" },
+  { c1: "#ffd180", c2: "#ff6e40", c3: "#bf360c" },
+  { c1: "#ea80fc", c2: "#ab47bc", c3: "#4a148c" }
+];
+
+function renderSleekFireflyButterfliesDefsAndSVG(list, prefix = "csBfUniqueGrad") {
+  const defs = list
+    .map((b, idx) => {
+      const p = CS_UNIQUE_BF_PALETTES[idx % CS_UNIQUE_BF_PALETTES.length];
+      return `
+        <linearGradient id="${prefix}_${idx}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="${p.c1}" stop-opacity="0.92" />
+          <stop offset="52%" stop-color="${p.c2}" stop-opacity="0.78" />
+          <stop offset="100%" stop-color="${p.c3}" stop-opacity="0.64" />
+        </linearGradient>
+      `;
+    })
+    .join("");
+
+  const bodies = list
+    .map((b, idx) => {
+      const gradId = `${prefix}_${idx}`;
+      return `
+        <g class="cs-firefly-bf" style="
+          --bf-rot:${b.rot || 0}deg;
+          --bf-scale:${b.scale || 1};
+          --bf-min-op:${b.minOp || 0.35};
+          --bf-max-op:${b.maxOp || 0.84};
+          --beat-dur:${b.dur || "3s"};
+          --beat-delay:${b.delay || "0s"};
+        " transform="translate(${b.x}, ${b.y})">
+          <path d="M0,2 C-16,-24 -56,-34 -64,-16 C-70,-2 -44,12 -4,8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.55)" stroke-width="1" />
+          <path d="M0,2 C16,-24 56,-34 64,-16 C70,-2 44,12 4,8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.55)" stroke-width="1" />
+          <path d="M-2,8 C-22,12 -48,24 -42,42 C-36,56 -12,42 -2,14 Z" fill="url(#${gradId})" fill-opacity="0.88" stroke="rgba(255,255,255,0.42)" stroke-width="0.9" />
+          <path d="M2,8 C22,12 48,24 42,42 C36,56 12,42 2,14 Z" fill="url(#${gradId})" fill-opacity="0.88" stroke="rgba(255,255,255,0.42)" stroke-width="0.9" />
+          <path d="M-3,6 Q-32,-8 -52,-14 M3,6 Q32,-8 52,-14" stroke="rgba(255,255,255,0.45)" stroke-width="0.9" fill="none" />
+          <circle cx="-54" cy="-12" r="1.8" fill="rgba(255,255,255,0.85)" />
+          <circle cx="-34" cy="36" r="1.5" fill="rgba(255,255,255,0.75)" />
+          <circle cx="54" cy="-12" r="1.8" fill="rgba(255,255,255,0.85)" />
+          <circle cx="34" cy="36" r="1.5" fill="rgba(255,255,255,0.75)" />
+          <ellipse cx="0" cy="14" rx="2.2" ry="18" fill="rgba(255,255,255,0.75)" />
+          <path d="M-1,-3 Q-10,-18 -18,-22 M1,-3 Q10,-18 18,-22" stroke="rgba(255,255,255,0.72)" stroke-width="1.2" fill="none" />
+        </g>
+      `;
+    })
+    .join("");
+
+  return { defs, bodies };
+}
+
+// Hình tròn vàng + hồng phân tán không trùng nhau & mờ tĩnh
+function buildDispersedNonOverlappingOrbsHTML(goldCount = 13, pinkCount = 13, refH = 500) {
+  const specs = [
+    ...Array.from({ length: goldCount }, () => ({ cssClass: "cs-gold-orb", minSize: 24, maxSize: 42 })),
+    ...Array.from({ length: pinkCount }, () => ({ cssClass: "cs-pink-orb", minSize: 24, maxSize: 40 }))
+  ];
+
+  for (let i = specs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [specs[i], specs[j]] = [specs[j], specs[i]];
+  }
+
+  const refW = 1080;
+  const minGapPx = 20;
+  const placed = [];
+
+  const verticalBands = [
+    [4, 18],
+    [18, 36],
+    [36, 56],
+    [56, 76],
+    [76, 93]
+  ];
+
+  specs.forEach((spec, idx) => {
+    const size = Math.round(spec.minSize + Math.random() * (spec.maxSize - spec.minSize));
+    const rPx = size / 2;
+    const band = verticalBands[idx % verticalBands.length];
+
+    let bestCandidate = null;
+    let bestMinClearance = -Infinity;
+
+    for (let attempt = 0; attempt < 35; attempt++) {
+      const useFullRange = attempt > 22;
+      const topPct = useFullRange
+        ? 4 + Math.random() * 89
+        : band[0] + Math.random() * (band[1] - band[0]);
+      const leftPct = 3 + Math.random() * 94;
+
+      const cx = (leftPct / 100) * refW;
+      const cy = (topPct / 100) * refH;
+
+      let minClearance = Infinity;
+      for (const p of placed) {
+        const clearance = Math.hypot(cx - p.cx, cy - p.cy) - (rPx + p.rPx);
+        if (clearance < minClearance) minClearance = clearance;
+      }
+
+      if (minClearance >= minGapPx) {
+        bestCandidate = { leftPct, topPct, cx, cy, rPx };
+        break;
+      }
+      if (minClearance > bestMinClearance) {
+        bestMinClearance = minClearance;
+        bestCandidate = { leftPct, topPct, cx, cy, rPx };
+      }
+    }
+
+    placed.push(bestCandidate);
+    spec.left = bestCandidate.leftPct.toFixed(1);
+    spec.top = bestCandidate.topPct.toFixed(1);
+    spec.size = size;
+  });
+
+  return specs
+    .map(
+      orb => `
+      <span class="${orb.cssClass}" style="
+        left:${orb.left}%;
+        top:${orb.top}%;
+        width:${orb.size}px;
+        height:${orb.size}px;
+      "></span>
+    `
+    )
+    .join("");
+}
+
+// Tạo lớp hiệu ứng mây bay, cầu vồng, hoa bướm, cỏ & bóng vàng/hồng (dùng chung cho card và alertBox)
+function buildCategorySortFXMarkup(options = {}) {
+  const {
+    wrapperClass = "cs-card-fx",
+    gradPrefix = "csBfUniqueGrad",
+    svgUid = "card",
+    goldCount = 13,
+    pinkCount = 13,
+    refH = 500
+  } = options;
+
+  const balancedDispersedOrbsHTML = buildDispersedNonOverlappingOrbsHTML(goldCount, pinkCount, refH);
+
+  const cardButterflies = [
+    { x: 95, y: 95, scale: 0.72, rot: -16, minOp: 0.36, maxOp: 0.86, dur: "2.7s", delay: "0s" },
+    { x: 235, y: 120, scale: 0.58, rot: 14, minOp: 0.32, maxOp: 0.82, dur: "3.1s", delay: "0.5s" },
+    { x: 385, y: 85, scale: 0.66, rot: -10, minOp: 0.35, maxOp: 0.85, dur: "2.9s", delay: "1.1s" },
+    { x: 545, y: 105, scale: 0.76, rot: 12, minOp: 0.34, maxOp: 0.84, dur: "3.2s", delay: "0.3s" },
+    { x: 710, y: 90, scale: 0.64, rot: -14, minOp: 0.36, maxOp: 0.86, dur: "2.6s", delay: "1.6s" },
+    { x: 875, y: 115, scale: 0.7, rot: 16, minOp: 0.34, maxOp: 0.84, dur: "3.0s", delay: "0.8s" },
+    { x: 995, y: 165, scale: 0.62, rot: -18, minOp: 0.35, maxOp: 0.85, dur: "2.8s", delay: "1.9s" },
+
+    { x: 85, y: 265, scale: 0.64, rot: 12, minOp: 0.32, maxOp: 0.82, dur: "3.3s", delay: "1.2s" },
+    { x: 315, y: 245, scale: 0.56, rot: -12, minOp: 0.3, maxOp: 0.8, dur: "2.8s", delay: "0.6s" },
+    { x: 635, y: 255, scale: 0.6, rot: 15, minOp: 0.32, maxOp: 0.82, dur: "3.0s", delay: "1.5s" },
+    { x: 945, y: 295, scale: 0.68, rot: -14, minOp: 0.35, maxOp: 0.85, dur: "2.7s", delay: "0.9s" },
+
+    { x: 155, y: 395, scale: 0.68, rot: -14, minOp: 0.34, maxOp: 0.84, dur: "3.1s", delay: "0.4s" },
+    { x: 430, y: 385, scale: 0.62, rot: 11, minOp: 0.35, maxOp: 0.85, dur: "2.9s", delay: "1.7s" },
+    { x: 745, y: 390, scale: 0.66, rot: -12, minOp: 0.33, maxOp: 0.83, dur: "3.2s", delay: "1.0s" },
+    { x: 930, y: 395, scale: 0.6, rot: 14, minOp: 0.32, maxOp: 0.82, dur: "2.8s", delay: "2.0s" }
+  ];
+
+  const bfRendered = renderSleekFireflyButterfliesDefsAndSVG(cardButterflies, gradPrefix);
+
+  return `
+    <div class="${wrapperClass}" aria-hidden="true">
+      <div class="cs-card-sky">
+        <svg class="cs-card-sky-svg" viewBox="0 0 1080 128" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="skyGrad_${svgUid}" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#4fc3f7" stop-opacity="0.36" />
+              <stop offset="58%" stop-color="#b3e5fc" stop-opacity="0.16" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="cloudGrad_${svgUid}" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.76" />
+              <stop offset="100%" stop-color="#e1f5fe" stop-opacity="0.25" />
+            </linearGradient>
+            <linearGradient id="rainbowGrad_${svgUid}" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ff5252" stop-opacity="0.52" />
+              <stop offset="18%" stop-color="#ffab40" stop-opacity="0.52" />
+              <stop offset="36%" stop-color="#ffd740" stop-opacity="0.52" />
+              <stop offset="54%" stop-color="#69f0ae" stop-opacity="0.52" />
+              <stop offset="72%" stop-color="#40c4ff" stop-opacity="0.52" />
+              <stop offset="88%" stop-color="#7c4dff" stop-opacity="0.52" />
+              <stop offset="100%" stop-color="#ea80fc" stop-opacity="0.52" />
+            </linearGradient>
+            <mask id="rainbowMask_${svgUid}">
+              <linearGradient id="rbMaskGrad_${svgUid}" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+                <stop offset="75%" stop-color="#ffffff" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+              </linearGradient>
+              <rect x="0" y="0" width="1080" height="128" fill="url(#rbMaskGrad_${svgUid})" />
+            </mask>
+          </defs>
+
+          <rect x="0" y="0" width="1080" height="128" fill="url(#skyGrad_${svgUid})" />
+
+          <g class="cs-rainbow-arc" mask="url(#rainbowMask_${svgUid})" fill="none" stroke-linecap="round">
+            <path d="M90,118 Q540,-18 990,118" stroke="url(#rainbowGrad_${svgUid})" stroke-width="24" opacity="0.55" />
+            <path d="M135,118 Q540,-4 945,118" stroke="url(#rainbowGrad_${svgUid})" stroke-width="14" opacity="0.42" />
+          </g>
+
+          <g class="cs-cloud-drift-slow" fill="url(#cloudGrad_${svgUid})">
+            <path d="M35,44 C35,30 48,22 61,26 C67,14 86,12 96,23 C108,19 122,26 122,38 C130,40 134,48 128,54 L38,54 C30,53 29,47 35,44 Z" />
+            <path d="M385,32 C385,20 397,13 409,16 C415,6 432,5 441,15 C453,12 466,18 466,29 C473,31 476,38 471,43 L388,43 C381,42 380,36 385,32 Z" />
+            <path d="M635,38 C635,25 648,18 661,21 C668,10 688,9 698,20 C711,16 725,24 725,35 C733,37 737,45 731,50 L638,50 C630,49 629,42 635,38 Z" />
+            <path d="M915,44 C915,31 928,24 941,27 C948,16 967,15 977,26 C990,22 1004,29 1004,40 C1012,42 1015,50 1009,55 L918,55 C911,54 910,48 915,44 Z" />
+          </g>
+
+          <g class="cs-cloud-drift-med" fill="url(#cloudGrad_${svgUid})" opacity="0.86">
+            <path d="M185,26 C185,15 196,9 207,12 C213,3 229,2 238,11 C249,8 261,14 261,24 C268,26 271,32 266,37 L188,37 C181,36 180,30 185,26 Z" />
+            <path d="M515,24 C515,14 525,8 535,11 C541,3 555,2 563,10 C573,8 584,13 584,22 C590,24 593,29 588,34 L518,34 C511,33 510,28 515,24 Z" />
+            <path d="M785,28 C785,17 796,11 807,14 C813,5 829,4 838,13 C849,10 861,16 861,26 C868,28 871,34 866,39 L788,39 C781,38 780,32 785,28 Z" />
+            <path d="M1010,25 C1010,15 1019,10 1028,12 C1033,5 1046,4 1054,11 C1063,9 1073,14 1073,22 C1078,24 1080,29 1076,33 L1012,33 C1006,32 1005,28 1010,25 Z" />
+          </g>
+        </svg>
+      </div>
+
+      ${balancedDispersedOrbsHTML}
+      <svg class="cs-card-bf-svg" viewBox="0 0 1080 ${refH}" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          ${bfRendered.defs}
+        </defs>
+        ${bfRendered.bodies}
+      </svg>
+
+      <div class="cs-card-meadow">
+        <svg class="cs-card-meadow-svg" viewBox="0 0 1080 115" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="grassGrad_${svgUid}" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#81c784" stop-opacity="0.46" />
+              <stop offset="100%" stop-color="#1b5e20" stop-opacity="0.62" />
+            </linearGradient>
+            <linearGradient id="flowerGrad_${svgUid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f8bbd0" stop-opacity="0.72" />
+              <stop offset="55%" stop-color="#ce93d8" stop-opacity="0.62" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.72" />
+            </linearGradient>
+          </defs>
+
+          <path d="M0,115 L0,64 Q180,44 360,68 T720,58 T1080,66 L1080,115 Z" fill="url(#grassGrad_${svgUid})" />
+
+          <g fill="none" stroke="rgba(165, 214, 167, 0.52)" stroke-width="2.6" stroke-linecap="round">
+            <path d="M55,115 Q42,76 28,56" />
+            <path d="M165,115 Q180,72 196,52" />
+            <path d="M310,115 Q296,76 282,56" />
+            <path d="M475,115 Q490,70 506,50" />
+            <path d="M645,115 Q630,76 616,56" />
+            <path d="M815,115 Q830,72 846,52" />
+            <path d="M975,115 Q962,76 948,56" />
+          </g>
+
+          <g transform="translate(135, 68) scale(0.85)">
+            <line x1="0" y1="0" x2="0" y2="47" stroke="rgba(165, 214, 167, 0.5)" stroke-width="2.2" />
+            <circle cx="0" cy="-10" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="9.5" cy="-3" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="6" cy="8.5" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="-6" cy="8.5" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="-9.5" cy="-3" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="0" cy="0" r="4.5" fill="rgba(255, 245, 130, 0.78)" />
+          </g>
+
+          <g transform="translate(540, 64) scale(0.95)">
+            <line x1="0" y1="0" x2="0" y2="51" stroke="rgba(165, 214, 167, 0.5)" stroke-width="2.2" />
+            <circle cx="0" cy="-10" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="9.5" cy="-3" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="6" cy="8.5" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="-6" cy="8.5" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="-9.5" cy="-3" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="0" cy="0" r="4.5" fill="rgba(255, 245, 130, 0.78)" />
+          </g>
+
+          <g transform="translate(895, 68) scale(0.88)">
+            <line x1="0" y1="0" x2="0" y2="47" stroke="rgba(165, 214, 167, 0.5)" stroke-width="2.2" />
+            <circle cx="0" cy="-10" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="9.5" cy="-3" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="6" cy="8.5" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="-6" cy="8.5" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="-9.5" cy="-3" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="0" cy="0" r="4.5" fill="rgba(255, 245, 130, 0.78)" />
+          </g>
+        </svg>
+      </div>
+    </div>
+  `;
+}
+
+function buildCategorySortCardFXHTML() {
+  return buildCategorySortFXMarkup({
+    wrapperClass: "cs-card-fx",
+    gradPrefix: "csCardBfGrad",
+    svgUid: "card",
+    goldCount: 13,
+    pinkCount: 13,
+    refH: 500
+  });
+}
+
+function buildCategorySortAlertFXHTML() {
+  return buildCategorySortFXMarkup({
+    wrapperClass: "cs-alert-fx",
+    gradPrefix: "csAlertBfGrad",
+    svgUid: "alert_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+    goldCount: 9,
+    pinkCount: 9,
+    refH: 600
+  });
+}
+
+function buildCornerImagesHTML() {
+  const corners = [
+    { key: "topLeft", cls: "cs-corner-tl", alt: "Ảnh góc trên trái" },
+    { key: "topRight", cls: "cs-corner-tr", alt: "Ảnh góc trên phải" },
+    { key: "bottomLeft", cls: "cs-corner-bl", alt: "Ảnh góc dưới trái" },
+    { key: "bottomRight", cls: "cs-corner-br", alt: "Ảnh góc dưới phải" }
+  ];
+
+  return corners
+    .map(c => {
+      const src = String(CS_CORNER_IMAGES[c.key] || "").trim();
+      return `<img class="cs-corner-img ${c.cls}" src="${src}" alt="${c.alt}" onerror="this.classList.add('is-broken')" />`;
+    })
+    .join("");
+}
+
+function stripDuplicateAlertActionButtons(box) {
+  if (!box) return;
+  const actionGroups = Array.from(box.querySelectorAll(".cs-alert-actions"));
+  if (actionGroups.length > 1) {
+    actionGroups.slice(1).forEach(el => el.remove());
+  }
+
+  // Xóa các cặp nút "Nói lại" / "Đóng" sinh tự động nếu nằm ngoài .cs-alert-actions
+  const allBtns = Array.from(box.querySelectorAll("button, button2"));
+  const seenPairs = new Set();
+  allBtns.forEach(btn => {
+    if (btn.closest(".cs-alert-actions")) return;
+    const txt = (btn.textContent || "").trim().toLowerCase();
+    if (txt === "nói lại" || txt === "đóng") {
+      const key = txt + "_" + (btn.parentElement ? btn.parentElement.className : "");
+      if (seenPairs.has(key) || box.querySelector(".cs-alert-actions")) {
+        btn.remove();
+      } else {
+        seenPairs.add(key);
+      }
+    }
+  });
+}
+
+function applyCategoryEffectsToAlertBox() {
+  const box = document.getElementById("alertBox");
+  if (!box) return;
+
+  // Không lấy hiệu ứng con bọ của game Nghĩa tiếng Việt
+  box.classList.remove("has-ladybug-glass");
+  box.style.removeProperty("--ladybug-svg");
+  delete box.dataset.ladybugPaletteIdx;
+
+  box.classList.add("cs-alert-themed");
+  box.querySelectorAll(".cs-alert-fx").forEach(fx => fx.remove());
+  box.insertAdjacentHTML("afterbegin", buildCategorySortAlertFXHTML());
+  stripDuplicateAlertActionButtons(box);
+}
+
+function clearCategoryEffectsFromAlertBox() {
+  ["alertBox", "messageBox"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove("cs-alert-themed");
+    el.querySelectorAll(".cs-alert-fx").forEach(fx => fx.remove());
+  });
+}
+
 function closeCategoryAlertBox() {
   try {
     if ("speechSynthesis" in window) {
@@ -3937,23 +4333,14 @@ function closeCategoryAlertBox() {
 
   if (typeof closeMessage === "function") {
     closeMessage();
-    return;
+  } else {
+    const overlay = document.getElementById("overlay");
+    const box = document.getElementById("alertBox") || document.getElementById("messageBox");
+    if (overlay) overlay.style.display = "none";
+    if (box) box.style.display = "none";
   }
 
-  const overlay = document.getElementById("overlay");
-  const box = document.getElementById("alertBox") || document.getElementById("messageBox");
-  if (overlay) overlay.style.display = "none";
-  if (box) box.style.display = "none";
-}
-
-function clearCategoryAlertEffects() {
-  ["messageBox", "alertBox"].forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.classList.remove("has-ladybug-glass");
-    el.style.removeProperty("--ladybug-svg");
-    delete el.dataset.ladybugPaletteIdx;
-  });
+  clearCategoryEffectsFromAlertBox();
 }
 
 function presentCategoryAlert(bodyHtml, speakItem) {
@@ -3966,7 +4353,7 @@ function presentCategoryAlert(bodyHtml, speakItem) {
   }
 
   const fullHtml = `
-    <div class="cs-alert-content">
+    <div class="cs-alert-body">
       ${bodyHtml}
       <div class="cs-alert-actions">
         <button2 type="button" onclick="speakCategorySteps(csCurrentSpeakItem)">Nói lại</button2>
@@ -3987,10 +4374,9 @@ function presentCategoryAlert(bodyHtml, speakItem) {
     }
   }
 
-  // Đảm bảo không dính hiệu ứng trang trí từ trò chơi khác
-  clearCategoryAlertEffects();
+  applyCategoryEffectsToAlertBox();
   requestAnimationFrame(() => {
-    clearCategoryAlertEffects();
+    applyCategoryEffectsToAlertBox();
   });
 }
 
@@ -4022,7 +4408,7 @@ function startCategorySort() {
 
   if (validWords.length === 0) {
     presentCategoryAlert(
-      `<div style="text-align:center;"><p style="margin:5px 0;color:red;font-size:1.5em;">⚠️ Không có đủ dữ liệu từ vựng (word, type, meaning) để chơi Category Sort!</p></div>`,
+      `<p style="margin:5px 0;color:red;font-size:1.5em;">⚠️ Không có đủ dữ liệu từ vựng (word, type, meaning) để chơi Category Sort!</p>`,
       null
     );
     return;
@@ -4059,11 +4445,12 @@ function startCategorySort() {
   container.style.setProperty("padding-top", "20px", "important");
   container.style.boxSizing = "border-box";
   container.dataset.activeGame = "category-sort";
-  clearCategoryAlertEffects();
 
   container.innerHTML = `
     <div class="cs-wrapper">
       <div class="card cs-card">
+        ${buildCategorySortCardFXHTML()}
+        ${buildCornerImagesHTML()}
         <div class="cs-header">
           <h2 class="cs-title">Category Sort</h2>
           <span id="cs-progress" class="cs-status">Đã hoàn thành: 0/${targetTotal} từ • Sai: 0</span>
@@ -4119,7 +4506,7 @@ function startCategorySort() {
   const progressEl = document.getElementById("cs-progress");
 
   function updateStatus() {
-    progressEl.textContent = `Đã hoàn thành: ${completedCount}/${targetTotal} từ • Sai: ${wrongCount}`;
+    progressEl.textContent = `Đã hoàn thành: ${completedCount}/${targetTotal} từ • Sai: 0`.replace("Sai: 0", `Sai: ${wrongCount}`);
   }
 
   function clearChipSelection() {
@@ -4255,44 +4642,40 @@ function startCategorySort() {
 
   function buildCorrectAlertHTML(data) {
     return `
-      <div style="text-align:center;">
-        <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác!</p>
-        <p style="margin:5px 0;">
-          Từ: <b style="font-size:2.5em;">${escapeCategoryHTML(data.word)}</b>
-          <b style="font-size:1.8em;color:cyan;">(${escapeCategoryHTML(data.pronounce)})</b>
-        </p>
-        <p style="margin:5px 0;">Nghĩa từ: <b style="color:green;">${escapeCategoryHTML(data.meaning)}</b></p>
-        <p style="margin:5px 0;">
-          Câu ví dụ: <b style="font-size:2.5em;">${escapeCategoryHTML(data.example)}</b><br>
-          <b style="font-size:1.8em;color:cyan;">(${escapeCategoryHTML(data.examplePronounce)})</b>
-        </p>
-        <p style="margin:5px 0;">Dịch câu ví dụ: ${escapeCategoryHTML(data.translation)}</p>
-      </div>
+      <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác!</p>
+      <p style="margin:5px 0;">
+        Từ: <b style="font-size:2.5em;">${escapeCategoryHTML(data.word)}</b>
+        <b style="font-size:1.8em;color:cyan;">(${escapeCategoryHTML(data.pronounce)})</b>
+      </p>
+      <p style="margin:5px 0;">Nghĩa từ: <b style="color:green;">${escapeCategoryHTML(data.meaning)}</b></p>
+      <p style="margin:5px 0;">
+        Câu ví dụ: <b style="font-size:2.5em;">${escapeCategoryHTML(data.example)}</b><br>
+        <b style="font-size:1.8em;color:cyan;">(${escapeCategoryHTML(data.examplePronounce)})</b>
+      </p>
+      <p style="margin:5px 0;">Dịch câu ví dụ: ${escapeCategoryHTML(data.translation)}</p>
     `;
   }
 
   function buildWrongAlertHTML(data) {
     return `
-      <div style="text-align:center;">
-        <p style="margin:5px 0;color:red;font-size:2em;">❌ Chưa đúng!</p>
-        <p style="margin:5px 0;">
-          Từ: <b style="font-size:2.5em;">${escapeCategoryHTML(data.word)}</b>
-        </p>
-        <p style="margin:5px 0;">
-          Nghĩa: <b style="font-size:1.8em;color:green;">${escapeCategoryHTML(data.meaning)}</b>
-        </p>
-        <hr class="cs-alert-divider" />
-        <p style="margin:6px 0;font-size:1.25em;text-align:left;">
-          <b>Usage Note (EN):</b> ${escapeCategoryHTML(data.usageNote || "(chưa có Usage Note EN)")}
-        </p>
-        <p style="margin:6px 0;font-size:1.25em;text-align:left;color:orange;">
-          <b>Usage Note (VI):</b> ${escapeCategoryHTML(data.usageNoteVi || "(chưa có Usage Note VI)")}
-        </p>
-        <hr class="cs-alert-divider" />
-        <p style="margin:8px 0;font-size:1.5em;color:orange;">
-          (Hãy kéo từ sang cột phù hợp lại một lần nữa)
-        </p>
-      </div>
+      <p style="margin:5px 0;color:red;font-size:2em;">❌ Chưa đúng!</p>
+      <p style="margin:5px 0;">
+        Từ: <b style="font-size:2.5em;">${escapeCategoryHTML(data.word)}</b>
+      </p>
+      <p style="margin:5px 0;">
+        Nghĩa: <b style="font-size:1.8em;color:green;">${escapeCategoryHTML(data.meaning)}</b>
+      </p>
+      <hr class="cs-alert-divider" />
+      <p style="margin:6px 0;font-size:1.25em;text-align:left;">
+        <b>Usage Note (EN):</b> ${escapeCategoryHTML(data.usageNote || "(chưa có Usage Note EN)")}
+      </p>
+      <p style="margin:6px 0;font-size:1.25em;text-align:left;color:orange;">
+        <b>Usage Note (VI):</b> ${escapeCategoryHTML(data.usageNoteVi || "(chưa có Usage Note VI)")}
+      </p>
+      <hr class="cs-alert-divider" />
+      <p style="margin:8px 0;font-size:1.5em;color:orange;">
+        (Hãy kéo từ sang cột phù hợp lại một lần nữa)
+      </p>
     `;
   }
 
@@ -4325,12 +4708,10 @@ function startCategorySort() {
         setTimeout(() => {
           presentCategoryAlert(
             `
-              <div style="text-align:center;">
-                <p style="margin:5px 0;color:lime;font-size:1.5em;">🎉 Chúc mừng!</p>
-                <p style="margin:5px 0;font-size:1.3em;">
-                  Bạn đã hoàn thành đủ ${targetTotal}/${targetTotal} từ của Category Sort và được cộng +1 điểm vào điểm tổng!
-                </p>
-              </div>
+              <p style="margin:5px 0;color:lime;font-size:1.5em;">🎉 Chúc mừng!</p>
+              <p style="margin:5px 0;font-size:1.3em;">
+                Bạn đã hoàn thành đủ ${targetTotal}/${targetTotal} từ của Category Sort và được cộng +1 điểm vào điểm tổng!
+              </p>
             `,
             null
           );
