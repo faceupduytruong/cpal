@@ -3121,7 +3121,7 @@ function startHangman(item) {
     } else if (!correct) {
       // 4. Chọn sai chữ cái
       const wrongHeader = `
-        <p style="margin:5px 0;color:#fb923c;font-size:1.7em;"><b>❌ Chữ "${escapeHangmanText(raw.toUpperCase())}" chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</b></p>
+        <p style="margin:5px 0;color:#fb923c;font-size:1.4em;"><b>❌ Chữ "${escapeHangmanText(raw.toUpperCase())}" chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</b></p>
       `;
       openHangmanAlertBox(buildHangmanWrongOrRepeatHtml(wrongHeader, lives, item), item, {
         showRepeatButton: false
@@ -3780,7 +3780,7 @@ function startListeningQuiz() {
       speakListeningWord(item.word, 1);
       engInput.focus({ preventScroll: true });
     } else {
-      resultEl.innerHTML = `<span style="color:#d32f2f;">❌ Nghĩa chưa đúng! Thử lại hoặc bấm Gợi ý nhé! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</span>`;
+      resultEl.innerHTML = `<span style="color:#d32f2f;font-size:1.4em;">❌ Nghĩa chưa đúng! Thử lại hoặc bấm Gợi ý nhé! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</span>`;
       alert("❌ Sai! 错误! Cuòwù!, Xo-u-ù!.\nĐáp án nghĩa đúng: " + item.meaning);
       ansInput.focus({ preventScroll: true });
     }
@@ -3820,7 +3820,7 @@ function startListeningQuiz() {
         startListeningQuiz();
       }, 650);
     } else {
-      resultEl.innerHTML = `<span style="color:#d32f2f;">❌ Từ tiếng Anh chưa đúng! Nghe lại và thử lại nhé! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</span>`;
+      resultEl.innerHTML = `<span style="color:#d32f2f;font-size:1.4em;">❌ Từ tiếng Anh chưa đúng! Nghe lại và thử lại nhé! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</span>`;
       speakListeningWord(item.word, 0.8);
       engInput.focus({ preventScroll: true });
     }
@@ -4808,7 +4808,7 @@ function startCategorySort() {
 
   function buildWrongAlertHTML(data) {
     return `
-      <p style="margin:5px 0;color:red;font-size:1.2em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
+      <p style="margin:5px 0;color:red;font-size:1.4em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
       <p style="margin:5px 0;">
         Từ: <b style="font-size:2.6em;color:lime;">${escapeCategoryHTML(data.word)}</b>
       </p>
@@ -6627,7 +6627,6 @@ function attachUsageNoteViSnowLayers(boxEl) {
 // HIỆU ỨNG NỀN TRONG SUỐT + 10 LÁ RƠI LA ĐÀ CHẬM RÃI + CÀNH LÁ 4 CẠNH (EN)
 // ===================================================================
 
-// Tạo cụm lá màu nước kiểu hình 2 (nhiều tầng đậm nhạt, lá thon thuôn nhọn rủ/tỏa rộng)
 function createWatercolorLeafClusterSvg(uid, variant) {
   const gDeep = `wcDeep_${uid}`;
   const gMid = `wcMid_${uid}`;
@@ -6740,7 +6739,6 @@ function createWatercolorLeafClusterSvg(uid, variant) {
   `;
 }
 
-// Tạo SVG một chiếc lá rơi nhỏ (dùng chung 2 mẫu gradient tái sử dụng để nhẹ DOM)
 function createFallingLeafSvg(isWarmGreen) {
   const fill = isWarmGreen ? "#a8dc3c" : "#44bd52";
   return `
@@ -6751,7 +6749,6 @@ function createFallingLeafSvg(isWarmGreen) {
   `;
 }
 
-// Theo dõi các thẻ EN đang hiển thị trên màn hình để tạm dừng lá rơi ở thẻ khuất màn hình
 function observeUsageNoteEnCardVisibility(cardEl) {
   if (!cardEl || typeof IntersectionObserver === "undefined") return;
   if (!window.__usageNoteEnVisibilityObserver) {
@@ -6771,14 +6768,12 @@ function observeUsageNoteEnCardVisibility(cardEl) {
   window.__usageNoteEnVisibilityObserver.observe(cardEl);
 }
 
-// Cập nhật khoảng cách rơi theo chiều cao thật của khung để lá rơi từ trên xuống đáy khung
 function syncFallingLeafDistances(boxEl, leafBg) {
   if (!boxEl || !leafBg) return;
   const heightPx = Math.max(220, boxEl.clientHeight || boxEl.getBoundingClientRect().height || 420);
   leafBg.style.setProperty("--leaf-fall-dist", `${heightPx}px`);
 }
 
-// Gắn lớp nền trong suốt + 10 lá rơi la đà chậm rãi + cành lá 4 cạnh cho EN
 function attachUsageNoteEnBotanicalLayers(boxEl) {
   if (!boxEl) return;
 
@@ -6787,7 +6782,6 @@ function attachUsageNoteEnBotanicalLayers(boxEl) {
   const leafBg = document.createElement("div");
   leafBg.className = "en-leaf-bg";
 
-  // Giảm 1/2 số lượng lá (10 lá) & rơi la đà từ từ (12s - 18s) để nhẹ máy mà vẫn mượt đẹp
   const leafCount = 10;
   for (let i = 0; i < leafCount; i++) {
     const leafEl = document.createElement("span");
@@ -6881,7 +6875,7 @@ function attachUsageNoteEnBotanicalLayers(boxEl) {
 }
 
 // ===================================================================
-// GẮN HIỆU ỨNG CHO ALERT BOX THEO GAME ĐANG CHẠY (EN HOẶC VI)
+// DỌN DẸP & GẮN HIỆU ỨNG CHO ALERT BOX (CHỐNG DÍNH NỘI DUNG GIỮA CÁC GAME)
 // ===================================================================
 
 function clearAlertBoxThemeLayers(boxEl) {
@@ -6892,6 +6886,39 @@ function clearAlertBoxThemeLayers(boxEl) {
       ".vi-snow-bg, .vi-snow-edge-top, .vi-snow-edge-bottom, .vi-frost-branches, .en-leaf-bg, .en-leaf-branches"
     )
     .forEach(el => el.remove());
+}
+
+function cleanupUsageNoteAlertBox() {
+  const alertBox = document.getElementById("alertBox");
+  const targets = [alertBox];
+
+  if (alertBox) {
+    const innerDialog =
+      alertBox.querySelector(".alert-content, .alert-box-content, .modal-content, .popup-content, [role='dialog']") ||
+      alertBox;
+    if (innerDialog && innerDialog !== alertBox) {
+      targets.push(innerDialog);
+    }
+    alertBox.querySelectorAll("*").forEach(el => {
+      if (
+        el.classList &&
+        (el.classList.contains("vi-snow-alert-box") || el.classList.contains("en-botanical-alert-box"))
+      ) {
+        targets.push(el);
+      }
+    });
+  }
+
+  targets.forEach(el => clearAlertBoxThemeLayers(el));
+}
+
+function resetAlertContentBeforeRender() {
+  const alertBox = document.getElementById("alertBox");
+  if (!alertBox) return;
+  const contentEl = alertBox.querySelector("#alertContent");
+  if (contentEl) {
+    contentEl.innerHTML = "";
+  }
 }
 
 function applyUsageNoteAlertBoxEffect() {
@@ -6918,7 +6945,7 @@ function applyUsageNoteAlertBoxEffect() {
     innerDialog.classList.add("en-botanical-alert-box");
     attachUsageNoteEnBotanicalLayers(innerDialog);
   } else {
-    clearAlertBoxThemeLayers(innerDialog);
+    cleanupUsageNoteAlertBox();
   }
 }
 
@@ -6927,11 +6954,18 @@ function applyUsageNoteViAlertBoxSnowEffect() {
   applyUsageNoteAlertBoxEffect();
 }
 
-// Tự động bắt mọi lần showAlertBox(...) trong game EN hoặc VI (cả đúng lẫn sai)
+// Tự động dọn lớp của Usage Note mỗi khi showAlertBox được gọi từ game khác
 (function bindUsageNoteAlertBoxHook() {
   if (typeof window.showAlertBox === "function" && !window.showAlertBox.__usageNoteThemedWrapped) {
     const originalShowAlertBox = window.showAlertBox;
     const wrappedShowAlertBox = function (...args) {
+      const gameEl = document.getElementById("game");
+      const activeGame = gameEl ? gameEl.dataset.activeGame : "";
+
+      if (activeGame !== "usage-note-vi" && activeGame !== "usage-note-en") {
+        cleanupUsageNoteAlertBox();
+      }
+
       const result = originalShowAlertBox.apply(this, args);
       requestAnimationFrame(() => {
         applyUsageNoteAlertBoxEffect();
@@ -6966,11 +7000,12 @@ function startUsageNoteEn() {
     return;
   }
 
-  // Tắt hiệu ứng bọ của game Nghĩa tiếng Việt trên alertBox nếu đang bật
   const container = document.getElementById("game");
   container.style.paddingTop = "20px";
   container.dataset.activeGame = gameId;
   container.innerHTML = "";
+  cleanupUsageNoteAlertBox();
+  resetAlertContentBeforeRender();
 
   if (typeof syncLadybugAlertBoxes === "function") {
     syncLadybugAlertBoxes();
@@ -7017,6 +7052,8 @@ function startUsageNoteEn() {
         const pickedWord = btn.getAttribute("data-word") || "";
         const isCorrect = normalizeAnswer(pickedWord) === normalizeAnswer(item.word);
 
+        resetAlertContentBeforeRender();
+
         if (isCorrect) {
           btn.style.border = "2px solid lime";
           btn.style.boxShadow = "0 0 10px rgba(0, 255, 0, 0.4)";
@@ -7059,7 +7096,7 @@ function startUsageNoteEn() {
 
           const content = `
             <div style="text-align:center;">
-              <p style="margin:5px 0;color:red;font-size:2em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
+              <p style="margin:5px 0;color:red;font-size:1.4em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
               <p style="margin:5px 0;">Bạn chọn: <b style="font-size:2.2em;color:orange;">${escapeHtmlText(pickedWord)}</b></p>
               <p style="margin:5px 0;">Đáp án đúng: <b style="font-size:2.2em;color:limegreen;">${escapeHtmlText(item.word)}</b>
                 <span style="color:cyan;">(${escapeHtmlText(item.pronounce || "")})</span>
@@ -7111,11 +7148,12 @@ function startUsageNoteVi() {
     return;
   }
 
-  // Tắt hiệu ứng bọ của game Nghĩa tiếng Việt trên alertBox nếu đang bật
   const container = document.getElementById("game");
   container.style.paddingTop = "20px";
   container.dataset.activeGame = gameId;
   container.innerHTML = "";
+  cleanupUsageNoteAlertBox();
+  resetAlertContentBeforeRender();
 
   if (typeof syncLadybugAlertBoxes === "function") {
     syncLadybugAlertBoxes();
@@ -7162,6 +7200,8 @@ function startUsageNoteVi() {
         const pickedWord = btn.getAttribute("data-word") || "";
         const isCorrect = normalizeAnswer(pickedWord) === normalizeAnswer(item.word);
 
+        resetAlertContentBeforeRender();
+
         if (isCorrect) {
           btn.style.border = "2px solid lime";
           btn.style.boxShadow = "0 0 10px rgba(0, 255, 0, 0.4)";
@@ -7204,7 +7244,7 @@ function startUsageNoteVi() {
 
           const content = `
             <div style="text-align:center;">
-              <p style="margin:5px 0;color:red;font-size:2em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
+              <p style="margin:5px 0;color:red;font-size:1.4em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
               <p style="margin:5px 0;">Bạn chọn: <b style="font-size:2.2em;color:orange;">${escapeHtmlText(pickedWord)}</b></p>
               <p style="margin:5px 0;">Đáp án đúng: <b style="font-size:2.2em;color:limegreen;">${escapeHtmlText(item.word)}</b>
                 <span style="color:cyan;">(${escapeHtmlText(item.pronounce || "")})</span>
