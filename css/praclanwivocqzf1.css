@@ -3328,16 +3328,16 @@ body.dark-mode .card.cs-card {
   }
 }
 
-/* Bong bóng vòng tròn vàng phát sáng lung linh bên trong card */
+/* Bong bóng vòng tròn vàng mờ ảo trong suốt bên trong card */
 .cs-gold-orb {
   position: absolute;
   z-index: 0;
   border-radius: 50%;
   background: radial-gradient(
     circle at 30% 28%,
-    rgba(255, 253, 224, 0.92) 0%,
-    rgba(255, 224, 102, 0.65) 45%,
-    rgba(255, 179, 0, 0.26) 72%,
+    rgba(255, 253, 224, 0.58) 0%,
+    rgba(255, 224, 102, 0.34) 48%,
+    rgba(255, 179, 0, 0.14) 75%,
     rgba(255, 160, 0, 0) 100%
   );
   animation: csGoldBubbleGlow var(--orb-dur, 4.6s) ease-in-out infinite;
@@ -3346,28 +3346,28 @@ body.dark-mode .card.cs-card {
 
 @keyframes csGoldBubbleGlow {
   0%, 100% {
-    opacity: 0.58;
+    opacity: 0.28;
     transform: translate3d(0, 0, 0) scale(1);
-    box-shadow: 0 0 10px rgba(255, 213, 79, 0.35), inset 0 0 6px rgba(255, 255, 255, 0.45);
+    box-shadow: 0 0 8px rgba(255, 213, 79, 0.18), inset 0 0 5px rgba(255, 255, 255, 0.22);
   }
   50% {
-    opacity: 0.95;
-    transform: translate3d(var(--orb-x, 8px), var(--orb-y, -10px), 0) scale(1.09);
-    box-shadow: 0 0 22px rgba(255, 224, 102, 0.82), 0 0 34px rgba(255, 179, 0, 0.42), inset 0 0 10px rgba(255, 255, 255, 0.75);
+    opacity: 0.56;
+    transform: translate3d(var(--orb-x, 6px), var(--orb-y, -7px), 0) scale(1.06);
+    box-shadow: 0 0 14px rgba(255, 224, 102, 0.32), 0 0 22px rgba(255, 179, 0, 0.16), inset 0 0 7px rgba(255, 255, 255, 0.32);
   }
 }
 
-/* Bong bóng vòng tròn hồng trong suốt phát sáng nhẹ xen kẽ bên trong card */
+/* Bong bóng vòng tròn hồng theo tông bông hoa bãi cỏ, mờ ảo trong suốt bên trong card */
 .cs-pink-orb {
   position: absolute;
   z-index: 0;
   border-radius: 50%;
   background: radial-gradient(
     circle at 32% 30%,
-    rgba(255, 240, 246, 0.85) 0%,
-    rgba(244, 143, 177, 0.48) 48%,
-    rgba(236, 64, 122, 0.2) 76%,
-    rgba(194, 24, 91, 0) 100%
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(248, 187, 208, 0.44) 44%,
+    rgba(206, 147, 216, 0.24) 74%,
+    rgba(206, 147, 216, 0) 100%
   );
   animation: csPinkBubbleGlow var(--orb-dur, 5s) ease-in-out infinite;
   animation-delay: var(--orb-delay, 0s);
@@ -3375,14 +3375,14 @@ body.dark-mode .card.cs-card {
 
 @keyframes csPinkBubbleGlow {
   0%, 100% {
-    opacity: 0.42;
+    opacity: 0.26;
     transform: translate3d(0, 0, 0) scale(1);
-    box-shadow: 0 0 10px rgba(244, 143, 177, 0.3), inset 0 0 6px rgba(255, 255, 255, 0.42);
+    box-shadow: 0 0 8px rgba(248, 187, 208, 0.18), inset 0 0 5px rgba(255, 255, 255, 0.22);
   }
   50% {
-    opacity: 0.78;
-    transform: translate3d(var(--orb-x, -8px), var(--orb-y, -9px), 0) scale(1.08);
-    box-shadow: 0 0 20px rgba(244, 143, 177, 0.56), 0 0 30px rgba(236, 64, 122, 0.25), inset 0 0 8px rgba(255, 255, 255, 0.62);
+    opacity: 0.54;
+    transform: translate3d(var(--orb-x, -6px), var(--orb-y, -7px), 0) scale(1.06);
+    box-shadow: 0 0 14px rgba(248, 187, 208, 0.32), 0 0 22px rgba(206, 147, 216, 0.18), inset 0 0 7px rgba(255, 255, 255, 0.32);
   }
 }
 
