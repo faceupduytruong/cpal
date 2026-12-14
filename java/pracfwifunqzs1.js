@@ -227,7 +227,7 @@ function showMessage(item) {
   currentItem = { ...item, resultType: "quiz_correct" };
   const content = `
     <div style="text-align:center;">
-      <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác!</p>
+      <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!</p>
       <p style="margin:5px 0;">
         Từ: <b style="font-size:2.5em;">${item.word}</b>
         <b style="font-size:1.8em;color:cyan;">(${item.pronounce || "chưa có pronounce"})</b>
@@ -381,7 +381,7 @@ function startVietnameseMeaning() {
       if (normalizeAnswer(userValue) === normalizeAnswer(item.meaning)) {
         const content = `
           <div style="text-align:center;">
-            <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác!</p>
+            <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!</p>
             <p style="margin:5px 0;">
               Từ: <b style="font-size:2.5em;">${item.word}</b>
               <b style="font-size:1.8em;color:cyan;">(${item.pronounce || "chưa có pronounce"})</b>
@@ -3121,7 +3121,7 @@ function startHangman(item) {
     } else if (!correct) {
       // 4. Chọn sai chữ cái
       const wrongHeader = `
-        <p style="margin:5px 0;color:#fb923c;font-size:1.7em;"><b>❌ Chữ "${escapeHangmanText(raw.toUpperCase())}" chưa đúng!</b></p>
+        <p style="margin:5px 0;color:#fb923c;font-size:1.7em;"><b>❌ Chữ "${escapeHangmanText(raw.toUpperCase())}" chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</b></p>
       `;
       openHangmanAlertBox(buildHangmanWrongOrRepeatHtml(wrongHeader, lives, item), item, {
         showRepeatButton: false
@@ -3780,7 +3780,7 @@ function startListeningQuiz() {
       speakListeningWord(item.word, 1);
       engInput.focus({ preventScroll: true });
     } else {
-      resultEl.innerHTML = `<span style="color:#d32f2f;">❌ Nghĩa chưa đúng! Thử lại hoặc bấm Gợi ý nhé!</span>`;
+      resultEl.innerHTML = `<span style="color:#d32f2f;">❌ Nghĩa chưa đúng! Thử lại hoặc bấm Gợi ý nhé! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</span>`;
       alert("❌ Sai! 错误! Cuòwù!, Xo-u-ù!.\nĐáp án nghĩa đúng: " + item.meaning);
       ansInput.focus({ preventScroll: true });
     }
@@ -3808,7 +3808,7 @@ function startListeningQuiz() {
       engInput.classList.add("passed");
       checkEngBtn.classList.add("passed");
 
-      resultEl.innerHTML = `<span style="color:#2e7d32;">✅ Chính xác hoàn toàn! Từ: <b>${item.word}</b> — Nghĩa: <b>${item.meaning}</b></span>`;
+      resultEl.innerHTML = `<span style="color:#2e7d32;">✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè! Từ: <b>${item.word}</b> — Nghĩa: <b>${item.meaning}</b></span>`;
 
       if (typeof addPoint === "function") {
         addPoint(item.word);
@@ -3820,7 +3820,7 @@ function startListeningQuiz() {
         startListeningQuiz();
       }, 650);
     } else {
-      resultEl.innerHTML = `<span style="color:#d32f2f;">❌ Từ tiếng Anh chưa đúng! Nghe lại và thử lại nhé!</span>`;
+      resultEl.innerHTML = `<span style="color:#d32f2f;">❌ Từ tiếng Anh chưa đúng! Nghe lại và thử lại nhé! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</span>`;
       speakListeningWord(item.word, 0.8);
       engInput.focus({ preventScroll: true });
     }
@@ -4625,17 +4625,17 @@ function startCategorySort() {
   function buildCorrectAlertHTML(data) {
     const pronounceText = data.pronounce ? `(${escapeCategoryHTML(data.pronounce)})` : "(chưa có pronounce)";
     return `
-      <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác!</p>
+      <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!</p>
       <p style="margin:5px 0;">
-        Từ: <b style="font-size:2.4em;">${escapeCategoryHTML(data.word)}</b>
+        Từ: <b style="font-size:2.4em;color:cyan;">${escapeCategoryHTML(data.word)}</b>
         <b style="font-size:1.6em;color:cyan;">${pronounceText}</b>
       </p>
       <p style="margin:5px 0;">Nghĩa từ: <b style="color:limegreen;">${escapeCategoryHTML(data.meaning)}</b></p>
       <hr style="opacity:0.3; margin:10px 0;">
-      <p style="margin:5px 0; font-size:1.1em; text-align:left;">
+      <p style="margin:5px 0; font-size:1.1em; text-align:left; color:rebeccapurple;">
         <b>Usage Note (EN):</b> ${escapeCategoryHTML(data.usageNote || "(trống)")}
       </p>
-      <p style="margin:5px 0; font-size:1.1em; text-align:left; color:orange;">
+      <p style="margin:5px 0; font-size:1.1em; text-align:left; color:darkblue;">
         <b>Ghi chú (VI):</b> ${escapeCategoryHTML(data.usageNoteVi || "(trống)")}
       </p>
       <hr style="opacity:0.3; margin:10px 0;">
@@ -4648,22 +4648,22 @@ function startCategorySort() {
 
   function buildWrongAlertHTML(data) {
     return `
-      <p style="margin:5px 0;color:red;font-size:2em;">❌ Chưa đúng!</p>
+      <p style="margin:5px 0;color:red;font-size:2em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
       <p style="margin:5px 0;">
-        Từ: <b style="font-size:2.2em;color:limegreen;">${escapeCategoryHTML(data.word)}</b>
+        Từ: <b style="font-size:2.2em;color:lime;">${escapeCategoryHTML(data.word)}</b>
       </p>
       <p style="margin:5px 0;">
         Nghĩa: <b>${escapeCategoryHTML(data.meaning)}</b>
       </p>
       <hr style="opacity:0.3; margin:10px 0;">
-      <p style="margin:5px 0; font-size:1.1em; text-align:left;">
+      <p style="margin:5px 0; font-size:1.1em; text-align:left; color:rebeccapurple">
         <b>Usage Note (EN):</b> ${escapeCategoryHTML(data.usageNote || "(trống)")}
       </p>
-      <p style="margin:5px 0; font-size:1.1em; text-align:left; color:orange;">
+      <p style="margin:5px 0; font-size:1.1em; text-align:left; color:darkblue;">
         <b>Usage Note (VI):</b> ${escapeCategoryHTML(data.usageNoteVi || "(trống)")}
       </p>
       <hr style="opacity:0.3; margin:10px 0;">
-      <p style="margin:8px 0;font-size:1.3em;color:orange;">
+      <p style="margin:8px 0;font-size:1.3em;color:yellow;">
         (Hãy kéo từ sang cột phù hợp lại một lần nữa)
       </p>
     `;
@@ -6906,7 +6906,7 @@ function startUsageNoteEn() {
 
           const content = `
             <div style="text-align:center;">
-              <p style="margin:5px 0;color:red;font-size:2em;">❌ Chưa đúng!</p>
+              <p style="margin:5px 0;color:red;font-size:2em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
               <p style="margin:5px 0;">Bạn chọn: <b style="font-size:2.2em;color:orange;">${escapeHtmlText(pickedWord)}</b></p>
               <p style="margin:5px 0;">Đáp án đúng: <b style="font-size:2.2em;color:limegreen;">${escapeHtmlText(item.word)}</b>
                 <span style="color:cyan;">(${escapeHtmlText(item.pronounce || "")})</span>
@@ -7051,7 +7051,7 @@ function startUsageNoteVi() {
 
           const content = `
             <div style="text-align:center;">
-              <p style="margin:5px 0;color:red;font-size:2em;">❌ Chưa đúng!</p>
+              <p style="margin:5px 0;color:red;font-size:2em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
               <p style="margin:5px 0;">Bạn chọn: <b style="font-size:2.2em;color:orange;">${escapeHtmlText(pickedWord)}</b></p>
               <p style="margin:5px 0;">Đáp án đúng: <b style="font-size:2.2em;color:limegreen;">${escapeHtmlText(item.word)}</b>
                 <span style="color:cyan;">(${escapeHtmlText(item.pronounce || "")})</span>
