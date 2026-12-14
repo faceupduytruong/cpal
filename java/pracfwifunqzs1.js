@@ -3846,277 +3846,7 @@ function startListeningQuiz() {
 // 11. TRÒ CHƠI 11: CATEGORY SORT (PHÂN LOẠI TỪ)
 // ================================================
 
-// TỰ ĐIỀN ĐƯỜNG DẪN 4 ẢNH Ở 4 GÓC VÀO ĐÂY (trên-trái, trên-phải, dưới-trái, dưới-phải)
-const CS_CORNER_IMAGES = {
-  topLeft: "https://www.dropbox.com/scl/fi/16qk5ri8hjx16wg4apq1o/topLeft.jpg?rlkey=vt0vnohm801qkn7a7emntswcc&st=o3cagoou&raw=1",
-  topRight: "https://www.dropbox.com/scl/fi/3ryw6vdh7ao9k80ypgxai/topRight.png?rlkey=fmn5dth8g1b5wvkxbo01a4lrq&st=m1ckbksg&raw=1",
-  bottomLeft: "https://www.dropbox.com/scl/fi/je9yrlla879r6u05mjvfj/bottomLeft.webp?rlkey=zhwmey2l22pganp84tu6die18&st=63l7xegb&raw=1",
-  bottomRight: "https://www.dropbox.com/scl/fi/fhjmpl41jr4uowp3118v6/bottomRight.png?rlkey=wa6u0qzjy8jvlj1sdn52zrhdi&st=m4qt8m9z&raw=1"
-};
-
-let __csLastAlertItem = null;
-let __csSpeakTimer = null;
-
-function csEscapeHtml(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-function csFirstNonEmpty(obj, keys) {
-  if (!obj || typeof obj !== "object") return "";
-  for (const k of keys) {
-    if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
-      return String(obj[k]).trim();
-    }
-  }
-  return "";
-}
-
-function csExtractWordPayload(item) {
-  const usageEn = csFirstNonEmpty(item, [
-    "usageNoteEn",
-    "usage_note_en",
-    "usageNote",
-    "usage_note",
-    "noteEn",
-    "note_en"
-  ]);
-  const usageVi = csFirstNonEmpty(item, [
-    "usageNoteVi",
-    "usage_note_vi",
-    "ghiChuVi",
-    "ghi_chu_vi",
-    "noteVi",
-    "note_vi",
-    "note"
-  ]);
-  const exampleText = csFirstNonEmpty(item, [
-    "example",
-    "exampleEn",
-    "example_en",
-    "sentence",
-    "sample"
-  ]);
-  const exampleVi = csFirstNonEmpty(item, [
-    "exampleVi",
-    "example_vi",
-    "exampleMeaning",
-    "example_meaning",
-    "dichViDu",
-    "dich_vi_du",
-    "translation"
-  ]);
-  const phonetic = csFirstNonEmpty(item, [
-    "phonetic",
-    "ipa",
-    "pronunciation",
-    "pinyin"
-  ]);
-
-  return {
-    word: String(item.word || "").trim(),
-    type: normalizeCategoryType(item.type),
-    meaning: String(item.meaning || "").trim(),
-    phonetic,
-    usageNote: usageEn,
-    usageNoteVi: usageVi,
-    example: exampleText,
-    exampleVi
-  };
-}
-
-function csStopSpeech() {
-  if (__csSpeakTimer) {
-    clearTimeout(__csSpeakTimer);
-    __csSpeakTimer = null;
-  }
-  try {
-    if (typeof speechSynthesis !== "undefined" && typeof speechSynthesis.cancel === "function") {
-      speechSynthesis.cancel();
-    }
-  } catch (_) {}
-}
-
-// Phát âm tuần tự theo đúng thứ tự: word -> usageNote -> example
-function csSpeakSequenceInOrder(item) {
-  if (!item) return;
-  const queue = [];
-  if (item.word) queue.push({ text: item.word, lang: "en-US" });
-  if (item.usageNote) queue.push({ text: item.usageNote, lang: "en-US" });
-  if (item.example) queue.push({ text: item.example, lang: "en-US" });
-  if (queue.length === 0) return;
-
-  csStopSpeech();
-
-  if (typeof window.speakSequence === "function") {
-    try {
-      window.speakSequence(queue);
-      return;
-    } catch (_) {}
-  }
-
-  if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
-    let idx = 0;
-    const speakNext = () => {
-      if (idx >= queue.length) return;
-      const entry = queue[idx++];
-      const utter = new SpeechSynthesisUtterance(entry.text);
-      utter.lang = entry.lang || "en-US";
-      utter.onend = () => {
-        __csSpeakTimer = setTimeout(speakNext, 180);
-      };
-      utter.onerror = () => {
-        __csSpeakTimer = setTimeout(speakNext, 180);
-      };
-      speechSynthesis.speak(utter);
-    };
-    speakNext();
-  }
-}
-
-function csCloseAlertBox() {
-  csStopSpeech();
-  const alertBox = document.getElementById("alertBox");
-  if (!alertBox) return;
-  alertBox.style.display = "none";
-  alertBox.classList.remove("show", "active", "open");
-  const overlay = document.getElementById("overlay") || document.querySelector(".alert-overlay, .modal-backdrop");
-  if (overlay && overlay.dataset.csOpenedOverlay === "1") {
-    overlay.style.display = "none";
-    delete overlay.dataset.csOpenedOverlay;
-  }
-}
-
-function csStripAllAlertEffects(alertBox) {
-  if (!alertBox) return;
-  alertBox.classList.remove("vi-snow-alert-box", "en-botanical-alert-box");
-  alertBox
-    .querySelectorAll(
-      ".vi-snow-bg, .vi-snow-edge-top, .vi-snow-edge-bottom, .vi-frost-branches, .en-leaf-bg, .en-leaf-branches"
-    )
-    .forEach(el => el.remove());
-}
-
-// Hiển thị hộp thoại qua showAlertBox (trống trơn, trong suốt, không hiệu ứng lá cây, nút dùng .button2)
-function csOpenResultAlertBox(htmlContent, payloadForReplay) {
-  __csLastAlertItem = payloadForReplay || null;
-
-  const fullHtml = `
-    <div class="cs-alert-plain">
-      ${htmlContent}
-      <div class="cs-alert-actions">
-        <button type="button" id="cs-alert-replay-btn" class="button2">🔊 Nói lại</button>
-        <button type="button" id="cs-alert-close-btn" class="button2">Đóng</button>
-      </div>
-    </div>
-  `;
-
-  if (typeof window.showAlertBox === "function") {
-    try {
-      window.showAlertBox(fullHtml);
-    } catch (_) {
-      try {
-        window.showAlertBox(fullHtml, "Category Sort");
-      } catch (_) {}
-    }
-  }
-
-  const alertBox = document.getElementById("alertBox");
-  if (alertBox) {
-    csStripAllAlertEffects(alertBox);
-    if (!alertBox.innerHTML.trim()) {
-      alertBox.innerHTML = fullHtml;
-    }
-    alertBox.style.display = "block";
-    alertBox.style.background = "transparent";
-    alertBox.style.backgroundColor = "transparent";
-    alertBox.style.backgroundImage = "none";
-    alertBox.style.boxShadow = "none";
-    alertBox.style.backdropFilter = "none";
-    alertBox.style.webkitBackdropFilter = "none";
-
-    const overlay = document.getElementById("overlay") || document.querySelector(".alert-overlay, .modal-backdrop");
-    if (overlay && getComputedStyle(overlay).display === "none") {
-      overlay.style.display = "block";
-      overlay.dataset.csOpenedOverlay = "1";
-    }
-
-    const replayBtn = alertBox.querySelector("#cs-alert-replay-btn");
-    const closeBtn = alertBox.querySelector("#cs-alert-close-btn");
-
-    if (replayBtn) {
-      replayBtn.onclick = e => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (__csLastAlertItem) {
-          csSpeakSequenceInOrder(__csLastAlertItem);
-        }
-      };
-    }
-
-    if (closeBtn) {
-      closeBtn.onclick = e => {
-        e.preventDefault();
-        e.stopPropagation();
-        csCloseAlertBox();
-      };
-    }
-  }
-}
-
-function csShowCorrectAlert(item) {
-  const wordEsc = csEscapeHtml(item.word);
-  const phoneticHtml = item.phonetic
-    ? ` <span class="cs-alert-phonetic">(${csEscapeHtml(item.phonetic)})</span>`
-    : "";
-  const meaningEsc = csEscapeHtml(item.meaning);
-  const usageEnEsc = csEscapeHtml(item.usageNote || "—");
-  const usageViHtml = item.usageNoteVi
-    ? `<div class="cs-alert-line"><span class="cs-alert-label">Ghi chú (VI):</span> ${csEscapeHtml(item.usageNoteVi)}</div>`
-    : "";
-  const exampleHtml = item.example
-    ? `<div class="cs-alert-line"><span class="cs-alert-label">Ví dụ:</span> <b>${csEscapeHtml(item.example)}</b></div>`
-    : "";
-  const exampleViHtml = item.exampleVi
-    ? `<div class="cs-alert-line"><span class="cs-alert-label">Dịch ví dụ:</span> ${csEscapeHtml(item.exampleVi)}</div>`
-    : "";
-
-  const html = `
-    <div class="cs-alert-status cs-alert-status--ok">✓ Chính xác!</div>
-    <div class="cs-alert-word-row"><span class="cs-alert-label">Từ:</span> <strong class="cs-alert-word">${wordEsc}</strong>${phoneticHtml}</div>
-    <div class="cs-alert-line"><span class="cs-alert-label">Nghĩa từ:</span> <b>${meaningEsc}</b></div>
-    <div class="cs-alert-line"><span class="cs-alert-label">Usage Note (EN):</span> ${usageEnEsc}</div>
-    ${usageViHtml}
-    ${exampleHtml}
-    ${exampleViHtml}
-  `;
-
-  csOpenResultAlertBox(html, item);
-}
-
-function csShowWrongAlert(item) {
-  const wordEsc = csEscapeHtml(item.word);
-  const meaningEsc = csEscapeHtml(item.meaning);
-  const usageEnEsc = csEscapeHtml(item.usageNote || "—");
-  const usageViEsc = csEscapeHtml(item.usageNoteVi || "—");
-
-  const html = `
-    <div class="cs-alert-status cs-alert-status--err">✕ Chưa đúng!</div>
-    <div class="cs-alert-word-row"><span class="cs-alert-label">Từ:</span> <strong class="cs-alert-word cs-alert-word--wrong">${wordEsc}</strong></div>
-    <div class="cs-alert-line"><span class="cs-alert-label">Nghĩa:</span> <b>${meaningEsc}</b></div>
-    <hr class="cs-alert-divider" />
-    <div class="cs-alert-line"><span class="cs-alert-label">Usage Note (EN):</span> ${usageEnEsc}</div>
-    <div class="cs-alert-line"><span class="cs-alert-label">Usage Note (VI):</span> ${usageViEsc}</div>
-    <hr class="cs-alert-divider" />
-    <div class="cs-alert-retry">(Hãy kéo từ sang cột phù hợp lại một lần nữa)</div>
-  `;
-
-  csOpenResultAlertBox(html, item);
-}
+let csCurrentSpeakItem = null;
 
 function normalizeCategoryType(rawType) {
   const t = String(rawType || "").trim().toLowerCase();
@@ -4126,17 +3856,61 @@ function normalizeCategoryType(rawType) {
   return "";
 }
 
-function speakCategoryWord(word) {
-  if (!word) return;
+function escapeCategoryHTML(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// Lặp lại theo trình tự: word -> usageNote -> example
+function speakCategorySteps(item) {
+  if (!item) return;
+  const steps = [
+    { text: String(item.word || "").trim(), lang: "en-US" },
+    { text: String(item.usageNote || "").trim(), lang: "en-US" },
+    { text: String(item.example || "").trim(), lang: "en-US" }
+  ].filter(s => s.text.length > 0);
+
+  if (steps.length === 0) return;
+
+  if (typeof speakSequence === "function") {
+    speakSequence(steps);
+    return;
+  }
+
+  if (!("speechSynthesis" in window)) return;
   try {
-    if (typeof speakText === "function") {
-      speakText(word, "zh-CN");
-    } else if ("speechSynthesis" in window) {
-      speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(word);
-      utter.lang = "zh-CN";
+    speechSynthesis.cancel();
+    let idx = 0;
+    const next = () => {
+      if (idx >= steps.length) return;
+      const { text, lang } = steps[idx++];
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang;
+      utter.onend = next;
+      utter.onerror = next;
       speechSynthesis.speak(utter);
-    }
+    };
+    next();
+  } catch (_) {}
+}
+
+function speakCategoryWord(word) {
+  const clean = String(word || "").trim();
+  if (!clean) return;
+  if (typeof speakSequence === "function") {
+    speakSequence([{ text: clean, lang: "en-US" }]);
+    return;
+  }
+  if (!("speechSynthesis" in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = "en-US";
+    speechSynthesis.speak(utter);
   } catch (_) {}
 }
 
@@ -4154,26 +3928,91 @@ function scrollCategorySortIntoView(targetEl) {
   });
 }
 
-// Bỏ hiệu ứng lá cây / nền trang trí trong card Category Sort — trống trơn trong suốt
-function buildCategorySortCardFXHTML() {
-  return "";
+function closeCategoryAlertBox() {
+  try {
+    if ("speechSynthesis" in window) {
+      speechSynthesis.cancel();
+    }
+  } catch (_) {}
+
+  if (typeof closeMessage === "function") {
+    closeMessage();
+    return;
+  }
+
+  const overlay = document.getElementById("overlay");
+  const box = document.getElementById("alertBox") || document.getElementById("messageBox");
+  if (overlay) overlay.style.display = "none";
+  if (box) box.style.display = "none";
 }
 
-function buildCornerImagesHTML() {
-  const corners = [
-    { key: "topLeft", cls: "cs-corner-tl", alt: "Ảnh góc trên trái" },
-    { key: "topRight", cls: "cs-corner-tr", alt: "Ảnh góc trên phải" },
-    { key: "bottomLeft", cls: "cs-corner-bl", alt: "Ảnh góc dưới trái" },
-    { key: "bottomRight", cls: "cs-corner-br", alt: "Ảnh góc dưới phải" }
-  ];
-
-  return corners
-    .map(c => {
-      const src = String(CS_CORNER_IMAGES[c.key] || "").trim();
-      return `<img class="cs-corner-img ${c.cls}" src="${src}" alt="${c.alt}" onerror="this.classList.add('is-broken')" />`;
-    })
-    .join("");
+function clearCategoryAlertEffects() {
+  ["messageBox", "alertBox"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove("has-ladybug-glass");
+    el.style.removeProperty("--ladybug-svg");
+    delete el.dataset.ladybugPaletteIdx;
+  });
 }
+
+function presentCategoryAlert(bodyHtml, speakItem) {
+  csCurrentSpeakItem = speakItem || null;
+  if (typeof currentItem !== "undefined") {
+    currentItem = {
+      ...(speakItem || {}),
+      resultType: "category_sort"
+    };
+  }
+
+  const fullHtml = `
+    <div class="cs-alert-content">
+      ${bodyHtml}
+      <div class="cs-alert-actions">
+        <button2 type="button" onclick="speakCategorySteps(csCurrentSpeakItem)">Nói lại</button2>
+        <button2 type="button" onclick="closeCategoryAlertBox()">Đóng</button2>
+      </div>
+    </div>
+  `;
+
+  if (typeof showAlertBox === "function") {
+    showAlertBox(fullHtml, speakItem || null);
+  } else {
+    const box = document.getElementById("alertBox") || document.getElementById("messageBox");
+    const overlay = document.getElementById("overlay");
+    if (box) {
+      box.innerHTML = fullHtml;
+      if (overlay) overlay.style.display = "block";
+      box.style.display = "block";
+    }
+  }
+
+  // Đảm bảo không dính hiệu ứng trang trí từ trò chơi khác
+  clearCategoryAlertEffects();
+  requestAnimationFrame(() => {
+    clearCategoryAlertEffects();
+  });
+}
+
+// Bắt nút "Nói lại" có sẵn trên trang (nếu có) khi đang ở Category Sort
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("button, button2, a, div, span").forEach(el => {
+    const label = el.textContent ? el.textContent.trim().toLowerCase() : "";
+    if (el.children.length === 0 && label === "nói lại") {
+      el.addEventListener(
+        "click",
+        e => {
+          const gameEl = document.getElementById("game");
+          if (gameEl && gameEl.dataset.activeGame === "category-sort" && csCurrentSpeakItem) {
+            e.stopImmediatePropagation();
+            speakCategorySteps(csCurrentSpeakItem);
+          }
+        },
+        true
+      );
+    }
+  });
+});
 
 function startCategorySort() {
   const rawWords = typeof words !== "undefined" ? words : [];
@@ -4182,8 +4021,8 @@ function startCategorySort() {
   );
 
   if (validWords.length === 0) {
-    csOpenResultAlertBox(
-      `<div class="cs-alert-line">⚠️ Không có đủ dữ liệu từ vựng (word, type, meaning) để chơi Category Sort!</div>`,
+    presentCategoryAlert(
+      `<div style="text-align:center;"><p style="margin:5px 0;color:red;font-size:1.5em;">⚠️ Không có đủ dữ liệu từ vựng (word, type, meaning) để chơi Category Sort!</p></div>`,
       null
     );
     return;
@@ -4219,12 +4058,12 @@ function startCategorySort() {
   const container = document.getElementById("game");
   container.style.setProperty("padding-top", "20px", "important");
   container.style.boxSizing = "border-box";
+  container.dataset.activeGame = "category-sort";
+  clearCategoryAlertEffects();
 
   container.innerHTML = `
     <div class="cs-wrapper">
       <div class="card cs-card">
-        ${buildCategorySortCardFXHTML()}
-        ${buildCornerImagesHTML()}
         <div class="cs-header">
           <h2 class="cs-title">Category Sort</h2>
           <span id="cs-progress" class="cs-status">Đã hoàn thành: 0/${targetTotal} từ • Sai: 0</span>
@@ -4252,7 +4091,7 @@ function startCategorySort() {
         </div>
         <div class="cs-footer">
           <span class="cs-status">Hoàn thành đủ ${targetTotal} từ để nhận +1 điểm tổng</span>
-          <button type="button" id="cs-next-btn" class="cs-next-btn">Next ➡️</button>
+          <button2 type="button" id="cs-next-btn" class="cs-next-btn">Next ➡️</button2>
         </div>
       </div>
     </div>
@@ -4271,7 +4110,6 @@ function startCategorySort() {
   };
 
   document.getElementById("cs-next-btn").onclick = () => {
-    csCloseAlertBox();
     cleanupGhost();
     ghostEl.remove();
     startCategorySort();
@@ -4363,15 +4201,26 @@ function startCategorySort() {
     const currentBatch = gameDeck.slice(batchStartIndex, batchStartIndex + batchSize);
 
     currentBatch.forEach(item => {
-      const chipPayload = csExtractWordPayload(item);
+      const normalizedType = normalizeCategoryType(item.type);
+      const chipPayload = {
+        word: item.word,
+        type: normalizedType,
+        meaning: item.meaning,
+        pronounce: item.pronounce || item.ipa || item.phonetic || "chưa có pronounce",
+        usageNote: item.usageNote || "",
+        usageNoteVi: item.usageNoteVi || item.noteVi || "",
+        example: item.example || "",
+        examplePronounce: item.examplePronounce || "chưa có pronounce",
+        translation: item.translation || item.exampleVi || item.exampleMeaning || "(chưa có dịch)"
+      };
 
       const wordEl = document.createElement("div");
       wordEl.className = "cs-word-chip";
 
       const labelSpan = document.createElement("span");
-      labelSpan.textContent = chipPayload.word;
+      labelSpan.textContent = item.word;
 
-      const speakBtn = document.createElement("button");
+      const speakBtn = document.createElement("button2");
       speakBtn.type = "button";
       speakBtn.className = "cs-mini-speak";
       speakBtn.textContent = "🔊";
@@ -4379,7 +4228,7 @@ function startCategorySort() {
       speakBtn.onpointerdown = e => e.stopPropagation();
       speakBtn.onclick = e => {
         e.stopPropagation();
-        speakCategoryWord(chipPayload.word);
+        speakCategoryWord(item.word);
       };
 
       wordEl.appendChild(labelSpan);
@@ -4404,6 +4253,49 @@ function startCategorySort() {
     });
   }
 
+  function buildCorrectAlertHTML(data) {
+    return `
+      <div style="text-align:center;">
+        <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác!</p>
+        <p style="margin:5px 0;">
+          Từ: <b style="font-size:2.5em;">${escapeCategoryHTML(data.word)}</b>
+          <b style="font-size:1.8em;color:cyan;">(${escapeCategoryHTML(data.pronounce)})</b>
+        </p>
+        <p style="margin:5px 0;">Nghĩa từ: <b style="color:green;">${escapeCategoryHTML(data.meaning)}</b></p>
+        <p style="margin:5px 0;">
+          Câu ví dụ: <b style="font-size:2.5em;">${escapeCategoryHTML(data.example)}</b><br>
+          <b style="font-size:1.8em;color:cyan;">(${escapeCategoryHTML(data.examplePronounce)})</b>
+        </p>
+        <p style="margin:5px 0;">Dịch câu ví dụ: ${escapeCategoryHTML(data.translation)}</p>
+      </div>
+    `;
+  }
+
+  function buildWrongAlertHTML(data) {
+    return `
+      <div style="text-align:center;">
+        <p style="margin:5px 0;color:red;font-size:2em;">❌ Chưa đúng!</p>
+        <p style="margin:5px 0;">
+          Từ: <b style="font-size:2.5em;">${escapeCategoryHTML(data.word)}</b>
+        </p>
+        <p style="margin:5px 0;">
+          Nghĩa: <b style="font-size:1.8em;color:green;">${escapeCategoryHTML(data.meaning)}</b>
+        </p>
+        <hr class="cs-alert-divider" />
+        <p style="margin:6px 0;font-size:1.25em;text-align:left;">
+          <b>Usage Note (EN):</b> ${escapeCategoryHTML(data.usageNote || "(chưa có Usage Note EN)")}
+        </p>
+        <p style="margin:6px 0;font-size:1.25em;text-align:left;color:orange;">
+          <b>Usage Note (VI):</b> ${escapeCategoryHTML(data.usageNoteVi || "(chưa có Usage Note VI)")}
+        </p>
+        <hr class="cs-alert-divider" />
+        <p style="margin:8px 0;font-size:1.5em;color:orange;">
+          (Hãy kéo từ sang cột phù hợp lại một lần nữa)
+        </p>
+      </div>
+    `;
+  }
+
   function evaluateDrop(data, box, targetType, matchedEntry) {
     if (!data || !data.word || !box) return;
 
@@ -4422,7 +4314,7 @@ function startCategorySort() {
       completedCount++;
       updateStatus();
 
-      csShowCorrectAlert(data);
+      presentCategoryAlert(buildCorrectAlertHTML(data), data);
 
       if (completedCount >= targetTotal) {
         if (typeof addPoint === "function") {
@@ -4431,15 +4323,19 @@ function startCategorySort() {
         cleanupGhost();
         ghostEl.remove();
         setTimeout(() => {
-          csOpenResultAlertBox(
+          presentCategoryAlert(
             `
-              <div class="cs-alert-status cs-alert-status--ok">🎉 Chúc mừng!</div>
-              <div class="cs-alert-line">Bạn đã hoàn thành đủ <b>${targetTotal}/${targetTotal}</b> từ của <b>Category Sort</b> và được cộng <b>+1 điểm</b> vào điểm tổng!</div>
+              <div style="text-align:center;">
+                <p style="margin:5px 0;color:lime;font-size:1.5em;">🎉 Chúc mừng!</p>
+                <p style="margin:5px 0;font-size:1.3em;">
+                  Bạn đã hoàn thành đủ ${targetTotal}/${targetTotal} từ của Category Sort và được cộng +1 điểm vào điểm tổng!
+                </p>
+              </div>
             `,
             null
           );
           startCategorySort();
-        }, 400);
+        }, 300);
         return;
       }
 
@@ -4452,7 +4348,7 @@ function startCategorySort() {
       updateStatus();
       clearChipSelection();
 
-      csShowWrongAlert(data);
+      presentCategoryAlert(buildWrongAlertHTML(data), data);
     }
   }
 
