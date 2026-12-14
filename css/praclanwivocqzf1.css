@@ -3594,17 +3594,17 @@ body.dark-mode .cs-dropped-item {
   filter: brightness(1.07);
 }
 
-/* ==================== CATEGORY SORT #alertBox (TRONG SUYÊN, KHÔNG LÁ RƠI) ==================== */
-#alertBox:has(.cs-alert-content) {
-  background: rgba(232, 248, 235, 0.56);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+/* ==================== NỘI DUNG CATEGORY SORT BÊN TRONG #alertBox ==================== */
+#alertBox.cs-alert-active {
+  background: rgba(255, 255, 255, 0.52);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   color: #111813;
 }
 
-body.dark-mode #alertBox:has(.cs-alert-content) {
-  background: rgba(18, 32, 22, 0.58);
-  color: #f4f9f5;
+body.dark-mode #alertBox.cs-alert-active {
+  background: rgba(16, 24, 38, 0.56);
+  color: #f8fafc;
 }
 
 .cs-alert-content,
@@ -3624,7 +3624,7 @@ body.dark-mode #alertBox:has(.cs-alert-content) {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  font-size: 34px;
+  font-size: 36px;
   font-weight: 700;
   line-height: 1.25;
   margin-bottom: 8px;
@@ -3634,28 +3634,40 @@ body.dark-mode #alertBox:has(.cs-alert-content) {
   color: #16a34a;
 }
 
+body.dark-mode .cs-alert-badge.is-correct {
+  color: #4ade80;
+}
+
 .cs-alert-badge.is-correct .cs-alert-sign {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 5px;
   background: #16a34a;
   color: #ffffff;
-  font-size: 20px;
+  font-size: 21px;
   line-height: 1;
 }
 
 .cs-alert-badge.is-wrong {
-  color: #e53935;
+  color: #ef4444;
+}
+
+body.dark-mode .cs-alert-badge.is-wrong {
+  color: #f87171;
 }
 
 .cs-alert-badge.is-wrong .cs-alert-sign {
-  color: #e53935;
-  font-size: 36px;
+  color: #ef4444;
+  font-size: 38px;
   font-weight: 800;
   line-height: 1;
+}
+
+body.dark-mode .cs-alert-badge.is-wrong .cs-alert-sign {
+  color: #f87171;
 }
 
 .cs-alert-word-line {
@@ -3668,24 +3680,29 @@ body.dark-mode #alertBox:has(.cs-alert-content) {
 }
 
 .cs-alert-word-label {
-  font-size: 28px;
+  font-size: 30px;
   font-weight: 700;
 }
 
 .cs-alert-word-value {
-  font-size: 46px;
+  font-size: 50px;
   font-weight: 800;
   line-height: 1.15;
 }
 
+/* Pronounce màu cyan */
 .cs-alert-ipa {
-  font-size: 28px;
-  font-weight: 500;
-  color: #0288d1;
+  font-size: 30px;
+  font-weight: 600;
+  color: #06b6d4;
+}
+
+body.dark-mode .cs-alert-ipa {
+  color: #22d3ee;
 }
 
 .cs-alert-meaning {
-  font-size: 25px;
+  font-size: 27px;
   font-weight: 600;
   margin: 4px 0 14px 0;
 }
@@ -3700,7 +3717,7 @@ body.dark-mode .cs-alert-meaning strong {
 }
 
 .cs-alert-note-en {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 400;
   line-height: 1.5;
   margin: 8px 0;
@@ -3710,16 +3727,17 @@ body.dark-mode .cs-alert-meaning strong {
   font-weight: 700;
 }
 
+/* Usage Note (VI) màu riêng biệt (hồng sen / magenta) */
 .cs-alert-note-vi {
-  font-size: 22px;
-  font-weight: 500;
+  font-size: 24px;
+  font-weight: 600;
   line-height: 1.5;
   margin: 8px 0;
-  color: #d97706;
+  color: #db2777;
 }
 
 body.dark-mode .cs-alert-note-vi {
-  color: #fbbf24;
+  color: #f472b6;
 }
 
 .cs-alert-divider {
@@ -3729,11 +3747,11 @@ body.dark-mode .cs-alert-note-vi {
 }
 
 body.dark-mode .cs-alert-divider {
-  border-top-color: rgba(255, 255, 255, 0.22);
+  border-top-color: rgba(255, 255, 255, 0.24);
 }
 
 .cs-alert-example-en {
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 500;
   line-height: 1.45;
   margin: 8px 0 6px 0;
@@ -3744,36 +3762,23 @@ body.dark-mode .cs-alert-divider {
 }
 
 .cs-alert-example-vi {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 400;
   line-height: 1.45;
   margin: 0 0 12px 0;
   opacity: 0.94;
 }
 
+/* Dòng (Hãy kéo từ sang cột phù hợp lại một lần nữa) màu riêng biệt (tím violet) */
 .cs-alert-retry-guide {
-  font-size: 23px;
-  font-weight: 600;
-  color: #e67e22;
+  font-size: 25px;
+  font-weight: 700;
+  color: #7c3aed;
   margin: 8px 0 14px 0;
 }
 
 body.dark-mode .cs-alert-retry-guide {
-  color: #fb923c;
-}
-
-.cs-alert-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  margin-top: 16px;
-}
-
-/* Ẩn nút mặc định do showAlertBox() hệ thống sinh thừa bên ngoài .cs-alert-actions */
-#alertBox:has(.cs-alert-content) > button:not(.button2),
-#alertBox:has(.cs-alert-content) > div:not(.cs-alert-content) button:not(.button2) {
-  display: none !important;
+  color: #c084fc;
 }
 
 @media (max-width: 900px) {
@@ -3809,10 +3814,10 @@ body.dark-mode .cs-alert-retry-guide {
     height: 86px;
   }
   .cs-alert-word-value {
-    font-size: 32px;
+    font-size: 34px;
   }
   .cs-alert-badge {
-    font-size: 26px;
+    font-size: 28px;
   }
 }
 
