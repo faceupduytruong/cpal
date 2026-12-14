@@ -3217,13 +3217,13 @@ body.dark-mode .card.cs-card {
   z-index: 0;
 }
 
-/* Trời xanh trong suốt & mây bay nhẹ nhàng nằm gọn ở cạnh trên card */
+/* Trời xanh trong suốt, cầu vồng & mây bay nhẹ nhàng nằm gọn ở cạnh trên card */
 .cs-card-sky {
   position: absolute;
   left: 0;
   right: 0;
   top: 0;
-  height: 118px;
+  height: 126px;
   pointer-events: none;
   z-index: 1;
   overflow: hidden;
@@ -3233,6 +3233,23 @@ body.dark-mode .card.cs-card {
   width: 100%;
   height: 100%;
   display: block;
+}
+
+.cs-rainbow-arc {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: csRainbowShimmer 7s ease-in-out infinite;
+}
+
+@keyframes csRainbowShimmer {
+  0%, 100% {
+    opacity: 0.44;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 0.68;
+    transform: translate3d(0, 2px, 0);
+  }
 }
 
 .cs-cloud-drift-slow {
@@ -3337,6 +3354,35 @@ body.dark-mode .card.cs-card {
     opacity: 0.95;
     transform: translate3d(var(--orb-x, 8px), var(--orb-y, -10px), 0) scale(1.09);
     box-shadow: 0 0 22px rgba(255, 224, 102, 0.82), 0 0 34px rgba(255, 179, 0, 0.42), inset 0 0 10px rgba(255, 255, 255, 0.75);
+  }
+}
+
+/* Bong bóng vòng tròn đỏ mờ mờ phát sáng nhẹ xen kẽ bên trong card */
+.cs-red-orb {
+  position: absolute;
+  z-index: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 30%,
+    rgba(255, 205, 210, 0.78) 0%,
+    rgba(255, 82, 82, 0.44) 48%,
+    rgba(211, 47, 47, 0.18) 76%,
+    rgba(183, 28, 28, 0) 100%
+  );
+  animation: csRedBubbleGlow var(--orb-dur, 5s) ease-in-out infinite;
+  animation-delay: var(--orb-delay, 0s);
+}
+
+@keyframes csRedBubbleGlow {
+  0%, 100% {
+    opacity: 0.38;
+    transform: translate3d(0, 0, 0) scale(1);
+    box-shadow: 0 0 10px rgba(255, 82, 82, 0.25), inset 0 0 6px rgba(255, 255, 255, 0.35);
+  }
+  50% {
+    opacity: 0.72;
+    transform: translate3d(var(--orb-x, -8px), var(--orb-y, -9px), 0) scale(1.08);
+    box-shadow: 0 0 20px rgba(255, 82, 82, 0.48), 0 0 30px rgba(244, 67, 54, 0.24), inset 0 0 8px rgba(255, 255, 255, 0.55);
   }
 }
 
@@ -3585,7 +3631,7 @@ body.dark-mode .cs-dropped-item {
     grid-template-columns: 1fr;
   }
   .cs-card-sky {
-    height: 88px;
+    height: 94px;
   }
   .cs-card-meadow {
     height: 86px;
