@@ -3970,25 +3970,10 @@ function extractCategoryWordFields(rawItem) {
   };
 }
 
-function pruneExtraSystemButtons(alertEl) {
-  if (!alertEl) return;
-  const csContent = alertEl.querySelector(".cs-alert-content");
-  if (!csContent) return;
-
-  // Xóa các nút Nói lại / Đóng dư thừa do hàm showAlertBox() gốc chèn thêm ngoài .cs-alert-actions
-  const allButtons = Array.from(alertEl.querySelectorAll("button"));
-  allButtons.forEach(btn => {
-    const insideCsActions = Boolean(btn.closest(".cs-alert-actions"));
-    const txt = String(btn.textContent || "").trim().toLowerCase();
-    if (!insideCsActions && (txt === "nói lại" || txt === "đóng" || txt === "ok" || txt === "close")) {
-      btn.remove();
-    }
-  });
-}
-
 function closeSharedAlertBox(alertEl) {
   stopCategorySpeech();
   if (alertEl) {
+    alertEl.classList.remove("cs-alert-active");
     alertEl.style.display = "none";
   }
   const cb = csAlertCloseHandler;
@@ -3996,8 +3981,54 @@ function closeSharedAlertBox(alertEl) {
   if (typeof cb === "function") cb();
 }
 
+function bindSharedAlertButtons(alertEl, info) {
+  if (!alertEl) return;
+
+  const buttons = Array.from(alertEl.querySelectorAll("button"));
+  let speakBtn = null;
+  let closeBtn = null;
+
+  for (const btn of buttons) {
+    const label = String(btn.textContent || "").trim().toLowerCase();
+    const action = String(btn.getAttribute("data-action") || "").trim().toLowerCase();
+    if (!speakBtn && (label.includes("nói lại") || action.includes("speak") || action.includes("replay"))) {
+      speakBtn = btn;
+    } else if (!closeBtn && (label.includes("đóng") || action.includes("close"))) {
+      closeBtn = btn;
+    }
+  }
+
+  // Nếu showAlertBox() hệ thống có sẵn 2 nút theo thứ tự [Nói lại, Đóng] nhưng không đặt text trùng khớp
+  if (!speakBtn && buttons.length >= 1) speakBtn = buttons[0];
+  if (!closeBtn && buttons.length >= 2) closeBtn = buttons[1];
+
+  // Xóa mọi nút dư thừa sau 2 nút chính nếu có
+  buttons.forEach(btn => {
+    if (btn !== speakBtn && btn !== closeBtn && !btn.closest(".cs-board")) {
+      btn.remove();
+    }
+  });
+
+  if (speakBtn) {
+    speakBtn.onclick = e => {
+      e.preventDefault();
+      e.stopPropagation();
+      speakCategorySequence(info);
+    };
+  }
+
+  if (closeBtn) {
+    closeBtn.onclick = e => {
+      e.preventDefault();
+      e.stopPropagation();
+      closeSharedAlertBox(alertEl);
+    };
+  }
+}
+
 /**
  * Dùng #alertBox và showAlertBox() đã định nghĩa sẵn ở hệ thống chung
+ * Không tạo .cs-alert-actions dư thừa; gắn phát âm (word -> usageNote -> example) vào nút "Nói lại" có sẵn
  */
 function openCategorySortInSharedAlertBox(options) {
   const opts = options || {};
@@ -4047,10 +4078,6 @@ function openCategorySortInSharedAlertBox(options) {
         <hr class="cs-alert-divider" />
         ${exampleEnHtml}
         ${exampleViHtml}
-        <div class="cs-alert-actions">
-          <button type="button" class="button2" data-cs-speak>Nói lại</button>
-          <button type="button" class="button2" data-cs-close>Đóng</button>
-        </div>
       </div>
     `;
   } else {
@@ -4073,10 +4100,6 @@ function openCategorySortInSharedAlertBox(options) {
         ${noteViHtml}
         <hr class="cs-alert-divider" />
         <div class="cs-alert-retry-guide">(Hãy kéo từ sang cột phù hợp lại một lần nữa)</div>
-        <div class="cs-alert-actions">
-          <button type="button" class="button2" data-cs-speak>Nói lại</button>
-          <button type="button" class="button2" data-cs-close>Đóng</button>
-        </div>
       </div>
     `;
   }
@@ -4098,26 +4121,14 @@ function openCategorySortInSharedAlertBox(options) {
   }
 
   if (alertEl) {
-    if (!alertEl.innerHTML.includes("cs-alert-content")) {
+    alertEl.classList.add("cs-alert-active");
+    if (!alertEl.querySelector(".cs-alert-content")) {
+      const existingButtons = Array.from(alertEl.querySelectorAll("button"));
       alertEl.innerHTML = innerHtml;
+      existingButtons.forEach(btn => alertEl.appendChild(btn));
     }
-    pruneExtraSystemButtons(alertEl);
     alertEl.style.display = "block";
-
-    const speakBtn = alertEl.querySelector("[data-cs-speak]");
-    const closeBtn = alertEl.querySelector("[data-cs-close]");
-
-    if (speakBtn) {
-      speakBtn.onclick = () => {
-        speakCategorySequence(info);
-      };
-    }
-
-    if (closeBtn) {
-      closeBtn.onclick = () => {
-        closeSharedAlertBox(alertEl);
-      };
-    }
+    bindSharedAlertButtons(alertEl, info);
   }
 
   if (autoSpeak) {
