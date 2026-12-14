@@ -3856,6 +3856,7 @@ const CS_CORNER_IMAGES = {
 
 const CS_WRONG_SPEECH = "Not quite—that's not the right answer. Try picking another word!";
 let csCurrentAlertState = null;
+let csActiveUtterances = [];
 
 function normalizeCategoryType(rawType) {
   const t = String(rawType || "").trim().toLowerCase();
@@ -3877,58 +3878,81 @@ function escapeCategoryHTML(str) {
     .replace(/'/g, "&#39;");
 }
 
-function speakCategoryQueue(entries) {
-  if (!Array.isArray(entries) || entries.length === 0) return;
-
-  if (typeof speakSequence === "function") {
-    speakSequence(entries);
-    return;
+function stopCategorySpeech() {
+  csActiveUtterances = [];
+  if ("speechSynthesis" in window) {
+    try {
+      speechSynthesis.cancel();
+    } catch (_) {}
   }
-
-  if (!("speechSynthesis" in window)) return;
-  try {
-    speechSynthesis.cancel();
-    let idx = 0;
-    const playNext = () => {
-      if (idx >= entries.length) return;
-      const item = entries[idx++];
-      const text = String(item?.text || "").trim();
-      if (!text) {
-        playNext();
-        return;
-      }
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = item.lang || "en-US";
-      utter.onend = playNext;
-      utter.onerror = playNext;
-      speechSynthesis.speak(utter);
-    };
-    playNext();
-  } catch (_) {}
 }
 
-// Chọn đúng: phát âm theo trình tự word -> usageNote -> example
+// Đọc nối tiếp từng phần một cách chắc chắn (không để mất usageNote)
+function speakCategoryOrderedParts(parts) {
+  if (!("speechSynthesis" in window)) return;
+
+  const queue = (Array.isArray(parts) ? parts : [])
+    .map(p => ({
+      text: String(p?.text || "").trim(),
+      lang: p?.lang || "en-US"
+    }))
+    .filter(p => p.text.length > 0);
+
+  if (queue.length === 0) return;
+
+  stopCategorySpeech();
+
+  let index = 0;
+  const speakNext = () => {
+    if (index >= queue.length) {
+      csActiveUtterances = [];
+      return;
+    }
+
+    const current = queue[index++];
+    try {
+      const utter = new SpeechSynthesisUtterance(current.text);
+      utter.lang = current.lang;
+      // Giữ tham chiếu tránh GC thu hồi giữa chừng trên một số trình duyệt
+      csActiveUtterances = [utter];
+
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        speakNext();
+      };
+
+      utter.onend = done;
+      utter.onerror = done;
+
+      speechSynthesis.speak(utter);
+    } catch (_) {
+      speakNext();
+    }
+  };
+
+  speakNext();
+}
+
+// Trình tự bắt buộc khi đúng hoặc khi bấm "Nói lại" ở trạng thái đúng: word -> usageNote -> example
 function speakCategoryCorrectSequence(item) {
   if (!item) return;
-  const queue = [
-    { text: String(item.word || "").trim(), lang: "en-US" },
-    { text: String(item.usageNote || "").trim(), lang: "en-US" },
-    { text: String(item.example || "").trim(), lang: "en-US" }
-  ].filter(entry => entry.text.length > 0);
-
-  speakCategoryQueue(queue);
+  speakCategoryOrderedParts([
+    { text: item.word, lang: "en-US" },
+    { text: item.usageNote, lang: "en-US" },
+    { text: item.example, lang: "en-US" }
+  ]);
 }
 
-// Chọn sai: phát âm câu thông báo sai
+// Phát âm khi chưa đúng
 function speakCategoryWrongSentence() {
-  if (typeof speakWrongMessage === "function") {
-    speakWrongMessage();
-    return;
-  }
-  speakCategoryQueue([{ text: CS_WRONG_SPEECH, lang: "en-US" }]);
+  speakCategoryOrderedParts([
+    { text: CS_WRONG_SPEECH, lang: "en-US" }
+  ]);
 }
 
-// Bấm nút "Nói lại": nếu đang ở Chưa đúng thì lặp lại câu sai; nếu Chưa đúng/Đúng thì theo trạng thái hiện tại
+// Bấm "Nói lại": nếu đang Chưa đúng thì lặp lại câu sai; nếu Đúng thì lặp lại word -> usageNote -> example
 function replayCategoryAlertSpeech() {
   if (!csCurrentAlertState) return;
   if (csCurrentAlertState.mode === "wrong") {
@@ -3941,7 +3965,7 @@ function replayCategoryAlertSpeech() {
 function speakCategoryWord(word) {
   const clean = String(word || "").trim();
   if (!clean) return;
-  speakCategoryQueue([{ text: clean, lang: "en-US" }]);
+  speakCategoryOrderedParts([{ text: clean, lang: "en-US" }]);
 }
 
 function scrollCategorySortIntoView(targetEl) {
@@ -3953,7 +3977,7 @@ function scrollCategorySortIntoView(targetEl) {
       scrollGameIntoFullView(el);
     }
     const rect = el.getBoundingClientRect();
-    const targetY = Math.max(0, rect.top + window.scrollY - 35);
+    const targetY = Math.max(0, rect.top + window.scrollY - 20);
     window.scrollTo({ top: targetY, behavior: "smooth" });
   });
 }
@@ -4036,7 +4060,6 @@ function buildDispersedNonOverlappingOrbsHTML(goldCount = 13, pinkCount = 13, re
     .join("");
 }
 
-// Hiệu ứng nền (đã bỏ cánh bướm uốn lượn, giữ trời/mây/cầu vồng, cỏ/hoa & bóng vàng/hồng)
 function buildCategorySortFXMarkup(options = {}) {
   const {
     wrapperClass = "cs-card-fx",
@@ -4299,12 +4322,7 @@ function clearCategoryAlertTheme() {
 }
 
 function closeCategoryAlertBox() {
-  try {
-    if ("speechSynthesis" in window) {
-      speechSynthesis.cancel();
-    }
-  } catch (_) {}
-
+  stopCategorySpeech();
   clearCategoryAlertTheme();
 
   if (typeof closeAlert === "function") {
@@ -4344,7 +4362,7 @@ function presentCategoryAlert(bodyHtml, alertMeta) {
   }
 }
 
-// Bắt nút "Nói lại" bên ngoài (nếu có) để khớp với trạng thái Chưa đúng / Chính xác của Category Sort
+// Bắt nút "Nói lại" bên ngoài (nếu có) khi đang ở Category Sort
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("button, button2, a, div, span").forEach(el => {
     if (el.closest && el.closest("#alertBox")) return;
@@ -4558,11 +4576,11 @@ function startCategorySort() {
         word: item.word,
         type: normalizedType,
         meaning: item.meaning,
-        pronounce: item.pronounce || item.ipa || item.phonetic || "",
+        pronounce: item.pronounce || "",
         usageNote: item.usageNote || "",
-        usageNoteVi: item.usageNoteVi || item.usageNoteTranslation || item.noteVi || "",
+        usageNoteVi: item.usageNoteTranslation || "",
         example: item.example || "",
-        translation: item.translation || item.exampleVi || item.exampleMeaning || "(chưa có dịch)"
+        translation: item.translation || "(chưa có dịch)"
       };
 
       const wordEl = document.createElement("div");
@@ -4604,7 +4622,6 @@ function startCategorySort() {
     });
   }
 
-  // Màu sắc & cỡ chữ đồng bộ theo startUsageNoteVi()
   function buildCorrectAlertHTML(data) {
     const pronounceText = data.pronounce ? `(${escapeCategoryHTML(data.pronounce)})` : "(chưa có pronounce)";
     return `
@@ -4629,7 +4646,6 @@ function startCategorySort() {
     `;
   }
 
-  // Màu sắc & cỡ chữ đồng bộ theo startUsageNoteVi(), hiện từ, nghĩa, đường gạch ngang, usage note EN/VI, đường gạch ngang & câu kéo lại
   function buildWrongAlertHTML(data) {
     return `
       <p style="margin:5px 0;color:red;font-size:2em;">❌ Chưa đúng!</p>
