@@ -3890,7 +3890,7 @@ function scrollCategorySortIntoView(targetEl) {
   });
 }
 
-// Bảng màu riêng biệt cho từng chú bướm để không con nào trùng màu nhau
+// 15 màu riêng biệt cho 15 chú bướm để không con nào trùng màu nhau
 const CS_UNIQUE_BF_PALETTES = [
   { c1: "#84ffff", c2: "#29b6f6", c3: "#0277bd" },
   { c1: "#ccff90", c2: "#26a69a", c3: "#2e7d32" },
@@ -3899,7 +3899,14 @@ const CS_UNIQUE_BF_PALETTES = [
   { c1: "#ffe0b2", c2: "#ff8a65", c3: "#d84315" },
   { c1: "#e1bee7", c2: "#7986cb", c3: "#283593" },
   { c1: "#b2ebf2", c2: "#00acc1", c3: "#006064" },
-  { c1: "#f4ff81", c2: "#9ccc65", c3: "#558b2f" }
+  { c1: "#f4ff81", c2: "#9ccc65", c3: "#558b2f" },
+  { c1: "#fce4ec", c2: "#f06292", c3: "#ad1457" },
+  { c1: "#d1c4e9", c2: "#9575cd", c3: "#4527a0" },
+  { c1: "#b9f6ca", c2: "#00e676", c3: "#1b5e20" },
+  { c1: "#ffe57f", c2: "#ffa000", c3: "#e65100" },
+  { c1: "#e0f7fa", c2: "#4dd0e1", c3: "#00838f" },
+  { c1: "#ffd180", c2: "#ff6e40", c3: "#bf360c" },
+  { c1: "#ea80fc", c2: "#ab47bc", c3: "#4a148c" }
 ];
 
 function renderSleekFireflyButterfliesDefsAndSVG(list) {
@@ -3947,11 +3954,11 @@ function renderSleekFireflyButterfliesDefsAndSVG(list) {
   return { defs, bodies };
 }
 
-// 8 hình tròn (5 vàng + 3 hồng), mờ tĩnh, phân tán từ mây xuống cỏ, không trùng nhau
-function buildDispersedNonOverlappingOrbsHTML(goldCount = 5, pinkCount = 3) {
+// 26 hình tròn (13 bóng vàng + 13 bóng hồng), phân tán rộng từ mây xuống cỏ, không trùng nhau & mờ tĩnh
+function buildDispersedNonOverlappingOrbsHTML(goldCount = 13, pinkCount = 13) {
   const specs = [
-    ...Array.from({ length: goldCount }, () => ({ cssClass: "cs-gold-orb", minSize: 26, maxSize: 42 })),
-    ...Array.from({ length: pinkCount }, () => ({ cssClass: "cs-pink-orb", minSize: 26, maxSize: 40 }))
+    ...Array.from({ length: goldCount }, () => ({ cssClass: "cs-gold-orb", minSize: 24, maxSize: 42 })),
+    ...Array.from({ length: pinkCount }, () => ({ cssClass: "cs-pink-orb", minSize: 24, maxSize: 40 }))
   ];
 
   for (let i = specs.length - 1; i > 0; i--) {
@@ -3961,15 +3968,15 @@ function buildDispersedNonOverlappingOrbsHTML(goldCount = 5, pinkCount = 3) {
 
   const refW = 1080;
   const refH = 500;
-  const minGapPx = 36;
+  const minGapPx = 20;
   const placed = [];
 
   const verticalBands = [
-    [5, 18],
-    [18, 38],
-    [38, 60],
-    [60, 78],
-    [78, 92]
+    [4, 18],
+    [18, 36],
+    [36, 56],
+    [56, 76],
+    [76, 93]
   ];
 
   specs.forEach((spec, idx) => {
@@ -3980,9 +3987,12 @@ function buildDispersedNonOverlappingOrbsHTML(goldCount = 5, pinkCount = 3) {
     let bestCandidate = null;
     let bestMinClearance = -Infinity;
 
-    for (let attempt = 0; attempt < 30; attempt++) {
-      const topPct = band[0] + Math.random() * (band[1] - band[0]);
-      const leftPct = 4 + Math.random() * 92;
+    for (let attempt = 0; attempt < 35; attempt++) {
+      const useFullRange = attempt > 22;
+      const topPct = useFullRange
+        ? 4 + Math.random() * 89
+        : band[0] + Math.random() * (band[1] - band[0]);
+      const leftPct = 3 + Math.random() * 94;
 
       const cx = (leftPct / 100) * refW;
       const cy = (topPct / 100) * refH;
@@ -4025,18 +4035,27 @@ function buildDispersedNonOverlappingOrbsHTML(goldCount = 5, pinkCount = 3) {
 
 // Hiệu ứng CHỈ NẰM BÊN TRONG NỀN THẺ CARD
 function buildCategorySortCardFXHTML() {
-  const balancedDispersedOrbsHTML = buildDispersedNonOverlappingOrbsHTML(5, 3);
+  const balancedDispersedOrbsHTML = buildDispersedNonOverlappingOrbsHTML(13, 13);
 
-  // 8 chú bướm mỗi con một màu khác nhau
+  // 15 chú bướm mỗi con một màu khác nhau
   const cardButterflies = [
-    { x: 105, y: 95, scale: 0.7, rot: -15, minOp: 0.36, maxOp: 0.85, dur: "2.8s", delay: "0s" },
-    { x: 345, y: 88, scale: 0.62, rot: 12, minOp: 0.34, maxOp: 0.82, dur: "3.2s", delay: "0.6s" },
-    { x: 645, y: 92, scale: 0.68, rot: -12, minOp: 0.35, maxOp: 0.84, dur: "2.9s", delay: "1.1s" },
-    { x: 925, y: 112, scale: 0.66, rot: 14, minOp: 0.34, maxOp: 0.83, dur: "3.1s", delay: "0.4s" },
-    { x: 145, y: 385, scale: 0.66, rot: -13, minOp: 0.34, maxOp: 0.83, dur: "3.0s", delay: "0.9s" },
-    { x: 435, y: 380, scale: 0.6, rot: 11, minOp: 0.32, maxOp: 0.8, dur: "3.3s", delay: "1.5s" },
-    { x: 735, y: 388, scale: 0.64, rot: -11, minOp: 0.33, maxOp: 0.82, dur: "2.7s", delay: "0.2s" },
-    { x: 955, y: 345, scale: 0.58, rot: 15, minOp: 0.32, maxOp: 0.8, dur: "3.1s", delay: "1.3s" }
+    { x: 95, y: 95, scale: 0.72, rot: -16, minOp: 0.36, maxOp: 0.86, dur: "2.7s", delay: "0s" },
+    { x: 235, y: 120, scale: 0.58, rot: 14, minOp: 0.32, maxOp: 0.82, dur: "3.1s", delay: "0.5s" },
+    { x: 385, y: 85, scale: 0.66, rot: -10, minOp: 0.35, maxOp: 0.85, dur: "2.9s", delay: "1.1s" },
+    { x: 545, y: 105, scale: 0.76, rot: 12, minOp: 0.34, maxOp: 0.84, dur: "3.2s", delay: "0.3s" },
+    { x: 710, y: 90, scale: 0.64, rot: -14, minOp: 0.36, maxOp: 0.86, dur: "2.6s", delay: "1.6s" },
+    { x: 875, y: 115, scale: 0.7, rot: 16, minOp: 0.34, maxOp: 0.84, dur: "3.0s", delay: "0.8s" },
+    { x: 995, y: 165, scale: 0.62, rot: -18, minOp: 0.35, maxOp: 0.85, dur: "2.8s", delay: "1.9s" },
+
+    { x: 85, y: 265, scale: 0.64, rot: 12, minOp: 0.32, maxOp: 0.82, dur: "3.3s", delay: "1.2s" },
+    { x: 315, y: 245, scale: 0.56, rot: -12, minOp: 0.3, maxOp: 0.8, dur: "2.8s", delay: "0.6s" },
+    { x: 635, y: 255, scale: 0.6, rot: 15, minOp: 0.32, maxOp: 0.82, dur: "3.0s", delay: "1.5s" },
+    { x: 945, y: 295, scale: 0.68, rot: -14, minOp: 0.35, maxOp: 0.85, dur: "2.7s", delay: "0.9s" },
+
+    { x: 155, y: 395, scale: 0.68, rot: -14, minOp: 0.34, maxOp: 0.84, dur: "3.1s", delay: "0.4s" },
+    { x: 430, y: 385, scale: 0.62, rot: 11, minOp: 0.35, maxOp: 0.85, dur: "2.9s", delay: "1.7s" },
+    { x: 745, y: 390, scale: 0.66, rot: -12, minOp: 0.33, maxOp: 0.83, dur: "3.2s", delay: "1.0s" },
+    { x: 930, y: 395, scale: 0.6, rot: 14, minOp: 0.32, maxOp: 0.82, dur: "2.8s", delay: "2.0s" }
   ];
 
   const bfRendered = renderSleekFireflyButterfliesDefsAndSVG(cardButterflies);
@@ -4214,7 +4233,6 @@ function startCategorySort() {
   let wrongCount = 0;
   let selectedChipObj = null;
 
-  // Trạng thái kéo thả mượt bằng Pointer Events (không bị đứng sau vài lượt kéo)
   let activeDrag = null;
   let hoverDropBox = null;
   const ghostEl = document.createElement("div");
@@ -4348,7 +4366,6 @@ function startCategorySort() {
       const targetType = targetBox.getAttribute("data-cat-type");
       evaluateDrop(currentDrag.entry.payload, targetBox, targetType, currentDrag.entry);
     } else if (!currentDrag.moved) {
-      // Xử lý bấm chọn/bỏ chọn từ nhanh
       const wordEl = currentDrag.entry.element;
       const isAlreadySelected = wordEl.classList.contains("selected");
       clearChipSelection();
@@ -4433,7 +4450,6 @@ function startCategorySort() {
       updateStatus();
 
       alert("✅ Đúng! " + data.word + " là từ duy nhất cần tìm kiếm");
-      speakCategoryWord(data.word);
 
       if (completedCount >= targetTotal) {
         if (typeof addPoint === "function") {
