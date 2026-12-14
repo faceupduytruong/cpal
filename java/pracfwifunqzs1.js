@@ -4078,7 +4078,6 @@ function buildDispersedNonOverlappingOrbsHTML(goldCount = 13, pinkCount = 13, re
     .join("");
 }
 
-// Tạo lớp hiệu ứng mây bay, cầu vồng, hoa bướm, cỏ & bóng vàng/hồng (dùng chung cho card và alertBox)
 function buildCategorySortFXMarkup(options = {}) {
   const {
     wrapperClass = "cs-card-fx",
@@ -4254,8 +4253,8 @@ function buildCategorySortAlertFXHTML() {
     wrapperClass: "cs-alert-fx",
     gradPrefix: "csAlertBfGrad",
     svgUid: "alert_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-    goldCount: 9,
-    pinkCount: 9,
+    goldCount: 8,
+    pinkCount: 8,
     refH: 600
   });
 }
@@ -4276,52 +4275,102 @@ function buildCornerImagesHTML() {
     .join("");
 }
 
-function stripDuplicateAlertActionButtons(box) {
+function ensureSingleActionButtonsInAlertBox(box) {
   if (!box) return;
-  const actionGroups = Array.from(box.querySelectorAll(".cs-alert-actions"));
-  if (actionGroups.length > 1) {
-    actionGroups.slice(1).forEach(el => el.remove());
-  }
 
-  // Xóa các cặp nút "Nói lại" / "Đóng" sinh tự động nếu nằm ngoài .cs-alert-actions
+  // Xóa các nhóm nút dư thừa nếu có
+  box.querySelectorAll(".cs-alert-btn-row, .cs-alert-actions").forEach(el => el.remove());
+
+  // Thu thập tất cả nút bên trong #alertBox, chỉ giữ đúng 1 nút "Nói lại" và 1 nút "Đóng"
   const allBtns = Array.from(box.querySelectorAll("button, button2"));
-  const seenPairs = new Set();
+  let repeatBtn = null;
+  let closeBtn = null;
+
   allBtns.forEach(btn => {
-    if (btn.closest(".cs-alert-actions")) return;
-    const txt = (btn.textContent || "").trim().toLowerCase();
-    if (txt === "nói lại" || txt === "đóng") {
-      const key = txt + "_" + (btn.parentElement ? btn.parentElement.className : "");
-      if (seenPairs.has(key) || box.querySelector(".cs-alert-actions")) {
-        btn.remove();
+    const label = (btn.textContent || "").trim().toLowerCase();
+    if (label === "nói lại" || label.includes("nói lại")) {
+      if (!repeatBtn) {
+        repeatBtn = btn;
       } else {
-        seenPairs.add(key);
+        btn.remove();
       }
+    } else if (label === "đóng" || label.includes("đóng")) {
+      if (!closeBtn) {
+        closeBtn = btn;
+      } else {
+        btn.remove();
+      }
+    } else if (btn.closest("#alertContent")) {
+      btn.remove();
     }
   });
+
+  if (!repeatBtn) {
+    repeatBtn = document.createElement("button2");
+    repeatBtn.type = "button";
+    repeatBtn.textContent = "Nói lại";
+    box.appendChild(repeatBtn);
+  }
+
+  if (!closeBtn) {
+    closeBtn = document.createElement("button2");
+    closeBtn.type = "button";
+    closeBtn.textContent = "Đóng";
+    box.appendChild(closeBtn);
+  }
+
+  const row = document.createElement("div");
+  row.className = "cs-alert-btn-row";
+  repeatBtn.type = "button";
+  repeatBtn.textContent = "Nói lại";
+  repeatBtn.onclick = e => {
+    e.preventDefault();
+    e.stopPropagation();
+    speakCategorySteps(csCurrentSpeakItem);
+  };
+
+  closeBtn.type = "button";
+  closeBtn.textContent = "Đóng";
+  closeBtn.onclick = e => {
+    e.preventDefault();
+    e.stopPropagation();
+    closeCategoryAlertBox();
+  };
+
+  row.appendChild(repeatBtn);
+  row.appendChild(closeBtn);
+  box.appendChild(row);
 }
 
-function applyCategoryEffectsToAlertBox() {
-  const box = document.getElementById("alertBox");
+function applyTransparentAlertBoxWithFX(box, bodyHtml) {
   if (!box) return;
 
-  // Không lấy hiệu ứng con bọ của game Nghĩa tiếng Việt
+  // Gỡ hiệu ứng con bọ của trò chơi khác
   box.classList.remove("has-ladybug-glass");
   box.style.removeProperty("--ladybug-svg");
   delete box.dataset.ladybugPaletteIdx;
 
-  box.classList.add("cs-alert-themed");
+  box.classList.add("cs-alert-transparent");
+
+  let contentEl = box.querySelector("#alertContent");
+  if (!contentEl) {
+    contentEl = document.createElement("div");
+    contentEl.id = "alertContent";
+    box.insertBefore(contentEl, box.firstChild);
+  }
+  contentEl.innerHTML = `<div class="cs-alert-layout">${bodyHtml}</div>`;
+
+  ensureSingleActionButtonsInAlertBox(box);
+
   box.querySelectorAll(".cs-alert-fx").forEach(fx => fx.remove());
   box.insertAdjacentHTML("afterbegin", buildCategorySortAlertFXHTML());
-  stripDuplicateAlertActionButtons(box);
 }
 
-function clearCategoryEffectsFromAlertBox() {
-  ["alertBox", "messageBox"].forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.classList.remove("cs-alert-themed");
-    el.querySelectorAll(".cs-alert-fx").forEach(fx => fx.remove());
-  });
+function clearCategoryAlertTheme() {
+  const box = document.getElementById("alertBox");
+  if (!box) return;
+  box.classList.remove("cs-alert-transparent");
+  box.querySelectorAll(".cs-alert-fx").forEach(fx => fx.remove());
 }
 
 function closeCategoryAlertBox() {
@@ -4331,16 +4380,21 @@ function closeCategoryAlertBox() {
     }
   } catch (_) {}
 
+  clearCategoryAlertTheme();
+
+  if (typeof closeAlert === "function") {
+    closeAlert();
+    return;
+  }
   if (typeof closeMessage === "function") {
     closeMessage();
-  } else {
-    const overlay = document.getElementById("overlay");
-    const box = document.getElementById("alertBox") || document.getElementById("messageBox");
-    if (overlay) overlay.style.display = "none";
-    if (box) box.style.display = "none";
+    return;
   }
 
-  clearCategoryEffectsFromAlertBox();
+  const overlay = document.getElementById("overlay");
+  const box = document.getElementById("alertBox");
+  if (overlay) overlay.style.display = "none";
+  if (box) box.style.display = "none";
 }
 
 function presentCategoryAlert(bodyHtml, speakItem) {
@@ -4352,37 +4406,23 @@ function presentCategoryAlert(bodyHtml, speakItem) {
     };
   }
 
-  const fullHtml = `
-    <div class="cs-alert-body">
-      ${bodyHtml}
-      <div class="cs-alert-actions">
-        <button2 type="button" onclick="speakCategorySteps(csCurrentSpeakItem)">Nói lại</button2>
-        <button2 type="button" onclick="closeCategoryAlertBox()">Đóng</button2>
-      </div>
-    </div>
-  `;
+  const box = document.getElementById("alertBox");
+  const overlay = document.getElementById("overlay");
 
-  if (typeof showAlertBox === "function") {
-    showAlertBox(fullHtml, speakItem || null);
-  } else {
-    const box = document.getElementById("alertBox") || document.getElementById("messageBox");
-    const overlay = document.getElementById("overlay");
-    if (box) {
-      box.innerHTML = fullHtml;
-      if (overlay) overlay.style.display = "block";
-      box.style.display = "block";
-    }
+  if (box) {
+    applyTransparentAlertBoxWithFX(box, bodyHtml);
+    if (overlay) overlay.style.display = "block";
+    box.style.display = "block";
+    box.scrollTop = 0;
+  } else if (typeof showAlertBox === "function") {
+    showAlertBox(bodyHtml, speakItem || null);
   }
-
-  applyCategoryEffectsToAlertBox();
-  requestAnimationFrame(() => {
-    applyCategoryEffectsToAlertBox();
-  });
 }
 
-// Bắt nút "Nói lại" có sẵn trên trang (nếu có) khi đang ở Category Sort
+// Bắt nút "Nói lại" bên ngoài nếu người dùng bấm từ thanh công cụ/nút khác
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("button, button2, a, div, span").forEach(el => {
+    if (el.closest && el.closest("#alertBox")) return;
     const label = el.textContent ? el.textContent.trim().toLowerCase() : "";
     if (el.children.length === 0 && label === "nói lại") {
       el.addEventListener(
@@ -4408,7 +4448,7 @@ function startCategorySort() {
 
   if (validWords.length === 0) {
     presentCategoryAlert(
-      `<p style="margin:5px 0;color:red;font-size:1.5em;">⚠️ Không có đủ dữ liệu từ vựng (word, type, meaning) để chơi Category Sort!</p>`,
+      `<p class="cs-alert-status-wrong">⚠️ Không có đủ dữ liệu từ vựng (word, type, meaning) để chơi Category Sort!</p>`,
       null
     );
     return;
@@ -4506,7 +4546,7 @@ function startCategorySort() {
   const progressEl = document.getElementById("cs-progress");
 
   function updateStatus() {
-    progressEl.textContent = `Đã hoàn thành: ${completedCount}/${targetTotal} từ • Sai: 0`.replace("Sai: 0", `Sai: ${wrongCount}`);
+    progressEl.textContent = `Đã hoàn thành: ${completedCount}/${targetTotal} từ • Sai: ${wrongCount}`;
   }
 
   function clearChipSelection() {
@@ -4593,11 +4633,11 @@ function startCategorySort() {
         word: item.word,
         type: normalizedType,
         meaning: item.meaning,
-        pronounce: item.pronounce || item.ipa || item.phonetic || "chưa có pronounce",
+        pronounce: item.pronounce || item.ipa || item.phonetic || "",
         usageNote: item.usageNote || "",
         usageNoteVi: item.usageNoteVi || item.noteVi || "",
         example: item.example || "",
-        examplePronounce: item.examplePronounce || "chưa có pronounce",
+        examplePronounce: item.examplePronounce || "",
         translation: item.translation || item.exampleVi || item.exampleMeaning || "(chưa có dịch)"
       };
 
@@ -4641,41 +4681,71 @@ function startCategorySort() {
   }
 
   function buildCorrectAlertHTML(data) {
+    const ipaSpan = data.pronounce
+      ? `<span class="cs-alert-word-ipa">(${escapeCategoryHTML(data.pronounce)})</span>`
+      : "";
+    const exIpaSpan = data.examplePronounce
+      ? `<div class="cs-alert-word-ipa" style="margin-left:0;">(${escapeCategoryHTML(data.examplePronounce)})</div>`
+      : "";
+    const noteEnBlock = data.usageNote
+      ? `<div class="cs-alert-note-en"><b>Usage Note (EN):</b> ${escapeCategoryHTML(data.usageNote)}</div>`
+      : "";
+    const noteViBlock = `
+      <div class="cs-alert-note-vi">
+        <b>Usage Note (VI):</b> ${escapeCategoryHTML(data.usageNoteVi || "(chưa có Usage Note VI)")}
+      </div>
+    `;
+
     return `
-      <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác!</p>
-      <p style="margin:5px 0;">
-        Từ: <b style="font-size:2.5em;">${escapeCategoryHTML(data.word)}</b>
-        <b style="font-size:1.8em;color:cyan;">(${escapeCategoryHTML(data.pronounce)})</b>
-      </p>
-      <p style="margin:5px 0;">Nghĩa từ: <b style="color:green;">${escapeCategoryHTML(data.meaning)}</b></p>
-      <p style="margin:5px 0;">
-        Câu ví dụ: <b style="font-size:2.5em;">${escapeCategoryHTML(data.example)}</b><br>
-        <b style="font-size:1.8em;color:cyan;">(${escapeCategoryHTML(data.examplePronounce)})</b>
-      </p>
-      <p style="margin:5px 0;">Dịch câu ví dụ: ${escapeCategoryHTML(data.translation)}</p>
+      <div class="cs-alert-status-ok">✅ Chính xác!</div>
+      <div class="cs-alert-word-row">
+        Từ: <span class="cs-alert-word-main">${escapeCategoryHTML(data.word)}</span>${ipaSpan}
+      </div>
+      <div class="cs-alert-meaning-row">
+        Nghĩa từ: <span class="cs-alert-meaning-val">${escapeCategoryHTML(data.meaning)}</span>
+      </div>
+      <hr class="cs-alert-divider" />
+      ${noteEnBlock}
+      ${noteViBlock}
+      <hr class="cs-alert-divider" />
+      <div class="cs-alert-example-row">
+        Câu ví dụ: <span class="cs-alert-example-main">${escapeCategoryHTML(data.example || "")}</span>
+        ${exIpaSpan}
+      </div>
+      <div class="cs-alert-example-vi">
+        Dịch câu ví dụ: ${escapeCategoryHTML(data.translation)}
+      </div>
     `;
   }
 
   function buildWrongAlertHTML(data) {
-    return `
-      <p style="margin:5px 0;color:red;font-size:2em;">❌ Chưa đúng!</p>
-      <p style="margin:5px 0;">
-        Từ: <b style="font-size:2.5em;">${escapeCategoryHTML(data.word)}</b>
-      </p>
-      <p style="margin:5px 0;">
-        Nghĩa: <b style="font-size:1.8em;color:green;">${escapeCategoryHTML(data.meaning)}</b>
-      </p>
-      <hr class="cs-alert-divider" />
-      <p style="margin:6px 0;font-size:1.25em;text-align:left;">
-        <b>Usage Note (EN):</b> ${escapeCategoryHTML(data.usageNote || "(chưa có Usage Note EN)")}
-      </p>
-      <p style="margin:6px 0;font-size:1.25em;text-align:left;color:orange;">
+    const ipaSpan = data.pronounce
+      ? `<span class="cs-alert-word-ipa">${escapeCategoryHTML(data.pronounce)}</span>`
+      : "";
+    const noteEnBlock = data.usageNote
+      ? `<div class="cs-alert-note-en"><b>Usage Note (EN):</b> ${escapeCategoryHTML(data.usageNote)}</div>`
+      : `<div class="cs-alert-note-en"><b>Usage Note (EN):</b> (chưa có Usage Note EN)</div>`;
+    const noteViBlock = `
+      <div class="cs-alert-note-vi">
         <b>Usage Note (VI):</b> ${escapeCategoryHTML(data.usageNoteVi || "(chưa có Usage Note VI)")}
-      </p>
+      </div>
+    `;
+
+    return `
+      <div class="cs-alert-status-wrong">❌ Chưa đúng!</div>
+      <div class="cs-alert-word-row">
+        Từ: <span class="cs-alert-word-main">${escapeCategoryHTML(data.word)}</span>${ipaSpan}
+      </div>
+      <div class="cs-alert-meaning-row">
+        Nghĩa: <span class="cs-alert-meaning-val">${escapeCategoryHTML(data.meaning)}</span>
+      </div>
       <hr class="cs-alert-divider" />
-      <p style="margin:8px 0;font-size:1.5em;color:orange;">
+      ${noteEnBlock}
+      ${noteViBlock}
+      <hr class="cs-alert-divider" />
+      <div class="cs-alert-reprompt">
         (Hãy kéo từ sang cột phù hợp lại một lần nữa)
-      </p>
+      </div>
     `;
   }
 
@@ -4708,10 +4778,10 @@ function startCategorySort() {
         setTimeout(() => {
           presentCategoryAlert(
             `
-              <p style="margin:5px 0;color:lime;font-size:1.5em;">🎉 Chúc mừng!</p>
-              <p style="margin:5px 0;font-size:1.3em;">
+              <div class="cs-alert-status-ok">🎉 Chúc mừng!</div>
+              <div class="cs-alert-meaning-row">
                 Bạn đã hoàn thành đủ ${targetTotal}/${targetTotal} từ của Category Sort và được cộng +1 điểm vào điểm tổng!
-              </p>
+              </div>
             `,
             null
           );
