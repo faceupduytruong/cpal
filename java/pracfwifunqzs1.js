@@ -3968,27 +3968,23 @@ function renderSleekFireflyButterfliesDefsAndSVG(list) {
   return { defs, bodies };
 }
 
-// Sinh các hình tròn rải rộng lên tận đám mây trên và xuống tận bãi cỏ dưới, đổi chỗ mỗi lần mở game & luôn giữ khoảng cách không chồng nhau
-// Các hình tròn giữ nguyên trạng thái mờ tĩnh khi chọn trò chơi, không ẩn/hiện theo bướm
-function buildDispersedNonOverlappingOrbsHTML(goldCount, pinkCount) {
+// Giảm số lượng hình tròn (7 vàng + 5 hồng = 12 bóng), giữ nguyên phân tán mây->cỏ, không chồng nhau & mờ tĩnh
+function buildDispersedNonOverlappingOrbsHTML(goldCount = 7, pinkCount = 5) {
   const specs = [
-    ...Array.from({ length: goldCount }, () => ({ cssClass: "cs-gold-orb", minSize: 24, maxSize: 44 })),
-    ...Array.from({ length: pinkCount }, () => ({ cssClass: "cs-pink-orb", minSize: 24, maxSize: 42 }))
+    ...Array.from({ length: goldCount }, () => ({ cssClass: "cs-gold-orb", minSize: 24, maxSize: 42 })),
+    ...Array.from({ length: pinkCount }, () => ({ cssClass: "cs-pink-orb", minSize: 24, maxSize: 40 }))
   ];
 
-  // Trộn thứ tự vàng/hồng để xen kẽ tự nhiên
   for (let i = specs.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [specs[i], specs[j]] = [specs[j], specs[i]];
   }
 
-  // Không gian tham chiếu 1080 x 500 để tính khoảng cách không đè lên nhau
   const refW = 1080;
   const refH = 500;
-  const minGapPx = 22;
+  const minGapPx = 28;
   const placed = [];
 
-  // Chia các dải vùng phủ rộng lên mây (top ~ 4%..18%) và xuống cỏ (top ~ 80%..93%) + toàn bộ thân thẻ
   const verticalBands = [
     [4, 18],
     [18, 36],
@@ -4005,8 +4001,8 @@ function buildDispersedNonOverlappingOrbsHTML(goldCount, pinkCount) {
     let bestCandidate = null;
     let bestMinClearance = -Infinity;
 
-    for (let attempt = 0; attempt < 90; attempt++) {
-      const useFullRange = attempt > 55;
+    for (let attempt = 0; attempt < 45; attempt++) {
+      const useFullRange = attempt > 28;
       const topPct = useFullRange
         ? 4 + Math.random() * 89
         : band[0] + Math.random() * (band[1] - band[0]);
@@ -4040,8 +4036,8 @@ function buildDispersedNonOverlappingOrbsHTML(goldCount, pinkCount) {
       spec.left = bestCandidate.leftPct.toFixed(1);
       spec.top = bestCandidate.topPct.toFixed(1);
     } else {
-      spec.left = (5 + ((idx * 13) % 90)).toFixed(1);
-      spec.top = (6 + ((idx * 17) % 86)).toFixed(1);
+      spec.left = (6 + ((idx * 15) % 88)).toFixed(1);
+      spec.top = (6 + ((idx * 19) % 86)).toFixed(1);
     }
 
     spec.size = size;
@@ -4063,7 +4059,7 @@ function buildDispersedNonOverlappingOrbsHTML(goldCount, pinkCount) {
 
 // Hiệu ứng CHỈ NẰM BÊN TRONG NỀN THẺ CARD
 function buildCategorySortCardFXHTML() {
-  const balancedDispersedOrbsHTML = buildDispersedNonOverlappingOrbsHTML(14, 12);
+  const balancedDispersedOrbsHTML = buildDispersedNonOverlappingOrbsHTML(7, 5);
 
   // Mỗi chú bướm một màu khác nhau, không trùng màu
   const cardButterflies = [
