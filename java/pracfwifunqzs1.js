@@ -3936,8 +3936,8 @@ function renderSleekFireflyButterfliesSVG(list) {
 
 // Hiệu ứng CHỈ NẰM BÊN TRONG NỀN THẺ CARD
 function buildCategorySortCardFXHTML() {
-  // Tăng số lượng bong bóng vòng tròn vàng phát sáng lung linh
-  const cardOrbs = [
+  // Giữ nguyên toàn bộ bong bóng vòng tròn vàng phát sáng lung linh
+  const cardGoldOrbs = [
     { left: "8%", top: "16%", size: "44px", x: "8px", y: "-10px", dur: "4.2s", delay: "0s" },
     { left: "19%", top: "34%", size: "28px", x: "-7px", y: "8px", dur: "5.1s", delay: "0.7s" },
     { left: "29%", top: "14%", size: "36px", x: "9px", y: "-8px", dur: "4.6s", delay: "1.3s" },
@@ -3956,6 +3956,37 @@ function buildCategorySortCardFXHTML() {
     .map(
       orb => `
       <span class="cs-gold-orb" style="
+        left:${orb.left};
+        top:${orb.top};
+        width:${orb.size};
+        height:${orb.size};
+        --orb-x:${orb.x};
+        --orb-y:${orb.y};
+        --orb-dur:${orb.dur};
+        --orb-delay:${orb.delay};
+      "></span>
+    `
+    )
+    .join("");
+
+  // Thêm các vòng tròn đỏ mờ mờ xen kẽ cùng các vòng tròn vàng
+  const cardRedOrbs = [
+    { left: "14%", top: "24%", size: "34px", x: "-8px", y: "-9px", dur: "4.6s", delay: "0.5s" },
+    { left: "24%", top: "52%", size: "40px", x: "8px", y: "-8px", dur: "5.2s", delay: "1.2s" },
+    { left: "36%", top: "20%", size: "30px", x: "-7px", y: "8px", dur: "4.3s", delay: "0.9s" },
+    { left: "50%", top: "42%", size: "36px", x: "7px", y: "-10px", dur: "5.4s", delay: "1.7s" },
+    { left: "63%", top: "22%", size: "32px", x: "-9px", y: "-7px", dur: "4.5s", delay: "0.2s" },
+    { left: "76%", top: "48%", size: "42px", x: "8px", y: "-9px", dur: "5.1s", delay: "1.4s" },
+    { left: "86%", top: "32%", size: "28px", x: "-6px", y: "-8px", dur: "4.1s", delay: "0.8s" },
+    { left: "18%", top: "78%", size: "36px", x: "8px", y: "-9px", dur: "4.9s", delay: "1.9s" },
+    { left: "39%", top: "72%", size: "44px", x: "-8px", y: "-8px", dur: "5.3s", delay: "0.6s" },
+    { left: "58%", top: "79%", size: "32px", x: "7px", y: "-10px", dur: "4.4s", delay: "1.1s" },
+    { left: "73%", top: "82%", size: "38px", x: "-9px", y: "-7px", dur: "4.8s", delay: "1.5s" },
+    { left: "93%", top: "64%", size: "34px", x: "-7px", y: "-9px", dur: "5s", delay: "0.4s" }
+  ]
+    .map(
+      orb => `
+      <span class="cs-red-orb" style="
         left:${orb.left};
         top:${orb.top};
         width:${orb.size};
@@ -3993,38 +4024,65 @@ function buildCategorySortCardFXHTML() {
   return `
     <div class="cs-card-fx" aria-hidden="true">
       <div class="cs-card-sky">
-        <svg class="cs-card-sky-svg" viewBox="0 0 1080 120" preserveAspectRatio="none">
+        <svg class="cs-card-sky-svg" viewBox="0 0 1080 128" preserveAspectRatio="none">
           <defs>
             <linearGradient id="cardSkyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#4fc3f7" stop-opacity="0.34" />
-              <stop offset="55%" stop-color="#b3e5fc" stop-opacity="0.16" />
+              <stop offset="0%" stop-color="#4fc3f7" stop-opacity="0.36" />
+              <stop offset="58%" stop-color="#b3e5fc" stop-opacity="0.16" />
               <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
             </linearGradient>
             <linearGradient id="cardCloudGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72" />
-              <stop offset="100%" stop-color="#e1f5fe" stop-opacity="0.24" />
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.76" />
+              <stop offset="100%" stop-color="#e1f5fe" stop-opacity="0.25" />
             </linearGradient>
+            <linearGradient id="cardRainbowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ff5252" stop-opacity="0.52" />
+              <stop offset="18%" stop-color="#ffab40" stop-opacity="0.52" />
+              <stop offset="36%" stop-color="#ffd740" stop-opacity="0.52" />
+              <stop offset="54%" stop-color="#69f0ae" stop-opacity="0.52" />
+              <stop offset="72%" stop-color="#40c4ff" stop-opacity="0.52" />
+              <stop offset="88%" stop-color="#7c4dff" stop-opacity="0.52" />
+              <stop offset="100%" stop-color="#ea80fc" stop-opacity="0.52" />
+            </linearGradient>
+            <mask id="cardRainbowFadeMask">
+              <linearGradient id="rbMaskGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+                <stop offset="75%" stop-color="#ffffff" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+              </linearGradient>
+              <rect x="0" y="0" width="1080" height="128" fill="url(#rbMaskGrad)" />
+            </mask>
           </defs>
 
           <!-- Lớp trời xanh trong suốt mờ dần xuống dưới -->
-          <rect x="0" y="0" width="1080" height="120" fill="url(#cardSkyGrad)" />
+          <rect x="0" y="0" width="1080" height="128" fill="url(#cardSkyGrad)" />
 
-          <!-- Các cụm mây trôi chậm -->
-          <g class="cs-cloud-drift-slow" fill="url(#cardCloudGrad)">
-            <path d="M45,42 C45,28 58,20 71,24 C77,12 96,10 106,21 C118,17 132,24 132,36 C140,38 144,46 138,52 L48,52 C40,51 39,45 45,42 Z" />
-            <path d="M510,36 C510,23 524,15 538,19 C546,7 568,6 579,18 C593,14 608,22 608,34 C617,36 621,44 614,50 L514,50 C505,49 504,41 510,36 Z" />
-            <path d="M890,44 C890,31 903,24 916,27 C923,16 942,15 952,26 C965,22 979,29 979,40 C987,42 990,50 984,55 L893,55 C886,54 885,48 890,44 Z" />
+          <!-- Cầu vồng trong suốt nhẹ nhàng vắt ngang vùng trời trên -->
+          <g class="cs-rainbow-arc" mask="url(#cardRainbowFadeMask)" fill="none" stroke-linecap="round">
+            <path d="M90,118 Q540,-18 990,118" stroke="url(#cardRainbowGrad)" stroke-width="24" opacity="0.55" />
+            <path d="M135,118 Q540,-4 945,118" stroke="url(#cardRainbowGrad)" stroke-width="14" opacity="0.42" />
           </g>
 
-          <!-- Các cụm mây lớp trước trôi ngược chiều nhẹ nhàng -->
-          <g class="cs-cloud-drift-med" fill="url(#cardCloudGrad)" opacity="0.82">
-            <path d="M255,28 C255,17 266,11 277,14 C283,5 299,4 308,13 C319,10 331,16 331,26 C338,28 341,34 336,39 L258,39 C251,38 250,32 255,28 Z" />
-            <path d="M725,30 C725,19 736,13 747,16 C753,7 769,6 778,15 C789,12 801,18 801,28 C808,30 811,36 806,41 L728,41 C721,40 720,34 725,30 Z" />
+          <!-- Cụm mây lớp sau trôi chậm -->
+          <g class="cs-cloud-drift-slow" fill="url(#cardCloudGrad)">
+            <path d="M35,44 C35,30 48,22 61,26 C67,14 86,12 96,23 C108,19 122,26 122,38 C130,40 134,48 128,54 L38,54 C30,53 29,47 35,44 Z" />
+            <path d="M385,32 C385,20 397,13 409,16 C415,6 432,5 441,15 C453,12 466,18 466,29 C473,31 476,38 471,43 L388,43 C381,42 380,36 385,32 Z" />
+            <path d="M635,38 C635,25 648,18 661,21 C668,10 688,9 698,20 C711,16 725,24 725,35 C733,37 737,45 731,50 L638,50 C630,49 629,42 635,38 Z" />
+            <path d="M915,44 C915,31 928,24 941,27 C948,16 967,15 977,26 C990,22 1004,29 1004,40 C1012,42 1015,50 1009,55 L918,55 C911,54 910,48 915,44 Z" />
+          </g>
+
+          <!-- Cụm mây lớp trước tăng thêm, trôi ngược chiều nhẹ nhàng -->
+          <g class="cs-cloud-drift-med" fill="url(#cardCloudGrad)" opacity="0.86">
+            <path d="M185,26 C185,15 196,9 207,12 C213,3 229,2 238,11 C249,8 261,14 261,24 C268,26 271,32 266,37 L188,37 C181,36 180,30 185,26 Z" />
+            <path d="M515,24 C515,14 525,8 535,11 C541,3 555,2 563,10 C573,8 584,13 584,22 C590,24 593,29 588,34 L518,34 C511,33 510,28 515,24 Z" />
+            <path d="M785,28 C785,17 796,11 807,14 C813,5 829,4 838,13 C849,10 861,16 861,26 C868,28 871,34 866,39 L788,39 C781,38 780,32 785,28 Z" />
+            <path d="M1010,25 C1010,15 1019,10 1028,12 C1033,5 1046,4 1054,11 C1063,9 1073,14 1073,22 C1078,24 1080,29 1076,33 L1012,33 C1006,32 1005,28 1010,25 Z" />
           </g>
         </svg>
       </div>
 
-      ${cardOrbs}
+      ${cardGoldOrbs}
+      ${cardRedOrbs}
       <svg class="cs-card-bf-svg" viewBox="0 0 1080 500" preserveAspectRatio="xMidYMid slice">
         <defs>
           <linearGradient id="csBfGrad_blue" x1="0%" y1="0%" x2="100%" y2="100%">
