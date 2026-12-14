@@ -3594,7 +3594,19 @@ body.dark-mode .cs-dropped-item {
   filter: brightness(1.07);
 }
 
-/* ==================== NỘI DUNG BÊN TRONG #alertBox CHUNG ==================== */
+/* ==================== CATEGORY SORT #alertBox (TRONG SUYÊN, KHÔNG LÁ RƠI) ==================== */
+#alertBox:has(.cs-alert-content) {
+  background: rgba(232, 248, 235, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #111813;
+}
+
+body.dark-mode #alertBox:has(.cs-alert-content) {
+  background: rgba(18, 32, 22, 0.58);
+  color: #f4f9f5;
+}
+
 .cs-alert-content,
 .cs-alert-content * {
   font-family: inherit;
@@ -3604,16 +3616,18 @@ body.dark-mode .cs-dropped-item {
 .cs-alert-content {
   text-align: center;
   line-height: 1.45;
+  padding: 6px 18px;
 }
 
 .cs-alert-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  font-size: 28px;
+  gap: 10px;
+  font-size: 34px;
   font-weight: 700;
-  margin-bottom: 6px;
+  line-height: 1.25;
+  margin-bottom: 8px;
 }
 
 .cs-alert-badge.is-correct {
@@ -3624,12 +3638,12 @@ body.dark-mode .cs-dropped-item {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border-radius: 5px;
   background: #16a34a;
   color: #ffffff;
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1;
 }
 
@@ -3639,7 +3653,7 @@ body.dark-mode .cs-dropped-item {
 
 .cs-alert-badge.is-wrong .cs-alert-sign {
   color: #e53935;
-  font-size: 30px;
+  font-size: 36px;
   font-weight: 800;
   line-height: 1;
 }
@@ -3649,31 +3663,31 @@ body.dark-mode .cs-dropped-item {
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: center;
-  gap: 8px;
-  margin: 4px 0 6px 0;
+  gap: 10px;
+  margin: 6px 0 8px 0;
 }
 
 .cs-alert-word-label {
-  font-size: 22px;
-  font-weight: 600;
+  font-size: 28px;
+  font-weight: 700;
 }
 
 .cs-alert-word-value {
-  font-size: 38px;
+  font-size: 46px;
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
 .cs-alert-ipa {
-  font-size: 22px;
+  font-size: 28px;
   font-weight: 500;
   color: #0288d1;
 }
 
 .cs-alert-meaning {
-  font-size: 20px;
+  font-size: 25px;
   font-weight: 600;
-  margin: 4px 0 10px 0;
+  margin: 4px 0 14px 0;
 }
 
 .cs-alert-meaning strong {
@@ -3681,10 +3695,15 @@ body.dark-mode .cs-dropped-item {
   font-weight: 700;
 }
 
+body.dark-mode .cs-alert-meaning strong {
+  color: #4ade80;
+}
+
 .cs-alert-note-en {
-  font-size: 18px;
+  font-size: 22px;
   font-weight: 400;
-  margin: 6px 0;
+  line-height: 1.5;
+  margin: 8px 0;
 }
 
 .cs-alert-note-en strong {
@@ -3692,22 +3711,32 @@ body.dark-mode .cs-dropped-item {
 }
 
 .cs-alert-note-vi {
-  font-size: 18px;
+  font-size: 22px;
   font-weight: 500;
-  margin: 6px 0;
+  line-height: 1.5;
+  margin: 8px 0;
   color: #d97706;
+}
+
+body.dark-mode .cs-alert-note-vi {
+  color: #fbbf24;
 }
 
 .cs-alert-divider {
   border: none;
-  border-top: 1px solid rgba(128, 128, 128, 0.35);
-  margin: 12px 0;
+  border-top: 1px solid rgba(30, 55, 38, 0.25);
+  margin: 14px 0;
+}
+
+body.dark-mode .cs-alert-divider {
+  border-top-color: rgba(255, 255, 255, 0.22);
 }
 
 .cs-alert-example-en {
-  font-size: 20px;
+  font-size: 24px;
   font-weight: 500;
-  margin: 6px 0 4px 0;
+  line-height: 1.45;
+  margin: 8px 0 6px 0;
 }
 
 .cs-alert-example-en strong {
@@ -3715,25 +3744,36 @@ body.dark-mode .cs-dropped-item {
 }
 
 .cs-alert-example-vi {
-  font-size: 18px;
+  font-size: 22px;
   font-weight: 400;
-  margin: 0 0 8px 0;
-  opacity: 0.92;
+  line-height: 1.45;
+  margin: 0 0 12px 0;
+  opacity: 0.94;
 }
 
 .cs-alert-retry-guide {
-  font-size: 19px;
+  font-size: 23px;
   font-weight: 600;
   color: #e67e22;
-  margin: 6px 0 10px 0;
+  margin: 8px 0 14px 0;
+}
+
+body.dark-mode .cs-alert-retry-guide {
+  color: #fb923c;
 }
 
 .cs-alert-actions {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  margin-top: 14px;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+/* Ẩn nút mặc định do showAlertBox() hệ thống sinh thừa bên ngoài .cs-alert-actions */
+#alertBox:has(.cs-alert-content) > button:not(.button2),
+#alertBox:has(.cs-alert-content) > div:not(.cs-alert-content) button:not(.button2) {
+  display: none !important;
 }
 
 @media (max-width: 900px) {
@@ -3769,10 +3809,10 @@ body.dark-mode .cs-dropped-item {
     height: 86px;
   }
   .cs-alert-word-value {
-    font-size: 30px;
+    font-size: 32px;
   }
   .cs-alert-badge {
-    font-size: 23px;
+    font-size: 26px;
   }
 }
 
