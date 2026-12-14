@@ -3992,6 +3992,38 @@ function buildCategorySortCardFXHTML() {
 
   return `
     <div class="cs-card-fx" aria-hidden="true">
+      <div class="cs-card-sky">
+        <svg class="cs-card-sky-svg" viewBox="0 0 1080 120" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="cardSkyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#4fc3f7" stop-opacity="0.34" />
+              <stop offset="55%" stop-color="#b3e5fc" stop-opacity="0.16" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="cardCloudGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="#e1f5fe" stop-opacity="0.24" />
+            </linearGradient>
+          </defs>
+
+          <!-- Lớp trời xanh trong suốt mờ dần xuống dưới -->
+          <rect x="0" y="0" width="1080" height="120" fill="url(#cardSkyGrad)" />
+
+          <!-- Các cụm mây trôi chậm -->
+          <g class="cs-cloud-drift-slow" fill="url(#cardCloudGrad)">
+            <path d="M45,42 C45,28 58,20 71,24 C77,12 96,10 106,21 C118,17 132,24 132,36 C140,38 144,46 138,52 L48,52 C40,51 39,45 45,42 Z" />
+            <path d="M510,36 C510,23 524,15 538,19 C546,7 568,6 579,18 C593,14 608,22 608,34 C617,36 621,44 614,50 L514,50 C505,49 504,41 510,36 Z" />
+            <path d="M890,44 C890,31 903,24 916,27 C923,16 942,15 952,26 C965,22 979,29 979,40 C987,42 990,50 984,55 L893,55 C886,54 885,48 890,44 Z" />
+          </g>
+
+          <!-- Các cụm mây lớp trước trôi ngược chiều nhẹ nhàng -->
+          <g class="cs-cloud-drift-med" fill="url(#cardCloudGrad)" opacity="0.82">
+            <path d="M255,28 C255,17 266,11 277,14 C283,5 299,4 308,13 C319,10 331,16 331,26 C338,28 341,34 336,39 L258,39 C251,38 250,32 255,28 Z" />
+            <path d="M725,30 C725,19 736,13 747,16 C753,7 769,6 778,15 C789,12 801,18 801,28 C808,30 811,36 806,41 L728,41 C721,40 720,34 725,30 Z" />
+          </g>
+        </svg>
+      </div>
+
       ${cardOrbs}
       <svg class="cs-card-bf-svg" viewBox="0 0 1080 500" preserveAspectRatio="xMidYMid slice">
         <defs>
