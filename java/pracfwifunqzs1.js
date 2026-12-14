@@ -3883,7 +3883,7 @@ function scrollCategorySortIntoView(targetEl) {
       scrollGameIntoFullView(el);
     }
     const rect = el.getBoundingClientRect();
-    const targetY = Math.max(0, rect.top + window.scrollY - 30);
+    const targetY = Math.max(0, rect.top + window.scrollY - 25);
     window.scrollTo({ top: targetY, behavior: "smooth" });
   };
 
