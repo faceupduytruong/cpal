@@ -3299,7 +3299,7 @@ body.dark-mode .card.cs-card {
   transform-box: fill-box;
   transform-origin: center;
   will-change: transform, opacity;
-  animation: csButterflyScaleVanish var(--beat-dur, 9s) ease-in-out infinite;
+  animation: csButterflyScaleVanish var(--beat-dur, 2s) ease-in-out infinite;
   animation-delay: var(--beat-delay, 0s);
 }
 
@@ -3346,7 +3346,7 @@ body.dark-mode .card.cs-card {
 /* Cánh bướm chuyển động đối xứng ở 4 góc (dịch xuống/vào trong một chút để lộ trọn nét đẹp) */
 .cs-corner-bf-group {
   transform-box: fill-box;
-  transform-origin: center;
+  transform-origin: right;
   will-change: transform, opacity;
   animation: csCornerButterflyFlutter 3.6s ease-in-out infinite;
 }
