@@ -3862,23 +3862,23 @@ const CS_LEFT_EDGE_BUTTERFLIES = [
   { x: 64, y: 82,  offsetX: 0, offsetY: 8, scale: 0.56, rot: -10, delay: "1.8s", pIdx: 0 }
 ];
 
-// Phía bên phải (nằm trong mép phải của thẻ, không bị cắt)
+// Cấu hình các con bướm phía bên phải (chỉnh tự do right, top, offsetX, offsetY, scale, rot, delay)
 const CS_RIGHT_EDGE_BUTTERFLIES = [
-  { x: 965, y: 135, offsetX: 0, offsetY: 0, scale: 0.56, rot: -8, delay: "0.2s", pIdx: 3 },
-  { x: 965, y: 255, offsetX: 0, offsetY: 0, scale: 0.56, rot: 4,  delay: "0.8s", pIdx: 6 },
-  { x: 960, y: 365, offsetX: 0, offsetY: 0, scale: 0.56, rot: -6, delay: "1.4s", pIdx: 11 }
+  { right: "8px", top: "95px",  offsetX: 0, offsetY: 0, scale: 0.56, rot: -8, delay: "0.2s", pIdx: 3 },
+  { right: "8px", top: "215px", offsetX: 0, offsetY: 0, scale: 0.56, rot: 4,  delay: "0.8s", pIdx: 6 },
+  { right: "8px", top: "335px", offsetX: 0, offsetY: 0, scale: 0.56, rot: -6, delay: "1.4s", pIdx: 11 }
 ];
 
-// Góc dưới bên trái (dời lên trên mép cỏ để thấy rõ cánh)
+// Cấu hình các con bướm góc dưới bên trái (chỉnh tự do left, bottom, offsetX, offsetY, scale, rot, delay)
 const CS_BOTTOM_LEFT_BUTTERFLIES = [
-  { x: 95,  y: 410, offsetX: 0, offsetY: 0, scale: 0.56, rot: 8,  delay: "0.3s", pIdx: 8 },
-  { x: 185, y: 425, offsetX: 0, offsetY: 0, scale: 0.54, rot: -5, delay: "0.9s", pIdx: 15 }
+  { left: "26px",  bottom: "48px", offsetX: 0, offsetY: 0, scale: 0.56, rot: 8,  delay: "0.3s", pIdx: 8 },
+  { left: "110px", bottom: "36px", offsetX: 0, offsetY: 0, scale: 0.54, rot: -5, delay: "0.9s", pIdx: 15 }
 ];
 
-// Góc dưới bên phải (dời vào trái và lên trên mép cỏ để thấy rõ cánh)
+// Cấu hình các con bướm góc dưới bên phải (chỉnh tự do right, bottom, offsetX, offsetY, scale, rot, delay)
 const CS_BOTTOM_RIGHT_BUTTERFLIES = [
-  { x: 955, y: 410, offsetX: 0, offsetY: 0, scale: 0.56, rot: -8, delay: "0.5s", pIdx: 14 },
-  { x: 865, y: 425, offsetX: 0, offsetY: 0, scale: 0.54, rot: 5,  delay: "1.1s", pIdx: 21 }
+  { right: "26px",  bottom: "48px", offsetX: 0, offsetY: 0, scale: 0.56, rot: -8, delay: "0.5s", pIdx: 14 },
+  { right: "115px", bottom: "36px", offsetX: 0, offsetY: 0, scale: 0.54, rot: 5,  delay: "1.1s", pIdx: 21 }
 ];
 
 // Tùy chỉnh bù vị trí (offsetX, offsetY) cho từng con trong 26 con bướm (index 0..25) theo ý muốn
@@ -4061,13 +4061,13 @@ function renderButterflyShapePaths(gradId) {
   `;
 }
 
-// Hàm chung dựng defs + nhóm bướm theo từng vùng (mép trái, bên phải, góc dưới trái, góc dưới phải)
-function buildZoneButterfliesSVG(items, cssClass, prefixVar, svgUid, refH = 500) {
+// Render các bướm dọc mép cạnh bên trái từ dưới lên trên (chỉnh vị trí từng con qua CS_LEFT_EDGE_BUTTERFLIES)
+function buildLeftEdgeButterfliesSVG(svgUid, refH = 500) {
   const ratioY = refH / 500;
-  const defs = items.map((b, i) => {
+  const defs = CS_LEFT_EDGE_BUTTERFLIES.map((b, i) => {
     const p = CS_UNIQUE_BF_PALETTES[(b.pIdx ?? i) % CS_UNIQUE_BF_PALETTES.length];
     return `
-      <linearGradient id="${prefixVar}Grad_${svgUid}_${i}" x1="0%" y1="0%" x2="100%" y2="100%">
+      <linearGradient id="csLeftBfGrad_${svgUid}_${i}" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stop-color="${p.c1}" stop-opacity="0.95" />
         <stop offset="52%" stop-color="${p.c2}" stop-opacity="0.82" />
         <stop offset="100%" stop-color="${p.c3}" stop-opacity="0.7" />
@@ -4075,16 +4075,16 @@ function buildZoneButterfliesSVG(items, cssClass, prefixVar, svgUid, refH = 500)
     `;
   }).join("");
 
-  const groups = items.map((b, i) => {
-    const gradId = `${prefixVar}Grad_${svgUid}_${i}`;
+  const groups = CS_LEFT_EDGE_BUTTERFLIES.map((b, i) => {
+    const gradId = `csLeftBfGrad_${svgUid}_${i}`;
     const adjY = Math.round(b.y * ratioY);
     return `
-      <g class="${cssClass}" style="
-        --${prefixVar}-x:${b.offsetX ?? 0}px;
-        --${prefixVar}-y:${b.offsetY ?? 0}px;
-        --${prefixVar}-rot:${b.rot ?? 0}deg;
-        --${prefixVar}-scale:${b.scale ?? 0.54};
-        --${prefixVar}-delay:${b.delay ?? "0s"};
+      <g class="cs-left-edge-bf" style="
+        --left-x:${b.offsetX ?? 0}px;
+        --left-y:${b.offsetY ?? 0}px;
+        --left-rot:${b.rot ?? 0}deg;
+        --left-scale:${b.scale ?? 0.54};
+        --left-delay:${b.delay ?? "0s"};
       " transform="translate(${b.x}, ${adjY})">
         ${renderButterflyShapePaths(gradId)}
       </g>
@@ -4092,6 +4092,40 @@ function buildZoneButterfliesSVG(items, cssClass, prefixVar, svgUid, refH = 500)
   }).join("");
 
   return { defs, groups };
+}
+
+// Dựng bướm neo trực tiếp theo left/right/top/bottom cho: bên phải, góc dưới trái, góc dưới phải
+function buildAnchoredButterfliesHTML(items, cssClass, prefixVar, svgUid) {
+  return items
+    .map((b, i) => {
+      const p = CS_UNIQUE_BF_PALETTES[(b.pIdx ?? i) % CS_UNIQUE_BF_PALETTES.length];
+      const gradId = `${prefixVar}AnchorGrad_${svgUid}_${i}`;
+      const posStyle = [
+        b.left != null ? `left:${b.left};` : "",
+        b.right != null ? `right:${b.right};` : "",
+        b.top != null ? `top:${b.top};` : "",
+        b.bottom != null ? `bottom:${b.bottom};` : "",
+        `--${prefixVar}-x:${b.offsetX ?? 0}px;`,
+        `--${prefixVar}-y:${b.offsetY ?? 0}px;`,
+        `--${prefixVar}-rot:${b.rot ?? 0}deg;`,
+        `--${prefixVar}-scale:${b.scale ?? 0.56};`,
+        `--${prefixVar}-delay:${b.delay ?? "0s"};`
+      ].join("");
+
+      return `
+        <svg class="${cssClass}" style="${posStyle}" viewBox="-72 -38 144 102">
+          <defs>
+            <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${p.c1}" stop-opacity="0.95" />
+              <stop offset="52%" stop-color="${p.c2}" stop-opacity="0.82" />
+              <stop offset="100%" stop-color="${p.c3}" stop-opacity="0.7" />
+            </linearGradient>
+          </defs>
+          ${renderButterflyShapePaths(gradId)}
+        </svg>
+      `;
+    })
+    .join("");
 }
 
 function renderSleekFireflyButterfliesDefsAndSVG(list, prefix = "csBfUniqueGrad") {
@@ -4221,10 +4255,7 @@ function buildCategorySortFXMarkup(options = {}) {
   const balancedDispersedOrbsHTML = buildDispersedNonOverlappingOrbsHTML(goldCount, pinkCount, refH);
   const spacedButterflies = buildEvenlySpaced26Butterflies(refH);
   const bfRendered = renderSleekFireflyButterfliesDefsAndSVG(spacedButterflies, gradPrefix);
-  const leftEdgeBfRendered = buildZoneButterfliesSVG(CS_LEFT_EDGE_BUTTERFLIES, "cs-left-edge-bf", "left", svgUid, refH);
-  const rightEdgeBfRendered = buildZoneButterfliesSVG(CS_RIGHT_EDGE_BUTTERFLIES, "cs-right-edge-bf", "right", svgUid, refH);
-  const bottomLeftBfRendered = buildZoneButterfliesSVG(CS_BOTTOM_LEFT_BUTTERFLIES, "cs-bottom-left-bf", "bl", svgUid, refH);
-  const bottomRightBfRendered = buildZoneButterfliesSVG(CS_BOTTOM_RIGHT_BUTTERFLIES, "cs-bottom-right-bf", "br", svgUid, refH);
+  const leftEdgeBfRendered = buildLeftEdgeButterfliesSVG(svgUid, refH);
 
   return `
     <div class="${wrapperClass}" aria-hidden="true">
@@ -4284,19 +4315,17 @@ function buildCategorySortFXMarkup(options = {}) {
       </div>
 
       ${balancedDispersedOrbsHTML}
+      ${buildAnchoredButterfliesHTML(CS_RIGHT_EDGE_BUTTERFLIES, "cs-right-edge-bf", "right", svgUid)}
+      ${buildAnchoredButterfliesHTML(CS_BOTTOM_LEFT_BUTTERFLIES, "cs-bottom-left-bf", "bl", svgUid)}
+      ${buildAnchoredButterfliesHTML(CS_BOTTOM_RIGHT_BUTTERFLIES, "cs-bottom-right-bf", "br", svgUid)}
+
       <svg class="cs-card-bf-svg" viewBox="0 0 1080 ${refH}" preserveAspectRatio="xMidYMid slice">
         <defs>
           ${bfRendered.defs}
           ${leftEdgeBfRendered.defs}
-          ${rightEdgeBfRendered.defs}
-          ${bottomLeftBfRendered.defs}
-          ${bottomRightBfRendered.defs}
         </defs>
         ${bfRendered.bodies}
         ${leftEdgeBfRendered.groups}
-        ${rightEdgeBfRendered.groups}
-        ${bottomLeftBfRendered.groups}
-        ${bottomRightBfRendered.groups}
       </svg>
 
       <div class="cs-card-meadow">
