@@ -3121,7 +3121,7 @@ function startHangman(item) {
     } else if (!correct) {
       // 4. Chọn sai chữ cái
       const wrongHeader = `
-        <p style="margin:5px 0;color:#fb923c;font-size:1.4em;"><b>❌ Chữ "${escapeHangmanText(raw.toUpperCase())}" chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</b></p>
+        <p style="margin:5px 0;color:#fb923c;font-size:1.7em;"><b>❌ Chữ "${escapeHangmanText(raw.toUpperCase())}" chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</b></p>
       `;
       openHangmanAlertBox(buildHangmanWrongOrRepeatHtml(wrongHeader, lives, item), item, {
         showRepeatButton: false
@@ -3780,7 +3780,7 @@ function startListeningQuiz() {
       speakListeningWord(item.word, 1);
       engInput.focus({ preventScroll: true });
     } else {
-      resultEl.innerHTML = `<span style="color:#d32f2f;font-size:1.4em;">❌ Nghĩa chưa đúng! Thử lại hoặc bấm Gợi ý nhé! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</span>`;
+      resultEl.innerHTML = `<span style="color:#d32f2f;">❌ Nghĩa chưa đúng! Thử lại hoặc bấm Gợi ý nhé! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</span>`;
       alert("❌ Sai! 错误! Cuòwù!, Xo-u-ù!.\nĐáp án nghĩa đúng: " + item.meaning);
       ansInput.focus({ preventScroll: true });
     }
@@ -3820,7 +3820,7 @@ function startListeningQuiz() {
         startListeningQuiz();
       }, 650);
     } else {
-      resultEl.innerHTML = `<span style="color:#d32f2f;font-size:1.4em;">❌ Từ tiếng Anh chưa đúng! Nghe lại và thử lại nhé! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</span>`;
+      resultEl.innerHTML = `<span style="color:#d32f2f;">❌ Từ tiếng Anh chưa đúng! Nghe lại và thử lại nhé! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</span>`;
       speakListeningWord(item.word, 0.8);
       engInput.focus({ preventScroll: true });
     }
@@ -3854,14 +3854,9 @@ const CS_CORNER_IMAGES = {
   bottomRight: "https://www.dropbox.com/scl/fi/fhjmpl41jr4uowp3118v6/bottomRight.png?rlkey=wa6u0qzjy8jvlj1sdn52zrhdi&st=m4qt8m9z&raw=1"
 };
 
-// TỰ ĐIỀN ĐƯỜNG DẪN ẢNH PHÁO HOA KHI HOÀN THÀNH 20/20 TỪ VÀO ĐÂY
-const CS_CONGRAT_FIREWORK_IMAGE = "";
-
 const CS_WRONG_SPEECH = "Not quite—that's not the right answer. Try picking another word!";
 let csCurrentAlertState = null;
 let csActiveUtterances = [];
-let csFireworkAnimId = null;
-let csFireworkStopTimer = null;
 
 function normalizeCategoryType(rawType) {
   const t = String(rawType || "").trim().toLowerCase();
@@ -3892,114 +3887,7 @@ function stopCategorySpeech() {
   }
 }
 
-function stopCategoryFireworks() {
-  if (csFireworkAnimId) {
-    cancelAnimationFrame(csFireworkAnimId);
-    csFireworkAnimId = null;
-  }
-  if (csFireworkStopTimer) {
-    clearTimeout(csFireworkStopTimer);
-    csFireworkStopTimer = null;
-  }
-
-  const canvas = document.getElementById("fireworksCanvas");
-  if (canvas) {
-    const ctx = canvas.getContext("2d");
-    if (ctx) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-    }
-    canvas.style.display = "none";
-  }
-}
-
-function triggerCategoryCompletionFireworks(durationMs = 4500) {
-  stopCategoryFireworks();
-
-  if (typeof launchFireworks === "function") {
-    try {
-      launchFireworks();
-      csFireworkStopTimer = setTimeout(() => stopCategoryFireworks(), durationMs);
-      return;
-    } catch (_) {}
-  }
-
-  const canvas = document.getElementById("fireworksCanvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-  canvas.style.display = "block";
-
-  const palette = ["#ff5252", "#ffab40", "#ffd740", "#69f0ae", "#40c4ff", "#ea80fc", "#ffffff"];
-  const particles = [];
-
-  const spawnBurst = (cx, cy) => {
-    const count = 34;
-    for (let i = 0; i < count; i++) {
-      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
-      const speed = 2.2 + Math.random() * 5.2;
-      particles.push({
-        x: cx,
-        y: cy,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        alpha: 1,
-        decay: 0.014 + Math.random() * 0.014,
-        radius: 2 + Math.random() * 2.6,
-        color: palette[Math.floor(Math.random() * palette.length)]
-      });
-    }
-  };
-
-  const w = canvas.width;
-  const h = canvas.height;
-  spawnBurst(w * 0.28, h * 0.28);
-  spawnBurst(w * 0.72, h * 0.28);
-  setTimeout(() => {
-    if (csFireworkAnimId) spawnBurst(w * 0.5, h * 0.24);
-  }, 450);
-  setTimeout(() => {
-    if (csFireworkAnimId) {
-      spawnBurst(w * 0.35, h * 0.36);
-      spawnBurst(w * 0.65, h * 0.36);
-    }
-  }, 950);
-
-  const renderFrame = () => {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vy += 0.075;
-      p.vx *= 0.985;
-      p.alpha -= p.decay;
-
-      if (p.alpha <= 0) {
-        particles.splice(i, 1);
-        continue;
-      }
-
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, p.alpha);
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-      ctx.fillStyle = p.color;
-      ctx.fill();
-      ctx.restore();
-    }
-
-    csFireworkAnimId = requestAnimationFrame(renderFrame);
-  };
-
-  csFireworkAnimId = requestAnimationFrame(renderFrame);
-  csFireworkStopTimer = setTimeout(() => stopCategoryFireworks(), durationMs);
-}
-
-// Đọc nối tiếp từng phần theo đúng thứ tự: word -> usageNote -> example
+// Đọc nối tiếp từng phần một cách chắc chắn (không để mất usageNote)
 function speakCategoryOrderedParts(parts) {
   if (!("speechSynthesis" in window)) return;
 
@@ -4025,6 +3913,7 @@ function speakCategoryOrderedParts(parts) {
     try {
       const utter = new SpeechSynthesisUtterance(current.text);
       utter.lang = current.lang;
+      // Giữ tham chiếu tránh GC thu hồi giữa chừng trên một số trình duyệt
       csActiveUtterances = [utter];
 
       let finished = false;
@@ -4046,6 +3935,7 @@ function speakCategoryOrderedParts(parts) {
   speakNext();
 }
 
+// Trình tự bắt buộc khi đúng hoặc khi bấm "Nói lại" ở trạng thái đúng: word -> usageNote -> example
 function speakCategoryCorrectSequence(item) {
   if (!item) return;
   speakCategoryOrderedParts([
@@ -4055,12 +3945,14 @@ function speakCategoryCorrectSequence(item) {
   ]);
 }
 
+// Phát âm khi chưa đúng
 function speakCategoryWrongSentence() {
   speakCategoryOrderedParts([
     { text: CS_WRONG_SPEECH, lang: "en-US" }
   ]);
 }
 
+// Bấm "Nói lại": nếu đang Chưa đúng thì lặp lại câu sai; nếu Đúng thì lặp lại word -> usageNote -> example
 function replayCategoryAlertSpeech() {
   if (!csCurrentAlertState) return;
   if (csCurrentAlertState.mode === "wrong") {
@@ -4334,30 +4226,6 @@ function buildCornerImagesHTML() {
     .join("");
 }
 
-function buildCompletionAlertHTML(targetTotal) {
-  const imgSrc = String(CS_CONGRAT_FIREWORK_IMAGE || "").trim();
-  const fireworkImgBlock = imgSrc
-    ? `
-      <div class="cs-congrat-banner">
-        <img
-          class="cs-congrat-firework-img"
-          src="${escapeCategoryHTML(imgSrc)}"
-          alt="Ảnh pháo hoa chúc mừng"
-          onerror="this.classList.add('is-broken')"
-        />
-      </div>
-    `
-    : "";
-
-  return `
-    <p style="margin:5px 0;color:lime;font-size:1.5em;">🎉 Chúc mừng!</p>
-    <p style="margin:5px 0;font-size:1.1em;">
-      Bạn đã hoàn thành đủ ${targetTotal}/${targetTotal} từ của Category Sort và được cộng +1 điểm vào điểm tổng!
-    </p>
-    ${fireworkImgBlock}
-  `;
-}
-
 function ensureSingleActionButtonsInAlertBox(box) {
   if (!box) return;
 
@@ -4423,30 +4291,13 @@ function ensureSingleActionButtonsInAlertBox(box) {
   box.appendChild(row);
 }
 
-// Dọn sạch mọi lớp hiệu ứng/nội dung cũ của Usage Note (EN / VI) trước khi hiển thị alertBox của Category Sort
-function purgePreviousUsageNoteAlertLayers(box) {
-  if (!box) return;
-  box.classList.remove("vi-snow-alert-box", "en-botanical-alert-box", "has-ladybug-glass");
-  box.style.removeProperty("--ladybug-svg");
-  delete box.dataset.ladybugPaletteIdx;
-
-  box
-    .querySelectorAll(
-      ".vi-snow-bg, .vi-snow-edge-top, .vi-snow-edge-bottom, .vi-frost-branches, .en-leaf-bg, .en-leaf-branches, .cs-alert-fx"
-    )
-    .forEach(el => el.remove());
-
-  box.querySelectorAll("*").forEach(el => {
-    if (el.classList) {
-      el.classList.remove("vi-snow-alert-box", "en-botanical-alert-box");
-    }
-  });
-}
-
 function applyTransparentAlertBoxWithFX(box, bodyHtml) {
   if (!box) return;
 
-  purgePreviousUsageNoteAlertLayers(box);
+  box.classList.remove("has-ladybug-glass");
+  box.style.removeProperty("--ladybug-svg");
+  delete box.dataset.ladybugPaletteIdx;
+
   box.classList.add("cs-alert-transparent");
 
   let contentEl = box.querySelector("#alertContent");
@@ -4455,10 +4306,11 @@ function applyTransparentAlertBoxWithFX(box, bodyHtml) {
     contentEl.id = "alertContent";
     box.insertBefore(contentEl, box.firstChild);
   }
-  contentEl.innerHTML = "";
   contentEl.innerHTML = `<div style="text-align:center;">${bodyHtml}</div>`;
 
   ensureSingleActionButtonsInAlertBox(box);
+
+  box.querySelectorAll(".cs-alert-fx").forEach(fx => fx.remove());
   box.insertAdjacentHTML("afterbegin", buildCategorySortAlertFXHTML());
 }
 
@@ -4471,7 +4323,6 @@ function clearCategoryAlertTheme() {
 
 function closeCategoryAlertBox() {
   stopCategorySpeech();
-  stopCategoryFireworks();
   clearCategoryAlertTheme();
 
   if (typeof closeAlert === "function") {
@@ -4490,10 +4341,6 @@ function closeCategoryAlertBox() {
 }
 
 function presentCategoryAlert(bodyHtml, alertMeta) {
-  if (typeof cleanupUsageNoteAlertBox === "function") {
-    cleanupUsageNoteAlertBox();
-  }
-
   csCurrentAlertState = alertMeta || null;
   if (typeof currentItem !== "undefined" && alertMeta && alertMeta.item) {
     currentItem = {
@@ -4537,8 +4384,6 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function startCategorySort() {
-  stopCategoryFireworks();
-
   const rawWords = typeof words !== "undefined" ? words : [];
   const validWords = rawWords.filter(
     item => item && item.word && item.type && item.meaning && normalizeCategoryType(item.type)
@@ -4583,11 +4428,6 @@ function startCategorySort() {
   container.style.setProperty("padding-top", "20px", "important");
   container.style.boxSizing = "border-box";
   container.dataset.activeGame = "category-sort";
-
-  if (typeof cleanupUsageNoteAlertBox === "function") {
-    cleanupUsageNoteAlertBox();
-  }
-  purgePreviousUsageNoteAlertLayers(document.getElementById("alertBox"));
 
   container.innerHTML = `
     <div class="cs-wrapper">
@@ -4649,7 +4489,7 @@ function startCategorySort() {
   const progressEl = document.getElementById("cs-progress");
 
   function updateStatus() {
-    progressEl.textContent = `Đã hoàn thành: ${completedCount}/${targetTotal} từ • Sai: 0`.replace("Sai: 0", `Sai: ${wrongCount}`);
+    progressEl.textContent = `Đã hoàn thành: ${completedCount}/${targetTotal} từ • Sai: ${wrongCount}`;
   }
 
   function clearChipSelection() {
@@ -4808,7 +4648,7 @@ function startCategorySort() {
 
   function buildWrongAlertHTML(data) {
     return `
-      <p style="margin:5px 0;color:red;font-size:1.4em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
+      <p style="margin:5px 0;color:red;font-size:1.2em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
       <p style="margin:5px 0;">
         Từ: <b style="font-size:2.6em;color:lime;">${escapeCategoryHTML(data.word)}</b>
       </p>
@@ -4857,8 +4697,15 @@ function startCategorySort() {
         cleanupGhost();
         ghostEl.remove();
         setTimeout(() => {
-          presentCategoryAlert(buildCompletionAlertHTML(targetTotal), null);
-          triggerCategoryCompletionFireworks(4500);
+          presentCategoryAlert(
+            `
+              <p style="margin:5px 0;color:lime;font-size:1.5em;">🎉 Chúc mừng!</p>
+              <p style="margin:5px 0;font-size:1.1em;">
+                Bạn đã hoàn thành đủ ${targetTotal}/${targetTotal} từ của Category Sort và được cộng +1 điểm vào điểm tổng!
+              </p>
+            `,
+            null
+          );
           startCategorySort();
         }, 300);
         return;
@@ -6627,6 +6474,7 @@ function attachUsageNoteViSnowLayers(boxEl) {
 // HIỆU ỨNG NỀN TRONG SUỐT + 10 LÁ RƠI LA ĐÀ CHẬM RÃI + CÀNH LÁ 4 CẠNH (EN)
 // ===================================================================
 
+// Tạo cụm lá màu nước kiểu hình 2 (nhiều tầng đậm nhạt, lá thon thuôn nhọn rủ/tỏa rộng)
 function createWatercolorLeafClusterSvg(uid, variant) {
   const gDeep = `wcDeep_${uid}`;
   const gMid = `wcMid_${uid}`;
@@ -6739,6 +6587,7 @@ function createWatercolorLeafClusterSvg(uid, variant) {
   `;
 }
 
+// Tạo SVG một chiếc lá rơi nhỏ (dùng chung 2 mẫu gradient tái sử dụng để nhẹ DOM)
 function createFallingLeafSvg(isWarmGreen) {
   const fill = isWarmGreen ? "#a8dc3c" : "#44bd52";
   return `
@@ -6749,6 +6598,7 @@ function createFallingLeafSvg(isWarmGreen) {
   `;
 }
 
+// Theo dõi các thẻ EN đang hiển thị trên màn hình để tạm dừng lá rơi ở thẻ khuất màn hình
 function observeUsageNoteEnCardVisibility(cardEl) {
   if (!cardEl || typeof IntersectionObserver === "undefined") return;
   if (!window.__usageNoteEnVisibilityObserver) {
@@ -6768,12 +6618,14 @@ function observeUsageNoteEnCardVisibility(cardEl) {
   window.__usageNoteEnVisibilityObserver.observe(cardEl);
 }
 
+// Cập nhật khoảng cách rơi theo chiều cao thật của khung để lá rơi từ trên xuống đáy khung
 function syncFallingLeafDistances(boxEl, leafBg) {
   if (!boxEl || !leafBg) return;
   const heightPx = Math.max(220, boxEl.clientHeight || boxEl.getBoundingClientRect().height || 420);
   leafBg.style.setProperty("--leaf-fall-dist", `${heightPx}px`);
 }
 
+// Gắn lớp nền trong suốt + 10 lá rơi la đà chậm rãi + cành lá 4 cạnh cho EN
 function attachUsageNoteEnBotanicalLayers(boxEl) {
   if (!boxEl) return;
 
@@ -6782,6 +6634,7 @@ function attachUsageNoteEnBotanicalLayers(boxEl) {
   const leafBg = document.createElement("div");
   leafBg.className = "en-leaf-bg";
 
+  // Giảm 1/2 số lượng lá (10 lá) & rơi la đà từ từ (12s - 18s) để nhẹ máy mà vẫn mượt đẹp
   const leafCount = 10;
   for (let i = 0; i < leafCount; i++) {
     const leafEl = document.createElement("span");
@@ -6875,7 +6728,7 @@ function attachUsageNoteEnBotanicalLayers(boxEl) {
 }
 
 // ===================================================================
-// DỌN DẸP & GẮN HIỆU ỨNG CHO ALERT BOX (CHỐNG DÍNH NỘI DUNG GIỮA CÁC GAME)
+// GẮN HIỆU ỨNG CHO ALERT BOX THEO GAME ĐANG CHẠY (EN HOẶC VI)
 // ===================================================================
 
 function clearAlertBoxThemeLayers(boxEl) {
@@ -6886,39 +6739,6 @@ function clearAlertBoxThemeLayers(boxEl) {
       ".vi-snow-bg, .vi-snow-edge-top, .vi-snow-edge-bottom, .vi-frost-branches, .en-leaf-bg, .en-leaf-branches"
     )
     .forEach(el => el.remove());
-}
-
-function cleanupUsageNoteAlertBox() {
-  const alertBox = document.getElementById("alertBox");
-  const targets = [alertBox];
-
-  if (alertBox) {
-    const innerDialog =
-      alertBox.querySelector(".alert-content, .alert-box-content, .modal-content, .popup-content, [role='dialog']") ||
-      alertBox;
-    if (innerDialog && innerDialog !== alertBox) {
-      targets.push(innerDialog);
-    }
-    alertBox.querySelectorAll("*").forEach(el => {
-      if (
-        el.classList &&
-        (el.classList.contains("vi-snow-alert-box") || el.classList.contains("en-botanical-alert-box"))
-      ) {
-        targets.push(el);
-      }
-    });
-  }
-
-  targets.forEach(el => clearAlertBoxThemeLayers(el));
-}
-
-function resetAlertContentBeforeRender() {
-  const alertBox = document.getElementById("alertBox");
-  if (!alertBox) return;
-  const contentEl = alertBox.querySelector("#alertContent");
-  if (contentEl) {
-    contentEl.innerHTML = "";
-  }
 }
 
 function applyUsageNoteAlertBoxEffect() {
@@ -6945,7 +6765,7 @@ function applyUsageNoteAlertBoxEffect() {
     innerDialog.classList.add("en-botanical-alert-box");
     attachUsageNoteEnBotanicalLayers(innerDialog);
   } else {
-    cleanupUsageNoteAlertBox();
+    clearAlertBoxThemeLayers(innerDialog);
   }
 }
 
@@ -6954,26 +6774,11 @@ function applyUsageNoteViAlertBoxSnowEffect() {
   applyUsageNoteAlertBoxEffect();
 }
 
-// Tự động dọn lớp của Usage Note & xóa sạch #alertContent mỗi khi showAlertBox được gọi từ game khác
+// Tự động bắt mọi lần showAlertBox(...) trong game EN hoặc VI (cả đúng lẫn sai)
 (function bindUsageNoteAlertBoxHook() {
   if (typeof window.showAlertBox === "function" && !window.showAlertBox.__usageNoteThemedWrapped) {
     const originalShowAlertBox = window.showAlertBox;
     const wrappedShowAlertBox = function (...args) {
-      const gameEl = document.getElementById("game");
-      const activeGame = gameEl ? gameEl.dataset.activeGame : "";
-      const alertBoxEl = document.getElementById("alertBox");
-
-      if (activeGame !== "usage-note-vi" && activeGame !== "usage-note-en") {
-        cleanupUsageNoteAlertBox();
-      }
-
-      if (alertBoxEl) {
-        const alertContentEl = alertBoxEl.querySelector("#alertContent");
-        if (alertContentEl) {
-          alertContentEl.innerHTML = "";
-        }
-      }
-
       const result = originalShowAlertBox.apply(this, args);
       requestAnimationFrame(() => {
         applyUsageNoteAlertBoxEffect();
@@ -6983,34 +6788,6 @@ function applyUsageNoteViAlertBoxSnowEffect() {
     wrappedShowAlertBox.__usageNoteThemedWrapped = true;
     window.showAlertBox = wrappedShowAlertBox;
   }
-})();
-
-// Tự động dọn sạch #alertBox & #alertContent khi rời khỏi game Usage Note (EN / VI)
-(function watchLeavingUsageNoteGame() {
-  if (window.__usageNoteLeaveWatcherBound) return;
-  window.__usageNoteLeaveWatcherBound = true;
-
-  const gameEl = document.getElementById("game");
-  if (!gameEl || typeof MutationObserver === "undefined") return;
-
-  let prevGame = gameEl.dataset.activeGame || "";
-
-  const observer = new MutationObserver(() => {
-    const nextGame = gameEl.dataset.activeGame || "";
-    const wasUsageNote = prevGame === "usage-note-vi" || prevGame === "usage-note-en";
-    const isUsageNoteNow = nextGame === "usage-note-vi" || nextGame === "usage-note-en";
-
-    if (wasUsageNote && !isUsageNoteNow) {
-      cleanupUsageNoteAlertBox();
-      resetAlertContentBeforeRender();
-    }
-    prevGame = nextGame;
-  });
-
-  observer.observe(gameEl, {
-    attributes: true,
-    attributeFilter: ["data-active-game"]
-  });
 })();
 
 // ===================================================================
@@ -7036,12 +6813,11 @@ function startUsageNoteEn() {
     return;
   }
 
+  // Tắt hiệu ứng bọ của game Nghĩa tiếng Việt trên alertBox nếu đang bật
   const container = document.getElementById("game");
   container.style.paddingTop = "20px";
   container.dataset.activeGame = gameId;
   container.innerHTML = "";
-  cleanupUsageNoteAlertBox();
-  resetAlertContentBeforeRender();
 
   if (typeof syncLadybugAlertBoxes === "function") {
     syncLadybugAlertBoxes();
@@ -7088,15 +6864,13 @@ function startUsageNoteEn() {
         const pickedWord = btn.getAttribute("data-word") || "";
         const isCorrect = normalizeAnswer(pickedWord) === normalizeAnswer(item.word);
 
-        resetAlertContentBeforeRender();
-
         if (isCorrect) {
           btn.style.border = "2px solid lime";
           btn.style.boxShadow = "0 0 10px rgba(0, 255, 0, 0.4)";
 
           const content = `
             <div style="text-align:center;">
-              <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!</p>
+              <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác!</p>
               <p style="margin:5px 0;">
                 Từ: <b style="font-size:2.4em;">${escapeHtmlText(item.word)}</b>
                 <b style="font-size:1.6em;color:cyan;">(${escapeHtmlText(item.pronounce || "chưa có pronounce")})</b>
@@ -7184,12 +6958,11 @@ function startUsageNoteVi() {
     return;
   }
 
+  // Tắt hiệu ứng bọ của game Nghĩa tiếng Việt trên alertBox nếu đang bật
   const container = document.getElementById("game");
   container.style.paddingTop = "20px";
   container.dataset.activeGame = gameId;
   container.innerHTML = "";
-  cleanupUsageNoteAlertBox();
-  resetAlertContentBeforeRender();
 
   if (typeof syncLadybugAlertBoxes === "function") {
     syncLadybugAlertBoxes();
@@ -7235,8 +7008,6 @@ function startUsageNoteVi() {
       btn.addEventListener("click", () => {
         const pickedWord = btn.getAttribute("data-word") || "";
         const isCorrect = normalizeAnswer(pickedWord) === normalizeAnswer(item.word);
-
-        resetAlertContentBeforeRender();
 
         if (isCorrect) {
           btn.style.border = "2px solid lime";
