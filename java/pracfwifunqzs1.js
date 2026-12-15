@@ -4847,6 +4847,7 @@ function startCategorySort() {
       <p style="margin:5px 0;color:red;font-size:1.5em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
       <p style="margin:5px 0;">
         Từ: <b style="font-size:2.5em;">${escapeCategoryHTML(data.word)}</b>
+        <b style="font-size:1.8em;color:cyan;">(${escapeCategoryHTML(data.pronounce)})</b>
       </p>
       <p style="margin:5px 0;">
         Nghĩa: <b style="font-size:1.8em;color:darkgreen;">${escapeCategoryHTML(data.meaning)}</b>
