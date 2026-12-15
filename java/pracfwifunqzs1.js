@@ -4383,6 +4383,37 @@ function buildCategorySortFXMarkup(options = {}) {
             <circle cx="-9.5" cy="-3" r="7.5" fill="url(#flowerGrad_${svgUid})" />
             <circle cx="0" cy="0" r="4.5" fill="rgba(255, 245, 130, 0.78)" />
           </g>
+          
+          <!-- 3 bông hoa mới bổ sung trên bãi cỏ -->
+          <g transform="translate(250, 72) scale(0.76)">
+            <line x1="0" y1="0" x2="0" y2="43" stroke="rgba(165, 214, 167, 0.5)" stroke-width="2.2" />
+            <circle cx="0" cy="-10" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="9.5" cy="-3" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="6" cy="8.5" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="-6" cy="8.5" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="-9.5" cy="-3" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="0" cy="0" r="4.5" fill="rgba(255, 245, 130, 0.78)" />
+          </g>
+
+          <g transform="translate(415, 67) scale(0.82)">
+            <line x1="0" y1="0" x2="0" y2="48" stroke="rgba(165, 214, 167, 0.5)" stroke-width="2.2" />
+            <circle cx="0" cy="-10" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="9.5" cy="-3" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="6" cy="8.5" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="-6" cy="8.5" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="-9.5" cy="-3" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="0" cy="0" r="4.5" fill="rgba(255, 245, 130, 0.78)" />
+          </g>
+
+          <g transform="translate(720, 65) scale(0.8)">
+            <line x1="0" y1="0" x2="0" y2="50" stroke="rgba(165, 214, 167, 0.5)" stroke-width="2.2" />
+            <circle cx="0" cy="-10" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="9.5" cy="-3" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="6" cy="8.5" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="-6" cy="8.5" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="-9.5" cy="-3" r="7.5" fill="url(#flowerGrad_${svgUid})" />
+            <circle cx="0" cy="0" r="4.5" fill="rgba(255, 245, 130, 0.78)" />
+          </g>
         </svg>
       </div>
     </div>
