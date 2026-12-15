@@ -3353,6 +3353,11 @@ body.dark-mode .card.cs-card {
 
 /* Các con bướm dọc phía bên phải (chỉnh vị trí qua --right-x, --right-y) */
 .cs-right-edge-bf {
+  position: absolute;
+  width: 120px;
+  height: 100px;
+  pointer-events: none;
+  z-index: 2;
   transform-box: fill-box;
   transform-origin: center;
   will-change: transform, opacity;
@@ -3367,15 +3372,21 @@ body.dark-mode .card.cs-card {
   }
   30% {
     opacity: 0.98;
-    transform: translate3d(calc(var(--right-x, 0px) - 10px), calc(var(--right-y, 0px) - 8px), 0) rotate(calc(var(--right-rot, 0deg) + 4deg)) scale(calc(var(--right-scale, 0.56) * 1.08));
+    transform: translate3d(calc(var(--right-x, 0px) - 8px), calc(var(--right-y, 0px) - 6px), 0) rotate(calc(var(--right-rot, 0deg) + 4deg)) scale(calc(var(--right-scale, 0.56) * 1.08));
   }
   65% {
     opacity: 0.85;
-    transform: translate3d(calc(var(--right-x, 0px) - 6px), calc(var(--right-y, 0px) + 6px), 0) rotate(calc(var(--right-rot, 0deg) - 3deg)) scale(calc(var(--right-scale, 0.56) * 0.94));
+    transform: translate3d(calc(var(--right-x, 0px) - 4px), calc(var(--right-y, 0px) + 5px), 0) rotate(calc(var(--right-rot, 0deg) - 3deg)) scale(calc(var(--right-scale, 0.56) * 0.94));
   }
 }
 
+/* Bướm góc dưới bên trái */
 .cs-bottom-left-bf {
+  position: absolute;
+  width: 120px;
+  height: 100px;
+  pointer-events: none;
+  z-index: 2;
   transform-box: fill-box;
   transform-origin: center;
   will-change: transform, opacity;
@@ -3390,15 +3401,21 @@ body.dark-mode .card.cs-card {
   }
   30% {
     opacity: 0.98;
-    transform: translate3d(calc(var(--bl-x, 0px) + 10px), calc(var(--bl-y, 0px) - 10px), 0) rotate(calc(var(--bl-rot, 0deg) + 4deg)) scale(calc(var(--bl-scale, 0.56) * 1.08));
+    transform: translate3d(calc(var(--bl-x, 0px) + 8px), calc(var(--bl-y, 0px) - 8px), 0) rotate(calc(var(--bl-rot, 0deg) + 4deg)) scale(calc(var(--bl-scale, 0.56) * 1.08));
   }
   65% {
     opacity: 0.85;
-    transform: translate3d(calc(var(--bl-x, 0px) + 6px), calc(var(--bl-y, 0px) - 4px), 0) rotate(calc(var(--bl-rot, 0deg) - 3deg)) scale(calc(var(--bl-scale, 0.56) * 0.94));
+    transform: translate3d(calc(var(--bl-x, 0px) + 4px), calc(var(--bl-y, 0px) - 3px), 0) rotate(calc(var(--bl-rot, 0deg) - 3deg)) scale(calc(var(--bl-scale, 0.56) * 0.94));
   }
 }
 
+/* Bướm góc dưới bên phải */
 .cs-bottom-right-bf {
+  position: absolute;
+  width: 120px;
+  height: 100px;
+  pointer-events: none;
+  z-index: 2;
   transform-box: fill-box;
   transform-origin: center;
   will-change: transform, opacity;
@@ -3413,11 +3430,11 @@ body.dark-mode .card.cs-card {
   }
   30% {
     opacity: 0.98;
-    transform: translate3d(calc(var(--br-x, 0px) - 10px), calc(var(--br-y, 0px) - 10px), 0) rotate(calc(var(--br-rot, 0deg) + 4deg)) scale(calc(var(--br-scale, 0.56) * 1.08));
+    transform: translate3d(calc(var(--br-x, 0px) - 8px), calc(var(--br-y, 0px) - 8px), 0) rotate(calc(var(--br-rot, 0deg) + 4deg)) scale(calc(var(--br-scale, 0.56) * 1.08));
   }
   65% {
     opacity: 0.85;
-    transform: translate3d(calc(var(--br-x, 0px) - 6px), calc(var(--br-y, 0px) - 4px), 0) rotate(calc(var(--br-rot, 0deg) - 3deg)) scale(calc(var(--br-scale, 0.56) * 0.94));
+    transform: translate3d(calc(var(--br-x, 0px) - 4px), calc(var(--br-y, 0px) - 3px), 0) rotate(calc(var(--br-rot, 0deg) - 3deg)) scale(calc(var(--br-scale, 0.56) * 0.94));
   }
 }
 
