@@ -4828,7 +4828,7 @@ function startCategorySort() {
 
   function buildCorrectAlertHTML(data) {
     return `
-      <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác!</p>
+      <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!</p>
       <p style="margin:5px 0;">
         Từ: <b style="font-size:2.5em;">${escapeCategoryHTML(data.word)}</b>
         <b style="font-size:1.8em;color:cyan;">(${escapeCategoryHTML(data.pronounce)})</b>
@@ -4844,22 +4844,22 @@ function startCategorySort() {
 
   function buildWrongAlertHTML(data) {
     return `
-      <p style="margin:5px 0;color:red;font-size:2em;">❌ Chưa đúng!</p>
+      <p style="margin:5px 0;color:red;font-size:2em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
       <p style="margin:5px 0;">
         Từ: <b style="font-size:2.5em;">${escapeCategoryHTML(data.word)}</b>
       </p>
       <p style="margin:5px 0;">
-        Nghĩa: <b style="font-size:1.8em;color:green;">${escapeCategoryHTML(data.meaning)}</b>
+        Nghĩa: <b style="font-size:1.8em;color:darkgreen;">${escapeCategoryHTML(data.meaning)}</b>
       </p>
       <hr class="cs-alert-divider" />
       <p style="margin:6px 0;font-size:1.25em;text-align:left;">
         <b>Usage Note (EN):</b> ${escapeCategoryHTML(data.usageNote || "(chưa có Usage Note EN)")}
       </p>
-      <p style="margin:6px 0;font-size:1.25em;text-align:left;color:orange;">
+      <p style="margin:6px 0;font-size:1.25em;text-align:left;color:darkgreen;">
         <b>Usage Note (VI):</b> ${escapeCategoryHTML(data.usageNoteVi || "(chưa có Usage Note VI)")}
       </p>
       <hr class="cs-alert-divider" />
-      <p style="margin:8px 0;font-size:1.5em;color:orange;">
+      <p style="margin:8px 0;font-size:1.5em;color:yellow;">
         (Hãy kéo từ sang cột phù hợp lại một lần nữa)
       </p>
     `;
@@ -7064,7 +7064,7 @@ function startUsageNoteEn() {
 
           const content = `
             <div style="text-align:center;">
-              <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác!</p>
+              <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!</p>
               <p style="margin:5px 0;">
                 Từ: <b style="font-size:2.4em;">${escapeHtmlText(item.word)}</b>
                 <b style="font-size:1.6em;color:cyan;">(${escapeHtmlText(item.pronounce || "chưa có pronounce")})</b>
@@ -7209,7 +7209,7 @@ function startUsageNoteVi() {
 
           const content = `
             <div style="text-align:center;">
-              <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác!</p>
+              <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!</p>
               <p style="margin:5px 0;">
                 Từ: <b style="font-size:2.4em;">${escapeHtmlText(item.word)}</b>
                 <b style="font-size:1.6em;color:cyan;">(${escapeHtmlText(item.pronounce || "chưa có pronounce")})</b>
