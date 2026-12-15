@@ -3873,7 +3873,7 @@ function escapeCategoryHTML(str) {
     .replace(/'/g, "&#39;");
 }
 
-// Lặp lại theo trình tự: word -> usageNote -> example (dùng cho cả khi chọn đúng và chọn sai)
+// Lặp lại theo trình tự: word -> usageNote -> example (dùng cho cả phát âm lần đầu lẫn nút "Nói lại")
 function speakCategorySteps(item) {
   if (!item) return;
   const steps = [
@@ -3947,7 +3947,7 @@ function scrollCategorySortIntoView(targetEl) {
   });
 }
 
-// 26 màu riêng biệt cho 26 chú bướm đủ màu sắc
+// 26 màu riêng biệt cho 26 chú bướm nhiều màu sắc
 const CS_UNIQUE_BF_PALETTES = [
   { c1: "#84ffff", c2: "#29b6f6", c3: "#0277bd" },
   { c1: "#ccff90", c2: "#26a69a", c3: "#2e7d32" },
@@ -3977,6 +3977,46 @@ const CS_UNIQUE_BF_PALETTES = [
   { c1: "#80cbc4", c2: "#00897b", c3: "#004d40" }
 ];
 
+// Tạo 26 tọa độ cách đều nhau trên lưới, tránh đè nhau và tránh góc trên cùng bên trái
+function buildEvenlySpaced26Butterflies(refH = 500) {
+  const cols = 7;
+  const rows = 4;
+  const padX = 110;
+  const usableW = 1080 - padX * 2;
+  const topStart = 110;
+  const bottomEnd = Math.max(290, refH - 125);
+  const stepX = usableW / (cols - 1);
+  const stepY = (bottomEnd - topStart) / (rows - 1);
+
+  const list = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (list.length >= 26) break;
+
+      // So le nhẹ theo hàng để nhìn tự nhiên mà vẫn cách đều nhau
+      const staggerX = r % 2 === 1 ? stepX * 0.25 : 0;
+      const x = Math.round(padX + c * stepX + staggerX);
+      const y = Math.round(topStart + r * stepY);
+
+      // Bỏ qua bướm ở sát góc trên cùng bên trái
+      if (x < 155 && y < 125) continue;
+
+      const idx = list.length;
+      list.push({
+        x,
+        y,
+        scale: 0.48 + (idx % 3) * 0.03,
+        rot: ((idx % 5) - 2) * 6,
+        minOp: 0.36,
+        maxOp: 0.85,
+        dur: `${(2.6 + (idx % 6) * 0.15).toFixed(1)}s`,
+        delay: `${((idx % 7) * 0.25).toFixed(2)}s`
+      });
+    }
+  }
+  return list.slice(0, 26);
+}
+
 function renderSleekFireflyButterfliesDefsAndSVG(list, prefix = "csBfUniqueGrad") {
   const defs = list
     .map((b, idx) => {
@@ -3997,7 +4037,7 @@ function renderSleekFireflyButterfliesDefsAndSVG(list, prefix = "csBfUniqueGrad"
       return `
         <g class="cs-firefly-bf" style="
           --bf-rot:${b.rot || 0}deg;
-          --bf-scale:${b.scale || 1};
+          --bf-scale:${b.scale || 0.5};
           --bf-min-op:${b.minOp || 0.35};
           --bf-max-op:${b.maxOp || 0.84};
           --beat-dur:${b.dur || "3s"};
@@ -4100,7 +4140,7 @@ function buildDispersedNonOverlappingOrbsHTML(goldCount = 13, pinkCount = 13, re
     .join("");
 }
 
-// Tạo lớp hiệu ứng mây bay, cầu vồng, 26 con bướm đủ màu sắc, cỏ & bóng vàng/hồng
+// Tạo lớp hiệu ứng mây bay, cầu vồng, 26 con bướm cách đều nhau, cỏ & bóng vàng/hồng
 function buildCategorySortFXMarkup(options = {}) {
   const {
     wrapperClass = "cs-card-fx",
@@ -4108,48 +4148,12 @@ function buildCategorySortFXMarkup(options = {}) {
     svgUid = "card",
     goldCount = 13,
     pinkCount = 13,
-    refH = 500,
-    excludeTopLeftButterfly = false
+    refH = 500
   } = options;
 
   const balancedDispersedOrbsHTML = buildDispersedNonOverlappingOrbsHTML(goldCount, pinkCount, refH);
-
-  let cardButterflies = [
-    { x: 95, y: 95, scale: 0.72, rot: -16, minOp: 0.36, maxOp: 0.86, dur: "2.7s", delay: "0s" },
-    { x: 175, y: 78, scale: 0.56, rot: 12, minOp: 0.34, maxOp: 0.84, dur: "2.9s", delay: "0.4s" },
-    { x: 245, y: 122, scale: 0.62, rot: 14, minOp: 0.32, maxOp: 0.82, dur: "3.1s", delay: "0.5s" },
-    { x: 325, y: 72, scale: 0.58, rot: -14, minOp: 0.35, maxOp: 0.85, dur: "2.8s", delay: "1.2s" },
-    { x: 395, y: 92, scale: 0.66, rot: -10, minOp: 0.35, maxOp: 0.85, dur: "2.9s", delay: "1.1s" },
-    { x: 475, y: 75, scale: 0.60, rot: 15, minOp: 0.34, maxOp: 0.84, dur: "3.0s", delay: "0.7s" },
-    { x: 555, y: 108, scale: 0.76, rot: 12, minOp: 0.34, maxOp: 0.84, dur: "3.2s", delay: "0.3s" },
-    { x: 640, y: 76, scale: 0.58, rot: -11, minOp: 0.36, maxOp: 0.86, dur: "2.7s", delay: "1.4s" },
-    { x: 720, y: 94, scale: 0.64, rot: -14, minOp: 0.36, maxOp: 0.86, dur: "2.6s", delay: "1.6s" },
-    { x: 805, y: 80, scale: 0.60, rot: 10, minOp: 0.34, maxOp: 0.84, dur: "3.1s", delay: "0.2s" },
-    { x: 885, y: 115, scale: 0.70, rot: 16, minOp: 0.34, maxOp: 0.84, dur: "3.0s", delay: "0.8s" },
-    { x: 995, y: 155, scale: 0.64, rot: -18, minOp: 0.35, maxOp: 0.85, dur: "2.8s", delay: "1.9s" },
-
-    { x: 85, y: 245, scale: 0.64, rot: 12, minOp: 0.32, maxOp: 0.82, dur: "3.3s", delay: "1.2s" },
-    { x: 205, y: 215, scale: 0.58, rot: -15, minOp: 0.33, maxOp: 0.83, dur: "2.9s", delay: "0.9s" },
-    { x: 315, y: 255, scale: 0.56, rot: -12, minOp: 0.32, maxOp: 0.82, dur: "2.8s", delay: "0.6s" },
-    { x: 445, y: 220, scale: 0.62, rot: 13, minOp: 0.35, maxOp: 0.85, dur: "3.1s", delay: "1.3s" },
-    { x: 565, y: 270, scale: 0.58, rot: -10, minOp: 0.34, maxOp: 0.84, dur: "2.7s", delay: "0.5s" },
-    { x: 665, y: 235, scale: 0.62, rot: 15, minOp: 0.32, maxOp: 0.82, dur: "3.0s", delay: "1.5s" },
-    { x: 810, y: 225, scale: 0.60, rot: -14, minOp: 0.34, maxOp: 0.84, dur: "2.9s", delay: "1.1s" },
-    { x: 945, y: 285, scale: 0.68, rot: -14, minOp: 0.35, maxOp: 0.85, dur: "2.7s", delay: "0.9s" },
-
-    { x: 145, y: 385, scale: 0.68, rot: -14, minOp: 0.34, maxOp: 0.84, dur: "3.1s", delay: "0.4s" },
-    { x: 285, y: 365, scale: 0.60, rot: 12, minOp: 0.33, maxOp: 0.83, dur: "2.8s", delay: "1.4s" },
-    { x: 430, y: 390, scale: 0.62, rot: 11, minOp: 0.35, maxOp: 0.85, dur: "2.9s", delay: "1.7s" },
-    { x: 585, y: 375, scale: 0.64, rot: -13, minOp: 0.34, maxOp: 0.84, dur: "3.2s", delay: "0.6s" },
-    { x: 745, y: 392, scale: 0.66, rot: -12, minOp: 0.33, maxOp: 0.83, dur: "3.2s", delay: "1.0s" },
-    { x: 930, y: 395, scale: 0.62, rot: 14, minOp: 0.32, maxOp: 0.82, dur: "2.8s", delay: "2.0s" }
-  ];
-
-  if (excludeTopLeftButterfly) {
-    cardButterflies = cardButterflies.filter(b => !(b.x < 160 && b.y < 140));
-  }
-
-  const bfRendered = renderSleekFireflyButterfliesDefsAndSVG(cardButterflies, gradPrefix);
+  const spacedButterflies = buildEvenlySpaced26Butterflies(refH);
+  const bfRendered = renderSleekFireflyButterfliesDefsAndSVG(spacedButterflies, gradPrefix);
 
   return `
     <div class="${wrapperClass}" aria-hidden="true">
@@ -4283,8 +4287,7 @@ function buildCategorySortCardFXHTML() {
     svgUid: "card",
     goldCount: 13,
     pinkCount: 13,
-    refH: 500,
-    excludeTopLeftButterfly: false
+    refH: 500
   });
 }
 
@@ -4295,8 +4298,7 @@ function buildCategorySortAlertFXHTML() {
     svgUid: "alert_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
     goldCount: 9,
     pinkCount: 9,
-    refH: 600,
-    excludeTopLeftButterfly: true
+    refH: 600
   });
 }
 
@@ -4418,6 +4420,10 @@ function presentCategoryAlert(bodyHtml, speakItem) {
   requestAnimationFrame(() => {
     applyCategoryEffectsToAlertBox();
   });
+
+  if (speakItem) {
+    speakCategorySteps(speakItem);
+  }
 }
 
 // Bắt nút "Nói lại" có sẵn trên trang (nếu có) khi đang ở Category Sort
@@ -4635,7 +4641,7 @@ function startCategorySort() {
         meaning: item.meaning,
         pronounce: item.pronounce || item.ipa || item.phonetic || "chưa có pronounce",
         usageNote: item.usageNote || "",
-        usageNoteVi: item.usageNoteVi || item.noteVi || "",
+        usageNoteVi: item.usageNoteTranslation || item.usageNoteVi || item.noteVi || "",
         example: item.example || "",
         examplePronounce: item.examplePronounce || "chưa có pronounce",
         translation: item.translation || item.exampleVi || item.exampleMeaning || "(chưa có dịch)"
@@ -4738,7 +4744,6 @@ function startCategorySort() {
       updateStatus();
 
       presentCategoryAlert(buildCorrectAlertHTML(data), data);
-      speakCategorySteps(data);
 
       if (completedCount >= targetTotal) {
         if (typeof addPoint === "function") {
@@ -4771,7 +4776,6 @@ function startCategorySort() {
       clearChipSelection();
 
       presentCategoryAlert(buildWrongAlertHTML(data), data);
-      speakCategorySteps(data);
     }
   }
 
