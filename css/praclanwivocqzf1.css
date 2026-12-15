@@ -3177,7 +3177,7 @@ body.dark-mode .ws-board-item.solved {
   isolation: isolate;
 }
 
-/* Thẻ chính Category Sort */
+/* Thẻ chính Category Sort - nền trống trơn, trong suốt */
 .card.cs-card {
   position: relative;
   z-index: 2;
@@ -3188,190 +3188,40 @@ body.dark-mode .ws-board-item.solved {
   padding: 36px 38px 46px 38px;
   border-radius: 16px;
   overflow: visible;
-  background: rgba(255, 255, 255, 0.28);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  border: 2px solid #333;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 2px solid rgba(51, 51, 51, 0.35);
+  box-shadow: none;
+  color: #111111;
   display: flex;
   flex-direction: column;
   gap: 18px;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 body.dark-mode .card.cs-card {
-  background: rgba(15, 23, 36, 0.45);
-  border: 2px solid #333;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  box-shadow: none;
+  color: #ffffff;
 }
 
-/* Lớp hiệu ứng CHỈ NẰM BÊN TRONG NỀN THẺ CARD hoặc #alertBox */
+/* Ẩn / bỏ hoàn toàn các lớp hiệu ứng lá cây & trang trí cũ nếu còn sót trong DOM */
 .cs-card-fx,
-.cs-alert-fx {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-  contain: strict;
-}
-
-/* Trời xanh trong suốt, cầu vồng & mây bay nhẹ nhàng nằm gọn ở cạnh trên */
-.cs-card-sky {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 126px;
-  pointer-events: none;
-  z-index: 1;
-  overflow: hidden;
-}
-
-.cs-card-sky-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.cs-rainbow-arc {
-  transform-box: fill-box;
-  transform-origin: center;
-  will-change: opacity;
-  animation: csRainbowShimmer 8s ease-in-out infinite;
-}
-
-@keyframes csRainbowShimmer {
-  0%, 100% {
-    opacity: 0.42;
-  }
-  50% {
-    opacity: 0.65;
-  }
-}
-
-.cs-cloud-drift-slow {
-  transform-box: fill-box;
-  transform-origin: center;
-  will-change: transform;
-  animation: csCloudDriftA 24s ease-in-out infinite alternate;
-}
-
-.cs-cloud-drift-med {
-  transform-box: fill-box;
-  transform-origin: center;
-  will-change: transform;
-  animation: csCloudDriftB 18s ease-in-out infinite alternate;
-}
-
-@keyframes csCloudDriftA {
-  0% {
-    transform: translate3d(-12px, 0, 0);
-  }
-  100% {
-    transform: translate3d(14px, 0, 0);
-  }
-}
-
-@keyframes csCloudDriftB {
-  0% {
-    transform: translate3d(12px, 0, 0);
-  }
-  100% {
-    transform: translate3d(-14px, 0, 0);
-  }
-}
-
-/* Bong bóng vòng tròn vàng mờ ảo tĩnh */
-.cs-gold-orb {
-  position: absolute;
-  z-index: 0;
-  border-radius: 50%;
-  opacity: 0.34;
-  background: radial-gradient(
-    circle at 30% 28%,
-    rgba(255, 253, 224, 0.58) 0%,
-    rgba(255, 224, 102, 0.34) 48%,
-    rgba(255, 179, 0, 0.14) 75%,
-    rgba(255, 160, 0, 0) 100%
-  );
-}
-
-/* Bong bóng vòng tròn hồng mờ ảo tĩnh */
-.cs-pink-orb {
-  position: absolute;
-  z-index: 0;
-  border-radius: 50%;
-  opacity: 0.32;
-  background: radial-gradient(
-    circle at 32% 30%,
-    rgba(255, 255, 255, 0.62) 0%,
-    rgba(248, 187, 208, 0.44) 44%,
-    rgba(206, 147, 216, 0.24) 74%,
-    rgba(206, 147, 216, 0) 100%
-  );
-}
-
-/* Cỏ xanh & hoa gradient trong suốt nằm gọn ở cạnh dưới */
-.cs-card-meadow {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 112px;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.cs-card-meadow-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-/* Đưa toàn bộ nội dung chính của thẻ lên trên lớp hiệu ứng nền thẻ */
-.card.cs-card > *:not(.cs-card-fx):not(.cs-corner-img) {
-  position: relative;
-  z-index: 2;
-}
-
-/* 4 hình trang trí ở 4 góc */
+.cs-card-sky,
+.cs-card-sky-svg,
+.cs-rainbow-arc,
+.cs-cloud-drift-slow,
+.cs-cloud-drift-med,
+.cs-card-bf-svg,
+.cs-firefly-bf,
+.cs-gold-orb,
+.cs-pink-orb,
+.cs-card-meadow,
+.cs-card-meadow-svg,
 .cs-corner-img {
-  position: absolute;
-  width: 74px;
-  height: 74px;
-  object-fit: contain;
-  pointer-events: none;
-  z-index: 6;
-  opacity: 0.95;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.3));
-}
-
-.cs-corner-img.cs-corner-tl {
-  top: -20px;
-  left: -20px;
-}
-
-.cs-corner-img.cs-corner-tr {
-  top: -20px;
-  right: -20px;
-}
-
-.cs-corner-img.cs-corner-bl {
-  bottom: -20px;
-  left: -20px;
-}
-
-.cs-corner-img.cs-corner-br {
-  bottom: -20px;
-  right: -20px;
-}
-
-.cs-corner-img[src=""],
-.cs-corner-img:not([src]),
-.cs-corner-img.is-broken {
-  display: none;
+  display: none !important;
 }
 
 .cs-header {
@@ -3412,16 +3262,16 @@ body.dark-mode .card.cs-card {
   border-radius: 12px;
   padding: 14px;
   min-height: 220px;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  background: transparent;
+  border: 1.5px solid rgba(51, 51, 51, 0.28);
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
 body.dark-mode .cs-column {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.16);
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .cs-col-title {
@@ -3517,13 +3367,14 @@ body.dark-mode .dropBox {
   border-radius: 8px;
   font-size: 20px;
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.78);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  background: transparent;
+  border: 1px solid rgba(51, 51, 51, 0.2);
   word-break: break-word;
 }
 
 body.dark-mode .cs-dropped-item {
-  background: rgba(0, 0, 0, 0.35);
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.18);
 }
 
 .cs-footer {
@@ -3534,46 +3385,123 @@ body.dark-mode .cs-dropped-item {
   gap: 12px;
 }
 
-.cs-next-btn {
-  padding: 11px 22px;
-  font-size: 21px;
-  font-weight: 700;
-  color: #ffffff;
-  background: linear-gradient(180deg, #42a5f5, #1976d2);
-  border: none;
-  border-radius: 10px;
+/* Dùng đồng bộ kiểu .button2 (nếu file CSS chính đã có .button2 thì sẽ kế thừa, phần dưới làm fallback an toàn) */
+.button2 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   cursor: pointer;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+  font-weight: 700;
+  text-decoration: none;
   transition: transform 0.15s ease, filter 0.15s ease;
 }
 
-.cs-next-btn:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.07);
+.cs-next-btn.button2 {
+  padding: 11px 22px;
+  font-size: 21px;
+  border-radius: 10px;
 }
 
-/* ==================== ALERTBOX TRONG SUỐT + HIỆU ỨNG ==================== */
-#alertBox.cs-alert-transparent {
-  background: rgba(255, 255, 255, 0.36) !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
+/* ==================== SHOW ALERT BOX (ĐÚNG / SAI) ==================== */
+.cs-alert-box {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 20px 24px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #111111;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
   text-align: center;
+  line-height: 1.5;
 }
 
-body.dark-mode #alertBox.cs-alert-transparent {
-  background: rgba(15, 23, 36, 0.5) !important;
+body.dark-mode .cs-alert-box {
+  background: rgba(20, 28, 42, 0.96);
+  color: #ffffff;
 }
 
-#alertBox.cs-alert-transparent > *:not(.cs-alert-fx) {
-  position: relative;
-  z-index: 2;
+.cs-alert-title--correct {
+  font-size: 26px;
+  font-weight: 800;
+  color: #1b8a3e;
+  margin-bottom: 8px;
 }
 
-.cs-alert-btn-row {
+.cs-alert-title--wrong {
+  font-size: 26px;
+  font-weight: 800;
+  color: #e53935;
+  margin-bottom: 8px;
+}
+
+.cs-alert-word-line {
+  font-size: 28px;
+  font-weight: 800;
+  margin: 6px 0;
+}
+
+.cs-alert-ipa {
+  font-size: 20px;
+  font-weight: 600;
+  color: #1976d2;
+  margin-left: 6px;
+}
+
+.cs-alert-meaning {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 6px 0 10px 0;
+}
+
+.cs-alert-divider {
+  border: none;
+  border-top: 1.5px solid rgba(0, 0, 0, 0.18);
+  margin: 12px 0;
+}
+
+body.dark-mode .cs-alert-divider {
+  border-top-color: rgba(255, 255, 255, 0.22);
+}
+
+.cs-alert-note-en {
+  font-size: 18px;
+  text-align: left;
+  margin: 6px 0;
+}
+
+.cs-alert-note-vi {
+  font-size: 18px;
+  text-align: left;
+  color: #d97706;
+  margin: 6px 0;
+}
+
+.cs-alert-example {
+  font-size: 19px;
+  font-weight: 700;
+  margin: 10px 0 4px 0;
+}
+
+.cs-alert-example-vi {
+  font-size: 18px;
+  opacity: 0.9;
+  margin: 4px 0 12px 0;
+}
+
+.cs-alert-reprompt {
+  font-size: 19px;
+  font-weight: 700;
+  color: #e67e22;
+  margin: 10px 0 14px 0;
+}
+
+.cs-alert-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  align-items: center;
-  gap: 10px;
+  gap: 12px;
   margin-top: 14px;
 }
 
@@ -3587,10 +3515,6 @@ body.dark-mode #alertBox.cs-alert-transparent {
   .card.cs-card {
     padding: 24px 16px 38px 16px;
   }
-  .cs-corner-img {
-    width: 54px;
-    height: 54px;
-  }
   .cs-title {
     font-size: 28px;
   }
@@ -3602,12 +3526,6 @@ body.dark-mode #alertBox.cs-alert-transparent {
   }
   .cs-board {
     grid-template-columns: 1fr;
-  }
-  .cs-card-sky {
-    height: 94px;
-  }
-  .cs-card-meadow {
-    height: 86px;
   }
 }
 
