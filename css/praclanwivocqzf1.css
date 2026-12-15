@@ -3285,7 +3285,7 @@ body.dark-mode .card.cs-card {
   }
 }
 
-/* SVG bướm cánh thon dài cân đối */
+/* SVG 26 bướm nhiều màu sắc: cách đều, xa nhau, thu nhỏ -> phóng to rồi biến mất */
 .cs-card-bf-svg {
   position: absolute;
   inset: 0;
@@ -3299,30 +3299,34 @@ body.dark-mode .card.cs-card {
   transform-box: fill-box;
   transform-origin: center;
   will-change: transform, opacity;
-  animation: csFireflyBeat var(--beat-dur, 3s) ease-in-out infinite;
+  animation: csButterflyPopVanish var(--beat-dur, 5.2s) ease-in-out infinite;
   animation-delay: var(--beat-delay, 0s);
 }
 
-@keyframes csFireflyBeat {
-  0%, 100% {
-    opacity: var(--bf-min-op, 0.35);
-    transform: translate3d(0, 0, 0) rotate(var(--bf-rot, 0deg)) scale(var(--bf-scale, 1));
+@keyframes csButterflyPopVanish {
+  0% {
+    opacity: 0.78;
+    transform: translate3d(0, 0, 0) rotate(var(--bf-rot, 0deg)) scale(var(--bf-scale, 0.45));
   }
-  15% {
-    opacity: var(--bf-max-op, 0.84);
-    transform: translate3d(2px, -3px, 0) rotate(calc(var(--bf-rot, 0deg) + 2deg)) scale(calc(var(--bf-scale, 1) * 1.05));
+  25% {
+    opacity: 0.85;
+    transform: translate3d(2px, -3px, 0) rotate(calc(var(--bf-rot, 0deg) + 3deg)) scale(calc(var(--bf-scale, 0.45) * 0.62));
   }
-  30% {
-    opacity: calc((var(--bf-min-op, 0.35) + var(--bf-max-op, 0.84)) * 0.55);
-    transform: translate3d(3px, -4px, 0) rotate(calc(var(--bf-rot, 0deg) - 1deg)) scale(var(--bf-scale, 1));
+  55% {
+    opacity: 0.92;
+    transform: translate3d(4px, -5px, 0) rotate(calc(var(--bf-rot, 0deg) - 2deg)) scale(calc(var(--bf-scale, 0.45) * 1.28));
   }
-  45% {
-    opacity: var(--bf-max-op, 0.84);
-    transform: translate3d(4px, -5px, 0) rotate(calc(var(--bf-rot, 0deg) + 2deg)) scale(calc(var(--bf-scale, 1) * 1.04));
+  80% {
+    opacity: 0.42;
+    transform: translate3d(6px, -7px, 0) rotate(calc(var(--bf-rot, 0deg) + 4deg)) scale(calc(var(--bf-scale, 0.45) * 1.42));
   }
-  75% {
-    opacity: var(--bf-min-op, 0.35);
-    transform: translate3d(2px, -2px, 0) rotate(calc(var(--bf-rot, 0deg) - 1deg)) scale(var(--bf-scale, 1));
+  92% {
+    opacity: 0;
+    transform: translate3d(6px, -7px, 0) rotate(calc(var(--bf-rot, 0deg) + 4deg)) scale(calc(var(--bf-scale, 0.45) * 0.25));
+  }
+  100% {
+    opacity: 0.78;
+    transform: translate3d(0, 0, 0) rotate(var(--bf-rot, 0deg)) scale(var(--bf-scale, 0.45));
   }
 }
 
