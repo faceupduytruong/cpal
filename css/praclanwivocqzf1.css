@@ -3285,7 +3285,7 @@ body.dark-mode .card.cs-card {
   }
 }
 
-/* SVG 26 bướm nhiều màu sắc: cách đều, xa nhau, thu nhỏ -> phóng to rồi biến mất */
+/* SVG 26 bướm nhiều màu sắc: cách đều, xa nhau, trải dài từ mây đến bãi cỏ */
 .cs-card-bf-svg {
   position: absolute;
   inset: 0;
@@ -3299,34 +3299,87 @@ body.dark-mode .card.cs-card {
   transform-box: fill-box;
   transform-origin: center;
   will-change: transform, opacity;
-  animation: csButterflyPopVanish var(--beat-dur, 5.2s) ease-in-out infinite;
+  animation: csButterflyScaleVanish var(--beat-dur, 9s) ease-in-out infinite;
   animation-delay: var(--beat-delay, 0s);
 }
 
-@keyframes csButterflyPopVanish {
+/* Phóng to - thu nhỏ tạo cảm giác chuyển động trong lúc mờ dần rồi biến mất lâu hơn */
+@keyframes csButterflyScaleVanish {
   0% {
+    opacity: 0.82;
+    transform: translate3d(0, 0, 0) rotate(var(--bf-rot, 0deg)) scale(var(--bf-scale, 0.44));
+  }
+  20% {
+    opacity: 0.86;
+    transform: translate3d(3px, -3px, 0) rotate(calc(var(--bf-rot, 0deg) + 2deg)) scale(calc(var(--bf-scale, 0.44) * 1.18));
+  }
+  38% {
     opacity: 0.78;
-    transform: translate3d(0, 0, 0) rotate(var(--bf-rot, 0deg)) scale(var(--bf-scale, 0.45));
+    transform: translate3d(5px, -5px, 0) rotate(calc(var(--bf-rot, 0deg) - 2deg)) scale(calc(var(--bf-scale, 0.44) * 0.78));
   }
-  25% {
-    opacity: 0.85;
-    transform: translate3d(2px, -3px, 0) rotate(calc(var(--bf-rot, 0deg) + 3deg)) scale(calc(var(--bf-scale, 0.45) * 0.62));
+  56% {
+    opacity: 0.56;
+    transform: translate3d(7px, -7px, 0) rotate(calc(var(--bf-rot, 0deg) + 3deg)) scale(calc(var(--bf-scale, 0.44) * 1.24));
   }
-  55% {
-    opacity: 0.92;
-    transform: translate3d(4px, -5px, 0) rotate(calc(var(--bf-rot, 0deg) - 2deg)) scale(calc(var(--bf-scale, 0.45) * 1.28));
+  70% {
+    opacity: 0.28;
+    transform: translate3d(8px, -8px, 0) rotate(calc(var(--bf-rot, 0deg) - 1deg)) scale(calc(var(--bf-scale, 0.44) * 0.68));
   }
   80% {
-    opacity: 0.42;
-    transform: translate3d(6px, -7px, 0) rotate(calc(var(--bf-rot, 0deg) + 4deg)) scale(calc(var(--bf-scale, 0.45) * 1.42));
+    opacity: 0.08;
+    transform: translate3d(9px, -9px, 0) rotate(calc(var(--bf-rot, 0deg) + 2deg)) scale(calc(var(--bf-scale, 0.44) * 1.05));
   }
-  92% {
+  84% {
     opacity: 0;
-    transform: translate3d(6px, -7px, 0) rotate(calc(var(--bf-rot, 0deg) + 4deg)) scale(calc(var(--bf-scale, 0.45) * 0.25));
+    transform: translate3d(9px, -9px, 0) rotate(calc(var(--bf-rot, 0deg) + 2deg)) scale(calc(var(--bf-scale, 0.44) * 0.45));
+  }
+  96% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(var(--bf-rot, 0deg)) scale(calc(var(--bf-scale, 0.44) * 0.55));
   }
   100% {
-    opacity: 0.78;
-    transform: translate3d(0, 0, 0) rotate(var(--bf-rot, 0deg)) scale(var(--bf-scale, 0.45));
+    opacity: 0.82;
+    transform: translate3d(0, 0, 0) rotate(var(--bf-rot, 0deg)) scale(var(--bf-scale, 0.44));
+  }
+}
+
+/* Cánh bướm chuyển động đối xứng ở 4 góc (dịch xuống/vào trong một chút để lộ trọn nét đẹp) */
+.cs-corner-bf-group {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: csCornerButterflyFlutter 3.6s ease-in-out infinite;
+}
+
+.cs-corner-bf-tl {
+  animation-delay: 0s;
+}
+.cs-corner-bf-tr {
+  animation-delay: 0.9s;
+}
+.cs-corner-bf-bl {
+  animation-delay: 1.8s;
+}
+.cs-corner-bf-br {
+  animation-delay: 2.7s;
+}
+
+@keyframes csCornerButterflyFlutter {
+  0%, 100% {
+    opacity: 0.88;
+    transform: translate3d(0, 0, 0) scale(0.56) rotate(0deg);
+  }
+  25% {
+    opacity: 0.95;
+    transform: translate3d(4px, 5px, 0) scale(0.66) rotate(5deg);
+  }
+  50% {
+    opacity: 0.84;
+    transform: translate3d(2px, 8px, 0) scale(0.52) rotate(-4deg);
+  }
+  75% {
+    opacity: 0.94;
+    transform: translate3d(5px, 4px, 0) scale(0.64) rotate(3deg);
   }
 }
 
