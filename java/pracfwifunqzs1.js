@@ -3854,13 +3854,16 @@ const CS_CORNER_IMAGES = {
   bottomRight: "https://www.dropbox.com/scl/fi/fhjmpl41jr4uowp3118v6/bottomRight.png?rlkey=wa6u0qzjy8jvlj1sdn52zrhdi&st=m4qt8m9z&raw=1"
 };
 
-// Cấu hình từng con bướm dọc mép cạnh bên trái (từ dưới lên trên, có thể chỉnh x, y, scale, rot, delay từng con)
+// Cấu hình từng con bướm dọc mép cạnh bên trái (từ dưới lên trên, chỉnh tự do x, y, offsetX, offsetY, scale, rot, delay)
 const CS_LEFT_EDGE_BUTTERFLIES = [
-  { x: 52, y: 430, scale: 0.54, rot: 10, delay: "0.0s", pIdx: 8 },
-  { x: 56, y: 315, scale: 0.54, rot: 4, delay: "0.6s", pIdx: 3 },
-  { x: 56, y: 200, scale: 0.54, rot: -4, delay: "1.2s", pIdx: 1 },
-  { x: 64, y: 76,  scale: 0.56, rot: -10, delay: "1.8s", pIdx: 0 }
+  { x: 52, y: 430, offsetX: 0, offsetY: 0, scale: 0.54, rot: 10, delay: "0.0s", pIdx: 8 },
+  { x: 56, y: 315, offsetX: 0, offsetY: 0, scale: 0.54, rot: 4, delay: "0.6s", pIdx: 3 },
+  { x: 56, y: 200, offsetX: 0, offsetY: 0, scale: 0.54, rot: -4, delay: "1.2s", pIdx: 1 },
+  { x: 64, y: 82,  offsetX: 0, offsetY: 8, scale: 0.56, rot: -10, delay: "1.8s", pIdx: 0 }
 ];
+
+// Tùy chỉnh bù vị trí (offsetX, offsetY) cho từng con trong 26 con bướm (index 0..25) theo ý muốn
+const CS_26_BUTTERFLY_OFFSETS = Array.from({ length: 26 }, () => ({ x: 0, y: 0 }));
 
 let csCurrentSpeakItem = null;
 
@@ -4001,17 +4004,18 @@ function buildEvenlySpaced26Butterflies(refH = 500) {
     for (let c = 0; c < cols; c++) {
       if (list.length >= 26) break;
 
+      const idx = list.length;
+      const customOff = CS_26_BUTTERFLY_OFFSETS[idx] || { x: 0, y: 0 };
       const x = Math.round(padX + c * stepX + (r % 2 === 1 ? stepX * 0.14 : -stepX * 0.08));
       const y = Math.round(topStart + r * stepY + (c % 2 === 0 ? -stepY * 0.08 : stepY * 0.08));
-
-      const idx = list.length;
-      // Thời gian hiển thị rồi biến mất rất nhanh chỉ 1-2 giây (1.1s - 1.9s)
       const durSec = (1.1 + (idx % 9) * 0.1).toFixed(1);
       const delaySec = ((idx % 7) * 0.22).toFixed(2);
 
       list.push({
         x,
         y,
+        offsetX: customOff.x || 0,
+        offsetY: customOff.y || 0,
         scale: 0.40 + (idx % 3) * 0.025,
         rot: ((idx % 5) - 2) * 5,
         dur: `${durSec}s`,
@@ -4057,6 +4061,8 @@ function buildLeftEdgeButterfliesSVG(svgUid, refH = 500) {
     const adjY = Math.round(b.y * ratioY);
     return `
       <g class="cs-left-edge-bf" style="
+        --left-x:${b.offsetX ?? 0}px;
+        --left-y:${b.offsetY ?? 0}px;
         --left-rot:${b.rot ?? 0}deg;
         --left-scale:${b.scale ?? 0.54};
         --left-delay:${b.delay ?? "0s"};
@@ -4088,6 +4094,8 @@ function renderSleekFireflyButterfliesDefsAndSVG(list, prefix = "csBfUniqueGrad"
       const gradId = `${prefix}_${idx}`;
       return `
         <g class="cs-firefly-bf" style="
+          --bf-x:${b.offsetX || 0}px;
+          --bf-y:${b.offsetY || 0}px;
           --bf-rot:${b.rot || 0}deg;
           --bf-scale:${b.scale || 0.44};
           --beat-dur:${b.dur || "1.5s"};
@@ -4245,7 +4253,6 @@ function buildCategorySortFXMarkup(options = {}) {
 
           <g class="cs-cloud-drift-med" fill="url(#cloudGrad_${svgUid})" opacity="0.86">
             <path d="M185,26 C185,15 196,9 207,12 C213,3 229,2 238,11 C249,8 261,14 261,24 C268,26 271,32 266,37 L188,37 C181,36 180,30 185,26 Z" />
-            <!-- Đám mây bổ sung nhét vào chỗ trống giữa 261 và 385 -->
             <path d="M292,38 C292,26 304,20 315,23 C321,13 337,12 346,21 C357,19 369,25 369,35 C375,37 378,44 373,49 L295,49 C288,48 287,42 292,38 Z" />
             <path d="M515,24 C515,14 525,8 535,11 C541,3 555,2 563,10 C573,8 584,13 584,22 C590,24 593,29 588,34 L518,34 C511,33 510,28 515,24 Z" />
             <path d="M785,28 C785,17 796,11 807,14 C813,5 829,4 838,13 C849,10 861,16 861,26 C868,28 871,34 866,39 L788,39 C781,38 780,32 785,28 Z" />
