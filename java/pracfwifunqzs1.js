@@ -3873,7 +3873,7 @@ function escapeCategoryHTML(str) {
     .replace(/'/g, "&#39;");
 }
 
-// Phát âm tuần tự theo trình tự: word -> usageNote -> example (dùng cho cả khi chọn đúng và chọn sai)
+// Lặp lại theo trình tự: word -> usageNote -> example (dùng cho cả khi chọn đúng và chọn sai)
 function speakCategorySteps(item) {
   if (!item) return;
   const steps = [
@@ -3945,6 +3945,81 @@ function scrollCategorySortIntoView(targetEl) {
     const targetY = Math.max(0, rect.top + window.scrollY - 20);
     window.scrollTo({ top: targetY, behavior: "smooth" });
   });
+}
+
+// 26 màu riêng biệt cho 26 chú bướm đủ màu sắc
+const CS_UNIQUE_BF_PALETTES = [
+  { c1: "#84ffff", c2: "#29b6f6", c3: "#0277bd" },
+  { c1: "#ccff90", c2: "#26a69a", c3: "#2e7d32" },
+  { c1: "#fffde7", c2: "#ffd54f", c3: "#ff8f00" },
+  { c1: "#f8bbd0", c2: "#ce93d8", c3: "#7b1fa2" },
+  { c1: "#ffe0b2", c2: "#ff8a65", c3: "#d84315" },
+  { c1: "#e1bee7", c2: "#7986cb", c3: "#283593" },
+  { c1: "#b2ebf2", c2: "#00acc1", c3: "#006064" },
+  { c1: "#f4ff81", c2: "#9ccc65", c3: "#558b2f" },
+  { c1: "#fce4ec", c2: "#f06292", c3: "#ad1457" },
+  { c1: "#d1c4e9", c2: "#9575cd", c3: "#4527a0" },
+  { c1: "#b9f6ca", c2: "#00e676", c3: "#1b5e20" },
+  { c1: "#ffe57f", c2: "#ffa000", c3: "#e65100" },
+  { c1: "#e0f7fa", c2: "#4dd0e1", c3: "#00838f" },
+  { c1: "#ffd180", c2: "#ff6e40", c3: "#bf360c" },
+  { c1: "#ea80fc", c2: "#ab47bc", c3: "#4a148c" },
+  { c1: "#ff8a80", c2: "#ff5252", c3: "#c62828" },
+  { c1: "#82b1ff", c2: "#448aff", c3: "#1565c0" },
+  { c1: "#a7ffeb", c2: "#1de9b6", c3: "#00695c" },
+  { c1: "#ffff8d", c2: "#ffea00", c3: "#f57f17" },
+  { c1: "#ff9e80", c2: "#ff6e40", c3: "#d84315" },
+  { c1: "#b388ff", c2: "#7c4dff", c3: "#311b92" },
+  { c1: "#80d8ff", c2: "#00b0ff", c3: "#01579b" },
+  { c1: "#c5e1a5", c2: "#7cb342", c3: "#33691e" },
+  { c1: "#f48fb1", c2: "#ec407a", c3: "#880e4f" },
+  { c1: "#ffcc80", c2: "#fb8c00", c3: "#e65100" },
+  { c1: "#80cbc4", c2: "#00897b", c3: "#004d40" }
+];
+
+function renderSleekFireflyButterfliesDefsAndSVG(list, prefix = "csBfUniqueGrad") {
+  const defs = list
+    .map((b, idx) => {
+      const p = CS_UNIQUE_BF_PALETTES[idx % CS_UNIQUE_BF_PALETTES.length];
+      return `
+        <linearGradient id="${prefix}_${idx}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="${p.c1}" stop-opacity="0.92" />
+          <stop offset="52%" stop-color="${p.c2}" stop-opacity="0.78" />
+          <stop offset="100%" stop-color="${p.c3}" stop-opacity="0.64" />
+        </linearGradient>
+      `;
+    })
+    .join("");
+
+  const bodies = list
+    .map((b, idx) => {
+      const gradId = `${prefix}_${idx}`;
+      return `
+        <g class="cs-firefly-bf" style="
+          --bf-rot:${b.rot || 0}deg;
+          --bf-scale:${b.scale || 1};
+          --bf-min-op:${b.minOp || 0.35};
+          --bf-max-op:${b.maxOp || 0.84};
+          --beat-dur:${b.dur || "3s"};
+          --beat-delay:${b.delay || "0s"};
+        " transform="translate(${b.x}, ${b.y})">
+          <path d="M0,2 C-16,-24 -56,-34 -64,-16 C-70,-2 -44,12 -4,8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.55)" stroke-width="1" />
+          <path d="M0,2 C16,-24 56,-34 64,-16 C70,-2 44,12 4,8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.55)" stroke-width="1" />
+          <path d="M-2,8 C-22,12 -48,24 -42,42 C-36,56 -12,42 -2,14 Z" fill="url(#${gradId})" fill-opacity="0.88" stroke="rgba(255,255,255,0.42)" stroke-width="0.9" />
+          <path d="M2,8 C22,12 48,24 42,42 C36,56 12,42 2,14 Z" fill="url(#${gradId})" fill-opacity="0.88" stroke="rgba(255,255,255,0.42)" stroke-width="0.9" />
+          <path d="M-3,6 Q-32,-8 -52,-14 M3,6 Q32,-8 52,-14" stroke="rgba(255,255,255,0.45)" stroke-width="0.9" fill="none" />
+          <circle cx="-54" cy="-12" r="1.8" fill="rgba(255,255,255,0.85)" />
+          <circle cx="-34" cy="36" r="1.5" fill="rgba(255,255,255,0.75)" />
+          <circle cx="54" cy="-12" r="1.8" fill="rgba(255,255,255,0.85)" />
+          <circle cx="34" cy="36" r="1.5" fill="rgba(255,255,255,0.75)" />
+          <ellipse cx="0" cy="14" rx="2.2" ry="18" fill="rgba(255,255,255,0.75)" />
+          <path d="M-1,-3 Q-10,-18 -18,-22 M1,-3 Q10,-18 18,-22" stroke="rgba(255,255,255,0.72)" stroke-width="1.2" fill="none" />
+        </g>
+      `;
+    })
+    .join("");
+
+  return { defs, bodies };
 }
 
 // Hình tròn vàng + hồng phân tán không trùng nhau & mờ tĩnh
@@ -4025,17 +4100,56 @@ function buildDispersedNonOverlappingOrbsHTML(goldCount = 13, pinkCount = 13, re
     .join("");
 }
 
-// Tạo lớp hiệu ứng mây bay, cầu vồng, cỏ & bóng vàng/hồng (đã loại bỏ hiệu ứng cánh bướm)
+// Tạo lớp hiệu ứng mây bay, cầu vồng, 26 con bướm đủ màu sắc, cỏ & bóng vàng/hồng
 function buildCategorySortFXMarkup(options = {}) {
   const {
     wrapperClass = "cs-card-fx",
+    gradPrefix = "csBfUniqueGrad",
     svgUid = "card",
     goldCount = 13,
     pinkCount = 13,
-    refH = 500
+    refH = 500,
+    excludeTopLeftButterfly = false
   } = options;
 
   const balancedDispersedOrbsHTML = buildDispersedNonOverlappingOrbsHTML(goldCount, pinkCount, refH);
+
+  let cardButterflies = [
+    { x: 95, y: 95, scale: 0.72, rot: -16, minOp: 0.36, maxOp: 0.86, dur: "2.7s", delay: "0s" },
+    { x: 175, y: 78, scale: 0.56, rot: 12, minOp: 0.34, maxOp: 0.84, dur: "2.9s", delay: "0.4s" },
+    { x: 245, y: 122, scale: 0.62, rot: 14, minOp: 0.32, maxOp: 0.82, dur: "3.1s", delay: "0.5s" },
+    { x: 325, y: 72, scale: 0.58, rot: -14, minOp: 0.35, maxOp: 0.85, dur: "2.8s", delay: "1.2s" },
+    { x: 395, y: 92, scale: 0.66, rot: -10, minOp: 0.35, maxOp: 0.85, dur: "2.9s", delay: "1.1s" },
+    { x: 475, y: 75, scale: 0.60, rot: 15, minOp: 0.34, maxOp: 0.84, dur: "3.0s", delay: "0.7s" },
+    { x: 555, y: 108, scale: 0.76, rot: 12, minOp: 0.34, maxOp: 0.84, dur: "3.2s", delay: "0.3s" },
+    { x: 640, y: 76, scale: 0.58, rot: -11, minOp: 0.36, maxOp: 0.86, dur: "2.7s", delay: "1.4s" },
+    { x: 720, y: 94, scale: 0.64, rot: -14, minOp: 0.36, maxOp: 0.86, dur: "2.6s", delay: "1.6s" },
+    { x: 805, y: 80, scale: 0.60, rot: 10, minOp: 0.34, maxOp: 0.84, dur: "3.1s", delay: "0.2s" },
+    { x: 885, y: 115, scale: 0.70, rot: 16, minOp: 0.34, maxOp: 0.84, dur: "3.0s", delay: "0.8s" },
+    { x: 995, y: 155, scale: 0.64, rot: -18, minOp: 0.35, maxOp: 0.85, dur: "2.8s", delay: "1.9s" },
+
+    { x: 85, y: 245, scale: 0.64, rot: 12, minOp: 0.32, maxOp: 0.82, dur: "3.3s", delay: "1.2s" },
+    { x: 205, y: 215, scale: 0.58, rot: -15, minOp: 0.33, maxOp: 0.83, dur: "2.9s", delay: "0.9s" },
+    { x: 315, y: 255, scale: 0.56, rot: -12, minOp: 0.32, maxOp: 0.82, dur: "2.8s", delay: "0.6s" },
+    { x: 445, y: 220, scale: 0.62, rot: 13, minOp: 0.35, maxOp: 0.85, dur: "3.1s", delay: "1.3s" },
+    { x: 565, y: 270, scale: 0.58, rot: -10, minOp: 0.34, maxOp: 0.84, dur: "2.7s", delay: "0.5s" },
+    { x: 665, y: 235, scale: 0.62, rot: 15, minOp: 0.32, maxOp: 0.82, dur: "3.0s", delay: "1.5s" },
+    { x: 810, y: 225, scale: 0.60, rot: -14, minOp: 0.34, maxOp: 0.84, dur: "2.9s", delay: "1.1s" },
+    { x: 945, y: 285, scale: 0.68, rot: -14, minOp: 0.35, maxOp: 0.85, dur: "2.7s", delay: "0.9s" },
+
+    { x: 145, y: 385, scale: 0.68, rot: -14, minOp: 0.34, maxOp: 0.84, dur: "3.1s", delay: "0.4s" },
+    { x: 285, y: 365, scale: 0.60, rot: 12, minOp: 0.33, maxOp: 0.83, dur: "2.8s", delay: "1.4s" },
+    { x: 430, y: 390, scale: 0.62, rot: 11, minOp: 0.35, maxOp: 0.85, dur: "2.9s", delay: "1.7s" },
+    { x: 585, y: 375, scale: 0.64, rot: -13, minOp: 0.34, maxOp: 0.84, dur: "3.2s", delay: "0.6s" },
+    { x: 745, y: 392, scale: 0.66, rot: -12, minOp: 0.33, maxOp: 0.83, dur: "3.2s", delay: "1.0s" },
+    { x: 930, y: 395, scale: 0.62, rot: 14, minOp: 0.32, maxOp: 0.82, dur: "2.8s", delay: "2.0s" }
+  ];
+
+  if (excludeTopLeftButterfly) {
+    cardButterflies = cardButterflies.filter(b => !(b.x < 160 && b.y < 140));
+  }
+
+  const bfRendered = renderSleekFireflyButterfliesDefsAndSVG(cardButterflies, gradPrefix);
 
   return `
     <div class="${wrapperClass}" aria-hidden="true">
@@ -4094,6 +4208,12 @@ function buildCategorySortFXMarkup(options = {}) {
       </div>
 
       ${balancedDispersedOrbsHTML}
+      <svg class="cs-card-bf-svg" viewBox="0 0 1080 ${refH}" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          ${bfRendered.defs}
+        </defs>
+        ${bfRendered.bodies}
+      </svg>
 
       <div class="cs-card-meadow">
         <svg class="cs-card-meadow-svg" viewBox="0 0 1080 115" preserveAspectRatio="none">
@@ -4159,20 +4279,24 @@ function buildCategorySortFXMarkup(options = {}) {
 function buildCategorySortCardFXHTML() {
   return buildCategorySortFXMarkup({
     wrapperClass: "cs-card-fx",
+    gradPrefix: "csCardBfGrad",
     svgUid: "card",
     goldCount: 13,
     pinkCount: 13,
-    refH: 500
+    refH: 500,
+    excludeTopLeftButterfly: false
   });
 }
 
 function buildCategorySortAlertFXHTML() {
   return buildCategorySortFXMarkup({
     wrapperClass: "cs-alert-fx",
+    gradPrefix: "csAlertBfGrad",
     svgUid: "alert_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
     goldCount: 9,
     pinkCount: 9,
-    refH: 600
+    refH: 600,
+    excludeTopLeftButterfly: true
   });
 }
 
