@@ -6954,16 +6954,24 @@ function applyUsageNoteViAlertBoxSnowEffect() {
   applyUsageNoteAlertBoxEffect();
 }
 
-// Tự động dọn lớp của Usage Note mỗi khi showAlertBox được gọi từ game khác
+// Tự động dọn lớp của Usage Note & xóa sạch #alertContent mỗi khi showAlertBox được gọi từ game khác
 (function bindUsageNoteAlertBoxHook() {
   if (typeof window.showAlertBox === "function" && !window.showAlertBox.__usageNoteThemedWrapped) {
     const originalShowAlertBox = window.showAlertBox;
     const wrappedShowAlertBox = function (...args) {
       const gameEl = document.getElementById("game");
       const activeGame = gameEl ? gameEl.dataset.activeGame : "";
+      const alertBoxEl = document.getElementById("alertBox");
 
       if (activeGame !== "usage-note-vi" && activeGame !== "usage-note-en") {
         cleanupUsageNoteAlertBox();
+      }
+
+      if (alertBoxEl) {
+        const alertContentEl = alertBoxEl.querySelector("#alertContent");
+        if (alertContentEl) {
+          alertContentEl.innerHTML = "";
+        }
       }
 
       const result = originalShowAlertBox.apply(this, args);
@@ -6975,6 +6983,34 @@ function applyUsageNoteViAlertBoxSnowEffect() {
     wrappedShowAlertBox.__usageNoteThemedWrapped = true;
     window.showAlertBox = wrappedShowAlertBox;
   }
+})();
+
+// Tự động dọn sạch #alertBox & #alertContent khi rời khỏi game Usage Note (EN / VI)
+(function watchLeavingUsageNoteGame() {
+  if (window.__usageNoteLeaveWatcherBound) return;
+  window.__usageNoteLeaveWatcherBound = true;
+
+  const gameEl = document.getElementById("game");
+  if (!gameEl || typeof MutationObserver === "undefined") return;
+
+  let prevGame = gameEl.dataset.activeGame || "";
+
+  const observer = new MutationObserver(() => {
+    const nextGame = gameEl.dataset.activeGame || "";
+    const wasUsageNote = prevGame === "usage-note-vi" || prevGame === "usage-note-en";
+    const isUsageNoteNow = nextGame === "usage-note-vi" || nextGame === "usage-note-en";
+
+    if (wasUsageNote && !isUsageNoteNow) {
+      cleanupUsageNoteAlertBox();
+      resetAlertContentBeforeRender();
+    }
+    prevGame = nextGame;
+  });
+
+  observer.observe(gameEl, {
+    attributes: true,
+    attributeFilter: ["data-active-game"]
+  });
 })();
 
 // ===================================================================
@@ -7096,7 +7132,7 @@ function startUsageNoteEn() {
 
           const content = `
             <div style="text-align:center;">
-              <p style="margin:5px 0;color:red;font-size:1.4em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
+              <p style="margin:5px 0;color:red;font-size:2em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
               <p style="margin:5px 0;">Bạn chọn: <b style="font-size:2.2em;color:orange;">${escapeHtmlText(pickedWord)}</b></p>
               <p style="margin:5px 0;">Đáp án đúng: <b style="font-size:2.2em;color:limegreen;">${escapeHtmlText(item.word)}</b>
                 <span style="color:cyan;">(${escapeHtmlText(item.pronounce || "")})</span>
@@ -7244,7 +7280,7 @@ function startUsageNoteVi() {
 
           const content = `
             <div style="text-align:center;">
-              <p style="margin:5px 0;color:red;font-size:1.4em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
+              <p style="margin:5px 0;color:red;font-size:2em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
               <p style="margin:5px 0;">Bạn chọn: <b style="font-size:2.2em;color:orange;">${escapeHtmlText(pickedWord)}</b></p>
               <p style="margin:5px 0;">Đáp án đúng: <b style="font-size:2.2em;color:limegreen;">${escapeHtmlText(item.word)}</b>
                 <span style="color:cyan;">(${escapeHtmlText(item.pronounce || "")})</span>
