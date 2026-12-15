@@ -3295,7 +3295,7 @@ body.dark-mode .card.cs-card {
   display: block;
 }
 
-/* 26 con bướm: hiển thị rồi biến mất rất nhanh chỉ 1-2 giây */
+/* 26 con bướm: hiển thị rồi biến mất rất nhanh chỉ 1-2 giây + hỗ trợ chỉnh vị trí qua --bf-x, --bf-y */
 .cs-firefly-bf {
   transform-box: fill-box;
   transform-origin: center;
@@ -3307,27 +3307,27 @@ body.dark-mode .card.cs-card {
 @keyframes csButterflyScaleVanish {
   0% {
     opacity: 0;
-    transform: translate3d(0, 0, 0) rotate(var(--bf-rot, 0deg)) scale(calc(var(--bf-scale, 0.44) * 0.55));
+    transform: translate3d(var(--bf-x, 0px), var(--bf-y, 0px), 0) rotate(var(--bf-rot, 0deg)) scale(calc(var(--bf-scale, 0.44) * 0.55));
   }
   20% {
     opacity: 0.9;
-    transform: translate3d(2px, -2px, 0) rotate(calc(var(--bf-rot, 0deg) + 2deg)) scale(calc(var(--bf-scale, 0.44) * 1.12));
+    transform: translate3d(calc(var(--bf-x, 0px) + 2px), calc(var(--bf-y, 0px) - 2px), 0) rotate(calc(var(--bf-rot, 0deg) + 2deg)) scale(calc(var(--bf-scale, 0.44) * 1.12));
   }
   50% {
     opacity: 0.72;
-    transform: translate3d(4px, -4px, 0) rotate(calc(var(--bf-rot, 0deg) - 2deg)) scale(calc(var(--bf-scale, 0.44) * 0.82));
+    transform: translate3d(calc(var(--bf-x, 0px) + 4px), calc(var(--bf-y, 0px) - 4px), 0) rotate(calc(var(--bf-rot, 0deg) - 2deg)) scale(calc(var(--bf-scale, 0.44) * 0.82));
   }
   78% {
     opacity: 0.25;
-    transform: translate3d(5px, -5px, 0) rotate(calc(var(--bf-rot, 0deg) + 3deg)) scale(calc(var(--bf-scale, 0.44) * 1.06));
+    transform: translate3d(calc(var(--bf-x, 0px) + 5px), calc(var(--bf-y, 0px) - 5px), 0) rotate(calc(var(--bf-rot, 0deg) + 3deg)) scale(calc(var(--bf-scale, 0.44) * 1.06));
   }
   100% {
     opacity: 0;
-    transform: translate3d(6px, -6px, 0) rotate(calc(var(--bf-rot, 0deg) + 4deg)) scale(calc(var(--bf-scale, 0.44) * 0.35));
+    transform: translate3d(calc(var(--bf-x, 0px) + 6px), calc(var(--bf-y, 0px) - 6px), 0) rotate(calc(var(--bf-rot, 0deg) + 4deg)) scale(calc(var(--bf-scale, 0.44) * 0.35));
   }
 }
 
-/* Các con bướm dọc mép cạnh bên trái (từ dưới lên trên, dời xuống để thấy trọn cánh) */
+/* Các con bướm dọc mép cạnh bên trái (từ dưới lên trên, dời xuống để thấy trọn cánh + chỉnh vị trí qua --left-x, --left-y) */
 .cs-left-edge-bf {
   transform-box: fill-box;
   transform-origin: center;
@@ -3339,15 +3339,15 @@ body.dark-mode .card.cs-card {
 @keyframes csLeftEdgeFlutter {
   0%, 100% {
     opacity: 0.88;
-    transform: translate3d(0, 0, 0) rotate(var(--left-rot, 0deg)) scale(var(--left-scale, 0.54));
+    transform: translate3d(var(--left-x, 0px), var(--left-y, 0px), 0) rotate(var(--left-rot, 0deg)) scale(var(--left-scale, 0.54));
   }
   30% {
     opacity: 0.96;
-    transform: translate3d(4px, -4px, 0) rotate(calc(var(--left-rot, 0deg) + 4deg)) scale(calc(var(--left-scale, 0.54) * 1.08));
+    transform: translate3d(calc(var(--left-x, 0px) + 4px), calc(var(--left-y, 0px) - 4px), 0) rotate(calc(var(--left-rot, 0deg) + 4deg)) scale(calc(var(--left-scale, 0.54) * 1.08));
   }
   65% {
     opacity: 0.82;
-    transform: translate3d(2px, 3px, 0) rotate(calc(var(--left-rot, 0deg) - 3deg)) scale(calc(var(--left-scale, 0.54) * 0.92));
+    transform: translate3d(calc(var(--left-x, 0px) + 2px), calc(var(--left-y, 0px) + 3px), 0) rotate(calc(var(--left-rot, 0deg) - 3deg)) scale(calc(var(--left-scale, 0.54) * 0.92));
   }
 }
 
