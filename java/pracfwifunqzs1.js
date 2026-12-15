@@ -3121,7 +3121,7 @@ function startHangman(item) {
     } else if (!correct) {
       // 4. Chọn sai chữ cái
       const wrongHeader = `
-        <p style="margin:5px 0;color:#fb923c;font-size:1.7em;"><b>❌ Chữ "${escapeHangmanText(raw.toUpperCase())}" chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</b></p>
+        <p style="margin:5px 0;color:#fb923c;font-size:1.7em;"><b>❌ Chữ "${escapeHangmanText(raw.toUpperCase())}" ! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</b></p>
       `;
       openHangmanAlertBox(buildHangmanWrongOrRepeatHtml(wrongHeader, lives, item), item, {
         showRepeatButton: false
@@ -3780,7 +3780,7 @@ function startListeningQuiz() {
       speakListeningWord(item.word, 1);
       engInput.focus({ preventScroll: true });
     } else {
-      resultEl.innerHTML = `<span style="color:#d32f2f;">❌ Nghĩa chưa đúng! Thử lại hoặc bấm Gợi ý nhé! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</span>`;
+      resultEl.innerHTML = `<span style="color:#d32f2f;">❌ Nghĩa ! Thử lại hoặc bấm Gợi ý nhé! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</span>`;
       alert("❌ Sai! 错误! Cuòwù!, Xo-u-ù!.\nĐáp án nghĩa đúng: " + item.meaning);
       ansInput.focus({ preventScroll: true });
     }
@@ -3820,7 +3820,7 @@ function startListeningQuiz() {
         startListeningQuiz();
       }, 650);
     } else {
-      resultEl.innerHTML = `<span style="color:#d32f2f;">❌ Từ tiếng Anh chưa đúng! Nghe lại và thử lại nhé! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</span>`;
+      resultEl.innerHTML = `<span style="color:#d32f2f;">❌ Từ tiếng Anh ! Nghe lại và thử lại nhé! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</span>`;
       speakListeningWord(item.word, 0.8);
       engInput.focus({ preventScroll: true });
     }
@@ -4844,7 +4844,7 @@ function startCategorySort() {
 
   function buildWrongAlertHTML(data) {
     return `
-      <p style="margin:5px 0;color:red;font-size:2em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
+      <p style="margin:5px 0;color:red;font-size:1.5em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
       <p style="margin:5px 0;">
         Từ: <b style="font-size:2.5em;">${escapeCategoryHTML(data.word)}</b>
       </p>
@@ -4894,7 +4894,7 @@ function startCategorySort() {
         setTimeout(() => {
           presentCategoryAlert(
             `
-              <p style="margin:5px 0;color:lime;font-size:1.5em;">🎉 Chúc mừng!</p>
+              <p style="margin:5px 0;color:lime;font-size:1.5em;">🎉 Chúc mừng! 恭喜! Gōngxǐ!, Kiong-hí!, Kiong-hì!</p>
               <p style="margin:5px 0;font-size:1.3em;">
                 Bạn đã hoàn thành đủ ${targetTotal}/${targetTotal} từ của Category Sort và được cộng +1 điểm vào điểm tổng!
               </p>
