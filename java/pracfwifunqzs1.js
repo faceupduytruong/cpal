@@ -3854,6 +3854,14 @@ const CS_CORNER_IMAGES = {
   bottomRight: "https://www.dropbox.com/scl/fi/fhjmpl41jr4uowp3118v6/bottomRight.png?rlkey=wa6u0qzjy8jvlj1sdn52zrhdi&st=m4qt8m9z&raw=1"
 };
 
+// Cấu hình từng con bướm dọc mép cạnh bên trái (từ dưới lên trên, có thể chỉnh x, y, scale, rot, delay từng con)
+const CS_LEFT_EDGE_BUTTERFLIES = [
+  { x: 52, y: 430, scale: 0.54, rot: 10, delay: "0.0s", pIdx: 8 },
+  { x: 56, y: 315, scale: 0.54, rot: 4, delay: "0.6s", pIdx: 3 },
+  { x: 56, y: 200, scale: 0.54, rot: -4, delay: "1.2s", pIdx: 1 },
+  { x: 64, y: 76,  scale: 0.56, rot: -10, delay: "1.8s", pIdx: 0 }
+];
+
 let csCurrentSpeakItem = null;
 
 function normalizeCategoryType(rawType) {
@@ -3977,13 +3985,12 @@ const CS_UNIQUE_BF_PALETTES = [
   { c1: "#80cbc4", c2: "#00897b", c3: "#004d40" }
 ];
 
-// Tạo 26 tọa độ cách đều & xa nhau hơn, trải dài từ đám mây đến bãi cỏ
+// Tạo 26 tọa độ cách đều & xa nhau hơn, trải dài từ đám mây đến bãi cỏ, thời gian hiển thị rồi biến mất 1-2 giây
 function buildEvenlySpaced26Butterflies(refH = 500) {
   const cols = 6;
   const rows = 5;
-  const padX = 115;
+  const padX = 120;
   const usableW = 1080 - padX * 2;
-  // Trải dài từ vùng đám mây (~46px) xuống tận bãi cỏ (refH - 42px)
   const topStart = 46;
   const bottomEnd = Math.max(380, refH - 42);
   const stepX = usableW / (cols - 1);
@@ -3998,13 +4005,17 @@ function buildEvenlySpaced26Butterflies(refH = 500) {
       const y = Math.round(topStart + r * stepY + (c % 2 === 0 ? -stepY * 0.08 : stepY * 0.08));
 
       const idx = list.length;
+      // Thời gian hiển thị rồi biến mất rất nhanh chỉ 1-2 giây (1.1s - 1.9s)
+      const durSec = (1.1 + (idx % 9) * 0.1).toFixed(1);
+      const delaySec = ((idx % 7) * 0.22).toFixed(2);
+
       list.push({
         x,
         y,
         scale: 0.40 + (idx % 3) * 0.025,
         rot: ((idx % 5) - 2) * 5,
-        dur: `${(8.2 + (idx % 5) * 0.5).toFixed(1)}s`,
-        delay: `${((idx % 9) * 0.75).toFixed(2)}s`
+        dur: `${durSec}s`,
+        delay: `${delaySec}s`
       });
     }
   }
@@ -4027,39 +4038,33 @@ function renderButterflyShapePaths(gradId) {
   `;
 }
 
-// Bổ sung cánh bướm chuyển động đối xứng ở 4 góc, dịch xuống/vào trong một chút để thấy rõ vẻ đẹp
-function buildFourCornerButterfliesSVG(svgUid, refH = 500) {
-  const bottomY = Math.max(360, refH - 58);
-  const corners = [
-    { cls: "cs-corner-bf-tl", x: 64, y: 56, rot: -12, pIdx: 0 },
-    { cls: "cs-corner-bf-tr", x: 1016, y: 56, rot: 12, pIdx: 3 },
-    { cls: "cs-corner-bf-bl", x: 64, y: bottomY, rot: 12, pIdx: 8 },
-    { cls: "cs-corner-bf-br", x: 1016, y: bottomY, rot: -12, pIdx: 14 }
-  ];
+// Render các bướm dọc mép cạnh bên trái từ dưới lên trên (chỉnh vị trí từng con qua CS_LEFT_EDGE_BUTTERFLIES)
+function buildLeftEdgeButterfliesSVG(svgUid, refH = 500) {
+  const ratioY = refH / 500;
+  const defs = CS_LEFT_EDGE_BUTTERFLIES.map((b, i) => {
+    const p = CS_UNIQUE_BF_PALETTES[(b.pIdx ?? i) % CS_UNIQUE_BF_PALETTES.length];
+    return `
+      <linearGradient id="csLeftBfGrad_${svgUid}_${i}" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="${p.c1}" stop-opacity="0.95" />
+        <stop offset="52%" stop-color="${p.c2}" stop-opacity="0.82" />
+        <stop offset="100%" stop-color="${p.c3}" stop-opacity="0.7" />
+      </linearGradient>
+    `;
+  }).join("");
 
-  const defs = corners
-    .map((c, i) => {
-      const p = CS_UNIQUE_BF_PALETTES[c.pIdx % CS_UNIQUE_BF_PALETTES.length];
-      return `
-        <linearGradient id="csCornerBfGrad_${svgUid}_${i}" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="${p.c1}" stop-opacity="0.95" />
-          <stop offset="52%" stop-color="${p.c2}" stop-opacity="0.82" />
-          <stop offset="100%" stop-color="${p.c3}" stop-opacity="0.7" />
-        </linearGradient>
-      `;
-    })
-    .join("");
-
-  const groups = corners
-    .map((c, i) => {
-      const gradId = `csCornerBfGrad_${svgUid}_${i}`;
-      return `
-        <g class="cs-corner-bf-group ${c.cls}" transform="translate(${c.x}, ${c.y}) rotate(${c.rot})">
-          ${renderButterflyShapePaths(gradId)}
-        </g>
-      `;
-    })
-    .join("");
+  const groups = CS_LEFT_EDGE_BUTTERFLIES.map((b, i) => {
+    const gradId = `csLeftBfGrad_${svgUid}_${i}`;
+    const adjY = Math.round(b.y * ratioY);
+    return `
+      <g class="cs-left-edge-bf" style="
+        --left-rot:${b.rot ?? 0}deg;
+        --left-scale:${b.scale ?? 0.54};
+        --left-delay:${b.delay ?? "0s"};
+      " transform="translate(${b.x}, ${adjY})">
+        ${renderButterflyShapePaths(gradId)}
+      </g>
+    `;
+  }).join("");
 
   return { defs, groups };
 }
@@ -4085,7 +4090,7 @@ function renderSleekFireflyButterfliesDefsAndSVG(list, prefix = "csBfUniqueGrad"
         <g class="cs-firefly-bf" style="
           --bf-rot:${b.rot || 0}deg;
           --bf-scale:${b.scale || 0.44};
-          --beat-dur:${b.dur || "9s"};
+          --beat-dur:${b.dur || "1.5s"};
           --beat-delay:${b.delay || "0s"};
         " transform="translate(${b.x}, ${b.y})">
           ${renderButterflyShapePaths(gradId)}
@@ -4175,7 +4180,7 @@ function buildDispersedNonOverlappingOrbsHTML(goldCount = 13, pinkCount = 13, re
     .join("");
 }
 
-// Tạo lớp hiệu ứng mây bay, cầu vồng, 26 con bướm cách đều & xa nhau, bướm 4 góc, cỏ & bóng vàng/hồng
+// Tạo lớp hiệu ứng mây bay (thêm 1 đám mây vào chỗ trống cạnh trên), cầu vồng, 26 con bướm (1-2s), bướm mép trái, cỏ & bóng vàng/hồng
 function buildCategorySortFXMarkup(options = {}) {
   const {
     wrapperClass = "cs-card-fx",
@@ -4189,7 +4194,7 @@ function buildCategorySortFXMarkup(options = {}) {
   const balancedDispersedOrbsHTML = buildDispersedNonOverlappingOrbsHTML(goldCount, pinkCount, refH);
   const spacedButterflies = buildEvenlySpaced26Butterflies(refH);
   const bfRendered = renderSleekFireflyButterfliesDefsAndSVG(spacedButterflies, gradPrefix);
-  const cornerBfRendered = buildFourCornerButterfliesSVG(svgUid, refH);
+  const leftEdgeBfRendered = buildLeftEdgeButterfliesSVG(svgUid, refH);
 
   return `
     <div class="${wrapperClass}" aria-hidden="true">
@@ -4240,6 +4245,8 @@ function buildCategorySortFXMarkup(options = {}) {
 
           <g class="cs-cloud-drift-med" fill="url(#cloudGrad_${svgUid})" opacity="0.86">
             <path d="M185,26 C185,15 196,9 207,12 C213,3 229,2 238,11 C249,8 261,14 261,24 C268,26 271,32 266,37 L188,37 C181,36 180,30 185,26 Z" />
+            <!-- Đám mây bổ sung nhét vào chỗ trống giữa 261 và 385 -->
+            <path d="M292,38 C292,26 304,20 315,23 C321,13 337,12 346,21 C357,19 369,25 369,35 C375,37 378,44 373,49 L295,49 C288,48 287,42 292,38 Z" />
             <path d="M515,24 C515,14 525,8 535,11 C541,3 555,2 563,10 C573,8 584,13 584,22 C590,24 593,29 588,34 L518,34 C511,33 510,28 515,24 Z" />
             <path d="M785,28 C785,17 796,11 807,14 C813,5 829,4 838,13 C849,10 861,16 861,26 C868,28 871,34 866,39 L788,39 C781,38 780,32 785,28 Z" />
             <path d="M1010,25 C1010,15 1019,10 1028,12 C1033,5 1046,4 1054,11 C1063,9 1073,14 1073,22 C1078,24 1080,29 1076,33 L1012,33 C1006,32 1005,28 1010,25 Z" />
@@ -4251,10 +4258,10 @@ function buildCategorySortFXMarkup(options = {}) {
       <svg class="cs-card-bf-svg" viewBox="0 0 1080 ${refH}" preserveAspectRatio="xMidYMid slice">
         <defs>
           ${bfRendered.defs}
-          ${cornerBfRendered.defs}
+          ${leftEdgeBfRendered.defs}
         </defs>
         ${bfRendered.bodies}
-        ${cornerBfRendered.groups}
+        ${leftEdgeBfRendered.groups}
       </svg>
 
       <div class="cs-card-meadow">
