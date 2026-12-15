@@ -3339,15 +3339,15 @@ body.dark-mode .card.cs-card {
 @keyframes csLeftEdgeFlutter {
   0%, 100% {
     opacity: 0.88;
-    transform: translate3d(var(--left-x, 95px), var(--left-y, 95px), 90px) rotate(var(--left-rot, 0deg)) scale(var(--left-scale, 0.54));
+    transform: translate3d(var(--left-x, 125px), var(--left-y, 125px), 90px) rotate(var(--left-rot, 0deg)) scale(var(--left-scale, 0.54));
   }
   30% {
     opacity: 0.96;
-    transform: translate3d(calc(var(--left-x, 95px) + 94px), calc(var(--left-y, 95px) - 94px), 0) rotate(calc(var(--left-rot, 0deg) + 4deg)) scale(calc(var(--left-scale, 0.54) * 1.08));
+    transform: translate3d(calc(var(--left-x, 125px) + 124px), calc(var(--left-y, 125px) - 124px), 0) rotate(calc(var(--left-rot, 0deg) + 4deg)) scale(calc(var(--left-scale, 0.54) * 1.08));
   }
   65% {
     opacity: 0.82;
-    transform: translate3d(calc(var(--left-x, 95px) + 92px), calc(var(--left-y, 95px) + 93px), 0) rotate(calc(var(--left-rot, 0deg) - 3deg)) scale(calc(var(--left-scale, 0.54) * 0.92));
+    transform: translate3d(calc(var(--left-x, 125px) + 122px), calc(var(--left-y, 125px) + 123px), 0) rotate(calc(var(--left-rot, 0deg) - 3deg)) scale(calc(var(--left-scale, 0.54) * 0.92));
   }
 }
 
