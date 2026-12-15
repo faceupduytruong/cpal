@@ -3977,14 +3977,14 @@ const CS_UNIQUE_BF_PALETTES = [
   { c1: "#80cbc4", c2: "#00897b", c3: "#004d40" }
 ];
 
-// Tạo 26 tọa độ cách đều nhau trên lưới, tránh đè nhau và tránh góc trên cùng bên trái
+// Tạo 26 tọa độ cách đều và xa nhau hơn, bỏ bướm ở góc trên cùng bên trái
 function buildEvenlySpaced26Butterflies(refH = 500) {
   const cols = 7;
-  const rows = 4;
-  const padX = 110;
+  const rows = 5;
+  const padX = 115;
   const usableW = 1080 - padX * 2;
-  const topStart = 110;
-  const bottomEnd = Math.max(290, refH - 125);
+  const topStart = 95;
+  const bottomEnd = Math.max(360, refH - 95);
   const stepX = usableW / (cols - 1);
   const stepY = (bottomEnd - topStart) / (rows - 1);
 
@@ -3993,24 +3993,20 @@ function buildEvenlySpaced26Butterflies(refH = 500) {
     for (let c = 0; c < cols; c++) {
       if (list.length >= 26) break;
 
-      // So le nhẹ theo hàng để nhìn tự nhiên mà vẫn cách đều nhau
-      const staggerX = r % 2 === 1 ? stepX * 0.25 : 0;
-      const x = Math.round(padX + c * stepX + staggerX);
-      const y = Math.round(topStart + r * stepY);
+      const x = Math.round(padX + c * stepX);
+      const y = Math.round(topStart + r * stepY + (c % 2 === 1 ? stepY * 0.22 : -stepY * 0.1));
 
-      // Bỏ qua bướm ở sát góc trên cùng bên trái
-      if (x < 155 && y < 125) continue;
+      // Xóa chuyển động cánh bướm ở góc trên cùng bên trái
+      if (x < 195 && y < 135) continue;
 
       const idx = list.length;
       list.push({
         x,
         y,
-        scale: 0.48 + (idx % 3) * 0.03,
-        rot: ((idx % 5) - 2) * 6,
-        minOp: 0.36,
-        maxOp: 0.85,
-        dur: `${(2.6 + (idx % 6) * 0.15).toFixed(1)}s`,
-        delay: `${((idx % 7) * 0.25).toFixed(2)}s`
+        scale: 0.42 + (idx % 3) * 0.025,
+        rot: ((idx % 5) - 2) * 5,
+        dur: `${(4.6 + (idx % 6) * 0.35).toFixed(1)}s`,
+        delay: `${((idx % 9) * 0.42).toFixed(2)}s`
       });
     }
   }
@@ -4037,10 +4033,8 @@ function renderSleekFireflyButterfliesDefsAndSVG(list, prefix = "csBfUniqueGrad"
       return `
         <g class="cs-firefly-bf" style="
           --bf-rot:${b.rot || 0}deg;
-          --bf-scale:${b.scale || 0.5};
-          --bf-min-op:${b.minOp || 0.35};
-          --bf-max-op:${b.maxOp || 0.84};
-          --beat-dur:${b.dur || "3s"};
+          --bf-scale:${b.scale || 0.45};
+          --beat-dur:${b.dur || "5.2s"};
           --beat-delay:${b.delay || "0s"};
         " transform="translate(${b.x}, ${b.y})">
           <path d="M0,2 C-16,-24 -56,-34 -64,-16 C-70,-2 -44,12 -4,8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.55)" stroke-width="1" />
@@ -4140,7 +4134,7 @@ function buildDispersedNonOverlappingOrbsHTML(goldCount = 13, pinkCount = 13, re
     .join("");
 }
 
-// Tạo lớp hiệu ứng mây bay, cầu vồng, 26 con bướm cách đều nhau, cỏ & bóng vàng/hồng
+// Tạo lớp hiệu ứng mây bay, cầu vồng, 26 con bướm cách đều & xa nhau, cỏ & bóng vàng/hồng
 function buildCategorySortFXMarkup(options = {}) {
   const {
     wrapperClass = "cs-card-fx",
