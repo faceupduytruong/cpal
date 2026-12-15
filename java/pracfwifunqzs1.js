@@ -3854,9 +3854,7 @@ const CS_CORNER_IMAGES = {
   bottomRight: "https://www.dropbox.com/scl/fi/fhjmpl41jr4uowp3118v6/bottomRight.png?rlkey=wa6u0qzjy8jvlj1sdn52zrhdi&st=m4qt8m9z&raw=1"
 };
 
-const CS_WRONG_SPEECH = "Not quite—that's not the right answer. Try picking another word!";
-let csCurrentAlertState = null;
-let csActiveUtterances = [];
+let csCurrentSpeakItem = null;
 
 function normalizeCategoryType(rawType) {
   const t = String(rawType || "").trim().toLowerCase();
@@ -3867,9 +3865,6 @@ function normalizeCategoryType(rawType) {
 }
 
 function escapeCategoryHTML(str) {
-  if (typeof escapeHtmlText === "function") {
-    return escapeHtmlText(str);
-  }
   return String(str ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -3878,94 +3873,53 @@ function escapeCategoryHTML(str) {
     .replace(/'/g, "&#39;");
 }
 
-function stopCategorySpeech() {
-  csActiveUtterances = [];
-  if ("speechSynthesis" in window) {
-    try {
-      speechSynthesis.cancel();
-    } catch (_) {}
-  }
-}
-
-// Đọc nối tiếp từng phần một cách chắc chắn (không để mất usageNote)
-function speakCategoryOrderedParts(parts) {
-  if (!("speechSynthesis" in window)) return;
-
-  const queue = (Array.isArray(parts) ? parts : [])
-    .map(p => ({
-      text: String(p?.text || "").trim(),
-      lang: p?.lang || "en-US"
-    }))
-    .filter(p => p.text.length > 0);
-
-  if (queue.length === 0) return;
-
-  stopCategorySpeech();
-
-  let index = 0;
-  const speakNext = () => {
-    if (index >= queue.length) {
-      csActiveUtterances = [];
-      return;
-    }
-
-    const current = queue[index++];
-    try {
-      const utter = new SpeechSynthesisUtterance(current.text);
-      utter.lang = current.lang;
-      // Giữ tham chiếu tránh GC thu hồi giữa chừng trên một số trình duyệt
-      csActiveUtterances = [utter];
-
-      let finished = false;
-      const done = () => {
-        if (finished) return;
-        finished = true;
-        speakNext();
-      };
-
-      utter.onend = done;
-      utter.onerror = done;
-
-      speechSynthesis.speak(utter);
-    } catch (_) {
-      speakNext();
-    }
-  };
-
-  speakNext();
-}
-
-// Trình tự bắt buộc khi đúng hoặc khi bấm "Nói lại" ở trạng thái đúng: word -> usageNote -> example
-function speakCategoryCorrectSequence(item) {
+// Lặp lại theo trình tự: word -> usageNote -> example
+function speakCategorySteps(item) {
   if (!item) return;
-  speakCategoryOrderedParts([
-    { text: item.word, lang: "en-US" },
-    { text: item.usageNote, lang: "en-US" },
-    { text: item.example, lang: "en-US" }
-  ]);
-}
+  const steps = [
+    { text: String(item.word || "").trim(), lang: "en-US" },
+    { text: String(item.usageNote || "").trim(), lang: "en-US" },
+    { text: String(item.example || "").trim(), lang: "en-US" }
+  ].filter(s => s.text.length > 0);
 
-// Phát âm khi chưa đúng
-function speakCategoryWrongSentence() {
-  speakCategoryOrderedParts([
-    { text: CS_WRONG_SPEECH, lang: "en-US" }
-  ]);
-}
+  if (steps.length === 0) return;
 
-// Bấm "Nói lại": nếu đang Chưa đúng thì lặp lại câu sai; nếu Đúng thì lặp lại word -> usageNote -> example
-function replayCategoryAlertSpeech() {
-  if (!csCurrentAlertState) return;
-  if (csCurrentAlertState.mode === "wrong") {
-    speakCategoryWrongSentence();
-  } else if (csCurrentAlertState.mode === "correct") {
-    speakCategoryCorrectSequence(csCurrentAlertState.item);
+  if (typeof speakSequence === "function") {
+    speakSequence(steps);
+    return;
   }
+
+  if (!("speechSynthesis" in window)) return;
+  try {
+    speechSynthesis.cancel();
+    let idx = 0;
+    const next = () => {
+      if (idx >= steps.length) return;
+      const { text, lang } = steps[idx++];
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang;
+      utter.onend = next;
+      utter.onerror = next;
+      speechSynthesis.speak(utter);
+    };
+    next();
+  } catch (_) {}
 }
 
 function speakCategoryWord(word) {
   const clean = String(word || "").trim();
   if (!clean) return;
-  speakCategoryOrderedParts([{ text: clean, lang: "en-US" }]);
+  if (typeof speakSequence === "function") {
+    speakSequence([{ text: clean, lang: "en-US" }]);
+    return;
+  }
+  if (!("speechSynthesis" in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(clean);
+    utter.lang = "en-US";
+    speechSynthesis.speak(utter);
+  } catch (_) {}
 }
 
 function scrollCategorySortIntoView(targetEl) {
@@ -3980,6 +3934,70 @@ function scrollCategorySortIntoView(targetEl) {
     const targetY = Math.max(0, rect.top + window.scrollY - 20);
     window.scrollTo({ top: targetY, behavior: "smooth" });
   });
+}
+
+// 15 màu riêng biệt cho 15 chú bướm để không con nào trùng màu nhau
+const CS_UNIQUE_BF_PALETTES = [
+  { c1: "#84ffff", c2: "#29b6f6", c3: "#0277bd" },
+  { c1: "#ccff90", c2: "#26a69a", c3: "#2e7d32" },
+  { c1: "#fffde7", c2: "#ffd54f", c3: "#ff8f00" },
+  { c1: "#f8bbd0", c2: "#ce93d8", c3: "#7b1fa2" },
+  { c1: "#ffe0b2", c2: "#ff8a65", c3: "#d84315" },
+  { c1: "#e1bee7", c2: "#7986cb", c3: "#283593" },
+  { c1: "#b2ebf2", c2: "#00acc1", c3: "#006064" },
+  { c1: "#f4ff81", c2: "#9ccc65", c3: "#558b2f" },
+  { c1: "#fce4ec", c2: "#f06292", c3: "#ad1457" },
+  { c1: "#d1c4e9", c2: "#9575cd", c3: "#4527a0" },
+  { c1: "#b9f6ca", c2: "#00e676", c3: "#1b5e20" },
+  { c1: "#ffe57f", c2: "#ffa000", c3: "#e65100" },
+  { c1: "#e0f7fa", c2: "#4dd0e1", c3: "#00838f" },
+  { c1: "#ffd180", c2: "#ff6e40", c3: "#bf360c" },
+  { c1: "#ea80fc", c2: "#ab47bc", c3: "#4a148c" }
+];
+
+function renderSleekFireflyButterfliesDefsAndSVG(list, prefix = "csBfUniqueGrad") {
+  const defs = list
+    .map((b, idx) => {
+      const p = CS_UNIQUE_BF_PALETTES[idx % CS_UNIQUE_BF_PALETTES.length];
+      return `
+        <linearGradient id="${prefix}_${idx}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="${p.c1}" stop-opacity="0.92" />
+          <stop offset="52%" stop-color="${p.c2}" stop-opacity="0.78" />
+          <stop offset="100%" stop-color="${p.c3}" stop-opacity="0.64" />
+        </linearGradient>
+      `;
+    })
+    .join("");
+
+  const bodies = list
+    .map((b, idx) => {
+      const gradId = `${prefix}_${idx}`;
+      return `
+        <g class="cs-firefly-bf" style="
+          --bf-rot:${b.rot || 0}deg;
+          --bf-scale:${b.scale || 1};
+          --bf-min-op:${b.minOp || 0.35};
+          --bf-max-op:${b.maxOp || 0.84};
+          --beat-dur:${b.dur || "3s"};
+          --beat-delay:${b.delay || "0s"};
+        " transform="translate(${b.x}, ${b.y})">
+          <path d="M0,2 C-16,-24 -56,-34 -64,-16 C-70,-2 -44,12 -4,8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.55)" stroke-width="1" />
+          <path d="M0,2 C16,-24 56,-34 64,-16 C70,-2 44,12 4,8 Z" fill="url(#${gradId})" stroke="rgba(255,255,255,0.55)" stroke-width="1" />
+          <path d="M-2,8 C-22,12 -48,24 -42,42 C-36,56 -12,42 -2,14 Z" fill="url(#${gradId})" fill-opacity="0.88" stroke="rgba(255,255,255,0.42)" stroke-width="0.9" />
+          <path d="M2,8 C22,12 48,24 42,42 C36,56 12,42 2,14 Z" fill="url(#${gradId})" fill-opacity="0.88" stroke="rgba(255,255,255,0.42)" stroke-width="0.9" />
+          <path d="M-3,6 Q-32,-8 -52,-14 M3,6 Q32,-8 52,-14" stroke="rgba(255,255,255,0.45)" stroke-width="0.9" fill="none" />
+          <circle cx="-54" cy="-12" r="1.8" fill="rgba(255,255,255,0.85)" />
+          <circle cx="-34" cy="36" r="1.5" fill="rgba(255,255,255,0.75)" />
+          <circle cx="54" cy="-12" r="1.8" fill="rgba(255,255,255,0.85)" />
+          <circle cx="34" cy="36" r="1.5" fill="rgba(255,255,255,0.75)" />
+          <ellipse cx="0" cy="14" rx="2.2" ry="18" fill="rgba(255,255,255,0.75)" />
+          <path d="M-1,-3 Q-10,-18 -18,-22 M1,-3 Q10,-18 18,-22" stroke="rgba(255,255,255,0.72)" stroke-width="1.2" fill="none" />
+        </g>
+      `;
+    })
+    .join("");
+
+  return { defs, bodies };
 }
 
 // Hình tròn vàng + hồng phân tán không trùng nhau & mờ tĩnh
@@ -4060,9 +4078,11 @@ function buildDispersedNonOverlappingOrbsHTML(goldCount = 13, pinkCount = 13, re
     .join("");
 }
 
+// Tạo lớp hiệu ứng mây bay, cầu vồng, hoa bướm, cỏ & bóng vàng/hồng (dùng chung cho card và alertBox)
 function buildCategorySortFXMarkup(options = {}) {
   const {
     wrapperClass = "cs-card-fx",
+    gradPrefix = "csBfUniqueGrad",
     svgUid = "card",
     goldCount = 13,
     pinkCount = 13,
@@ -4070,6 +4090,28 @@ function buildCategorySortFXMarkup(options = {}) {
   } = options;
 
   const balancedDispersedOrbsHTML = buildDispersedNonOverlappingOrbsHTML(goldCount, pinkCount, refH);
+
+  const cardButterflies = [
+    { x: 95, y: 95, scale: 0.72, rot: -16, minOp: 0.36, maxOp: 0.86, dur: "2.7s", delay: "0s" },
+    { x: 235, y: 120, scale: 0.58, rot: 14, minOp: 0.32, maxOp: 0.82, dur: "3.1s", delay: "0.5s" },
+    { x: 385, y: 85, scale: 0.66, rot: -10, minOp: 0.35, maxOp: 0.85, dur: "2.9s", delay: "1.1s" },
+    { x: 545, y: 105, scale: 0.76, rot: 12, minOp: 0.34, maxOp: 0.84, dur: "3.2s", delay: "0.3s" },
+    { x: 710, y: 90, scale: 0.64, rot: -14, minOp: 0.36, maxOp: 0.86, dur: "2.6s", delay: "1.6s" },
+    { x: 875, y: 115, scale: 0.7, rot: 16, minOp: 0.34, maxOp: 0.84, dur: "3.0s", delay: "0.8s" },
+    { x: 995, y: 165, scale: 0.62, rot: -18, minOp: 0.35, maxOp: 0.85, dur: "2.8s", delay: "1.9s" },
+
+    { x: 85, y: 265, scale: 0.64, rot: 12, minOp: 0.32, maxOp: 0.82, dur: "3.3s", delay: "1.2s" },
+    { x: 315, y: 245, scale: 0.56, rot: -12, minOp: 0.3, maxOp: 0.8, dur: "2.8s", delay: "0.6s" },
+    { x: 635, y: 255, scale: 0.6, rot: 15, minOp: 0.32, maxOp: 0.82, dur: "3.0s", delay: "1.5s" },
+    { x: 945, y: 295, scale: 0.68, rot: -14, minOp: 0.35, maxOp: 0.85, dur: "2.7s", delay: "0.9s" },
+
+    { x: 155, y: 395, scale: 0.68, rot: -14, minOp: 0.34, maxOp: 0.84, dur: "3.1s", delay: "0.4s" },
+    { x: 430, y: 385, scale: 0.62, rot: 11, minOp: 0.35, maxOp: 0.85, dur: "2.9s", delay: "1.7s" },
+    { x: 745, y: 390, scale: 0.66, rot: -12, minOp: 0.33, maxOp: 0.83, dur: "3.2s", delay: "1.0s" },
+    { x: 930, y: 395, scale: 0.6, rot: 14, minOp: 0.32, maxOp: 0.82, dur: "2.8s", delay: "2.0s" }
+  ];
+
+  const bfRendered = renderSleekFireflyButterfliesDefsAndSVG(cardButterflies, gradPrefix);
 
   return `
     <div class="${wrapperClass}" aria-hidden="true">
@@ -4128,6 +4170,12 @@ function buildCategorySortFXMarkup(options = {}) {
       </div>
 
       ${balancedDispersedOrbsHTML}
+      <svg class="cs-card-bf-svg" viewBox="0 0 1080 ${refH}" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          ${bfRendered.defs}
+        </defs>
+        ${bfRendered.bodies}
+      </svg>
 
       <div class="cs-card-meadow">
         <svg class="cs-card-meadow-svg" viewBox="0 0 1080 115" preserveAspectRatio="none">
@@ -4193,6 +4241,7 @@ function buildCategorySortFXMarkup(options = {}) {
 function buildCategorySortCardFXHTML() {
   return buildCategorySortFXMarkup({
     wrapperClass: "cs-card-fx",
+    gradPrefix: "csCardBfGrad",
     svgUid: "card",
     goldCount: 13,
     pinkCount: 13,
@@ -4203,9 +4252,10 @@ function buildCategorySortCardFXHTML() {
 function buildCategorySortAlertFXHTML() {
   return buildCategorySortFXMarkup({
     wrapperClass: "cs-alert-fx",
+    gradPrefix: "csAlertBfGrad",
     svgUid: "alert_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-    goldCount: 8,
-    pinkCount: 8,
+    goldCount: 9,
+    pinkCount: 9,
     refH: 600
   });
 }
@@ -4226,155 +4276,122 @@ function buildCornerImagesHTML() {
     .join("");
 }
 
-function ensureSingleActionButtonsInAlertBox(box) {
+function stripDuplicateAlertActionButtons(box) {
   if (!box) return;
+  const actionGroups = Array.from(box.querySelectorAll(".cs-alert-actions"));
+  if (actionGroups.length > 1) {
+    actionGroups.slice(1).forEach(el => el.remove());
+  }
 
-  box.querySelectorAll(".cs-alert-btn-row, .cs-alert-actions").forEach(el => el.remove());
-
+  // Xóa các cặp nút "Nói lại" / "Đóng" sinh tự động nếu nằm ngoài .cs-alert-actions
   const allBtns = Array.from(box.querySelectorAll("button, button2"));
-  let repeatBtn = null;
-  let closeBtn = null;
-
+  const seenPairs = new Set();
   allBtns.forEach(btn => {
-    const label = (btn.textContent || "").trim().toLowerCase();
-    if (label === "nói lại" || label.includes("nói lại")) {
-      if (!repeatBtn) {
-        repeatBtn = btn;
-      } else {
+    if (btn.closest(".cs-alert-actions")) return;
+    const txt = (btn.textContent || "").trim().toLowerCase();
+    if (txt === "nói lại" || txt === "đóng") {
+      const key = txt + "_" + (btn.parentElement ? btn.parentElement.className : "");
+      if (seenPairs.has(key) || box.querySelector(".cs-alert-actions")) {
         btn.remove();
-      }
-    } else if (label === "đóng" || label.includes("đóng")) {
-      if (!closeBtn) {
-        closeBtn = btn;
       } else {
-        btn.remove();
+        seenPairs.add(key);
       }
-    } else if (btn.closest("#alertContent")) {
-      btn.remove();
     }
   });
-
-  if (!repeatBtn) {
-    repeatBtn = document.createElement("button2");
-    repeatBtn.type = "button";
-    repeatBtn.textContent = "Nói lại";
-    box.appendChild(repeatBtn);
-  }
-
-  if (!closeBtn) {
-    closeBtn = document.createElement("button2");
-    closeBtn.type = "button";
-    closeBtn.textContent = "Đóng";
-    box.appendChild(closeBtn);
-  }
-
-  const row = document.createElement("div");
-  row.className = "cs-alert-btn-row";
-  repeatBtn.type = "button";
-  repeatBtn.textContent = "Nói lại";
-  repeatBtn.onclick = e => {
-    e.preventDefault();
-    e.stopPropagation();
-    replayCategoryAlertSpeech();
-  };
-
-  closeBtn.type = "button";
-  closeBtn.textContent = "Đóng";
-  closeBtn.onclick = e => {
-    e.preventDefault();
-    e.stopPropagation();
-    closeCategoryAlertBox();
-  };
-
-  row.appendChild(repeatBtn);
-  row.appendChild(closeBtn);
-  box.appendChild(row);
 }
 
-function applyTransparentAlertBoxWithFX(box, bodyHtml) {
+function applyCategoryEffectsToAlertBox() {
+  const box = document.getElementById("alertBox");
   if (!box) return;
 
+  // Không lấy hiệu ứng con bọ của game Nghĩa tiếng Việt
   box.classList.remove("has-ladybug-glass");
   box.style.removeProperty("--ladybug-svg");
   delete box.dataset.ladybugPaletteIdx;
 
-  box.classList.add("cs-alert-transparent");
-
-  let contentEl = box.querySelector("#alertContent");
-  if (!contentEl) {
-    contentEl = document.createElement("div");
-    contentEl.id = "alertContent";
-    box.insertBefore(contentEl, box.firstChild);
-  }
-  contentEl.innerHTML = `<div style="text-align:center;">${bodyHtml}</div>`;
-
-  ensureSingleActionButtonsInAlertBox(box);
-
+  box.classList.add("cs-alert-themed");
   box.querySelectorAll(".cs-alert-fx").forEach(fx => fx.remove());
   box.insertAdjacentHTML("afterbegin", buildCategorySortAlertFXHTML());
+  stripDuplicateAlertActionButtons(box);
 }
 
-function clearCategoryAlertTheme() {
-  const box = document.getElementById("alertBox");
-  if (!box) return;
-  box.classList.remove("cs-alert-transparent");
-  box.querySelectorAll(".cs-alert-fx").forEach(fx => fx.remove());
+function clearCategoryEffectsFromAlertBox() {
+  ["alertBox", "messageBox"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove("cs-alert-themed");
+    el.querySelectorAll(".cs-alert-fx").forEach(fx => fx.remove());
+  });
 }
 
 function closeCategoryAlertBox() {
-  stopCategorySpeech();
-  clearCategoryAlertTheme();
+  try {
+    if ("speechSynthesis" in window) {
+      speechSynthesis.cancel();
+    }
+  } catch (_) {}
 
-  if (typeof closeAlert === "function") {
-    closeAlert();
-    return;
-  }
   if (typeof closeMessage === "function") {
     closeMessage();
-    return;
+  } else {
+    const overlay = document.getElementById("overlay");
+    const box = document.getElementById("alertBox") || document.getElementById("messageBox");
+    if (overlay) overlay.style.display = "none";
+    if (box) box.style.display = "none";
   }
 
-  const overlay = document.getElementById("overlay");
-  const box = document.getElementById("alertBox");
-  if (overlay) overlay.style.display = "none";
-  if (box) box.style.display = "none";
+  clearCategoryEffectsFromAlertBox();
 }
 
-function presentCategoryAlert(bodyHtml, alertMeta) {
-  csCurrentAlertState = alertMeta || null;
-  if (typeof currentItem !== "undefined" && alertMeta && alertMeta.item) {
+function presentCategoryAlert(bodyHtml, speakItem) {
+  csCurrentSpeakItem = speakItem || null;
+  if (typeof currentItem !== "undefined") {
     currentItem = {
-      ...alertMeta.item,
-      resultType: alertMeta.mode === "wrong" ? "quiz_wrong" : "quiz_correct"
+      ...(speakItem || {}),
+      resultType: "category_sort"
     };
   }
 
-  const box = document.getElementById("alertBox");
-  const overlay = document.getElementById("overlay");
+  const fullHtml = `
+    <div class="cs-alert-body">
+      ${bodyHtml}
+      <div class="cs-alert-actions">
+        <button2 type="button" onclick="speakCategorySteps(csCurrentSpeakItem)">Nói lại</button2>
+        <button2 type="button" onclick="closeCategoryAlertBox()">Đóng</button2>
+      </div>
+    </div>
+  `;
 
-  if (box) {
-    applyTransparentAlertBoxWithFX(box, bodyHtml);
-    if (overlay) overlay.style.display = "block";
-    box.style.display = "block";
-    box.scrollTop = 0;
-  } else if (typeof showAlertBox === "function") {
-    showAlertBox(bodyHtml, alertMeta?.item || null);
+  if (typeof showAlertBox === "function") {
+    showAlertBox(fullHtml, speakItem || null);
+  } else {
+    const box = document.getElementById("alertBox") || document.getElementById("messageBox");
+    const overlay = document.getElementById("overlay");
+    if (box) {
+      box.innerHTML = fullHtml;
+      if (overlay) overlay.style.display = "block";
+      box.style.display = "block";
+    }
   }
+
+  applyCategoryEffectsToAlertBox();
+  requestAnimationFrame(() => {
+    applyCategoryEffectsToAlertBox();
+  });
 }
 
-// Bắt nút "Nói lại" bên ngoài (nếu có) khi đang ở Category Sort
+// Bắt nút "Nói lại" có sẵn trên trang (nếu có) khi đang ở Category Sort
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("button, button2, a, div, span").forEach(el => {
-    if (el.closest && el.closest("#alertBox")) return;
     const label = el.textContent ? el.textContent.trim().toLowerCase() : "";
     if (el.children.length === 0 && label === "nói lại") {
       el.addEventListener(
         "click",
         e => {
           const gameEl = document.getElementById("game");
-          if (gameEl && gameEl.dataset.activeGame === "category-sort" && csCurrentAlertState) {
+          if (gameEl && gameEl.dataset.activeGame === "category-sort" && csCurrentSpeakItem) {
             e.stopImmediatePropagation();
-            replayCategoryAlertSpeech();
+            speakCategorySteps(csCurrentSpeakItem);
           }
         },
         true
@@ -4489,7 +4506,7 @@ function startCategorySort() {
   const progressEl = document.getElementById("cs-progress");
 
   function updateStatus() {
-    progressEl.textContent = `Đã hoàn thành: ${completedCount}/${targetTotal} từ • Sai: ${wrongCount}`;
+    progressEl.textContent = `Đã hoàn thành: ${completedCount}/${targetTotal} từ • Sai: 0`.replace("Sai: 0", `Sai: ${wrongCount}`);
   }
 
   function clearChipSelection() {
@@ -4576,11 +4593,12 @@ function startCategorySort() {
         word: item.word,
         type: normalizedType,
         meaning: item.meaning,
-        pronounce: item.pronounce || "",
+        pronounce: item.pronounce || item.ipa || item.phonetic || "chưa có pronounce",
         usageNote: item.usageNote || "",
-        usageNoteVi: item.usageNoteTranslation || "",
+        usageNoteVi: item.usageNoteVi || item.noteVi || "",
         example: item.example || "",
-        translation: item.translation || "(chưa có dịch)"
+        examplePronounce: item.examplePronounce || "chưa có pronounce",
+        translation: item.translation || item.exampleVi || item.exampleMeaning || "(chưa có dịch)"
       };
 
       const wordEl = document.createElement("div");
@@ -4623,47 +4641,39 @@ function startCategorySort() {
   }
 
   function buildCorrectAlertHTML(data) {
-    const pronounceText = data.pronounce ? `(${escapeCategoryHTML(data.pronounce)})` : "(chưa có pronounce)";
     return `
-      <p style="margin:5px 0;color:lime;font-size:1.21em;">✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!</p>
+      <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác!</p>
       <p style="margin:5px 0;">
-        Từ: <b style="font-size:2.4em;">${escapeCategoryHTML(data.word)}</b>
-        <b style="font-size:1.6em;color:cyan;">${pronounceText}</b>
+        Từ: <b style="font-size:2.5em;">${escapeCategoryHTML(data.word)}</b>
+        <b style="font-size:1.8em;color:cyan;">(${escapeCategoryHTML(data.pronounce)})</b>
       </p>
-      <p style="margin:5px 0;">Nghĩa từ: <b style="color:yellow;">${escapeCategoryHTML(data.meaning)}</b></p>
-      <hr style="opacity:0.3; margin:10px 0;">
-      <p style="margin:5px 0; font-size:1.1em; text-align:left; color:rebeccapurple;">
-        <b>Usage Note (EN):</b> ${escapeCategoryHTML(data.usageNote || "(trống)")}
-      </p>
-      <p style="margin:5px 0; font-size:1.1em; text-align:left; color:darkblue;">
-        <b>Ghi chú (VI):</b> ${escapeCategoryHTML(data.usageNoteVi || "(trống)")}
-      </p>
-      <hr style="opacity:0.3; margin:10px 0;">
+      <p style="margin:5px 0;">Nghĩa từ: <b style="color:green;">${escapeCategoryHTML(data.meaning)}</b></p>
       <p style="margin:5px 0;">
-        Ví dụ: <b style="font-size:1.6em;">${escapeCategoryHTML(data.example || "")}</b>
+        Câu ví dụ: <b style="font-size:2.5em;">${escapeCategoryHTML(data.example)}</b><br>
+        <b style="font-size:1.8em;color:cyan;">(${escapeCategoryHTML(data.examplePronounce)})</b>
       </p>
-      <p style="margin:5px 0;">Dịch ví dụ: ${escapeCategoryHTML(data.translation)}</p>
+      <p style="margin:5px 0;">Dịch câu ví dụ: ${escapeCategoryHTML(data.translation)}</p>
     `;
   }
 
   function buildWrongAlertHTML(data) {
     return `
-      <p style="margin:5px 0;color:red;font-size:1.2em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
+      <p style="margin:5px 0;color:red;font-size:2em;">❌ Chưa đúng!</p>
       <p style="margin:5px 0;">
-        Từ: <b style="font-size:2.6em;color:lime;">${escapeCategoryHTML(data.word)}</b>
+        Từ: <b style="font-size:2.5em;">${escapeCategoryHTML(data.word)}</b>
       </p>
       <p style="margin:5px 0;">
-        Nghĩa: <b>${escapeCategoryHTML(data.meaning)}</b>
+        Nghĩa: <b style="font-size:1.8em;color:green;">${escapeCategoryHTML(data.meaning)}</b>
       </p>
-      <hr style="opacity:0.3; margin:10px 0;">
-      <p style="margin:5px 0; font-size:1.1em; text-align:left; color:rebeccapurple">
-        <b>Usage Note (EN):</b> ${escapeCategoryHTML(data.usageNote || "(trống)")}
+      <hr class="cs-alert-divider" />
+      <p style="margin:6px 0;font-size:1.25em;text-align:left;">
+        <b>Usage Note (EN):</b> ${escapeCategoryHTML(data.usageNote || "(chưa có Usage Note EN)")}
       </p>
-      <p style="margin:5px 0; font-size:1.1em; text-align:left; color:darkblue;">
-        <b>Usage Note (VI):</b> ${escapeCategoryHTML(data.usageNoteVi || "(trống)")}
+      <p style="margin:6px 0;font-size:1.25em;text-align:left;color:orange;">
+        <b>Usage Note (VI):</b> ${escapeCategoryHTML(data.usageNoteVi || "(chưa có Usage Note VI)")}
       </p>
-      <hr style="opacity:0.3; margin:10px 0;">
-      <p style="margin:8px 0;font-size:1.3em;color:yellow;">
+      <hr class="cs-alert-divider" />
+      <p style="margin:8px 0;font-size:1.5em;color:orange;">
         (Hãy kéo từ sang cột phù hợp lại một lần nữa)
       </p>
     `;
@@ -4687,8 +4697,7 @@ function startCategorySort() {
       completedCount++;
       updateStatus();
 
-      presentCategoryAlert(buildCorrectAlertHTML(data), { mode: "correct", item: data });
-      speakCategoryCorrectSequence(data);
+      presentCategoryAlert(buildCorrectAlertHTML(data), data);
 
       if (completedCount >= targetTotal) {
         if (typeof addPoint === "function") {
@@ -4700,7 +4709,7 @@ function startCategorySort() {
           presentCategoryAlert(
             `
               <p style="margin:5px 0;color:lime;font-size:1.5em;">🎉 Chúc mừng!</p>
-              <p style="margin:5px 0;font-size:1.1em;">
+              <p style="margin:5px 0;font-size:1.3em;">
                 Bạn đã hoàn thành đủ ${targetTotal}/${targetTotal} từ của Category Sort và được cộng +1 điểm vào điểm tổng!
               </p>
             `,
@@ -4720,8 +4729,7 @@ function startCategorySort() {
       updateStatus();
       clearChipSelection();
 
-      presentCategoryAlert(buildWrongAlertHTML(data), { mode: "wrong", item: data });
-      speakCategoryWrongSentence();
+      presentCategoryAlert(buildWrongAlertHTML(data), data);
     }
   }
 
