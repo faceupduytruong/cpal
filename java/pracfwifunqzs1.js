@@ -3862,23 +3862,23 @@ const CS_LEFT_EDGE_BUTTERFLIES = [
   { x: 64, y: 82,  offsetX: 0, offsetY: 8, scale: 0.56, rot: -10, delay: "1.8s", pIdx: 0 }
 ];
 
-// Cấu hình các con bướm phía bên phải
+// Phía bên phải (nằm trong mép phải của thẻ, không bị cắt)
 const CS_RIGHT_EDGE_BUTTERFLIES = [
-  { x: 1016, y: 120, offsetX: 0, offsetY: 0, scale: 0.54, rot: -8, delay: "0.2s", pIdx: 3 },
-  { x: 1016, y: 245, offsetX: 0, offsetY: 0, scale: 0.54, rot: 4, delay: "0.8s", pIdx: 6 },
-  { x: 1012, y: 375, offsetX: 0, offsetY: 0, scale: 0.54, rot: -6, delay: "1.4s", pIdx: 11 }
+  { x: 965, y: 135, offsetX: 0, offsetY: 0, scale: 0.56, rot: -8, delay: "0.2s", pIdx: 3 },
+  { x: 965, y: 255, offsetX: 0, offsetY: 0, scale: 0.56, rot: 4,  delay: "0.8s", pIdx: 6 },
+  { x: 960, y: 365, offsetX: 0, offsetY: 0, scale: 0.56, rot: -6, delay: "1.4s", pIdx: 11 }
 ];
 
-// Cấu hình các con bướm góc dưới bên trái
+// Góc dưới bên trái (dời lên trên mép cỏ để thấy rõ cánh)
 const CS_BOTTOM_LEFT_BUTTERFLIES = [
-  { x: 72,  y: 445, offsetX: 0, offsetY: 0, scale: 0.54, rot: 8, delay: "0.3s", pIdx: 8 },
-  { x: 155, y: 455, offsetX: 0, offsetY: 0, scale: 0.52, rot: -5, delay: "0.9s", pIdx: 15 }
+  { x: 95,  y: 410, offsetX: 0, offsetY: 0, scale: 0.56, rot: 8,  delay: "0.3s", pIdx: 8 },
+  { x: 185, y: 425, offsetX: 0, offsetY: 0, scale: 0.54, rot: -5, delay: "0.9s", pIdx: 15 }
 ];
 
-// Cấu hình các con bướm góc dưới bên phải
+// Góc dưới bên phải (dời vào trái và lên trên mép cỏ để thấy rõ cánh)
 const CS_BOTTOM_RIGHT_BUTTERFLIES = [
-  { x: 1005, y: 445, offsetX: 0, offsetY: 0, scale: 0.54, rot: -8, delay: "0.5s", pIdx: 14 },
-  { x: 920,  y: 455, offsetX: 0, offsetY: 0, scale: 0.52, rot: 5, delay: "1.1s", pIdx: 21 }
+  { x: 955, y: 410, offsetX: 0, offsetY: 0, scale: 0.56, rot: -8, delay: "0.5s", pIdx: 14 },
+  { x: 865, y: 425, offsetX: 0, offsetY: 0, scale: 0.54, rot: 5,  delay: "1.1s", pIdx: 21 }
 ];
 
 // Tùy chỉnh bù vị trí (offsetX, offsetY) cho từng con trong 26 con bướm (index 0..25) theo ý muốn
