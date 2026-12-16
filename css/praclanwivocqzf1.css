@@ -2932,13 +2932,13 @@ body.dark-mode .card.ws-card {
   color: #ffffff;
 }
 
-/* Đưa mọi nội dung bên trong card lên trên lớp tuyết nền */
+/* Đưa mọi chữ, ô chữ, nút bấm lên trên nền tuyết & Santa */
 .card.ws-card > :not(.ws-snow-canvas) {
   position: relative;
   z-index: 1;
 }
 
-/* Canvas tuyết chi tiết nằm bên trong card, trong suốt mờ mờ */
+/* Lớp nền tuyết chi tiết, 4 góc, và ông già Noel + tuần lộc nằm gọn bên trong card */
 .ws-snow-canvas {
   position: absolute;
   inset: 0;
@@ -2947,12 +2947,12 @@ body.dark-mode .card.ws-card {
   border-radius: inherit;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.45;
+  opacity: 0.56;
   transition: opacity 0.25s ease;
 }
 
 body.dark-mode .ws-snow-canvas {
-  opacity: 0.55;
+  opacity: 0.66;
 }
 
 .ws-title {
