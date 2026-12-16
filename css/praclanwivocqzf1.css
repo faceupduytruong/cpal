@@ -3166,6 +3166,36 @@ body.dark-mode .ws-board-item.solved {
   }
 }
 
+/* ==================== HIỆU ỨNG NỀN TUYẾT CHI TIẾT (GIỐNG HÌNH 2, TRONG SUỐT MỜ) ==================== */
+.ws-wrapper {
+  position: relative;
+  width: 100%;
+  min-height: calc(100vh - 80px);
+  padding-bottom: 48px;
+  overflow: hidden;
+}
+
+.ws-snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  /* Trong suốt mờ mờ để thấy rõ nền trang bên dưới nhưng vẫn nhận diện rõ hoa văn tuyết */
+  opacity: 0.42;
+  transition: opacity 0.3s ease;
+}
+
+body.dark-mode .ws-snow-canvas {
+  opacity: 0.52;
+}
+
+.ws-wrapper > .card.ws-card {
+  position: relative;
+  z-index: 1;
+}
+
 /* ==================== CATEGORY SORT (PHÂN LOẠI TỪ) ==================== */
 .cs-wrapper {
   position: relative;
