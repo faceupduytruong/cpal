@@ -3157,7 +3157,7 @@ function scrollSentenceBuilderIntoView(targetEl) {
 
   const triggerScroll = () => {
     const rect = el.getBoundingClientRect();
-    const targetY = Math.max(0, rect.top + window.scrollY - 20);
+    const targetY = Math.max(0, rect.top + window.scrollY - 30);
     window.scrollTo({ top: targetY, behavior: "smooth" });
   };
 
