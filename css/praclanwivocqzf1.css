@@ -680,7 +680,7 @@ body {
 #alertBox {
   display: none;
   position: fixed;
-  top: 3%; 
+  top: 2%; 
   left: 50%;
   margin-top: 10px;
   transform: translateX(-50%);
