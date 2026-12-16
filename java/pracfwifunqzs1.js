@@ -5172,7 +5172,7 @@ function destroyWordScrambleSnow() {
 
 /**
  * Vẽ các mẫu bông tuyết chi tiết giống hình 2 trên Canvas 2D
- * styleType: 0..6 (mỗi số là một kiểu bông tuyết đối xứng có chi tiết riêng)
+ * styleType: 0..6
  */
 function drawDetailedSnowflake(ctx, styleType, radius, color) {
   ctx.save();
@@ -5184,9 +5184,9 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
   const r = radius;
 
   switch (styleType % 7) {
-    // Kiểu 0: Bông 6 cánh cuộn móc/lá tròn ở đầu và thân (giống góc trên trái hình 2)
+    // Kiểu 0: Bông 6 cánh có vòng móc tròn ở đầu & nhánh giữa (góc trên trái hình 2)
     case 0: {
-      ctx.lineWidth = Math.max(1.1, r * 0.045);
+      ctx.lineWidth = Math.max(1, r * 0.045);
       ctx.beginPath();
       ctx.arc(0, 0, r * 0.14, 0, Math.PI * 2);
       ctx.stroke();
@@ -5195,13 +5195,11 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
         ctx.save();
         ctx.rotate((i * Math.PI) / 3);
 
-        // Thân chính
         ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.lineTo(0, -r * 0.88);
         ctx.stroke();
 
-        // Nhánh phụ giữa
         ctx.beginPath();
         ctx.moveTo(0, -r * 0.42);
         ctx.lineTo(-r * 0.22, -r * 0.56);
@@ -5209,7 +5207,6 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
         ctx.lineTo(r * 0.22, -r * 0.56);
         ctx.stroke();
 
-        // Hai vòng móc tròn đối xứng ở đỉnh (đặc trưng góc trên trái hình 2)
         ctx.beginPath();
         ctx.arc(-r * 0.14, -r * 0.84, r * 0.13, 0, Math.PI * 2);
         ctx.stroke();
@@ -5223,9 +5220,9 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
       break;
     }
 
-    // Kiểu 1: Bông 6 cánh nhiều nhánh nhọn (giống bông lớn giữa trái hình 2)
+    // Kiểu 1: Bông 6 cánh nhiều tầng nhánh nhọn (bông lớn giữa trái hình 2)
     case 1: {
-      ctx.lineWidth = Math.max(1.1, r * 0.04);
+      ctx.lineWidth = Math.max(1, r * 0.04);
       for (let i = 0; i < 6; i++) {
         ctx.save();
         ctx.rotate((i * Math.PI) / 3);
@@ -5252,9 +5249,9 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
       break;
     }
 
-    // Kiểu 2: Bông tròn mandala nhiều vòng & cánh hoa nhọn (giống góc dưới trái hình 2)
+    // Kiểu 2: Bông tròn mandala nhiều vòng & cánh hoa nhọn (góc dưới trái hình 2)
     case 2: {
-      ctx.lineWidth = Math.max(1, r * 0.035);
+      ctx.lineWidth = Math.max(0.9, r * 0.035);
       ctx.beginPath();
       ctx.arc(0, 0, r * 0.18, 0, Math.PI * 2);
       ctx.arc(0, 0, r * 0.48, 0, Math.PI * 2);
@@ -5281,9 +5278,9 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
       break;
     }
 
-    // Kiểu 3: Bông 6 cánh dạng khung tia xếp lớp (giống góc trên phải & dưới phải hình 2)
+    // Kiểu 3: Bông 6 cánh dạng khung tia xếp lớp (góc trên phải & dưới phải hình 2)
     case 3: {
-      ctx.lineWidth = Math.max(1.2, r * 0.045);
+      ctx.lineWidth = Math.max(1.1, r * 0.045);
       for (let i = 0; i < 6; i++) {
         ctx.save();
         ctx.rotate((i * Math.PI) / 3);
@@ -5297,7 +5294,6 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
         ctx.lineTo(r * 0.45, -r * 0.52);
         ctx.stroke();
 
-        // Các đường gân chéo bên trong cánh
         for (let k = 1; k <= 3; k++) {
           const yTop = -r * (0.28 + k * 0.16);
           const w = r * (0.12 + k * 0.08);
@@ -5313,10 +5309,10 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
       break;
     }
 
-    // Kiểu 4: Bông nhiều tia mảnh tỏa đều (giống bông tia mảnh ở hình 2)
+    // Kiểu 4: Bông nhiều tia mảnh tỏa đều
     case 4: {
       const rays = 24;
-      ctx.lineWidth = Math.max(0.85, r * 0.028);
+      ctx.lineWidth = Math.max(0.8, r * 0.028);
       for (let i = 0; i < rays; i++) {
         ctx.save();
         ctx.rotate((i * Math.PI * 2) / rays);
@@ -5330,9 +5326,9 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
       break;
     }
 
-    // Kiểu 5: Bông 6 cánh hoa văn hình học (giống bông góc dưới phải hình 2)
+    // Kiểu 5: Bông 6 cánh hoa văn hình học (góc dưới phải hình 2)
     case 5: {
-      ctx.lineWidth = Math.max(1.1, r * 0.04);
+      ctx.lineWidth = Math.max(1, r * 0.04);
       for (let i = 0; i < 6; i++) {
         ctx.save();
         ctx.rotate((i * Math.PI) / 3);
@@ -5360,7 +5356,7 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
 
     // Kiểu 6: Bông 6 cánh nhỏ gọn có chấm tròn ở đầu nhánh
     default: {
-      ctx.lineWidth = Math.max(1, r * 0.04);
+      ctx.lineWidth = Math.max(0.95, r * 0.04);
       for (let i = 0; i < 6; i++) {
         ctx.save();
         ctx.rotate((i * Math.PI) / 3);
@@ -5385,61 +5381,75 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
   ctx.restore();
 }
 
-function initWordScrambleSnow(wrapperEl) {
+function initWordScrambleSnow(cardEl) {
   destroyWordScrambleSnow();
-  if (!wrapperEl) return;
+  if (!cardEl) return;
 
   const canvas = document.createElement("canvas");
   canvas.id = "ws-snow-canvas";
   canvas.className = "ws-snow-canvas";
-  wrapperEl.insertBefore(canvas, wrapperEl.firstChild);
+  cardEl.insertBefore(canvas, cardEl.firstChild);
 
   const ctx = canvas.getContext("2d");
-  let width = (canvas.width = window.innerWidth);
-  let height = (canvas.height = window.innerHeight);
 
+  const syncSize = () => {
+    const rect = cardEl.getBoundingClientRect();
+    canvas.width = Math.max(1, Math.round(rect.width));
+    canvas.height = Math.max(1, Math.round(rect.height));
+    return { width: canvas.width, height: canvas.height };
+  };
+
+  let { width, height } = syncSize();
   const isDark = () => document.body.classList.contains("dark-mode");
 
-  // Các bông tuyết lớn/vừa có hoa văn chi tiết (giống hình 2)
-  const detailedFlakes = Array.from({ length: 16 }, (_, idx) => {
-    const isLarge = idx < 7;
+  // Bông tuyết chi tiết kích thước vừa/nhỏ để phân bố đẹp trong khung card
+  const detailedFlakes = Array.from({ length: 12 }, (_, idx) => {
+    const isMedium = idx < 5;
     return {
       x: Math.random() * width,
       y: Math.random() * height,
-      radius: isLarge ? 28 + Math.random() * 24 : 13 + Math.random() * 11,
+      radius: isMedium ? 20 + Math.random() * 14 : 11 + Math.random() * 8,
       styleType: idx % 7,
-      speedY: (isLarge ? 0.18 : 0.28) + Math.random() * 0.25,
-      speedX: (Math.random() - 0.5) * 0.35,
+      speedY: (isMedium ? 0.16 : 0.25) + Math.random() * 0.2,
+      speedX: (Math.random() - 0.5) * 0.3,
       angle: Math.random() * Math.PI * 2,
       spin: (Math.random() - 0.5) * 0.004,
-      alpha: isLarge ? 0.72 + Math.random() * 0.22 : 0.55 + Math.random() * 0.25
+      alpha: isMedium ? 0.7 + Math.random() * 0.22 : 0.52 + Math.random() * 0.25
     };
   });
 
-  // Các hạt tuyết nhỏ bay lơ lửng + đốm bokeh mờ nhòe tạo chiều sâu
-  const microSnow = Array.from({ length: 65 }, () => ({
+  // Hạt tuyết nhỏ bay nhẹ
+  const microSnow = Array.from({ length: 36 }, () => ({
     x: Math.random() * width,
     y: Math.random() * height,
-    r: 1.4 + Math.random() * 3.4,
-    speedY: 0.35 + Math.random() * 0.65,
+    r: 1.2 + Math.random() * 2.6,
+    speedY: 0.3 + Math.random() * 0.55,
     drift: Math.random() * Math.PI * 2,
     driftSpeed: 0.01 + Math.random() * 0.02,
-    alpha: 0.35 + Math.random() * 0.5
+    alpha: 0.35 + Math.random() * 0.45
   }));
 
-  const bokehSpots = Array.from({ length: 14 }, () => ({
+  // Đốm bokeh mờ nhòe tạo chiều sâu giống hình 2
+  const bokehSpots = Array.from({ length: 8 }, () => ({
     x: Math.random() * width,
     y: Math.random() * height,
-    r: 14 + Math.random() * 24,
-    speedY: 0.12 + Math.random() * 0.18,
+    r: 10 + Math.random() * 16,
+    speedY: 0.1 + Math.random() * 0.14,
     alpha: 0.14 + Math.random() * 0.14
   }));
 
   const handleResize = () => {
-    width = canvas.width = window.innerWidth;
-    height = canvas.height = window.innerHeight;
+    const next = syncSize();
+    width = next.width;
+    height = next.height;
   };
+
   window.addEventListener("resize", handleResize);
+  const resizeObserver =
+    typeof ResizeObserver !== "undefined" ? new ResizeObserver(handleResize) : null;
+  if (resizeObserver) {
+    resizeObserver.observe(cardEl);
+  }
 
   let rafId = null;
 
@@ -5449,7 +5459,6 @@ function initWordScrambleSnow(wrapperEl) {
     const strokeBase = isDark() ? "235, 245, 255" : "55, 85, 115";
     const fillBase = isDark() ? "240, 248, 255" : "70, 100, 130";
 
-    // 1. Vẽ các đốm bokeh mờ nhòe
     bokehSpots.forEach(b => {
       b.y += b.speedY;
       if (b.y - b.r > height) {
@@ -5465,18 +5474,17 @@ function initWordScrambleSnow(wrapperEl) {
       ctx.fill();
     });
 
-    // 2. Vẽ các bông tuyết chi tiết nhiều mẫu
     detailedFlakes.forEach(f => {
       f.y += f.speedY;
       f.x += f.speedX;
       f.angle += f.spin;
 
-      if (f.y - f.radius * 1.3 > height) {
-        f.y = -f.radius * 1.3;
+      if (f.y - f.radius * 1.2 > height) {
+        f.y = -f.radius * 1.2;
         f.x = Math.random() * width;
       }
-      if (f.x < -f.radius * 1.4) f.x = width + f.radius * 1.2;
-      if (f.x > width + f.radius * 1.4) f.x = -f.radius * 1.2;
+      if (f.x < -f.radius * 1.2) f.x = width + f.radius;
+      if (f.x > width + f.radius * 1.2) f.x = -f.radius;
 
       ctx.save();
       ctx.translate(f.x, f.y);
@@ -5490,14 +5498,13 @@ function initWordScrambleSnow(wrapperEl) {
       ctx.restore();
     });
 
-    // 3. Vẽ các hạt tuyết nhỏ bay nhẹ
     microSnow.forEach(s => {
       s.y += s.speedY;
       s.drift += s.driftSpeed;
-      s.x += Math.sin(s.drift) * 0.45;
+      s.x += Math.sin(s.drift) * 0.4;
 
-      if (s.y > height + 8) {
-        s.y = -8;
+      if (s.y > height + 6) {
+        s.y = -6;
         s.x = Math.random() * width;
       }
 
@@ -5515,6 +5522,7 @@ function initWordScrambleSnow(wrapperEl) {
   wsSnowCleanup = () => {
     if (rafId) cancelAnimationFrame(rafId);
     window.removeEventListener("resize", handleResize);
+    if (resizeObserver) resizeObserver.disconnect();
   };
 }
 
@@ -5639,8 +5647,8 @@ function startWordScramble() {
   container.style.boxSizing = "border-box";
 
   container.innerHTML = `
-    <div id="ws-wrapper" class="ws-wrapper">
-      <div class="card ws-card">
+    <div class="ws-wrapper">
+      <div id="ws-card" class="card ws-card">
         <h2 class="ws-title">Word Scramble</h2>
         ${item.meaning ? `<p class="ws-meaning">Nghĩa gợi ý: <b>${item.meaning}</b> (${Array.from(String(item.word)).length} ký tự)</p>` : ""}
         <div id="ws-tiles" class="ws-scrambled-box">${renderScrambleTiles(scrambled)}</div>
@@ -5660,7 +5668,7 @@ function startWordScramble() {
     </div>
   `;
 
-  initWordScrambleSnow(document.getElementById("ws-wrapper"));
+  initWordScrambleSnow(document.getElementById("ws-card"));
   scrollWordScrambleIntoView(container.querySelector(".ws-card"));
 
   const ansInput = document.getElementById("ans");
