@@ -5199,13 +5199,11 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
         ctx.lineTo(0, -r * 0.85);
         ctx.stroke();
 
-        // Hai vòng xoắn tròn to ở đỉnh cánh
         ctx.beginPath();
         ctx.arc(-r * 0.15, -r * 0.84, r * 0.14, 0, Math.PI * 2);
         ctx.arc(r * 0.15, -r * 0.84, r * 0.14, 0, Math.PI * 2);
         ctx.stroke();
 
-        // Nhánh uốn cong ở giữa
         ctx.beginPath();
         ctx.moveTo(0, -r * 0.44);
         ctx.quadraticCurveTo(-r * 0.24, -r * 0.48, -r * 0.25, -r * 0.64);
@@ -5218,7 +5216,7 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
       break;
     }
 
-    // Style 1: Cây thông / 6 nhánh nhọn nhiều tầng có móc nhỏ (bông lớn giữa trái ảnh mẫu)
+    // Style 1: 6 nhánh nhọn nhiều tầng có móc nhỏ (bông lớn giữa trái ảnh mẫu)
     case 1: {
       ctx.lineWidth = Math.max(1.1, r * 0.042);
       for (let i = 0; i < 6; i++) {
@@ -5230,14 +5228,12 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
         ctx.lineTo(0, -r * 0.98);
         ctx.stroke();
 
-        // Đầu nhọn có 2 ngạnh nhỏ
         ctx.beginPath();
         ctx.moveTo(-r * 0.1, -r * 0.86);
         ctx.lineTo(0, -r * 0.98);
         ctx.lineTo(r * 0.1, -r * 0.86);
         ctx.stroke();
 
-        // 3 tầng nhánh xương cá
         [0.26, 0.5, 0.72].forEach((pos, idx) => {
           const span = r * (0.3 - idx * 0.06);
           const y = -r * pos;
@@ -5279,7 +5275,6 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
         ctx.closePath();
         ctx.stroke();
 
-        // Chấm tròn nhỏ trang trí vòng ngoài
         ctx.beginPath();
         ctx.arc(0, -r * 0.56, r * 0.035, 0, Math.PI * 2);
         ctx.fill();
@@ -5304,7 +5299,6 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
         ctx.closePath();
         ctx.stroke();
 
-        // Các đường vân song song bên trong cánh mũi giáo
         [0.42, 0.62, 0.78].forEach(frac => {
           const halfW = r * (0.48 * (1 - frac * 0.65));
           const yBase = -r * frac;
@@ -5365,7 +5359,7 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
       break;
     }
 
-    // Style 6: Bông hoa tuyết 6 cánh dạng vương miện / dấu sao (góc trên trái nhỏ)
+    // Style 6: Bông hoa tuyết 6 cánh dạng vương miện / dấu sao
     case 6: {
       ctx.lineWidth = Math.max(1, r * 0.042);
       for (let i = 0; i < 6; i++) {
@@ -5413,10 +5407,9 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
       break;
     }
 
-    // Style 8: Bông tuyết dạng lưới lục giác nối các cánh (mẫu tinh thể lưới)
+    // Style 8: Bông tuyết dạng lưới lục giác nối các cánh
     case 8: {
       ctx.lineWidth = Math.max(1, r * 0.038);
-      // Vòng lục giác nối giữa các cánh
       ctx.beginPath();
       for (let i = 0; i < 6; i++) {
         const a = (i * Math.PI) / 3;
@@ -5443,7 +5436,7 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
       break;
     }
 
-    // Style 9: Bông hoa 6 cánh tròn dẹt xếp lớp (mẫu hoa băng tròn)
+    // Style 9: Bông hoa 6 cánh tròn dẹt xếp lớp
     default: {
       ctx.lineWidth = Math.max(1, r * 0.038);
       for (let i = 0; i < 6; i++) {
@@ -5469,10 +5462,21 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
 
 /**
  * Vẽ 4 hình trang trí đồng đều kích thước ở 4 góc thẻ
+ * Màu tách biệt với tuyết trắng ở giữa để thấy rõ trên cả kính trắng mờ lẫn kính đen mờ
  */
-function drawCornerOrnaments(ctx, width, height, strokeColor, fillColor) {
+function drawCornerOrnaments(ctx, width, height, isDarkMode) {
   const cornerSize = Math.min(34, Math.max(22, Math.min(width, height) * 0.09));
   const inset = cornerSize * 0.95;
+
+  const ornamentStroke = isDarkMode
+    ? "rgba(115, 220, 255, 0.92)"
+    : "rgba(18, 92, 132, 0.88)";
+  const ornamentFill = isDarkMode
+    ? "rgba(155, 235, 255, 0.92)"
+    : "rgba(24, 112, 156, 0.88)";
+  const badgeBg = isDarkMode
+    ? "rgba(12, 32, 48, 0.32)"
+    : "rgba(255, 255, 255, 0.42)";
 
   const corners = [
     { x: inset, y: inset, style: 0, rot: 0 },
@@ -5486,22 +5490,28 @@ function drawCornerOrnaments(ctx, width, height, strokeColor, fillColor) {
     ctx.translate(c.x, c.y);
     ctx.rotate(c.rot);
 
-    ctx.strokeStyle = strokeColor;
-    ctx.lineWidth = 1.1;
+    // Đĩa nền mờ nhẹ giúp hình góc nổi rõ khi nền trắng hoặc kính mờ
+    ctx.fillStyle = badgeBg;
+    ctx.beginPath();
+    ctx.arc(0, 0, cornerSize * 0.94, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = ornamentStroke;
+    ctx.lineWidth = 1.3;
     ctx.beginPath();
     ctx.arc(0, 0, cornerSize * 0.92, 0, Math.PI * 2);
     ctx.stroke();
 
-    drawDetailedSnowflake(ctx, c.style, cornerSize * 0.76, strokeColor);
+    drawDetailedSnowflake(ctx, c.style, cornerSize * 0.76, ornamentStroke);
 
-    ctx.fillStyle = fillColor;
+    ctx.fillStyle = ornamentFill;
     for (let k = 0; k < 4; k++) {
       const a = (k * Math.PI) / 2 + Math.PI / 4;
       ctx.beginPath();
       ctx.arc(
         Math.cos(a) * cornerSize * 0.92,
         Math.sin(a) * cornerSize * 0.92,
-        1.8,
+        2,
         0,
         Math.PI * 2
       );
@@ -5681,7 +5691,6 @@ function initWordScrambleSnow(cardEl) {
   let { width, height } = syncSize();
   const isDark = () => document.body.classList.contains("dark-mode");
 
-  // 14 bông tuyết với đủ 10 kiểu khác nhau
   const detailedFlakes = Array.from({ length: 14 }, (_, idx) => {
     const isMedium = idx < 6;
     return {
@@ -5697,7 +5706,6 @@ function initWordScrambleSnow(cardEl) {
     };
   });
 
-  // Hạt tuyết nhỏ bay nhẹ
   const microSnow = Array.from({ length: 38 }, () => ({
     x: Math.random() * width,
     y: Math.random() * height,
@@ -5708,7 +5716,6 @@ function initWordScrambleSnow(cardEl) {
     alpha: 0.45 + Math.random() * 0.45
   }));
 
-  // Tăng số lượng & độ sắc nét vòng tròn gradient giống ảnh mẫu
   const gradientCircles = Array.from({ length: 16 }, (_, idx) => {
     const hasRing = idx % 2 === 0;
     return {
@@ -5771,11 +5778,12 @@ function initWordScrambleSnow(cardEl) {
   const renderFrame = (now) => {
     ctx.clearRect(0, 0, width, height);
     const elapsedSec = (now - startTime) / 1000;
+    const darkMode = isDark();
 
-    const strokeBase = isDark() ? "252, 254, 255" : "248, 252, 255";
-    const fillBase = isDark() ? "255, 255, 255" : "242, 249, 255";
+    // Tuyết trắng trong suốt ở giữa nền thẻ
+    const strokeBase = darkMode ? "252, 254, 255" : "248, 252, 255";
+    const fillBase = darkMode ? "255, 255, 255" : "242, 249, 255";
 
-    // 1. Các vòng tròn gradient mờ nhòe + viền nhẹ giống ảnh mẫu
     gradientCircles.forEach(c => {
       c.y += c.speedY;
       c.x += c.speedX;
@@ -5804,7 +5812,6 @@ function initWordScrambleSnow(cardEl) {
       }
     });
 
-    // 2. Các bông tuyết chi tiết 10 kiểu khác nhau
     detailedFlakes.forEach(f => {
       f.y += f.speedY;
       f.x += f.speedX;
@@ -5829,7 +5836,6 @@ function initWordScrambleSnow(cardEl) {
       ctx.restore();
     });
 
-    // 3. Hạt tuyết nhỏ bay nhẹ
     microSnow.forEach(s => {
       s.y += s.speedY;
       s.drift += s.driftSpeed;
@@ -5846,16 +5852,9 @@ function initWordScrambleSnow(cardEl) {
       ctx.fill();
     });
 
-    // 4. 4 hình trang trí đồng đều ở 4 góc
-    drawCornerOrnaments(
-      ctx,
-      width,
-      height,
-      `rgba(${strokeBase}, 0.88)`,
-      `rgba(${fillBase}, 0.86)`
-    );
+    // 4 hình góc màu nổi rõ trên cả kính trắng mờ lẫn kính đen mờ
+    drawCornerOrnaments(ctx, width, height, darkMode);
 
-    // 5. Ông già Noel (Santa) cưỡi tuần lộc chạy vòng vòng 4 cạnh
     const cycleDurationSec = 26;
     const progress = (elapsedSec % cycleDurationSec) / cycleDurationSec;
     const pose = getPerimeterPose(progress, width, height);
