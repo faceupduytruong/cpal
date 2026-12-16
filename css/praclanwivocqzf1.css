@@ -1758,8 +1758,9 @@ body.dark-mode .hm-ink-adaptive {
 .card.mc-card {
   width: 1280px;
   max-width: 95vw;
+  height: 500px;
   margin: 22px auto 32px auto;
-  padding: 28px 32px;
+  padding: 50px 32px;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.28);
   backdrop-filter: blur(14px);
