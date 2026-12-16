@@ -1900,6 +1900,8 @@ body.dark-mode .card.mc-card {
   pointer-events: none;
   z-index: 5;
   overflow: visible;
+  top: 30px;
+  bottom: -30px;
 }
 
 .sb-fruit-item {
@@ -1943,7 +1945,8 @@ body.dark-mode .card.mc-card {
   overflow: hidden;
   width: 100%;
   min-height: 340px;
-  height: 550px;
+  height: 580px;
+  top: 30px;
   margin: 0 auto;
   padding: 32px 36px;
   border-radius: 14px;
