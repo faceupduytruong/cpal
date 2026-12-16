@@ -3092,12 +3092,16 @@ function startHangman(item) {
 
       const winContent = `
         <div style="text-align:center;">
-          <p style="margin:5px 0;color:#22c55e;font-size:1.5em;"><b>✅ Bạn thắng! (+1 điểm)</b></p>
-          <p class="hm-ink-adaptive" style="margin:8px 0;">Từ: <b style="color:#fb923c;font-size:3em;">${wordText}</b></p>
-          <p style="font-size:2em;color:cyan;"><b>(${pronounceText})</b></p>
+          <p style="margin:5px 0;color:#22c55e;font-size:1.5em;"><b>✅ Bạn thắng! (+1 điểm) 你赢了! Nǐ yíng le (+1 fēn)!, Nỉ dín lơ! (+1 phân)</b></p>
+          <p class="hm-ink-adaptive" style="margin:8px 0;">
+             Từ: <b style="color:#fb923c;font-size:3em;">${wordText}</b>
+             <b style="font-size:2em;color:cyan;"><b>(${pronounceText})</b>
+          </p>
           <p class="hm-ink-adaptive" style="margin:6px 0;">Nghĩa: <b>${meaningText}</b></p>
-          <p class="hm-ink-adaptive" style="margin:8px 0;">Câu ví dụ: <b style="font-size:3em;">${exampleText}</b></p>
-          <p style="font-size:2em;color:cyan;"><b>(${examplePronounceText})</b></p>
+          <p class="hm-ink-adaptive" style="margin:8px 0;">
+             Câu ví dụ: <b style="font-size:3em;">${exampleText}</b>
+             <b style="font-size:2em;color:cyan;"><b>(${examplePronounceText})</b>
+          </p>
           <p class="hm-ink-adaptive" style="margin:6px 0;">Dịch câu ví dụ: <b>${exampleTranslationText}</b></p>
         </div>
       `;
