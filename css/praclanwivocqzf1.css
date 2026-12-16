@@ -1943,6 +1943,7 @@ body.dark-mode .card.mc-card {
   overflow: hidden;
   width: 100%;
   min-height: 340px;
+  height: 550px;
   margin: 0 auto;
   padding: 32px 36px;
   border-radius: 14px;
