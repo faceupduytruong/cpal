@@ -5171,7 +5171,7 @@ function destroyWordScrambleSnow() {
 }
 
 /**
- * 10 kiểu bông tuyết HOÀN TOÀN KHÁC NHAU về hình dáng & họa tiết (giống ảnh mẫu)
+ * 10 kiểu bông tuyết HOÀN TOÀN KHÁC NHAU về hình dáng & họa tiết
  */
 function drawDetailedSnowflake(ctx, styleType, radius, color) {
   ctx.save();
@@ -5183,7 +5183,6 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
   const r = radius;
 
   switch (styleType % 10) {
-    // Style 0: 6 cánh cuộn xoắn ốc kép ở đầu & nhánh cong (góc trên trái ảnh mẫu)
     case 0: {
       ctx.lineWidth = Math.max(1.1, r * 0.045);
       ctx.beginPath();
@@ -5193,7 +5192,6 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
       for (let i = 0; i < 6; i++) {
         ctx.save();
         ctx.rotate((i * Math.PI) / 3);
-
         ctx.beginPath();
         ctx.moveTo(0, -r * 0.13);
         ctx.lineTo(0, -r * 0.85);
@@ -5210,25 +5208,19 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
         ctx.moveTo(0, -r * 0.44);
         ctx.quadraticCurveTo(r * 0.24, -r * 0.48, r * 0.25, -r * 0.64);
         ctx.stroke();
-
         ctx.restore();
       }
       break;
     }
 
-    // Style 1: 6 nhánh nhọn nhiều tầng có móc nhỏ (bông lớn giữa trái ảnh mẫu)
     case 1: {
       ctx.lineWidth = Math.max(1.1, r * 0.042);
       for (let i = 0; i < 6; i++) {
         ctx.save();
         ctx.rotate((i * Math.PI) / 3);
-
         ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.lineTo(0, -r * 0.98);
-        ctx.stroke();
-
-        ctx.beginPath();
         ctx.moveTo(-r * 0.1, -r * 0.86);
         ctx.lineTo(0, -r * 0.98);
         ctx.lineTo(r * 0.1, -r * 0.86);
@@ -5242,20 +5234,17 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
           ctx.lineTo(-span, y - span * 0.65);
           ctx.moveTo(-span * 0.55, y - span * 0.35);
           ctx.lineTo(-span * 0.55, y - span * 0.62);
-
           ctx.moveTo(0, y);
           ctx.lineTo(span, y - span * 0.65);
           ctx.moveTo(span * 0.55, y - span * 0.35);
           ctx.lineTo(span * 0.55, y - span * 0.62);
           ctx.stroke();
         });
-
         ctx.restore();
       }
       break;
     }
 
-    // Style 2: Mandala tròn 12 cánh hoa văn viền ren (góc dưới trái ảnh mẫu)
     case 2: {
       ctx.lineWidth = Math.max(0.95, r * 0.035);
       ctx.beginPath();
@@ -5266,7 +5255,6 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
       for (let i = 0; i < 12; i++) {
         ctx.save();
         ctx.rotate((i * Math.PI) / 6);
-
         ctx.beginPath();
         ctx.moveTo(0, -r * 0.42);
         ctx.lineTo(-r * 0.13, -r * 0.72);
@@ -5278,19 +5266,16 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
         ctx.beginPath();
         ctx.arc(0, -r * 0.56, r * 0.035, 0, Math.PI * 2);
         ctx.fill();
-
         ctx.restore();
       }
       break;
     }
 
-    // Style 3: 6 cánh mũi giáo / vây băng xếp lớp (góc trên phải ảnh mẫu)
     case 3: {
       ctx.lineWidth = Math.max(1.15, r * 0.044);
       for (let i = 0; i < 6; i++) {
         ctx.save();
         ctx.rotate((i * Math.PI) / 3);
-
         ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.lineTo(-r * 0.48, -r * 0.52);
@@ -5308,13 +5293,11 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
           ctx.lineTo(halfW, yBase);
           ctx.stroke();
         });
-
         ctx.restore();
       }
       break;
     }
 
-    // Style 4: Bông tia mảnh 28 nan quạt tỏa tròn đều (bông tia mảnh ảnh mẫu)
     case 4: {
       const rays = 28;
       ctx.lineWidth = Math.max(0.85, r * 0.028);
@@ -5331,13 +5314,11 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
       break;
     }
 
-    // Style 5: 6 cánh đa giác hoa văn lồng nhau (góc dưới phải ảnh mẫu)
     case 5: {
       ctx.lineWidth = Math.max(1.05, r * 0.042);
       for (let i = 0; i < 6; i++) {
         ctx.save();
         ctx.rotate((i * Math.PI) / 3);
-
         ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.lineTo(-r * 0.44, -r * 0.58);
@@ -5353,39 +5334,31 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
         ctx.lineTo(r * 0.24, -r * 0.58);
         ctx.closePath();
         ctx.stroke();
-
         ctx.restore();
       }
       break;
     }
 
-    // Style 6: Bông hoa tuyết 6 cánh dạng vương miện / dấu sao
     case 6: {
       ctx.lineWidth = Math.max(1, r * 0.042);
       for (let i = 0; i < 6; i++) {
         ctx.save();
         ctx.rotate((i * Math.PI) / 3);
-
         ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.lineTo(0, -r * 0.9);
         ctx.moveTo(-r * 0.24, -r * 0.72);
         ctx.lineTo(0, -r * 0.9);
         ctx.lineTo(r * 0.24, -r * 0.72);
-        ctx.stroke();
-
-        ctx.beginPath();
         ctx.moveTo(-r * 0.16, -r * 0.42);
         ctx.lineTo(0, -r * 0.55);
         ctx.lineTo(r * 0.16, -r * 0.42);
         ctx.stroke();
-
         ctx.restore();
       }
       break;
     }
 
-    // Style 7: Bông sao 8 cánh kết hợp vòng tròn đôi & thoi nhọn
     case 7: {
       ctx.lineWidth = Math.max(0.95, r * 0.036);
       ctx.beginPath();
@@ -5407,7 +5380,6 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
       break;
     }
 
-    // Style 8: Bông tuyết dạng lưới lục giác nối các cánh
     case 8: {
       ctx.lineWidth = Math.max(1, r * 0.038);
       ctx.beginPath();
@@ -5436,13 +5408,11 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
       break;
     }
 
-    // Style 9: Bông hoa 6 cánh tròn dẹt xếp lớp
     default: {
       ctx.lineWidth = Math.max(1, r * 0.038);
       for (let i = 0; i < 6; i++) {
         ctx.save();
         ctx.rotate((i * Math.PI) / 3);
-
         ctx.beginPath();
         ctx.ellipse(0, -r * 0.52, r * 0.2, r * 0.42, 0, 0, Math.PI * 2);
         ctx.stroke();
@@ -5450,7 +5420,6 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
         ctx.beginPath();
         ctx.arc(0, -r * 0.52, r * 0.08, 0, Math.PI * 2);
         ctx.stroke();
-
         ctx.restore();
       }
       break;
@@ -5461,57 +5430,64 @@ function drawDetailedSnowflake(ctx, styleType, radius, color) {
 }
 
 /**
- * Vẽ 4 hình trang trí đồng đều kích thước ở 4 góc thẻ
- * Màu tách biệt với tuyết trắng ở giữa để thấy rõ trên cả kính trắng mờ lẫn kính đen mờ
+ * 4 hình ở 4 góc với 4 màu sắc khác nhau, nổi bật trên cả kính mờ trắng lẫn kính mờ đen
  */
 function drawCornerOrnaments(ctx, width, height, isDarkMode) {
   const cornerSize = Math.min(34, Math.max(22, Math.min(width, height) * 0.09));
   const inset = cornerSize * 0.95;
 
-  const ornamentStroke = isDarkMode
-    ? "rgba(115, 220, 255, 0.92)"
-    : "rgba(18, 92, 132, 0.88)";
-  const ornamentFill = isDarkMode
-    ? "rgba(155, 235, 255, 0.92)"
-    : "rgba(24, 112, 156, 0.88)";
+  const palette = isDarkMode
+    ? [
+        { stroke: "rgba(92, 232, 255, 0.95)", fill: "rgba(130, 240, 255, 0.92)" }, // Xanh ngọc lam
+        { stroke: "rgba(255, 118, 128, 0.95)", fill: "rgba(255, 155, 162, 0.92)" }, // Đỏ san hô
+        { stroke: "rgba(210, 145, 255, 0.95)", fill: "rgba(225, 178, 255, 0.92)" }, // Tím oải hương
+        { stroke: "rgba(255, 214, 92, 0.95)",  fill: "rgba(255, 228, 138, 0.92)" }  // Vàng hổ phách
+      ]
+    : [
+        { stroke: "rgba(10, 118, 155, 0.94)",  fill: "rgba(16, 145, 188, 0.92)" },  // Xanh ngọc lam đậm
+        { stroke: "rgba(188, 38, 56, 0.94)",   fill: "rgba(212, 56, 74, 0.92)" },   // Đỏ đậm
+        { stroke: "rgba(116, 48, 176, 0.94)",  fill: "rgba(142, 70, 204, 0.92)" },  // Tím đậm
+        { stroke: "rgba(176, 112, 8, 0.94)",   fill: "rgba(204, 134, 16, 0.92)" }   // Vàng nâu đậm
+      ];
+
   const badgeBg = isDarkMode
-    ? "rgba(12, 32, 48, 0.32)"
-    : "rgba(255, 255, 255, 0.42)";
+    ? "rgba(10, 16, 26, 0.42)"
+    : "rgba(255, 255, 255, 0.56)";
 
   const corners = [
-    { x: inset, y: inset, style: 0, rot: 0 },
-    { x: width - inset, y: inset, style: 3, rot: Math.PI / 6 },
-    { x: inset, y: height - inset, style: 2, rot: -Math.PI / 6 },
-    { x: width - inset, y: height - inset, style: 5, rot: Math.PI / 3 }
+    { x: inset, y: inset, style: 0, rot: 0, colorIdx: 0 },
+    { x: width - inset, y: inset, style: 3, rot: Math.PI / 6, colorIdx: 1 },
+    { x: inset, y: height - inset, style: 2, rot: -Math.PI / 6, colorIdx: 2 },
+    { x: width - inset, y: height - inset, style: 5, rot: Math.PI / 3, colorIdx: 3 }
   ];
 
   corners.forEach(c => {
+    const col = palette[c.colorIdx];
     ctx.save();
     ctx.translate(c.x, c.y);
     ctx.rotate(c.rot);
 
-    // Đĩa nền mờ nhẹ giúp hình góc nổi rõ khi nền trắng hoặc kính mờ
     ctx.fillStyle = badgeBg;
     ctx.beginPath();
     ctx.arc(0, 0, cornerSize * 0.94, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.strokeStyle = ornamentStroke;
-    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = col.stroke;
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.arc(0, 0, cornerSize * 0.92, 0, Math.PI * 2);
     ctx.stroke();
 
-    drawDetailedSnowflake(ctx, c.style, cornerSize * 0.76, ornamentStroke);
+    drawDetailedSnowflake(ctx, c.style, cornerSize * 0.76, col.stroke);
 
-    ctx.fillStyle = ornamentFill;
+    ctx.fillStyle = col.fill;
     for (let k = 0; k < 4; k++) {
       const a = (k * Math.PI) / 2 + Math.PI / 4;
       ctx.beginPath();
       ctx.arc(
         Math.cos(a) * cornerSize * 0.92,
         Math.sin(a) * cornerSize * 0.92,
-        2,
+        2.1,
         0,
         Math.PI * 2
       );
@@ -5523,89 +5499,369 @@ function drawCornerOrnaments(ctx, width, height, isDarkMode) {
 }
 
 /**
- * Vẽ một con tuần lộc hướng sang phải (+X)
+ * Vẽ 1 cây thông
  */
-function drawReindeer(ctx, scale, stridePhase, isLead) {
+function drawPineTree(ctx, x, y, scale, isDarkMode) {
   ctx.save();
+  ctx.translate(x, y);
   ctx.scale(scale, scale);
-
-  const legSwing = Math.sin(stridePhase) * 6;
-  const bodyBob = Math.abs(Math.cos(stridePhase)) * 1.6;
-
-  ctx.translate(0, -bodyBob);
-  ctx.strokeStyle = "rgba(255, 250, 240, 0.92)";
-  ctx.fillStyle = "rgba(210, 155, 105, 0.78)";
-  ctx.lineWidth = 1.6;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
-  ctx.beginPath();
-  ctx.moveTo(-10, 4);
-  ctx.lineTo(-14 - legSwing * 0.7, 13);
-  ctx.moveTo(-7, 4);
-  ctx.lineTo(-5 + legSwing * 0.7, 13);
-  ctx.moveTo(9, 4);
-  ctx.lineTo(13 + legSwing, 13);
-  ctx.moveTo(6, 4);
-  ctx.lineTo(5 - legSwing, 13);
-  ctx.stroke();
+  const greenFill = isDarkMode ? "rgba(56, 204, 118, 0.88)" : "rgba(24, 138, 68, 0.9)";
+  const greenStroke = isDarkMode ? "rgba(170, 255, 205, 0.95)" : "rgba(12, 82, 38, 0.92)";
+  const trunkFill = isDarkMode ? "rgba(186, 122, 72, 0.9)" : "rgba(122, 72, 36, 0.92)";
 
-  ctx.beginPath();
-  ctx.moveTo(-14, -1);
-  ctx.lineTo(-18, -4);
-  ctx.stroke();
+  // Gốc cây
+  ctx.fillStyle = trunkFill;
+  ctx.fillRect(-3, 8, 6, 7);
 
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 13, 6.2, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
+  // 3 tầng tán lá thông
+  const tiers = [
+    { topY: -16, baseY: -3, halfW: 9 },
+    { topY: -8,  baseY: 4,  halfW: 12 },
+    { topY: -1,  baseY: 10, halfW: 15 }
+  ];
 
-  ctx.beginPath();
-  ctx.moveTo(10, -2);
-  ctx.lineTo(17, -10);
-  ctx.lineTo(23, -8);
-  ctx.lineTo(21, -2);
-  ctx.lineTo(12, 2);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
+  tiers.forEach(t => {
+    ctx.fillStyle = greenFill;
+    ctx.strokeStyle = greenStroke;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(0, t.topY);
+    ctx.lineTo(-t.halfW, t.baseY);
+    ctx.lineTo(t.halfW, t.baseY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  });
 
+  // Ngôi sao trên đỉnh cây thông
+  ctx.fillStyle = isDarkMode ? "rgba(255, 226, 96, 0.98)" : "rgba(235, 168, 12, 0.96)";
   ctx.beginPath();
-  ctx.moveTo(17, -10);
-  ctx.lineTo(16, -18);
-  ctx.moveTo(16.5, -14);
-  ctx.lineTo(12.5, -17);
-  ctx.moveTo(16.5, -15.5);
-  ctx.lineTo(20.5, -18.5);
-  ctx.stroke();
-
-  ctx.fillStyle = isLead ? "rgba(255, 75, 75, 0.95)" : "rgba(255, 255, 255, 0.92)";
-  ctx.beginPath();
-  ctx.arc(23.2, -6.5, isLead ? 2.4 : 1.5, 0, Math.PI * 2);
+  ctx.arc(0, -18, 2.5, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.restore();
 }
 
 /**
- * Vẽ Ông già Noel (Santa) trên xe trượt tuyết kéo bởi 2 tuần lộc
+ * Vẽ 1 ngôi nhà tuyết nhỏ
  */
-function drawSantaAndReindeerTeam(ctx, timeSec) {
+function drawHolidayHouse(ctx, x, y, scale, isDarkMode) {
   ctx.save();
-  const stride = timeSec * 11;
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
 
-  ctx.strokeStyle = "rgba(255, 245, 210, 0.75)";
-  ctx.lineWidth = 1.1;
+  const wallFill = isDarkMode ? "rgba(245, 232, 208, 0.9)" : "rgba(255, 250, 240, 0.94)";
+  const roofFill = isDarkMode ? "rgba(238, 72, 72, 0.92)" : "rgba(198, 42, 48, 0.94)";
+  const strokeCol = isDarkMode ? "rgba(255, 255, 255, 0.92)" : "rgba(42, 56, 72, 0.9)";
+  const windowCol = isDarkMode ? "rgba(255, 216, 85, 0.96)" : "rgba(240, 168, 20, 0.95)";
+
+  // Thân nhà
+  ctx.fillStyle = wallFill;
+  ctx.strokeStyle = strokeCol;
+  ctx.lineWidth = 1.4;
+  ctx.fillRect(-11, -2, 22, 14);
+  ctx.strokeRect(-11, -2, 22, 14);
+
+  // Mái nhà đỏ
+  ctx.fillStyle = roofFill;
   ctx.beginPath();
-  ctx.moveTo(-14, -3);
-  ctx.lineTo(22, -2);
-  ctx.lineTo(54, -2);
+  ctx.moveTo(-15, -2);
+  ctx.lineTo(0, -15);
+  ctx.lineTo(15, -2);
+  ctx.closePath();
+  ctx.fill();
   ctx.stroke();
 
+  // Cửa sổ sáng ấm
+  ctx.fillStyle = windowCol;
+  ctx.fillRect(-7, 2, 5, 5);
+  ctx.fillRect(2, 2, 5, 5);
+
+  ctx.restore();
+}
+
+/**
+ * Vẽ 1 gói quà
+ */
+function drawGiftBox(ctx, x, y, scale, ribbonColor, boxColor, strokeCol) {
   ctx.save();
-  ctx.translate(-26, 2);
-  ctx.strokeStyle = "rgba(255, 240, 215, 0.92)";
-  ctx.fillStyle = "rgba(220, 48, 48, 0.85)";
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  ctx.fillStyle = boxColor;
+  ctx.strokeStyle = strokeCol;
+  ctx.lineWidth = 1.4;
+  ctx.fillRect(-9, -6, 18, 17);
+  ctx.strokeRect(-9, -6, 18, 17);
+
+  // Nắp hộp quà
+  ctx.fillRect(-10.5, -8.5, 21, 4);
+  ctx.strokeRect(-10.5, -8.5, 21, 4);
+
+  // Ruy băng dọc & ngang
+  ctx.fillStyle = ribbonColor;
+  ctx.fillRect(-2, -8.5, 4, 19.5);
+  ctx.fillRect(-9, 1, 18, 3.5);
+
+  // Nơ trên đỉnh
+  ctx.strokeStyle = ribbonColor;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(-3.5, -11, 3, 0, Math.PI * 2);
+  ctx.arc(3.5, -11, 3, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+/**
+ * Vẽ 1 người đàn ông làm bằng tuyết (người tuyết có mũ, khăn, mắt, cúc áo)
+ */
+function drawSnowman(ctx, x, y, scale, isDarkMode) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  const snowBody = isDarkMode ? "rgba(248, 252, 255, 0.95)" : "rgba(255, 255, 255, 0.96)";
+  const snowOutline = isDarkMode ? "rgba(145, 215, 245, 0.95)" : "rgba(45, 78, 108, 0.92)";
+  const scarfCol = isDarkMode ? "rgba(245, 75, 75, 0.95)" : "rgba(205, 38, 45, 0.95)";
+
+  // Thân dưới
+  ctx.fillStyle = snowBody;
+  ctx.strokeStyle = snowOutline;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(0, 7, 9.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Thân giữa
+  ctx.beginPath();
+  ctx.arc(0, -3, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Đầu
+  ctx.beginPath();
+  ctx.arc(0, -12, 5.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Mũ chóp đen/xanh đậm
+  ctx.fillStyle = isDarkMode ? "rgba(52, 66, 86, 0.95)" : "rgba(38, 48, 62, 0.95)";
+  ctx.fillRect(-6.5, -17.5, 13, 2.2);
+  ctx.fillRect(-4, -23, 8, 5.5);
+
+  // Khăn quàng cổ
+  ctx.fillStyle = scarfCol;
+  ctx.fillRect(-6.5, -7.5, 13, 2.8);
+  ctx.fillRect(2, -5, 2.6, 5.5);
+
+  // Mắt & cúc áo
+  ctx.fillStyle = isDarkMode ? "rgba(20, 28, 38, 0.95)" : "rgba(25, 35, 48, 0.95)";
+  ctx.beginPath();
+  ctx.arc(-1.8, -12.8, 1.1, 0, Math.PI * 2);
+  ctx.arc(1.8, -12.8, 1.1, 0, Math.PI * 2);
+  ctx.arc(0, -1, 1.2, 0, Math.PI * 2);
+  ctx.arc(0, 4.5, 1.2, 0, Math.PI * 2);
+  ctx.arc(0, 9.5, 1.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+/**
+ * Vẽ pháo hoa nổ chúc mừng tại trung điểm cạnh
+ */
+function drawCelebrationFirework(ctx, x, y, scale, elapsedSec, idx, isDarkMode) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.lineCap = "round";
+
+  const pulse = ((elapsedSec * 1.45 + idx * 0.37) % 1);
+  const maxRay = 22;
+  const currentLen = 5 + pulse * maxRay;
+  const fade = 1 - pulse * 0.65;
+
+  const colors = isDarkMode
+    ? [
+        `rgba(255, 105, 120, ${fade})`,
+        `rgba(255, 222, 85, ${fade})`,
+        `rgba(95, 238, 255, ${fade})`,
+        `rgba(180, 255, 125, ${fade})`
+      ]
+    : [
+        `rgba(218, 38, 62, ${fade})`,
+        `rgba(225, 142, 0, ${fade})`,
+        `rgba(12, 128, 176, ${fade})`,
+        `rgba(32, 152, 74, ${fade})`
+      ];
+
+  const rays = 12;
+  for (let i = 0; i < rays; i++) {
+    const angle = (i * Math.PI * 2) / rays + pulse * 0.35;
+    const innerR = currentLen * 0.35;
+    const outerR = currentLen;
+    const col = colors[i % colors.length];
+
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(angle) * innerR, Math.sin(angle) * innerR);
+    ctx.lineTo(Math.cos(angle) * outerR, Math.sin(angle) * outerR);
+    ctx.stroke();
+
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(Math.cos(angle) * outerR, Math.sin(angle) * outerR, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Tâm nổ sáng
+  ctx.fillStyle = isDarkMode
+    ? `rgba(255, 250, 200, ${Math.min(1, fade + 0.15)})`
+    : `rgba(245, 158, 11, ${Math.min(1, fade + 0.15)})`;
+  ctx.beginPath();
+  ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+/**
+ * Vẽ 4 trung điểm của 4 cạnh theo trạng thái vòng lặp hiện tại:
+ * 0: 2 cây thông kẹp 1 ngôi nhà
+ * 1: 2 gói quà kẹp 1 người tuyết
+ * 2: Pháo hoa nổ chúc mừng
+ */
+function drawEdgeMidpoints(ctx, width, height, stage, elapsedSec, isDarkMode) {
+  const pad = 22;
+  const midpoints = [
+    { x: width / 2, y: pad, angle: 0, idx: 0 },                  // Cạnh trên
+    { x: width - pad, y: height / 2, angle: Math.PI / 2, idx: 1 },// Cạnh phải
+    { x: width / 2, y: height - pad, angle: 0, idx: 2 },          // Cạnh dưới
+    { x: pad, y: height / 2, angle: -Math.PI / 2, idx: 3 }        // Cạnh trái
+  ];
+
+  const scale = Math.min(1, Math.max(0.76, Math.min(width, height) / 420));
+
+  midpoints.forEach(m => {
+    ctx.save();
+    ctx.translate(m.x, m.y);
+    ctx.rotate(m.angle);
+
+    if (stage === 0) {
+      // 2 cây thông kẹp 1 ngôi nhà ở giữa
+      drawPineTree(ctx, -26 * scale, 0, 0.85 * scale, isDarkMode);
+      drawHolidayHouse(ctx, 0, 0, 0.9 * scale, isDarkMode);
+      drawPineTree(ctx, 26 * scale, 0, 0.85 * scale, isDarkMode);
+    } else if (stage === 1) {
+      // 2 gói quà kẹp 1 người đàn ông làm bằng tuyết
+      const gift1Col = isDarkMode ? "rgba(235, 68, 82, 0.92)" : "rgba(205, 42, 54, 0.94)";
+      const gift2Col = isDarkMode ? "rgba(58, 175, 235, 0.92)" : "rgba(22, 118, 178, 0.94)";
+      const ribbonCol = isDarkMode ? "rgba(255, 224, 92, 0.96)" : "rgba(235, 165, 15, 0.96)";
+      const strokeCol = isDarkMode ? "rgba(255, 255, 255, 0.92)" : "rgba(42, 56, 72, 0.92)";
+
+      drawGiftBox(ctx, -24 * scale, 1 * scale, 0.85 * scale, ribbonCol, gift1Col, strokeCol);
+      drawSnowman(ctx, 0, 0, 0.92 * scale, isDarkMode);
+      drawGiftBox(ctx, 24 * scale, 1 * scale, 0.85 * scale, ribbonCol, gift2Col, strokeCol);
+    } else {
+      // Pháo hoa nổ chúc mừng
+      drawCelebrationFirework(ctx, 0, 0, 0.95 * scale, elapsedSec, m.idx, isDarkMode);
+    }
+
+    ctx.restore();
+  });
+}
+
+/**
+ * Vẽ 1 con tuần lộc hướng sang phải (+X)
+ */
+function drawReindeer(ctx, scale, stridePhase, isLead) {
+  ctx.save();
+  ctx.scale(scale, scale);
+
+  const legSwing = Math.sin(stridePhase) * 5.5;
+  const bodyBob = Math.abs(Math.cos(stridePhase)) * 1.4;
+
+  ctx.translate(0, -bodyBob);
+  ctx.strokeStyle = "rgba(255, 252, 244, 0.94)";
+  ctx.fillStyle = "rgba(214, 158, 108, 0.82)";
+  ctx.lineWidth = 1.5;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  ctx.beginPath();
+  ctx.moveTo(-9, 4);
+  ctx.lineTo(-13 - legSwing * 0.7, 12);
+  ctx.moveTo(-6, 4);
+  ctx.lineTo(-4 + legSwing * 0.7, 12);
+  ctx.moveTo(8, 4);
+  ctx.lineTo(12 + legSwing, 12);
+  ctx.moveTo(5, 4);
+  ctx.lineTo(4 - legSwing, 12);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(-13, -1);
+  ctx.lineTo(-17, -4);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 12, 5.8, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(9, -2);
+  ctx.lineTo(16, -9.5);
+  ctx.lineTo(21.5, -7.5);
+  ctx.lineTo(19.5, -2);
+  ctx.lineTo(11, 2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(16, -9.5);
+  ctx.lineTo(15, -17);
+  ctx.moveTo(15.5, -13.5);
+  ctx.lineTo(11.5, -16.5);
+  ctx.moveTo(15.5, -15);
+  ctx.lineTo(19.5, -17.5);
+  ctx.stroke();
+
+  ctx.fillStyle = isLead ? "rgba(255, 72, 72, 0.96)" : "rgba(255, 255, 255, 0.94)";
+  ctx.beginPath();
+  ctx.arc(21.8, -6.2, isLead ? 2.3 : 1.4, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+/**
+ * Vẽ Ông già Noel (Santa) trên xe trượt tuyết cùng 10 con tuần lộc nối đuôi nhau
+ */
+function drawSantaAndTenReindeer(ctx, timeSec) {
+  ctx.save();
+  ctx.scale(0.84, 0.84);
+  const stride = timeSec * 12;
+
+  // Xe trượt tuyết & Ông già Noel ở phía sau (-X)
+  ctx.save();
+  ctx.translate(-34, 2);
+  ctx.strokeStyle = "rgba(255, 244, 220, 0.94)";
+  ctx.fillStyle = "rgba(224, 48, 48, 0.88)";
   ctx.lineWidth = 1.7;
 
   ctx.beginPath();
@@ -5623,29 +5879,30 @@ function drawSantaAndReindeerTeam(ctx, timeSec) {
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = "rgba(255, 200, 55, 0.85)";
+  ctx.fillStyle = "rgba(255, 202, 56, 0.88)";
   ctx.beginPath();
   ctx.arc(-11, -2, 5.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = "rgba(235, 52, 52, 0.92)";
+  // Ông già Noel
+  ctx.fillStyle = "rgba(238, 52, 52, 0.95)";
   ctx.beginPath();
   ctx.ellipse(-1, -4, 6.2, 5.5, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+  ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
   ctx.beginPath();
   ctx.arc(2.5, -9, 3.8, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = "rgba(255, 214, 185, 0.95)";
+  ctx.fillStyle = "rgba(255, 216, 188, 0.96)";
   ctx.beginPath();
   ctx.arc(1.5, -10.5, 3.2, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = "rgba(235, 52, 52, 0.95)";
+  ctx.fillStyle = "rgba(238, 52, 52, 0.96)";
   ctx.beginPath();
   ctx.moveTo(-2, -12);
   ctx.lineTo(3, -19);
@@ -5654,18 +5911,35 @@ function drawSantaAndReindeerTeam(ctx, timeSec) {
   ctx.fill();
   ctx.stroke();
 
-  ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+  ctx.fillStyle = "rgba(255, 255, 255, 0.98)";
   ctx.beginPath();
   ctx.arc(-2.5, -12.5, 2.1, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.restore();
 
-  drawReindeer(ctx, 0.85, stride, false);
-  ctx.save();
-  ctx.translate(34, -1);
-  drawReindeer(ctx, 0.9, stride + 0.9, true);
-  ctx.restore();
+  // Dây cương kéo xuyên suốt 10 con tuần lộc
+  const deerCount = 10;
+  const spacing = 31;
+  const firstDeerX = -4;
+  const lastDeerX = firstDeerX + (deerCount - 1) * spacing;
+
+  ctx.strokeStyle = "rgba(255, 248, 215, 0.72)";
+  ctx.lineWidth = 1.05;
+  ctx.beginPath();
+  ctx.moveTo(-22, -2);
+  ctx.lineTo(lastDeerX + 12, -2);
+  ctx.stroke();
+
+  // 10 con tuần lộc chạy đều nhịp
+  for (let i = 0; i < deerCount; i++) {
+    const dx = firstDeerX + i * spacing;
+    const dy = (i % 2 === 0 ? -1.5 : 1.5);
+    ctx.save();
+    ctx.translate(dx, dy);
+    drawReindeer(ctx, 0.82, stride + i * 0.75, i === deerCount - 1);
+    ctx.restore();
+  }
 
   ctx.restore();
 }
@@ -5745,8 +6019,12 @@ function initWordScrambleSnow(cardEl) {
   let rafId = null;
   const startTime = performance.now();
 
+  // Đếm số vòng Santa + 10 tuần lộc đi qua để đổi trạng thái trung điểm 4 cạnh vô tận
+  let prevProgress = 0;
+  let passCount = 0;
+
   const getPerimeterPose = (progress, w, h) => {
-    const pad = 24;
+    const pad = 26;
     const left = pad;
     const right = Math.max(left + 40, w - pad);
     const top = pad;
@@ -5780,10 +6058,10 @@ function initWordScrambleSnow(cardEl) {
     const elapsedSec = (now - startTime) / 1000;
     const darkMode = isDark();
 
-    // Tuyết trắng trong suốt ở giữa nền thẻ
     const strokeBase = darkMode ? "252, 254, 255" : "248, 252, 255";
     const fillBase = darkMode ? "255, 255, 255" : "242, 249, 255";
 
+    // 1. Vòng tròn gradient
     gradientCircles.forEach(c => {
       c.y += c.speedY;
       c.x += c.speedX;
@@ -5812,6 +6090,7 @@ function initWordScrambleSnow(cardEl) {
       }
     });
 
+    // 2. Bông tuyết 10 kiểu
     detailedFlakes.forEach(f => {
       f.y += f.speedY;
       f.x += f.speedX;
@@ -5836,6 +6115,7 @@ function initWordScrambleSnow(cardEl) {
       ctx.restore();
     });
 
+    // 3. Hạt tuyết nhỏ
     microSnow.forEach(s => {
       s.y += s.speedY;
       s.drift += s.driftSpeed;
@@ -5852,15 +6132,25 @@ function initWordScrambleSnow(cardEl) {
       ctx.fill();
     });
 
-    // 4 hình góc màu nổi rõ trên cả kính trắng mờ lẫn kính đen mờ
+    // 4. Tính vòng chạy của Santa & 10 tuần lộc + cập nhật trạng thái trung điểm 4 cạnh
+    const cycleDurationSec = 28;
+    const progress = (elapsedSec % cycleDurationSec) / cycleDurationSec;
+    if (progress < prevProgress) {
+      passCount += 1;
+    }
+    prevProgress = progress;
+
+    // stage: 0 (2 cây thông kẹp 1 ngôi nhà) -> 1 (2 gói quà kẹp 1 người tuyết) -> 2 (pháo hoa) -> lặp vô tận
+    const stage = passCount % 3;
+    drawEdgeMidpoints(ctx, width, height, stage, elapsedSec, darkMode);
+
+    // 5. 4 hình ở 4 góc với 4 màu sắc khác nhau
     drawCornerOrnaments(ctx, width, height, darkMode);
 
-    const cycleDurationSec = 26;
-    const progress = (elapsedSec % cycleDurationSec) / cycleDurationSec;
+    // 6. Ông già Noel + 10 tuần lộc chạy vòng vòng 4 cạnh
     const pose = getPerimeterPose(progress, width, height);
-
     ctx.save();
-    ctx.globalAlpha = 0.78;
+    ctx.globalAlpha = 0.84;
     ctx.translate(pose.x, pose.y);
     ctx.rotate(pose.angle);
     drawSantaAndReindeerTeam(ctx, elapsedSec);
