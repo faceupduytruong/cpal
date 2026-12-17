@@ -292,13 +292,13 @@ const folderLinks = {
     url: '',
     thumbnail: '&raw=1'
   },
-  '': {
-    url: '',
-    thumbnail: '&raw=1'
-  },
   'Vocapy (Tiếng Trung-Nhật-Hàn)': {
     url: 'https://vocapy.com/home',
     thumbnail: 'https://www.dropbox.com/scl/fi/qw1lg41dtaeoxdqb8iwnq/Vocapy.com.png?rlkey=nlfd9bz67obq259qg7nyekkdq&st=lqa50ual&raw=1'
+  },
+  'Wovia.net (Web)': {
+    url: 'https://wovia.net/',
+    thumbnail: 'https://www.dropbox.com/scl/fi/3kyzxkwagskzkevzbcqzn/Wovia.net-Web.jpg?rlkey=l6u5hk69gr7gt934yi39do6no&st=av39pqh7&raw=1'
   },
   // thêm các mục khác nếu cần
 };
