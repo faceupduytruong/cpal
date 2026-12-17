@@ -240,6 +240,10 @@ const folderLinks = {
     url: 'https://www.facebook.com/hoctiengtrungmoingay68/reels/',
     thumbnail: 'https://www.dropbox.com/scl/fi/2py7xoz1e6z6sgprv769o/Ti-ng-Trung-H-Thanh.png?rlkey=dp7pj8radutbflg8yyfmxzdfb&st=sx1o27oy&raw=1'
   },
+  'Tiếng Trung Thượng Hải': {
+    url: 'https://tiengtrungthuonghai.vn/tuhoc_mucluc/tu-vung-tieng-trung/',
+    thumbnail: 'https://www.dropbox.com/scl/fi/hv2f1fcjajyqf2jnsmq78/Ti-ng-Trung-Th-ng-H-i.jpg?rlkey=tfhcb730924cvhrnylgq9v296&st=s6qpsvcu&raw=1'
+  },
   'HuaMei Chinese (Web)': {
     url: 'https://hoctrung.com/',
     thumbnail: 'https://www.dropbox.com/scl/fi/synrju7gms9nic1ro1ow2/Hoctrung.com.webp?rlkey=apychhnvo3pu6r1629nvam0z5&st=2rgb6ai6&raw=1'
@@ -251,10 +255,6 @@ const folderLinks = {
   'Hack Não 3000 Chữ Hán': {
     url: 'https://www.facebook.com/hacknao3000chuhan/reels/',
     thumbnail: 'https://www.dropbox.com/scl/fi/a6yh7vm9dg9ykcc0owc1i/Hack-N-o-3000-Ch-H-n.jpg?rlkey=hg9p24nxribgona365cqtl5yj&st=ptdf6so5&raw=1'
-  },
-  'Tiếng Trung Thượng Hải': {
-    url: 'https://tiengtrungthuonghai.vn/tuhoc_mucluc/tu-vung-tieng-trung/',
-    thumbnail: 'https://www.dropbox.com/scl/fi/hv2f1fcjajyqf2jnsmq78/Ti-ng-Trung-Th-ng-H-i.jpg?rlkey=tfhcb730924cvhrnylgq9v296&st=s6qpsvcu&raw=1'
   },
   'Tâm HSK (Web)': {
     url: 'https://hsk.kassertam.com/',
@@ -268,9 +268,9 @@ const folderLinks = {
     url: 'https://yuenanren.com/home',
     thumbnail: 'https://www.dropbox.com/scl/fi/owt6doao6zzb2rv3zc38f/Yuenanren.jpg?rlkey=mudkshd3ubngdodw4l4k5lgyk&st=xm1pdr8w&raw=1'
   },
-  '': {
-    url: '',
-    thumbnail: '&raw=1'
+  'Hanbeego (Web)': {
+    url: 'https://hanbeego.com/video/f-THLbSEZ4Y',
+    thumbnail: 'https://www.dropbox.com/scl/fi/2d2ha1lat6ws7id0tiksr/Hanbeego-Web.avif?rlkey=fbdfjodyzgcr97zw01qw4pcky&st=egk5ysi5&raw=1'
   },
   '': {
     url: '',
