@@ -273,24 +273,16 @@ const folderLinks = {
     thumbnail: 'https://www.dropbox.com/scl/fi/2d2ha1lat6ws7id0tiksr/Hanbeego-Web.avif?rlkey=fbdfjodyzgcr97zw01qw4pcky&st=egk5ysi5&raw=1'
   },
   'Dragontest AI (Web)': {
-    url: 'https://dragontest.ai/roadmap?level=1',
+    url: 'https://dragontest.ai/home',
     thumbnail: 'https://www.dropbox.com/scl/fi/a56abjdme1j4rsntamgf0/Dragontest-AI-Web.jpg?rlkey=n12p8ckeihy1fb68yau72jg6o&st=s6ei8el3&raw=1'
   },
-  '': {
-    url: '',
-    thumbnail: '&raw=1'
+  'Phố Tàu Làm Giàu (Web)': {
+    url: 'https://photaulamgiau.prepedu.com/',
+    thumbnail: 'https://www.dropbox.com/scl/fi/ba7mctbrh6slwpwz0ekil/Ph-T-u-L-m-Gi-u-Web.png?rlkey=j9h5dtbokqc8zb24op18wif7v&st=0kp4qbn6&raw=1'
   },
-  '': {
-    url: '',
-    thumbnail: '&raw=1'
-  },
-  '': {
-    url: '',
-    thumbnail: '&raw=1'
-  },
-  '': {
-    url: '',
-    thumbnail: '&raw=1'
+  'Mandarintemple (Web)': {
+    url: 'https://mandarintemple.com/learn',
+    thumbnail: 'https://www.dropbox.com/scl/fi/pl3w17vawo7st4wbcj2o6/Mandarintemple-Web.jpg?rlkey=t5gj3hcelcquwadhg8kqp9obv&st=8wno3nck&raw=1'
   },
   'Vocapy (Tiếng Trung-Nhật-Hàn)': {
     url: 'https://vocapy.com/home',
@@ -298,7 +290,7 @@ const folderLinks = {
   },
   'Wovia.net (Web)': {
     url: 'https://wovia.net/',
-    thumbnail: 'https://www.dropbox.com/scl/fi/3kyzxkwagskzkevzbcqzn/Wovia.net-Web.jpg?rlkey=l6u5hk69gr7gt934yi39do6no&st=av39pqh7&raw=1'
+    thumbnail: 'https://www.dropbox.com/scl/fi/3kyzxkwagskzkevzbcqzn/Wovia.net-Web.jpg?rlkey=l6u5hk69gr7gt934yi39do6no&st=k3xp17yc&raw=1'
   },
   // thêm các mục khác nếu cần
 };
