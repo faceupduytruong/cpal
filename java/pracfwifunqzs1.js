@@ -3469,6 +3469,45 @@ function startSentenceBuilder() {
 // ======================================
 let memoryRound = 1;
 
+function buildFirefliesHTML() {
+  const palettes = [
+    { core: "rgba(255, 255, 255, 0.98)", mid: "rgba(154, 236, 255, 0.72)" },
+    { core: "rgba(240, 253, 255, 0.96)", mid: "rgba(110, 211, 245, 0.65)" },
+    { core: "rgba(255, 250, 224, 0.95)", mid: "rgba(196, 244, 255, 0.62)" }
+  ];
+
+  // Tạo 34 đom đóm gradient mờ bay lượn ngang/chéo nhẹ & nhấp nháy
+  const items = [];
+  for (let i = 0; i < 34; i++) {
+    const seedA = Math.sin(i * 12.9898) * 43758.5453;
+    const r1 = seedA - Math.floor(seedA);
+    const seedB = Math.sin(i * 78.233) * 43758.5453;
+    const r2 = seedB - Math.floor(seedB);
+    const seedC = Math.sin(i * 39.425) * 43758.5453;
+    const r3 = seedC - Math.floor(seedC);
+
+    const x = (4 + r1 * 92).toFixed(1) + "%";
+    const y = (6 + r2 * 88).toFixed(1) + "%";
+    const size = (10 + r3 * 22).toFixed(1) + "px";
+    const blur = (1.5 + r1 * 4.5).toFixed(1) + "px";
+    const glow = (8 + r2 * 16).toFixed(1) + "px";
+    const dir = i % 2 === 0 ? 1 : -1;
+    const dx = (dir * (26 + r3 * 58)).toFixed(0) + "px";
+    const dy = ((r2 - 0.5) * 46).toFixed(0) + "px";
+    const driftDur = (8.5 + r1 * 10.5).toFixed(1) + "s";
+    const twinkleDur = (2.8 + r3 * 4.8).toFixed(1) + "s";
+    const delay = (-r2 * 10).toFixed(2) + "s";
+    const peak = (0.58 + r1 * 0.38).toFixed(2);
+    const p = palettes[i % palettes.length];
+
+    items.push(
+      `<span class="mc-firefly" style="--x:${x};--y:${y};--size:${size};--blur:${blur};--glow:${glow};--dx:${dx};--dy:${dy};--drift-dur:${driftDur};--twinkle-dur:${twinkleDur};--delay:${delay};--peak:${peak};--core:${p.core};--mid:${p.mid};"></span>`
+    );
+  }
+
+  return `<div class="mc-fireflies" aria-hidden="true">${items.join("")}</div>`;
+}
+
 function buildWinterOverlaySVG() {
   // 9 kiểu bông tuyết trang trí không trùng nhau
   const makeFlake = (variant, cx, cy, r, rot = 0, opacity = 0.88, idSuffix = "") => {
@@ -3651,6 +3690,8 @@ function buildWinterOverlaySVG() {
       <span class="mc-orb mc-orb--3"></span>
       <span class="mc-orb mc-orb--4"></span>
     </div>
+
+    ${buildFirefliesHTML()}
 
     <svg class="mc-winter-bg" viewBox="0 0 1280 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
