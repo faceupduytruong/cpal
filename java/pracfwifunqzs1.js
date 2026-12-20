@@ -3469,6 +3469,27 @@ function startSentenceBuilder() {
 // ======================================
 let memoryRound = 1;
 
+// Đổi đường dẫn này thành đường dẫn thật tới ảnh bạn đã lưu trong dự án
+const MEMORY_WINTER_IMAGE_URL = "./assets/winter-frame.avif";
+
+function applyMemoryWinterTheme(cardEl) {
+  if (!cardEl) return;
+  cardEl.style.setProperty("--mc-winter-img", `url("${MEMORY_WINTER_IMAGE_URL}")`);
+}
+
+function setMemoryCardLabel(card, text) {
+  let label = card.querySelector(".mc-label");
+  if (!label) {
+    label = document.createElement("span");
+    label.className = "mc-label";
+    label.style.position = "relative";
+    label.style.zIndex = "2";
+    card.textContent = "";
+    card.appendChild(label);
+  }
+  label.textContent = text;
+}
+
 function scrollMemoryCardsIntoView(targetEl) {
   const el = targetEl || document.getElementById("game");
   if (!el) return;
@@ -3507,7 +3528,9 @@ function startMemoryCards() {
         </div>
       </div>
     `;
-    scrollMemoryCardsIntoView(container.querySelector(".mc-card"));
+    const emptyCard = container.querySelector(".mc-card");
+    applyMemoryWinterTheme(emptyCard);
+    scrollMemoryCardsIntoView(emptyCard);
     return;
   }
 
@@ -3541,6 +3564,8 @@ function startMemoryCards() {
   const mcCard = container.querySelector(".mc-card");
   const board = document.getElementById("memory-board");
 
+  applyMemoryWinterTheme(mcCard);
+
   let flipped = [];
   let lockBoard = false;
   let matchedPairsCount = 0;
@@ -3549,7 +3574,7 @@ function startMemoryCards() {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "memory-card face-down";
-    card.textContent = "?";
+    setMemoryCardLabel(card, "?");
     card.dataset.pair = p.pair;
     card.dataset.text = p.text;
     card.dataset.word = p.pair;
@@ -3562,7 +3587,7 @@ function startMemoryCards() {
   function flipCard(card) {
     if (lockBoard || card.disabled || card.classList.contains("flipped")) return;
 
-    card.textContent = card.dataset.text;
+    setMemoryCardLabel(card, card.dataset.text);
     card.classList.remove("face-down");
     card.classList.add("flipped");
     flipped.push(card);
@@ -3604,8 +3629,8 @@ function startMemoryCards() {
         second.classList.add("wrong-shake");
 
         setTimeout(() => {
-          first.textContent = "?";
-          second.textContent = "?";
+          setMemoryCardLabel(first, "?");
+          setMemoryCardLabel(second, "?");
           first.classList.remove("flipped", "wrong-shake");
           second.classList.remove("flipped", "wrong-shake");
           first.classList.add("face-down");
