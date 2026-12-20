@@ -3469,25 +3469,12 @@ function startSentenceBuilder() {
 // ======================================
 let memoryRound = 1;
 
-// Đổi đường dẫn này thành đường dẫn thật tới ảnh bạn đã lưu trong dự án
-const MEMORY_WINTER_IMAGE_URL = "./assets/winter-frame.avif";
+// Đổi đường dẫn này thành đường dẫn thật tới ảnh hình 2 bạn đã lưu
+const MEMORY_WINTER_FRAME_URL = "./assets/winter-frame.avif";
 
-function applyMemoryWinterTheme(cardEl) {
+function applyMemoryCardFrame(cardEl) {
   if (!cardEl) return;
-  cardEl.style.setProperty("--mc-winter-img", `url("${MEMORY_WINTER_IMAGE_URL}")`);
-}
-
-function setMemoryCardLabel(card, text) {
-  let label = card.querySelector(".mc-label");
-  if (!label) {
-    label = document.createElement("span");
-    label.className = "mc-label";
-    label.style.position = "relative";
-    label.style.zIndex = "2";
-    card.textContent = "";
-    card.appendChild(label);
-  }
-  label.textContent = text;
+  cardEl.style.setProperty("--mc-winter-img", `url("${MEMORY_WINTER_FRAME_URL}")`);
 }
 
 function scrollMemoryCardsIntoView(targetEl) {
@@ -3529,7 +3516,7 @@ function startMemoryCards() {
       </div>
     `;
     const emptyCard = container.querySelector(".mc-card");
-    applyMemoryWinterTheme(emptyCard);
+    applyMemoryCardFrame(emptyCard);
     scrollMemoryCardsIntoView(emptyCard);
     return;
   }
@@ -3564,7 +3551,7 @@ function startMemoryCards() {
   const mcCard = container.querySelector(".mc-card");
   const board = document.getElementById("memory-board");
 
-  applyMemoryWinterTheme(mcCard);
+  applyMemoryCardFrame(mcCard);
 
   let flipped = [];
   let lockBoard = false;
@@ -3574,7 +3561,7 @@ function startMemoryCards() {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "memory-card face-down";
-    setMemoryCardLabel(card, "?");
+    card.textContent = "?";
     card.dataset.pair = p.pair;
     card.dataset.text = p.text;
     card.dataset.word = p.pair;
@@ -3587,7 +3574,7 @@ function startMemoryCards() {
   function flipCard(card) {
     if (lockBoard || card.disabled || card.classList.contains("flipped")) return;
 
-    setMemoryCardLabel(card, card.dataset.text);
+    card.textContent = card.dataset.text;
     card.classList.remove("face-down");
     card.classList.add("flipped");
     flipped.push(card);
@@ -3629,8 +3616,8 @@ function startMemoryCards() {
         second.classList.add("wrong-shake");
 
         setTimeout(() => {
-          setMemoryCardLabel(first, "?");
-          setMemoryCardLabel(second, "?");
+          first.textContent = "?";
+          second.textContent = "?";
           first.classList.remove("flipped", "wrong-shake");
           second.classList.remove("flipped", "wrong-shake");
           first.classList.add("face-down");
