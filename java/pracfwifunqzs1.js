@@ -3469,6 +3469,188 @@ function startSentenceBuilder() {
 // ======================================
 let memoryRound = 1;
 
+function buildWinterOverlaySVG() {
+  // Hàm tạo bông tuyết chi tiết (6 nhánh + nhánh phụ)
+  const makeFlake = (cx, cy, r, rot = 0, opacity = 0.85, color = "#eaf7ff", sw = 2) => {
+    let paths = "";
+    for (let i = 0; i < 6; i++) {
+      const a = (i * 60 + rot) * (Math.PI / 180);
+      const x2 = cx + Math.cos(a) * r;
+      const y2 = cy + Math.sin(a) * r;
+      paths += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" />`;
+      // Nhánh phụ tầng 1
+      const b1 = r * 0.45;
+      const s1 = r * 0.25;
+      const bx1 = cx + Math.cos(a) * b1;
+      const by1 = cy + Math.sin(a) * b1;
+      paths += `<line x1="${bx1.toFixed(1)}" y1="${by1.toFixed(1)}" x2="${(bx1 + Math.cos(a + 0.78) * s1).toFixed(1)}" y2="${(by1 + Math.sin(a + 0.78) * s1).toFixed(1)}" />`;
+      paths += `<line x1="${bx1.toFixed(1)}" y1="${by1.toFixed(1)}" x2="${(bx1 + Math.cos(a - 0.78) * s1).toFixed(1)}" y2="${(by1 + Math.sin(a - 0.78) * s1).toFixed(1)}" />`;
+      // Nhánh phụ tầng 2
+      const b2 = r * 0.72;
+      const s2 = r * 0.18;
+      const bx2 = cx + Math.cos(a) * b2;
+      const by2 = cy + Math.sin(a) * b2;
+      paths += `<line x1="${bx2.toFixed(1)}" y1="${by2.toFixed(1)}" x2="${(bx2 + Math.cos(a + 0.78) * s2).toFixed(1)}" y2="${(by2 + Math.sin(a + 0.78) * s2).toFixed(1)}" />`;
+      paths += `<line x1="${bx2.toFixed(1)}" y1="${by2.toFixed(1)}" x2="${(bx2 + Math.cos(a - 0.78) * s2).toFixed(1)}" y2="${(by2 + Math.sin(a - 0.78) * s2).toFixed(1)}" />`;
+    }
+    return `<g stroke="${color}" stroke-width="${sw}" stroke-linecap="round" opacity="${opacity}">${paths}</g>`;
+  };
+
+  // Hàm tạo chùm lá thông (pine branch)
+  const makePine = (x, y, len, angle, opacity = 0.65, color = "#6dc0d8") => {
+    const rad = angle * Math.PI / 180;
+    const ex = x + Math.cos(rad) * len;
+    const ey = y + Math.sin(rad) * len;
+    let needles = `<line x1="${x}" y1="${y}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${color}" stroke-width="2" />`;
+    const steps = Math.floor(len / 9);
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      const nx = x + Math.cos(rad) * (len * t);
+      const ny = y + Math.sin(rad) * (len * t);
+      const nl = 24 * (1 - t * 0.45);
+      needles += `<line x1="${nx.toFixed(1)}" y1="${ny.toFixed(1)}" x2="${(nx + Math.cos(rad + 0.65) * nl).toFixed(1)}" y2="${(ny + Math.sin(rad + 0.65) * nl).toFixed(1)}" stroke="${color}" stroke-width="1.6" stroke-linecap="round" />`;
+      needles += `<line x1="${nx.toFixed(1)}" y1="${ny.toFixed(1)}" x2="${(nx + Math.cos(rad - 0.65) * nl).toFixed(1)}" y2="${(ny + Math.sin(rad - 0.65) * nl).toFixed(1)}" stroke="${color}" stroke-width="1.6" stroke-linecap="round" />`;
+    }
+    return `<g opacity="${opacity}">${needles}</g>`;
+  };
+
+  // Hàm tạo cành lá mùa đông (foliage frond)
+  const makeFrond = (x, y, scale, rot, fill, veinColor, opacity = 0.72) => `
+    <g transform="translate(${x},${y}) rotate(${rot}) scale(${scale})" opacity="${opacity}">
+      <path d="M0,0 C-18,-28 -26,-55 -10,-85 C2,-60 10,-32 0,0 Z" fill="${fill}" />
+      <path d="M0,0 C18,-22 36,-42 48,-66 C26,-54 10,-34 0,0 Z" fill="${fill}" />
+      <path d="M0,-28 C-26,-42 -42,-68 -48,-96 C-28,-78 -12,-56 0,-28 Z" fill="${fill}" />
+      <path d="M0,-44 C20,-58 38,-78 44,-106 C24,-90 10,-70 0,-44 Z" fill="${fill}" />
+      <path d="M0,-62 C-16,-78 -26,-102 -20,-128 C-4,-106 4,-82 0,-62 Z" fill="${fill}" />
+      <path d="M0,0 L0,-118" stroke="${veinColor}" stroke-width="1.5" stroke-linecap="round" fill="none" />
+    </g>
+  `;
+
+  // Hàm tạo lá to có gân giống Hình 2
+  const makeBigLeaf = (x, y, scale, rot, fill, veinColor, opacity = 0.68) => `
+    <g transform="translate(${x},${y}) rotate(${rot}) scale(${scale})" opacity="${opacity}">
+      <path d="M0,0 C-42,-24 -52,-78 -22,-112 C-8,-126 12,-126 26,-108 C52,-74 42,-22 0,0 Z" fill="${fill}" />
+      <path d="M0,0 L0,-108 M0,-26 L-22,-42 M0,-26 L22,-42 M0,-54 L-26,-70 M0,-54 L26,-70 M0,-80 L-16,-94 M0,-80 L16,-94"
+            stroke="${veinColor}" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.65" />
+    </g>
+  `;
+
+  // Hàng chục hạt tuyết tròn nhiều kích cỡ phân bố dày đặc quanh khung
+  const snowDotsData = [
+    [110, 48, 3], [148, 92, 2], [202, 34, 4], [256, 78, 2.5], [298, 128, 3.5], [344, 56, 2],
+    [392, 102, 3], [438, 42, 2.5], [492, 86, 4], [548, 32, 2], [612, 68, 3], [678, 36, 2.5],
+    [728, 84, 3.5], [786, 44, 2], [842, 72, 4], [898, 38, 2.5], [954, 96, 3], [1018, 52, 2],
+    [1066, 114, 3.5], [1124, 62, 2.5], [1168, 128, 3], [1222, 86, 2], [1246, 162, 3.5],
+    [54, 148, 3], [88, 196, 2.5], [32, 242, 4], [76, 286, 2], [44, 336, 3], [98, 372, 2.5],
+    [142, 412, 3.5], [198, 456, 2], [244, 422, 4], [308, 468, 3], [362, 434, 2.5], [418, 476, 3],
+    [474, 442, 2], [528, 482, 3.5], [586, 454, 2.5], [648, 478, 4], [708, 448, 2], [764, 484, 3],
+    [826, 452, 2.5], [884, 476, 3.5], [942, 438, 2], [998, 468, 4], [1054, 432, 3], [1112, 462, 2.5],
+    [1172, 416, 3], [1218, 374, 2], [1244, 318, 3.5], [1202, 266, 2.5], [1238, 214, 4],
+    [176, 162, 2], [234, 194, 3], [312, 178, 2], [386, 168, 2.5], [462, 152, 2], [524, 118, 2.5],
+    [762, 122, 2], [818, 158, 3], [894, 146, 2], [968, 168, 2.5], [1036, 154, 2], [1096, 188, 3],
+    [186, 344, 2.5], [274, 368, 2], [348, 386, 3], [434, 362, 2], [516, 392, 2.5], [782, 388, 2],
+    [864, 356, 3], [938, 382, 2], [1014, 348, 2.5], [1098, 366, 2], [1156, 312, 3],
+    [608, 138, 2], [662, 168, 2.5], [592, 408, 2], [668, 386, 2.5], [724, 416, 2],
+    [122, 272, 2.2], [1162, 248, 2.2], [448, 26, 2], [832, 24, 2], [364, 14, 3], [912, 18, 3]
+  ];
+  const snowDots = snowDotsData
+    .map(([cx, cy, r], i) => {
+      const op = (i % 3 === 0 ? 0.85 : i % 3 === 1 ? 0.6 : 0.45);
+      return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#eef9ff" opacity="${op}" />`;
+    })
+    .join("");
+
+  return `
+    <svg class="mc-winter-bg" viewBox="0 0 1280 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="berryGrad" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#ff8a75" />
+          <stop offset="55%" stop-color="#e53935" />
+          <stop offset="100%" stop-color="#8e1b18" />
+        </radialGradient>
+      </defs>
+
+      <!-- === GÓC TRÊN TRÁI (lá to + cành lá trắng + lá thông) === -->
+      ${makePine(0, 120, 150, 26, 0.58, "#7ad0e6")}
+      ${makePine(18, 20, 175, 58, 0.52, "#5cb8d1")}
+      ${makePine(210, 0, 150, 145, 0.55, "#8dd9ed")}
+      ${makeBigLeaf(68, 12, 1.05, 162, "rgba(235, 248, 255, 0.72)", "#7cb8cc", 0.75)}
+      ${makeBigLeaf(158, 14, 0.95, 142, "rgba(130, 208, 224, 0.55)", "#3b7f96", 0.72)}
+      ${makeFrond(248, 6, 1.02, 134, "rgba(240, 250, 255, 0.76)", "#7fbcd0", 0.78)}
+      ${makeFrond(112, 145, 0.85, 156, "rgba(110, 198, 218, 0.52)", "#408096", 0.7)}
+
+      <!-- === GÓC TRÊN PHẢI (lá trắng + lá xanh + cành thông + chùm quả đỏ) === -->
+      ${makePine(1280, 135, 165, 152, 0.56, "#72c9e0")}
+      ${makePine(1180, 10, 175, 126, 0.52, "#8cd8ed")}
+      ${makePine(1020, 0, 145, 42, 0.48, "#60b8d1")}
+      ${makeBigLeaf(1212, 10, 0.98, 210, "rgba(235, 248, 255, 0.72)", "#7cb8cc", 0.74)}
+      ${makeFrond(1118, 22, 1.08, 222, "rgba(240, 250, 255, 0.78)", "#7fbcd0", 0.78)}
+      ${makeFrond(1018, 14, 0.92, 232, "rgba(115, 202, 222, 0.52)", "#3e8096", 0.7)}
+      ${makeBigLeaf(952, 6, 0.75, 238, "rgba(180, 232, 245, 0.5)", "#4c8fa6", 0.65)}
+      <!-- Chùm quả đỏ góc trên phải -->
+      <g opacity="0.92">
+        <circle cx="1224" cy="24" r="14" fill="url(#berryGrad)" />
+        <circle cx="1248" cy="36" r="12" fill="url(#berryGrad)" />
+        <circle cx="1210" cy="48" r="11" fill="url(#berryGrad)" />
+        <circle cx="1219" cy="19" r="3" fill="#fff" opacity="0.65" />
+        <circle cx="1244" cy="31" r="2.6" fill="#fff" opacity="0.65" />
+        <circle cx="1206" cy="43" r="2.4" fill="#fff" opacity="0.65" />
+      </g>
+
+      <!-- === GÓC DƯỚI TRÁI (lá trắng + lá xanh + cành thông + chùm quả đỏ) === -->
+      ${makePine(0, 385, 165, -24, 0.56, "#7ad0e6")}
+      ${makePine(26, 490, 185, -52, 0.52, "#5eb8d1")}
+      ${makePine(240, 500, 150, -142, 0.52, "#8ad8ed")}
+      ${makeBigLeaf(64, 490, 1.0, 24, "rgba(235, 248, 255, 0.72)", "#7cb8cc", 0.75)}
+      ${makeFrond(146, 488, 1.08, 28, "rgba(240, 250, 255, 0.78)", "#7fbcd0", 0.78)}
+      ${makeFrond(248, 492, 0.9, 34, "rgba(115, 202, 222, 0.52)", "#3e8096", 0.7)}
+      ${makeBigLeaf(322, 494, 0.78, 40, "rgba(180, 232, 245, 0.52)", "#4c8fa6", 0.66)}
+      <!-- Chùm quả đỏ góc dưới trái -->
+      <g opacity="0.92">
+        <circle cx="38" cy="466" r="14" fill="url(#berryGrad)" />
+        <circle cx="66" cy="474" r="13" fill="url(#berryGrad)" />
+        <circle cx="52" cy="446" r="11" fill="url(#berryGrad)" />
+        <circle cx="33" cy="460" r="3" fill="#fff" opacity="0.65" />
+        <circle cx="61" cy="468" r="2.8" fill="#fff" opacity="0.65" />
+        <circle cx="48" cy="441" r="2.4" fill="#fff" opacity="0.65" />
+      </g>
+
+      <!-- === GÓC DƯỚI PHẢI (lá to + cành lá trắng + lá thông) === -->
+      ${makePine(1280, 390, 165, -155, 0.56, "#7ad0e6")}
+      ${makePine(1252, 490, 180, -124, 0.52, "#5cb8d1")}
+      ${makePine(1040, 500, 150, -38, 0.52, "#8ad8ed")}
+      ${makeBigLeaf(1216, 488, 1.05, -22, "rgba(235, 248, 255, 0.72)", "#7cb8cc", 0.75)}
+      ${makeBigLeaf(1118, 492, 0.92, -32, "rgba(128, 206, 224, 0.54)", "#3c7f96", 0.72)}
+      ${makeFrond(1018, 494, 1.02, -38, "rgba(240, 250, 255, 0.76)", "#7fbcd0", 0.78)}
+      ${makeFrond(1168, 368, 0.85, -18, "rgba(115, 202, 222, 0.5)", "#408096", 0.68)}
+
+      <!-- === HOA TUYẾT ĐA KÍCH CỠ (dày đặc như Hình 2) === -->
+      ${makeFlake(638, 52, 40, 0, 0.78, "#d9f3ff", 2.1)}
+      ${makeFlake(638, 448, 44, 15, 0.86, "#eefaff", 2.3)}
+      ${makeFlake(442, 82, 24, 22, 0.68, "#d6f2ff", 1.8)}
+      ${makeFlake(842, 74, 22, 8, 0.74, "#eefaff", 1.8)}
+      ${makeFlake(904, 34, 18, 30, 0.8, "#ffffff", 1.7)}
+      ${makeFlake(806, 28, 14, 12, 0.72, "#e2f6ff", 1.5)}
+      ${makeFlake(88, 134, 24, 18, 0.76, "#e8f8ff", 1.9)}
+      ${makeFlake(166, 212, 16, 6, 0.64, "#d2efff", 1.5)}
+      ${makeFlake(1196, 216, 22, 25, 0.8, "#eefaff", 1.9)}
+      ${makeFlake(1148, 148, 15, 10, 0.66, "#d4f0ff", 1.5)}
+      ${makeFlake(1168, 348, 22, 20, 0.76, "#eefaff", 1.8)}
+      ${makeFlake(1086, 412, 15, 0, 0.68, "#d8f2ff", 1.5)}
+      ${makeFlake(468, 448, 24, 14, 0.74, "#eefaff", 1.9)}
+      ${makeFlake(388, 416, 16, 28, 0.62, "#d8f2ff", 1.5)}
+      ${makeFlake(842, 434, 18, 12, 0.7, "#eefaff", 1.6)}
+      ${makeFlake(288, 118, 18, 8, 0.65, "#dcf4ff", 1.6)}
+      ${makeFlake(968, 124, 17, 19, 0.68, "#e6f7ff", 1.6)}
+      ${makeFlake(62, 294, 19, 14, 0.62, "#e2f6ff", 1.5)}
+      ${makeFlake(1224, 292, 17, 22, 0.64, "#e6f7ff", 1.5)}
+
+      <!-- === HÀNG CHỤC HẠT TUYẾT TRÒN === -->
+      ${snowDots}
+    </svg>
+  `;
+}
+
 function scrollMemoryCardsIntoView(targetEl) {
   const el = targetEl || document.getElementById("game");
   if (!el) return;
@@ -3488,279 +3670,6 @@ function scrollMemoryCardsIntoView(targetEl) {
   });
 }
 
-function createSeededRandom(seed) {
-  let s = seed % 2147483647;
-  if (s <= 0) s += 2147483646;
-  return () => {
-    s = (s * 16807) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
-}
-
-function buildMemoryBorderDecorSVG(seed = 1206) {
-  const rand = createSeededRandom(seed);
-  const ns = "http://www.w3.org/2000/svg";
-  const W = 1280;
-  const H = 560;
-
-  const el = (tag, attrs = {}) => {
-    const node = document.createElementNS(ns, tag);
-    for (const [k, v] of Object.entries(attrs)) {
-      node.setAttribute(k, String(v));
-    }
-    return node;
-  };
-
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none" });
-  const defs = el("defs");
-
-  // Chấm trắng gradient mờ
-  const glowGrad = el("radialGradient", { id: "mcSnowGlow" });
-  glowGrad.appendChild(el("stop", { offset: "0%", "stop-color": "#ffffff", "stop-opacity": "0.96" }));
-  glowGrad.appendChild(el("stop", { offset: "45%", "stop-color": "#e6f7ff", "stop-opacity": "0.52" }));
-  glowGrad.appendChild(el("stop", { offset: "100%", "stop-color": "#ffffff", "stop-opacity": "0" }));
-  defs.appendChild(glowGrad);
-
-  // Quả đỏ gradient
-  const berryGrad = el("radialGradient", { id: "mcBerryGrad", cx: "35%", cy: "30%" });
-  berryGrad.appendChild(el("stop", { offset: "0%", "stop-color": "#ffb3b8" }));
-  berryGrad.appendChild(el("stop", { offset: "52%", "stop-color": "#e53935" }));
-  berryGrad.appendChild(el("stop", { offset: "100%", "stop-color": "#7b0d16" }));
-  defs.appendChild(berryGrad);
-
-  svg.appendChild(defs);
-
-  const leafPalettes = [
-    "rgba(242, 251, 255, 0.9)",
-    "rgba(186, 232, 252, 0.84)",
-    "rgba(120, 198, 232, 0.8)",
-    "rgba(216, 244, 255, 0.86)",
-    "rgba(92, 170, 210, 0.76)"
-  ];
-
-  // 6 dáng lá/cành khác nhau
-  const drawLeafVariant = (variant, x, y, scale, angle, fill) => {
-    const g = el("g", {
-      transform: `translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${angle.toFixed(1)}) scale(${scale.toFixed(2)})`
-    });
-
-    if (variant === 0) {
-      g.appendChild(el("path", { d: "M0 0 C18-16 48-15 74 0 C48 15 18 16 0 0 Z", fill }));
-      g.appendChild(el("path", { d: "M4 0 L68 0", stroke: "rgba(255,255,255,0.65)", "stroke-width": "1.6" }));
-    } else if (variant === 1) {
-      g.appendChild(el("path", { d: "M0 0 C14-24 46-26 62-4 C68 6 58 20 38 20 C18 20 8 10 0 0 Z", fill }));
-      g.appendChild(el("path", { d: "M5 1 C24-2 42 1 56 6", stroke: "rgba(255,255,255,0.55)", "stroke-width": "1.4", fill: "none" }));
-    } else if (variant === 2) {
-      g.appendChild(el("path", { d: "M0 0 L74 0", stroke: fill, "stroke-width": "3", "stroke-linecap": "round" }));
-      [18, 38, 56].forEach((px, idx) => {
-        const s = 1 - idx * 0.16;
-        g.appendChild(el("ellipse", { cx: px, cy: -10 * s, rx: 13 * s, ry: 5.5 * s, transform: `rotate(-34 ${px} ${-10 * s})`, fill }));
-        g.appendChild(el("ellipse", { cx: px, cy: 10 * s, rx: 13 * s, ry: 5.5 * s, transform: `rotate(34 ${px} ${10 * s})`, fill }));
-      });
-    } else if (variant === 3) {
-      g.appendChild(el("path", { d: "M0 0 L62 0", stroke: fill, "stroke-width": "2.4", "stroke-linecap": "round" }));
-      for (let i = 1; i <= 7; i++) {
-        const px = i * 8.2;
-        g.appendChild(el("line", { x1: px, y1: 0, x2: px + 10, y2: -14, stroke: fill, "stroke-width": "2", "stroke-linecap": "round" }));
-        g.appendChild(el("line", { x1: px, y1: 0, x2: px + 10, y2: 14, stroke: fill, "stroke-width": "2", "stroke-linecap": "round" }));
-      }
-    } else if (variant === 4) {
-      g.appendChild(el("path", {
-        d: "M0 0 Q16-18 30-10 Q44-22 58-8 Q72-12 80 0 Q68 14 54 9 Q40 22 26 11 Q13 19 0 0 Z",
-        fill
-      }));
-    } else {
-      g.appendChild(el("path", { d: "M0 0 Q30-7 58 2", stroke: fill, "stroke-width": "2.2", fill: "none" }));
-      [
-        [22, -11, 4.8], [36, -18, 3.8], [46, 11, 5.2], [56, -7, 4.2], [64, 7, 3.6]
-      ].forEach(([cx, cy, r]) => {
-        g.appendChild(el("circle", { cx, cy, r, fill: "rgba(232, 248, 255, 0.9)" }));
-      });
-    }
-    return g;
-  };
-
-  // 4 kiểu bông tuyết
-  const drawSnowflakeVariant = (variant, x, y, r, angle, opacity) => {
-    const g = el("g", {
-      transform: `translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${angle.toFixed(1)})`,
-      opacity: opacity.toFixed(2),
-      stroke: "#eef9ff",
-      "stroke-linecap": "round",
-      fill: "none"
-    });
-    const rays = variant === 3 ? 8 : 6;
-    for (let i = 0; i < rays; i++) {
-      const a = (i * 360) / rays;
-      const arm = el("g", { transform: `rotate(${a})` });
-      arm.appendChild(el("line", { x1: 0, y1: 0, x2: 0, y2: -r, "stroke-width": (r * 0.11).toFixed(2) }));
-      if (variant === 0) {
-        arm.appendChild(el("line", { x1: 0, y1: -r * 0.55, x2: -r * 0.28, y2: -r * 0.82, "stroke-width": (r * 0.08).toFixed(2) }));
-        arm.appendChild(el("line", { x1: 0, y1: -r * 0.55, x2: r * 0.28, y2: -r * 0.82, "stroke-width": (r * 0.08).toFixed(2) }));
-      } else if (variant === 1) {
-        arm.appendChild(el("polygon", { points: `0,${-r * 0.95} ${-r * 0.18},${-r * 0.62} 0,${-r * 0.45} ${r * 0.18},${-r * 0.62}`, fill: "rgba(235,249,255,0.55)", "stroke-width": "1" }));
-      } else if (variant === 2) {
-        arm.appendChild(el("circle", { cx: 0, cy: -r * 0.88, r: r * 0.14, fill: "#ffffff", stroke: "none" }));
-        arm.appendChild(el("line", { x1: 0, y1: -r * 0.45, x2: r * 0.24, y2: -r * 0.62, "stroke-width": (r * 0.07).toFixed(2) }));
-        arm.appendChild(el("line", { x1: 0, y1: -r * 0.45, x2: -r * 0.24, y2: -r * 0.62, "stroke-width": (r * 0.07).toFixed(2) }));
-      } else {
-        arm.appendChild(el("line", { x1: 0, y1: -r * 0.62, x2: r * 0.2, y2: -r * 0.78, "stroke-width": (r * 0.07).toFixed(2) }));
-      }
-      g.appendChild(arm);
-    }
-    g.appendChild(el("circle", { cx: 0, cy: 0, r: Math.max(2, r * 0.16), fill: "#ffffff", stroke: "none" }));
-    return g;
-  };
-
-  // Cụm quả mọng có viền sáng nhẹ để nổi trên kính trắng lẫn kính đen
-  const drawBerryCluster = (x, y, count, scale, angle) => {
-    const g = el("g", {
-      transform: `translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${angle.toFixed(1)}) scale(${scale.toFixed(2)})`
-    });
-    const offsets = [
-      [0, 0, 8.8],
-      [14, -5, 7.2],
-      [7, 11, 7.6],
-      [-10, 7, 6.2],
-      [23, 6, 5.8],
-      [15, 16, 5.5]
-    ].slice(0, count);
-
-    offsets.forEach(([cx, cy, r]) => {
-      g.appendChild(el("circle", {
-        cx,
-        cy,
-        r,
-        fill: "url(#mcBerryGrad)",
-        stroke: "rgba(255, 235, 238, 0.55)",
-        "stroke-width": "1.1"
-      }));
-      g.appendChild(el("circle", { cx: cx - r * 0.32, cy: cy - r * 0.32, r: r * 0.27, fill: "rgba(255,255,255,0.8)" }));
-    });
-    return g;
-  };
-
-  const orbLayer = el("g");
-  const decorLayer = el("g");
-  let variantCursor = 0;
-
-  // 1. Vòng tròn gradient mờ chuyển động "nhịp thở" quanh viền
-  for (let i = 0; i < 120; i++) {
-    const edge = i % 4;
-    let x;
-    let y;
-    if (edge === 0) {
-      x = rand() * W;
-      y = rand() * 88;
-    } else if (edge === 1) {
-      x = rand() * W;
-      y = H - rand() * 88;
-    } else if (edge === 2) {
-      x = rand() * 68;
-      y = rand() * H;
-    } else {
-      x = W - rand() * 68;
-      y = rand() * H;
-    }
-    const r = 4.2 + rand() * 12.5;
-    const dur = (4.8 + rand() * 5.2).toFixed(2);
-    const delay = (-rand() * 6).toFixed(2);
-    const dx = ((rand() - 0.5) * 18).toFixed(1);
-    const dy = ((rand() - 0.5) * 14).toFixed(1);
-
-    const orb = el("circle", {
-      cx: x.toFixed(1),
-      cy: y.toFixed(1),
-      r: r.toFixed(1),
-      fill: "url(#mcSnowGlow)",
-      class: "mc-glow-orb",
-      style: `--dur:${dur}s; --delay:${delay}s; --dx:${dx}px; --dy:${dy}px;`
-    });
-    orbLayer.appendChild(orb);
-  }
-
-  // 2. Lá gom chặt 4 góc (không tràn vào lưới thẻ giữa)
-  const corners = [
-    { ox: 8, oy: 8, dx: 1, dy: 1 },
-    { ox: W - 8, oy: 8, dx: -1, dy: 1 },
-    { ox: 8, oy: H - 8, dx: 1, dy: -1 },
-    { ox: W - 8, oy: H - 8, dx: -1, dy: -1 }
-  ];
-
-  corners.forEach((c, cIdx) => {
-    for (let i = 0; i < 12; i++) {
-      const t = i / 11;
-      const spreadX = (12 + t * 145 + (rand() - 0.5) * 16) * c.dx;
-      const spreadY = (10 + (1 - t * 0.65) * 86 + (rand() - 0.5) * 14) * c.dy;
-      const x = c.ox + spreadX;
-      const y = c.oy + spreadY;
-
-      const baseAngle = c.dx > 0
-        ? (c.dy > 0 ? 12 + t * 62 : -12 - t * 62)
-        : (c.dy > 0 ? 168 - t * 62 : -168 + t * 62);
-
-      const v = (variantCursor + i * 2 + cIdx) % 6;
-      const color = leafPalettes[(i + cIdx) % leafPalettes.length];
-      const scale = 0.72 + rand() * 0.56;
-      decorLayer.appendChild(drawLeafVariant(v, x, y, scale, baseAngle + (rand() - 0.5) * 18, color));
-    }
-
-    // Cụm quả chính ở mỗi góc (3–5 hạt)
-    const berryX = c.ox + (28 + rand() * 24) * c.dx;
-    const berryY = c.oy + (22 + rand() * 18) * c.dy;
-    decorLayer.appendChild(drawBerryCluster(berryX, berryY, 3 + (cIdx % 3), 0.95 + rand() * 0.25, rand() * 360));
-
-    // Cụm quả phụ bám mép góc
-    const subBerryX = c.ox + (112 + rand() * 36) * c.dx;
-    const subBerryY = c.oy + (16 + rand() * 16) * c.dy;
-    decorLayer.appendChild(drawBerryCluster(subBerryX, subBerryY, 2 + ((cIdx + 1) % 2), 0.72 + rand() * 0.2, rand() * 360));
-    variantCursor += 3;
-  });
-
-  // 3. Viền trên & dưới sát mép khung + quả điểm nhấn
-  for (let x = 195; x <= W - 195; x += 84) {
-    const vTop = (variantCursor++) % 6;
-    decorLayer.appendChild(drawLeafVariant(vTop, x, 8 + rand() * 10, 0.5 + rand() * 0.24, 18 + (rand() - 0.5) * 32, leafPalettes[vTop % leafPalettes.length]));
-
-    const vBot = (variantCursor++) % 6;
-    decorLayer.appendChild(drawLeafVariant(vBot, x, H - 9 - rand() * 10, 0.52 + rand() * 0.24, -18 + (rand() - 0.5) * 32, leafPalettes[(vBot + 1) % leafPalettes.length]));
-  }
-
-  const extraBerries = [
-    [350, 26, 3, 0.72, 18],
-    [640, 20, 4, 0.78, -12],
-    [935, 28, 3, 0.74, 34],
-    [365, H - 26, 4, 0.75, -24],
-    [640, H - 22, 3, 0.78, 15],
-    [920, H - 26, 4, 0.72, -30],
-    [24, 240, 3, 0.7, 75],
-    [W - 24, 255, 3, 0.7, -105]
-  ];
-  extraBerries.forEach(([x, y, cnt, sc, ang]) => {
-    decorLayer.appendChild(drawBerryCluster(x, y, cnt, sc, ang));
-  });
-
-  // 4. Viền trái & phải sát mép khung
-  for (let y = 115; y <= H - 115; y += 74) {
-    decorLayer.appendChild(drawLeafVariant((variantCursor++) % 6, 6 + rand() * 10, y, 0.5 + rand() * 0.22, 72 + (rand() - 0.5) * 24, leafPalettes[0]));
-    decorLayer.appendChild(drawLeafVariant((variantCursor++) % 6, W - 6 - rand() * 10, y, 0.5 + rand() * 0.22, -108 + (rand() - 0.5) * 24, leafPalettes[1]));
-  }
-
-  // 5. Bông tuyết dọc viền
-  const flakeCoords = [
-    [285, 38, 13, 0], [490, 30, 10, 1], [640, 36, 19, 2], [795, 30, 12, 3], [995, 38, 14, 0],
-    [300, H - 38, 14, 2], [495, H - 30, 11, 3], [640, H - 34, 20, 1], [805, H - 34, 12, 0], [985, H - 38, 14, 2],
-    [34, 165, 11, 1], [32, 395, 12, 0], [W - 34, 175, 12, 2], [W - 32, 390, 11, 3]
-  ];
-  flakeCoords.forEach(([x, y, r, v], idx) => {
-    decorLayer.appendChild(drawSnowflakeVariant(v, x, y, r, rand() * 360, 0.7 + (idx % 3) * 0.1));
-  });
-
-  svg.appendChild(orbLayer);
-  svg.appendChild(decorLayer);
-  return svg;
-}
-
 function startMemoryCards() {
   const container = document.getElementById("game");
   if (!container) return;
@@ -3776,15 +3685,11 @@ function startMemoryCards() {
     container.innerHTML = `
       <div class="memory-wrapper">
         <div class="card mc-card">
-          <div class="mc-frame-decor"></div>
-          <div class="mc-content">
-            <p class="mc-subtitle">Chưa có từ vựng để chơi Memory Cards.</p>
-          </div>
+          ${buildWinterOverlaySVG()}
+          <p class="mc-subtitle">Chưa có từ vựng để chơi Memory Cards.</p>
         </div>
       </div>
     `;
-    const decorHost = container.querySelector(".mc-frame-decor");
-    if (decorHost) decorHost.appendChild(buildMemoryBorderDecorSVG(1206 + memoryRound));
     scrollMemoryCardsIntoView(container.querySelector(".mc-card"));
     return;
   }
@@ -3809,22 +3714,15 @@ function startMemoryCards() {
   container.innerHTML = `
     <div class="memory-wrapper">
       <div class="card mc-card">
-        <div class="mc-frame-decor"></div>
-        <div class="mc-content">
-          <h2 class="mc-title">Memory Cards</h2>
-          <p class="mc-subtitle">Lượt #${memoryRound} — Ghép ${selectedPairs.length} cặp từ & nghĩa</p>
-          <div id="memory-board" class="memory-board"></div>
-        </div>
+        ${buildWinterOverlaySVG()}
+        <h2 class="mc-title">Memory Cards</h2>
+        <p class="mc-subtitle">Lượt #${memoryRound} — Ghép ${selectedPairs.length} cặp từ & nghĩa</p>
+        <div id="memory-board" class="memory-board"></div>
       </div>
     </div>
   `;
 
   const mcCard = container.querySelector(".mc-card");
-  const decorHost = container.querySelector(".mc-frame-decor");
-  if (decorHost) {
-    decorHost.appendChild(buildMemoryBorderDecorSVG(1206 + memoryRound * 37));
-  }
-
   const board = document.getElementById("memory-board");
 
   let flipped = [];
