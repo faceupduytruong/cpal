@@ -1777,7 +1777,7 @@ body.dark-mode .hm-ink-adaptive {
 }
 
 body.dark-mode .card.mc-card {
-  background: rgba(16, 22, 30, 0.28);
+  background: rgba(16, 22, 30, 0.48);
   border: 2px solid #333; /* Khung bao viền đen giống Trò chơi 1 */
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
   color: #111111;
