@@ -3470,33 +3470,97 @@ function startSentenceBuilder() {
 let memoryRound = 1;
 
 function buildWinterOverlaySVG() {
-  // Hàm tạo bông tuyết chi tiết (6 nhánh + nhánh phụ)
-  const makeFlake = (cx, cy, r, rot = 0, opacity = 0.85, color = "#eaf7ff", sw = 2) => {
-    let paths = "";
-    for (let i = 0; i < 6; i++) {
-      const a = (i * 60 + rot) * (Math.PI / 180);
-      const x2 = cx + Math.cos(a) * r;
-      const y2 = cy + Math.sin(a) * r;
-      paths += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" />`;
-      // Nhánh phụ tầng 1
-      const b1 = r * 0.45;
-      const s1 = r * 0.25;
-      const bx1 = cx + Math.cos(a) * b1;
-      const by1 = cy + Math.sin(a) * b1;
-      paths += `<line x1="${bx1.toFixed(1)}" y1="${by1.toFixed(1)}" x2="${(bx1 + Math.cos(a + 0.78) * s1).toFixed(1)}" y2="${(by1 + Math.sin(a + 0.78) * s1).toFixed(1)}" />`;
-      paths += `<line x1="${bx1.toFixed(1)}" y1="${by1.toFixed(1)}" x2="${(bx1 + Math.cos(a - 0.78) * s1).toFixed(1)}" y2="${(by1 + Math.sin(a - 0.78) * s1).toFixed(1)}" />`;
-      // Nhánh phụ tầng 2
-      const b2 = r * 0.72;
-      const s2 = r * 0.18;
-      const bx2 = cx + Math.cos(a) * b2;
-      const by2 = cy + Math.sin(a) * b2;
-      paths += `<line x1="${bx2.toFixed(1)}" y1="${by2.toFixed(1)}" x2="${(bx2 + Math.cos(a + 0.78) * s2).toFixed(1)}" y2="${(by2 + Math.sin(a + 0.78) * s2).toFixed(1)}" />`;
-      paths += `<line x1="${bx2.toFixed(1)}" y1="${by2.toFixed(1)}" x2="${(bx2 + Math.cos(a - 0.78) * s2).toFixed(1)}" y2="${(by2 + Math.sin(a - 0.78) * s2).toFixed(1)}" />`;
+  // 9 kiểu bông tuyết trang trí không trùng nhau
+  const makeFlake = (variant, cx, cy, r, rot = 0, opacity = 0.88, idSuffix = "") => {
+    const gId = `sf_${variant}_${idSuffix}`;
+    let body = "";
+
+    const arms = (fn) => {
+      let out = "";
+      for (let i = 0; i < 6; i++) {
+        out += `<g transform="rotate(${i * 60})">${fn(i)}</g>`;
+      }
+      return out;
+    };
+
+    switch (variant % 9) {
+      case 0: // Nhánh chữ Y kép + đầu nhọn bạc
+        body = arms(() => `
+          <line x1="0" y1="0" x2="0" y2="-1" stroke="url(#sfIce)" stroke-width="0.11" stroke-linecap="round"/>
+          <path d="M0,-0.45 L-0.24,-0.68 M0,-0.45 L0.24,-0.68 M0,-0.76 L-0.18,-0.96 M0,-0.76 L0.18,-0.96" stroke="url(#sfSilver)" stroke-width="0.08" stroke-linecap="round" fill="none"/>
+          <polygon points="0,-1.08 -0.11,-0.9 -0.05,-0.93 0.05,-0.93 0.11,-0.9" fill="#eef9ff"/>
+        `);
+        break;
+
+      case 1: // Chấm bi trang trí quanh đầu & nhánh
+        body = arms(() => `
+          <line x1="0" y1="0" x2="0" y2="-0.92" stroke="url(#sfBlue)" stroke-width="0.12" stroke-linecap="round"/>
+          <circle cx="0" cy="-1.03" r="0.11" fill="url(#sfBlue)"/>
+          <circle cx="-0.34" cy="-0.62" r="0.085" fill="#d9f3ff"/>
+          <circle cx="0.34" cy="-0.62" r="0.085" fill="#d9f3ff"/>
+          <circle cx="-0.22" cy="-0.32" r="0.065" fill="#ffffff"/>
+          <circle cx="0.22" cy="-0.32" r="0.065" fill="#ffffff"/>
+        `);
+        break;
+
+      case 2: // Cánh sao dày có tâm tròn tuyết
+        body = arms(() => `
+          <path d="M0,0 L-0.18,-0.55 L-0.08,-0.96 L0,-1.08 L0.08,-0.96 L0.18,-0.55 Z" fill="url(#sfBlue)"/>
+          <path d="M-0.13,-0.42 L-0.42,-0.64 L-0.36,-0.74 L-0.1,-0.58 Z" fill="url(#sfIce)"/>
+          <path d="M0.13,-0.42 L0.42,-0.64 L0.36,-0.74 L0.1,-0.58 Z" fill="url(#sfIce)"/>
+        `) + `<circle cx="0" cy="0" r="0.24" fill="url(#sfSilver)"/>`;
+        break;
+
+      case 3: // Răng cưa tuyết cổ điển
+        body = arms(() => `
+          <line x1="0" y1="0" x2="0" y2="-1.04" stroke="url(#sfIce)" stroke-width="0.11" stroke-linecap="round"/>
+          <path d="M0,-0.32 L-0.2,-0.46 M0,-0.32 L0.2,-0.46 M0,-0.56 L-0.26,-0.72 M0,-0.56 L0.26,-0.72 M0,-0.8 L-0.18,-0.94 M0,-0.8 L0.18,-0.94" stroke="#e9f8ff" stroke-width="0.075" stroke-linecap="round"/>
+        `) + `<circle cx="0" cy="0" r="0.18" fill="#ffffff" opacity="0.85"/>`;
+        break;
+
+      case 4: // Cánh hoa 3D bo tròn như pha lê
+        body = arms(() => `
+          <path d="M0,0 C-0.28,-0.25 -0.34,-0.72 0,-1.06 C0.34,-0.72 0.28,-0.25 0,0 Z" fill="url(#sfBlue)"/>
+          <path d="M0,-0.15 C-0.15,-0.35 -0.17,-0.68 0,-0.88 C0.17,-0.68 0.15,-0.35 0,-0.15 Z" fill="#dff5ff" opacity="0.7"/>
+        `) + `<circle cx="0" cy="0" r="0.22" fill="url(#sfSilver)"/>`;
+        break;
+
+      case 5: // Lưới lục giác đan chéo
+        body = arms(() => `
+          <line x1="0" y1="0" x2="0" y2="-1.05" stroke="url(#sfBlue)" stroke-width="0.095"/>
+          <line x1="0" y1="-0.55" x2="0.48" y2="-0.28" stroke="url(#sfIce)" stroke-width="0.08"/>
+          <line x1="0" y1="-0.92" x2="0.48" y2="-0.64" stroke="url(#sfIce)" stroke-width="0.08"/>
+        `) + `<polygon points="0,-0.55 0.48,-0.28 0.48,0.28 0,0.55 -0.48,0.28 -0.48,-0.28" fill="none" stroke="#c8eeff" stroke-width="0.07"/>`;
+        break;
+
+      case 6: // Nhánh mảnh có móc cong
+        body = arms(() => `
+          <line x1="0" y1="0" x2="0" y2="-1" stroke="url(#sfIce)" stroke-width="0.09" stroke-linecap="round"/>
+          <path d="M0,-0.5 C-0.25,-0.58 -0.32,-0.75 -0.22,-0.86 M0,-0.5 C0.25,-0.58 0.32,-0.75 0.22,-0.86" fill="none" stroke="#ffffff" stroke-width="0.075" stroke-linecap="round"/>
+        `);
+        break;
+
+      case 7: // Đầu chùy tròn phủ tuyết trắng
+        body = arms(() => `
+          <line x1="0" y1="0" x2="0" y2="-0.9" stroke="url(#sfSilver)" stroke-width="0.14" stroke-linecap="round"/>
+          <circle cx="0" cy="-0.96" r="0.15" fill="#f2fbff"/>
+          <line x1="0" y1="-0.45" x2="-0.24" y2="-0.58" stroke="#e3f5ff" stroke-width="0.09" stroke-linecap="round"/>
+          <line x1="0" y1="-0.45" x2="0.24" y2="-0.58" stroke="#e3f5ff" stroke-width="0.09" stroke-linecap="round"/>
+        `);
+        break;
+
+      default: // Sao băng 6 cánh nhọn + vòng nhẫn nhỏ
+        body = arms(() => `
+          <polygon points="0,0 -0.13,-0.45 0,-1.12 0.13,-0.45" fill="url(#sfBlue)"/>
+          <line x1="-0.16" y1="-0.68" x2="0.16" y2="-0.68" stroke="#ffffff" stroke-width="0.07"/>
+        `) + `<circle cx="0" cy="0" r="0.28" fill="none" stroke="#d9f4ff" stroke-width="0.07"/>`;
+        break;
     }
-    return `<g stroke="${color}" stroke-width="${sw}" stroke-linecap="round" opacity="${opacity}">${paths}</g>`;
+
+    return `<g id="${gId}" transform="translate(${cx},${cy}) rotate(${rot}) scale(${r})" opacity="${opacity}">${body}</g>`;
   };
 
-  // Hàm tạo chùm lá thông (pine branch)
+  // Chùm lá thông (pine branch)
   const makePine = (x, y, len, angle, opacity = 0.65, color = "#6dc0d8") => {
     const rad = angle * Math.PI / 180;
     const ex = x + Math.cos(rad) * len;
@@ -3514,7 +3578,7 @@ function buildWinterOverlaySVG() {
     return `<g opacity="${opacity}">${needles}</g>`;
   };
 
-  // Hàm tạo cành lá mùa đông (foliage frond)
+  // Cành lá mùa đông (foliage frond)
   const makeFrond = (x, y, scale, rot, fill, veinColor, opacity = 0.72) => `
     <g transform="translate(${x},${y}) rotate(${rot}) scale(${scale})" opacity="${opacity}">
       <path d="M0,0 C-18,-28 -26,-55 -10,-85 C2,-60 10,-32 0,0 Z" fill="${fill}" />
@@ -3526,7 +3590,7 @@ function buildWinterOverlaySVG() {
     </g>
   `;
 
-  // Hàm tạo lá to có gân giống Hình 2
+  // Lá to có gân
   const makeBigLeaf = (x, y, scale, rot, fill, veinColor, opacity = 0.68) => `
     <g transform="translate(${x},${y}) rotate(${rot}) scale(${scale})" opacity="${opacity}">
       <path d="M0,0 C-42,-24 -52,-78 -22,-112 C-8,-126 12,-126 26,-108 C52,-74 42,-22 0,0 Z" fill="${fill}" />
@@ -3535,7 +3599,6 @@ function buildWinterOverlaySVG() {
     </g>
   `;
 
-  // Hàng chục hạt tuyết tròn nhiều kích cỡ phân bố dày đặc quanh khung
   const snowDotsData = [
     [110, 48, 3], [148, 92, 2], [202, 34, 4], [256, 78, 2.5], [298, 128, 3.5], [344, 56, 2],
     [392, 102, 3], [438, 42, 2.5], [492, 86, 4], [548, 32, 2], [612, 68, 3], [678, 36, 2.5],
@@ -3554,13 +3617,41 @@ function buildWinterOverlaySVG() {
     [122, 272, 2.2], [1162, 248, 2.2], [448, 26, 2], [832, 24, 2], [364, 14, 3], [912, 18, 3]
   ];
   const snowDots = snowDotsData
-    .map(([cx, cy, r], i) => {
-      const op = (i % 3 === 0 ? 0.85 : i % 3 === 1 ? 0.6 : 0.45);
-      return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#eef9ff" opacity="${op}" />`;
-    })
+    .map(([cx, cy, r], i) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#eef9ff" opacity="${i % 3 === 0 ? 0.85 : i % 3 === 1 ? 0.6 : 0.45}" />`)
+    .join("");
+
+  const flakesConfig = [
+    [0, 638, 52, 38, 0, 0.86],
+    [1, 638, 448, 42, 15, 0.9],
+    [2, 442, 82, 26, 22, 0.82],
+    [3, 842, 74, 25, 8, 0.84],
+    [4, 904, 34, 22, 30, 0.88],
+    [5, 806, 28, 18, 12, 0.8],
+    [6, 88, 134, 26, 18, 0.84],
+    [7, 166, 212, 19, 6, 0.78],
+    [8, 1196, 216, 25, 25, 0.86],
+    [0, 1148, 148, 18, 10, 0.76],
+    [1, 1168, 348, 24, 20, 0.84],
+    [2, 1086, 412, 18, 0, 0.78],
+    [3, 468, 448, 25, 14, 0.82],
+    [4, 388, 416, 20, 28, 0.76],
+    [5, 842, 434, 21, 12, 0.8],
+    [6, 288, 118, 21, 8, 0.75],
+    [7, 968, 124, 20, 19, 0.78],
+    [8, 62, 294, 22, 14, 0.76]
+  ];
+  const flakesSVG = flakesConfig
+    .map(([v, cx, cy, r, rot, op], idx) => makeFlake(v, cx, cy, r, rot, op, idx))
     .join("");
 
   return `
+    <div class="mc-gradient-orbs" aria-hidden="true">
+      <span class="mc-orb mc-orb--1"></span>
+      <span class="mc-orb mc-orb--2"></span>
+      <span class="mc-orb mc-orb--3"></span>
+      <span class="mc-orb mc-orb--4"></span>
+    </div>
+
     <svg class="mc-winter-bg" viewBox="0 0 1280 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
         <radialGradient id="berryGrad" cx="35%" cy="30%" r="70%">
@@ -3568,9 +3659,23 @@ function buildWinterOverlaySVG() {
           <stop offset="55%" stop-color="#e53935" />
           <stop offset="100%" stop-color="#8e1b18" />
         </radialGradient>
+        <linearGradient id="sfBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#cbeeff" />
+          <stop offset="55%" stop-color="#58b8eb" />
+          <stop offset="100%" stop-color="#2275b8" />
+        </linearGradient>
+        <linearGradient id="sfIce" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="100%" stop-color="#8fd8f5" />
+        </linearGradient>
+        <radialGradient id="sfSilver" cx="35%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#ffffff" />
+          <stop offset="65%" stop-color="#cbe8f7" />
+          <stop offset="100%" stop-color="#6da9cf" />
+        </radialGradient>
       </defs>
 
-      <!-- === GÓC TRÊN TRÁI (lá to + cành lá trắng + lá thông) === -->
+      <!-- === GÓC TRÊN TRÁI + QUẢ ĐỎ === -->
       ${makePine(0, 120, 150, 26, 0.58, "#7ad0e6")}
       ${makePine(18, 20, 175, 58, 0.52, "#5cb8d1")}
       ${makePine(210, 0, 150, 145, 0.55, "#8dd9ed")}
@@ -3578,8 +3683,16 @@ function buildWinterOverlaySVG() {
       ${makeBigLeaf(158, 14, 0.95, 142, "rgba(130, 208, 224, 0.55)", "#3b7f96", 0.72)}
       ${makeFrond(248, 6, 1.02, 134, "rgba(240, 250, 255, 0.76)", "#7fbcd0", 0.78)}
       ${makeFrond(112, 145, 0.85, 156, "rgba(110, 198, 218, 0.52)", "#408096", 0.7)}
+      <g opacity="0.92">
+        <circle cx="48" cy="28" r="13.5" fill="url(#berryGrad)" />
+        <circle cx="74" cy="40" r="11.5" fill="url(#berryGrad)" />
+        <circle cx="36" cy="54" r="10.5" fill="url(#berryGrad)" />
+        <circle cx="43" cy="23" r="2.9" fill="#fff" opacity="0.65" />
+        <circle cx="70" cy="35" r="2.5" fill="#fff" opacity="0.65" />
+        <circle cx="32" cy="49" r="2.3" fill="#fff" opacity="0.65" />
+      </g>
 
-      <!-- === GÓC TRÊN PHẢI (lá trắng + lá xanh + cành thông + chùm quả đỏ) === -->
+      <!-- === GÓC TRÊN PHẢI + QUẢ ĐỎ === -->
       ${makePine(1280, 135, 165, 152, 0.56, "#72c9e0")}
       ${makePine(1180, 10, 175, 126, 0.52, "#8cd8ed")}
       ${makePine(1020, 0, 145, 42, 0.48, "#60b8d1")}
@@ -3587,7 +3700,6 @@ function buildWinterOverlaySVG() {
       ${makeFrond(1118, 22, 1.08, 222, "rgba(240, 250, 255, 0.78)", "#7fbcd0", 0.78)}
       ${makeFrond(1018, 14, 0.92, 232, "rgba(115, 202, 222, 0.52)", "#3e8096", 0.7)}
       ${makeBigLeaf(952, 6, 0.75, 238, "rgba(180, 232, 245, 0.5)", "#4c8fa6", 0.65)}
-      <!-- Chùm quả đỏ góc trên phải -->
       <g opacity="0.92">
         <circle cx="1224" cy="24" r="14" fill="url(#berryGrad)" />
         <circle cx="1248" cy="36" r="12" fill="url(#berryGrad)" />
@@ -3597,7 +3709,7 @@ function buildWinterOverlaySVG() {
         <circle cx="1206" cy="43" r="2.4" fill="#fff" opacity="0.65" />
       </g>
 
-      <!-- === GÓC DƯỚI TRÁI (lá trắng + lá xanh + cành thông + chùm quả đỏ) === -->
+      <!-- === GÓC DƯỚI TRÁI + QUẢ ĐỎ === -->
       ${makePine(0, 385, 165, -24, 0.56, "#7ad0e6")}
       ${makePine(26, 490, 185, -52, 0.52, "#5eb8d1")}
       ${makePine(240, 500, 150, -142, 0.52, "#8ad8ed")}
@@ -3605,7 +3717,6 @@ function buildWinterOverlaySVG() {
       ${makeFrond(146, 488, 1.08, 28, "rgba(240, 250, 255, 0.78)", "#7fbcd0", 0.78)}
       ${makeFrond(248, 492, 0.9, 34, "rgba(115, 202, 222, 0.52)", "#3e8096", 0.7)}
       ${makeBigLeaf(322, 494, 0.78, 40, "rgba(180, 232, 245, 0.52)", "#4c8fa6", 0.66)}
-      <!-- Chùm quả đỏ góc dưới trái -->
       <g opacity="0.92">
         <circle cx="38" cy="466" r="14" fill="url(#berryGrad)" />
         <circle cx="66" cy="474" r="13" fill="url(#berryGrad)" />
@@ -3615,7 +3726,7 @@ function buildWinterOverlaySVG() {
         <circle cx="48" cy="441" r="2.4" fill="#fff" opacity="0.65" />
       </g>
 
-      <!-- === GÓC DƯỚI PHẢI (lá to + cành lá trắng + lá thông) === -->
+      <!-- === GÓC DƯỚI PHẢI + QUẢ ĐỎ === -->
       ${makePine(1280, 390, 165, -155, 0.56, "#7ad0e6")}
       ${makePine(1252, 490, 180, -124, 0.52, "#5cb8d1")}
       ${makePine(1040, 500, 150, -38, 0.52, "#8ad8ed")}
@@ -3623,29 +3734,16 @@ function buildWinterOverlaySVG() {
       ${makeBigLeaf(1118, 492, 0.92, -32, "rgba(128, 206, 224, 0.54)", "#3c7f96", 0.72)}
       ${makeFrond(1018, 494, 1.02, -38, "rgba(240, 250, 255, 0.76)", "#7fbcd0", 0.78)}
       ${makeFrond(1168, 368, 0.85, -18, "rgba(115, 202, 222, 0.5)", "#408096", 0.68)}
+      <g opacity="0.92">
+        <circle cx="1234" cy="466" r="14" fill="url(#berryGrad)" />
+        <circle cx="1206" cy="456" r="11.5" fill="url(#berryGrad)" />
+        <circle cx="1248" cy="442" r="10.5" fill="url(#berryGrad)" />
+        <circle cx="1229" cy="460" r="3" fill="#fff" opacity="0.65" />
+        <circle cx="1201" cy="450" r="2.5" fill="#fff" opacity="0.65" />
+        <circle cx="1243" cy="437" r="2.3" fill="#fff" opacity="0.65" />
+      </g>
 
-      <!-- === HOA TUYẾT ĐA KÍCH CỠ (dày đặc như Hình 2) === -->
-      ${makeFlake(638, 52, 40, 0, 0.78, "#d9f3ff", 2.1)}
-      ${makeFlake(638, 448, 44, 15, 0.86, "#eefaff", 2.3)}
-      ${makeFlake(442, 82, 24, 22, 0.68, "#d6f2ff", 1.8)}
-      ${makeFlake(842, 74, 22, 8, 0.74, "#eefaff", 1.8)}
-      ${makeFlake(904, 34, 18, 30, 0.8, "#ffffff", 1.7)}
-      ${makeFlake(806, 28, 14, 12, 0.72, "#e2f6ff", 1.5)}
-      ${makeFlake(88, 134, 24, 18, 0.76, "#e8f8ff", 1.9)}
-      ${makeFlake(166, 212, 16, 6, 0.64, "#d2efff", 1.5)}
-      ${makeFlake(1196, 216, 22, 25, 0.8, "#eefaff", 1.9)}
-      ${makeFlake(1148, 148, 15, 10, 0.66, "#d4f0ff", 1.5)}
-      ${makeFlake(1168, 348, 22, 20, 0.76, "#eefaff", 1.8)}
-      ${makeFlake(1086, 412, 15, 0, 0.68, "#d8f2ff", 1.5)}
-      ${makeFlake(468, 448, 24, 14, 0.74, "#eefaff", 1.9)}
-      ${makeFlake(388, 416, 16, 28, 0.62, "#d8f2ff", 1.5)}
-      ${makeFlake(842, 434, 18, 12, 0.7, "#eefaff", 1.6)}
-      ${makeFlake(288, 118, 18, 8, 0.65, "#dcf4ff", 1.6)}
-      ${makeFlake(968, 124, 17, 19, 0.68, "#e6f7ff", 1.6)}
-      ${makeFlake(62, 294, 19, 14, 0.62, "#e2f6ff", 1.5)}
-      ${makeFlake(1224, 292, 17, 22, 0.64, "#e6f7ff", 1.5)}
-
-      <!-- === HÀNG CHỤC HẠT TUYẾT TRÒN === -->
+      ${flakesSVG}
       ${snowDots}
     </svg>
   `;
