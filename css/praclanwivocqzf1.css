@@ -1757,30 +1757,39 @@ body.dark-mode .hm-ink-adaptive {
 
 .card.mc-card {
   position: relative;
-  overflow: hidden;
+  overflow: visible;
   isolation: isolate;
   width: 1280px;
   max-width: 95vw;
-  min-height: 560px;
+  min-height: 500px;
   height: auto;
-  top: 20px;
-  margin: 22px auto 32px auto;
-  padding: 70px 32px 42px 32px;
+  margin: 34px auto 40px auto;
+  padding: 46px 32px 42px 32px;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.28);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 2px solid #333; /* Khung bao viền đen giống Trò chơi 1 */
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
   color: #111111;
   transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
 body.dark-mode .card.mc-card {
-  background: rgba(16, 22, 30, 0.48);
-  border: 2px solid #333; /* Khung bao viền đen giống Trò chơi 1 */
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
-  color: #111111;
+  background: rgba(16, 22, 30, 0.58);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  color: #ffffff;
+}
+
+/* Khung kẹp bên trong để nền & đom đóm bo đúng góc thẻ, còn sao viền & 4 góc tự thêm nhô ra được */
+.mc-clip-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
 }
 
 /* Vòng tròn gradient trong suốt chuyển động qua lại rõ rệt */
@@ -1937,25 +1946,9 @@ body:not(.dark-mode) .mc-firefly {
 }
 
 @keyframes mcFireflyTwinkle {
-  0%, 100% {
-    opacity: 0.12;
-  }
-  35% {
-    opacity: var(--peak, 0.92);
-  }
-  70% {
-    opacity: 0.32;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mc-orb,
-  .mc-firefly {
-    animation: none;
-  }
-  .mc-firefly {
-    opacity: 0.55;
-  }
+  0%, 100% { opacity: 0.12; }
+  35% { opacity: var(--peak, 0.92); }
+  70% { opacity: 0.32; }
 }
 
 /* Lớp nền họa tiết SVG trong suốt */
@@ -1977,6 +1970,88 @@ body:not(.dark-mode) .mc-winter-bg {
 body.dark-mode .mc-winter-bg {
   opacity: 0.88;
   filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45));
+}
+
+/* Viền ánh sao trời 4 màu (trắng, xanh dương, xanh lá cây, cam) */
+.mc-star-rim {
+  position: absolute;
+  inset: -14px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.mc-rim-star {
+  position: absolute;
+  left: var(--sx, 50%);
+  top: var(--sy, 0%);
+  width: var(--ssize, 24px);
+  height: var(--ssize, 24px);
+  transform: translate(-50%, -50%) scale(0.85);
+  color: var(--scolor, #ffffff);
+  filter:
+    drop-shadow(0 0 6px var(--sglow, rgba(255, 255, 255, 0.9)))
+    drop-shadow(0 0 14px var(--sglow, rgba(255, 255, 255, 0.65)));
+  will-change: transform, opacity;
+  animation: mcRimStarTwinkle var(--sdur, 2.8s) ease-in-out var(--sdelay, 0s) infinite;
+}
+
+.mc-rim-star svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+@keyframes mcRimStarTwinkle {
+  0%, 100% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(0.78) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.18) rotate(18deg);
+  }
+}
+
+/* 4 hình ảnh 4 góc nhét trực tiếp từ JS */
+.mc-corner-slots {
+  position: absolute;
+  inset: -24px;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.mc-corner-slot {
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mc-corner-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+}
+
+.mc-corner-slot--tl { top: 0; left: 0; }
+.mc-corner-slot--tr { top: 0; right: 0; }
+.mc-corner-slot--bl { bottom: 0; left: 0; }
+.mc-corner-slot--br { bottom: 0; right: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-orb,
+  .mc-firefly,
+  .mc-rim-star {
+    animation: none;
+  }
+  .mc-firefly,
+  .mc-rim-star {
+    opacity: 0.85;
+  }
 }
 
 /* Đưa nội dung lên trên toàn bộ lớp nền & hiệu ứng */
@@ -2081,6 +2156,7 @@ body.dark-mode .mc-subtitle {
 @media (max-width: 640px) {
   .card.mc-card {
     padding: 24px 14px;
+    margin: 24px auto 32px auto;
   }
   .mc-title {
     font-size: 28px;
@@ -2095,6 +2171,10 @@ body.dark-mode .mc-subtitle {
   .memory-card {
     height: 112px;
     font-size: 21px;
+  }
+  .mc-corner-slot {
+    width: 58px;
+    height: 58px;
   }
 }
 
