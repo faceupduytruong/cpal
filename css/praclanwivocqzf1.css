@@ -1756,6 +1756,12 @@ body.dark-mode .hm-ink-adaptive {
 }
 
 .card.mc-card {
+  --mc-winter-img: url("./assets/winter-frame.avif"); /* Đổi đúng đường dẫn ảnh bạn gửi */
+  --mc-glass-bg: rgba(255, 255, 255, 0.34);
+  --mc-glass-border: rgba(255, 255, 255, 0.55);
+  --mc-art-opacity: 0.72;
+  --mc-art-blend: normal;
+
   width: 1280px;
   max-width: 95vw;
   height: 500px;
@@ -1771,7 +1777,13 @@ body.dark-mode .hm-ink-adaptive {
   transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
+/* Kính đen mờ */
 body.dark-mode .card.mc-card {
+  --mc-glass-bg: rgba(16, 24, 36, 0.56);
+  --mc-glass-border: rgba(186, 230, 253, 0.28);
+  --mc-art-opacity: 0.78;
+  --mc-art-blend: screen;
+
   background: rgba(20, 24, 30, 0.58);
   border-color: rgba(255, 255, 255, 0.18);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
@@ -1803,15 +1815,17 @@ body.dark-mode .card.mc-card {
 
 .memory-card {
   position: relative;
+  overflow: hidden;
+  isolation: isolate;
   height: 130px;
   border-radius: 14px;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  background: linear-gradient(135deg, #c8e6c9 0%, #66bb6a 45%, #2e7d32 100%);
-  color: #ffffff;
-  font-size: 24px;
-  font-weight: 700;
+  border: 2px solid var(--mc-glass-border, rgba(255, 255, 255, 0.45));
+  background: transparent;
+  color: #0b253a;
+  font-size: 22px;
+  font-weight: 800;
   line-height: 1.25;
-  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.85);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
   cursor: pointer;
   display: flex;
@@ -1819,38 +1833,111 @@ body.dark-mode .card.mc-card {
   justify-content: center;
   text-align: center;
   padding: 12px;
-  transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease, border-color 0.22s ease;
   user-select: none;
   word-break: break-word;
+}
+
+/* Lớp họa tiết viền lá, quả đỏ, tuyết, chấm tròn giống hình */
+.memory-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--mc-winter-img);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: var(--mc-art-opacity, 0.72);
+  mix-blend-mode: var(--mc-art-blend, normal);
+  filter: saturate(1.08) contrast(1.04);
+  transition: opacity 0.25s ease, filter 0.25s ease;
+}
+
+/* Lớp kính mờ phủ lên trên họa tiết để tạo hiệu ứng mờ trong suốt */
+.memory-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--mc-glass-bg, rgba(255, 255, 255, 0.34));
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  transition: background 0.25s ease;
+}
+
+/* Đảm bảo chữ (? / từ / nghĩa) luôn nằm trên lớp kính mờ */
+.memory-card > * ,
+.memory-card {
+  z-index: 2;
+}
+
+/* Chữ khi bật kính đen mờ */
+body.dark-mode .memory-card {
+  color: #f8fafc;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
 }
 
 .memory-card:hover:not(:disabled) {
   transform: translateY(-4px) scale(1.02);
   box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
-  filter: brightness(1.05);
 }
 
+/* Trạng thái úp thẻ */
 .memory-card.face-down {
   font-size: 40px;
-  background: linear-gradient(135deg, #a5d6a7 0%, #43a047 55%, #1b5e20 100%);
 }
 
+.memory-card.face-down::after {
+  background: rgba(215, 240, 255, 0.42);
+}
+
+body.dark-mode .memory-card.face-down::after {
+  background: rgba(12, 22, 36, 0.62);
+}
+
+/* Trạng thái đã lật */
 .memory-card.flipped {
-  background: linear-gradient(135deg, #81c784 0%, #388e3c 60%, #1b5e20 100%);
   border-color: #ffffff;
   transform: scale(1.02);
 }
 
+.memory-card.flipped::after {
+  background: rgba(255, 255, 255, 0.62);
+}
+
+body.dark-mode .memory-card.flipped::after {
+  background: rgba(15, 28, 46, 0.74);
+}
+
+/* Trạng thái ghép đúng */
 .memory-card.matched {
-  background: linear-gradient(135deg, #69f0ae 0%, #00c853 100%);
-  border-color: #e8f5e9;
-  opacity: 0.92;
+  border-color: #bbf7d0;
+  opacity: 0.96;
   cursor: default;
 }
 
+.memory-card.matched::after {
+  background: rgba(187, 247, 208, 0.58);
+}
+
+body.dark-mode .memory-card.matched::after {
+  background: rgba(6, 78, 59, 0.68);
+}
+
+/* Trạng thái sai */
 .memory-card.wrong-shake {
   animation: cardShake 0.35s ease;
-  background: linear-gradient(135deg, #ef9a9a 0%, #e53935 100%);
+}
+
+.memory-card.wrong-shake::after {
+  background: rgba(254, 202, 202, 0.65);
+}
+
+body.dark-mode .memory-card.wrong-shake::after {
+  background: rgba(127, 29, 29, 0.72);
 }
 
 @keyframes cardShake {
@@ -1875,7 +1962,7 @@ body.dark-mode .card.mc-card {
   }
   .memory-card {
     height: 112px;
-    font-size: 21px;
+    font-size: 19px;
   }
 }
 
