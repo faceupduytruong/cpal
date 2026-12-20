@@ -3469,6 +3469,14 @@ function startSentenceBuilder() {
 // ======================================
 let memoryRound = 1;
 
+// Thay 4 link ảnh của bạn vào đây (tl: trên trái, tr: trên phải, bl: dưới trái, br: dưới phải)
+const MEMORY_CORNER_IMAGES = {
+  tl: "https://www.dropbox.com/scl/fi/nh1qa40nvl4qf48dloi8v/tl.png?rlkey=mv5glsihfbs7hx91hrdrs90ee&st=ce6tlehl&raw=1",
+  tr: "https://www.dropbox.com/scl/fi/54upmddanp9qm1roktkz2/tr.png?rlkey=xem2pwxym8o4clct3nl7gwuti&st=66runlvn&raw=1",
+  bl: "https://www.dropbox.com/scl/fi/y7zz6jza1atko872onbyi/bl.png?rlkey=lvxihxqz9wp7ccym7odltjc39&st=p55p5clp&raw=1",
+  br: "https://www.dropbox.com/scl/fi/nwslqkm91jnehfh960sry/br.png?rlkey=0bwdmm0vxa46blk7gpewhuivh&st=x354zs7t&raw=1"
+};
+
 function buildFirefliesHTML() {
   const palettes = [
     { core: "rgba(255, 255, 255, 0.98)", mid: "rgba(154, 236, 255, 0.72)" },
@@ -3505,6 +3513,63 @@ function buildFirefliesHTML() {
   }
 
   return `<div class="mc-fireflies" aria-hidden="true">${items.join("")}</div>`;
+}
+
+function buildStarRimHTML() {
+  // 4 màu ánh sao trời: trắng, xanh dương, xanh lá cây, cam
+  const starColors = [
+    { color: "#ffffff", glow: "rgba(255, 255, 255, 0.95)" },
+    { color: "#38bdf8", glow: "rgba(56, 189, 248, 0.92)" },
+    { color: "#4ade80", glow: "rgba(74, 222, 128, 0.9)" },
+    { color: "#fb923c", glow: "rgba(251, 146, 60, 0.92)" }
+  ];
+
+  const starSvg = `
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16 1 L19.2 12.8 L31 16 L19.2 19.2 L16 31 L12.8 19.2 L1 16 L12.8 12.8 Z" fill="currentColor"/>
+      <circle cx="16" cy="16" r="2.6" fill="#ffffff" opacity="0.9"/>
+    </svg>
+  `;
+
+  const points = [];
+  for (let i = 1; i <= 15; i++) {
+    const pct = (i * 6.25).toFixed(2) + "%";
+    points.push({ x: pct, y: "0%" });
+    points.push({ x: pct, y: "100%" });
+  }
+  for (let i = 1; i <= 6; i++) {
+    const pct = (i * 14.28).toFixed(2) + "%";
+    points.push({ x: "0%", y: pct });
+    points.push({ x: "100%", y: pct });
+  }
+
+  const html = points.map((pt, idx) => {
+    const c = starColors[idx % starColors.length];
+    const size = (18 + (idx % 4) * 4) + "px";
+    const dur = (2.1 + (idx % 5) * 0.45).toFixed(2) + "s";
+    const delay = (-((idx * 0.37) % 3.2)).toFixed(2) + "s";
+    return `
+      <span class="mc-rim-star" style="--sx:${pt.x};--sy:${pt.y};--ssize:${size};--scolor:${c.color};--sglow:${c.glow};--sdur:${dur};--sdelay:${delay};">
+        ${starSvg}
+      </span>
+    `;
+  });
+
+  return `<div class="mc-star-rim" aria-hidden="true">${html.join("")}</div>`;
+}
+
+function buildCornerSlotsHTML() {
+  const renderImg = (src, alt) =>
+    src ? `<img src="${src}" alt="${alt}" loading="lazy">` : "";
+
+  return `
+    <div class="mc-corner-slots" aria-hidden="true">
+      <div id="mc-corner-tl" class="mc-corner-slot mc-corner-slot--tl">${renderImg(MEMORY_CORNER_IMAGES.tl, "")}</div>
+      <div id="mc-corner-tr" class="mc-corner-slot mc-corner-slot--tr">${renderImg(MEMORY_CORNER_IMAGES.tr, "")}</div>
+      <div id="mc-corner-bl" class="mc-corner-slot mc-corner-slot--bl">${renderImg(MEMORY_CORNER_IMAGES.bl, "")}</div>
+      <div id="mc-corner-br" class="mc-corner-slot mc-corner-slot--br">${renderImg(MEMORY_CORNER_IMAGES.br, "")}</div>
+    </div>
+  `;
 }
 
 function buildWinterOverlaySVG() {
@@ -3671,109 +3736,114 @@ function buildWinterOverlaySVG() {
     .join("");
 
   return `
-    <div class="mc-gradient-orbs" aria-hidden="true">
-      <span class="mc-orb mc-orb--1"></span>
-      <span class="mc-orb mc-orb--2"></span>
-      <span class="mc-orb mc-orb--3"></span>
-      <span class="mc-orb mc-orb--4"></span>
+    <div class="mc-clip-layer" aria-hidden="true">
+      <div class="mc-gradient-orbs">
+        <span class="mc-orb mc-orb--1"></span>
+        <span class="mc-orb mc-orb--2"></span>
+        <span class="mc-orb mc-orb--3"></span>
+        <span class="mc-orb mc-orb--4"></span>
+      </div>
+
+      ${buildFirefliesHTML()}
+
+      <svg class="mc-winter-bg" viewBox="0 0 1280 500" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="berryGrad" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ff8a75" />
+            <stop offset="55%" stop-color="#e53935" />
+            <stop offset="100%" stop-color="#8e1b18" />
+          </radialGradient>
+          <linearGradient id="sfBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#cbeeff" />
+            <stop offset="55%" stop-color="#58b8eb" />
+            <stop offset="100%" stop-color="#2275b8" />
+          </linearGradient>
+          <linearGradient id="sfIce" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="100%" stop-color="#8fd8f5" />
+          </linearGradient>
+          <radialGradient id="sfSilver" cx="35%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="65%" stop-color="#cbe8f7" />
+            <stop offset="100%" stop-color="#6da9cf" />
+          </radialGradient>
+        </defs>
+
+        <!-- === GÓC TRÊN TRÁI + QUẢ ĐỎ === -->
+        ${makePine(0, 120, 150, 26, 0.58, "#7ad0e6")}
+        ${makePine(18, 20, 175, 58, 0.52, "#5cb8d1")}
+        ${makePine(210, 0, 150, 145, 0.55, "#8dd9ed")}
+        ${makeBigLeaf(68, 12, 1.05, 162, "rgba(235, 248, 255, 0.72)", "#7cb8cc", 0.75)}
+        ${makeBigLeaf(158, 14, 0.95, 142, "rgba(130, 208, 224, 0.55)", "#3b7f96", 0.72)}
+        ${makeFrond(248, 6, 1.02, 134, "rgba(240, 250, 255, 0.76)", "#7fbcd0", 0.78)}
+        ${makeFrond(112, 145, 0.85, 156, "rgba(110, 198, 218, 0.52)", "#408096", 0.7)}
+        <g opacity="0.92">
+          <circle cx="48" cy="28" r="13.5" fill="url(#berryGrad)" />
+          <circle cx="74" cy="40" r="11.5" fill="url(#berryGrad)" />
+          <circle cx="36" cy="54" r="10.5" fill="url(#berryGrad)" />
+          <circle cx="43" cy="23" r="2.9" fill="#fff" opacity="0.65" />
+          <circle cx="70" cy="35" r="2.5" fill="#fff" opacity="0.65" />
+          <circle cx="32" cy="49" r="2.3" fill="#fff" opacity="0.65" />
+        </g>
+
+        <!-- === GÓC TRÊN PHẢI + QUẢ ĐỎ === -->
+        ${makePine(1280, 135, 165, 152, 0.56, "#72c9e0")}
+        ${makePine(1180, 10, 175, 126, 0.52, "#8cd8ed")}
+        ${makePine(1020, 0, 145, 42, 0.48, "#60b8d1")}
+        ${makeBigLeaf(1212, 10, 0.98, 210, "rgba(235, 248, 255, 0.72)", "#7cb8cc", 0.74)}
+        ${makeFrond(1118, 22, 1.08, 222, "rgba(240, 250, 255, 0.78)", "#7fbcd0", 0.78)}
+        ${makeFrond(1018, 14, 0.92, 232, "rgba(115, 202, 222, 0.52)", "#3e8096", 0.7)}
+        ${makeBigLeaf(952, 6, 0.75, 238, "rgba(180, 232, 245, 0.5)", "#4c8fa6", 0.65)}
+        <g opacity="0.92">
+          <circle cx="1224" cy="24" r="14" fill="url(#berryGrad)" />
+          <circle cx="1248" cy="36" r="12" fill="url(#berryGrad)" />
+          <circle cx="1210" cy="48" r="11" fill="url(#berryGrad)" />
+          <circle cx="1219" cy="19" r="3" fill="#fff" opacity="0.65" />
+          <circle cx="1244" cy="31" r="2.6" fill="#fff" opacity="0.65" />
+          <circle cx="1206" cy="43" r="2.4" fill="#fff" opacity="0.65" />
+        </g>
+
+        <!-- === GÓC DƯỚI TRÁI + QUẢ ĐỎ === -->
+        ${makePine(0, 385, 165, -24, 0.56, "#7ad0e6")}
+        ${makePine(26, 490, 185, -52, 0.52, "#5eb8d1")}
+        ${makePine(240, 500, 150, -142, 0.52, "#8ad8ed")}
+        ${makeBigLeaf(64, 490, 1.0, 24, "rgba(235, 248, 255, 0.72)", "#7cb8cc", 0.75)}
+        ${makeFrond(146, 488, 1.08, 28, "rgba(240, 250, 255, 0.78)", "#7fbcd0", 0.78)}
+        ${makeFrond(248, 492, 0.9, 34, "rgba(115, 202, 222, 0.52)", "#3e8096", 0.7)}
+        ${makeBigLeaf(322, 494, 0.78, 40, "rgba(180, 232, 245, 0.52)", "#4c8fa6", 0.66)}
+        <g opacity="0.92">
+          <circle cx="38" cy="466" r="14" fill="url(#berryGrad)" />
+          <circle cx="66" cy="474" r="13" fill="url(#berryGrad)" />
+          <circle cx="52" cy="446" r="11" fill="url(#berryGrad)" />
+          <circle cx="33" cy="460" r="3" fill="#fff" opacity="0.65" />
+          <circle cx="61" cy="468" r="2.8" fill="#fff" opacity="0.65" />
+          <circle cx="48" cy="441" r="2.4" fill="#fff" opacity="0.65" />
+        </g>
+
+        <!-- === GÓC DƯỚI PHẢI + QUẢ ĐỎ === -->
+        ${makePine(1280, 390, 165, -155, 0.56, "#7ad0e6")}
+        ${makePine(1252, 490, 180, -124, 0.52, "#5cb8d1")}
+        ${makePine(1040, 500, 150, -38, 0.52, "#8ad8ed")}
+        ${makeBigLeaf(1216, 488, 1.05, -22, "rgba(235, 248, 255, 0.72)", "#7cb8cc", 0.75)}
+        ${makeBigLeaf(1118, 492, 0.92, -32, "rgba(128, 206, 224, 0.54)", "#3c7f96", 0.72)}
+        ${makeFrond(1018, 494, 1.02, -38, "rgba(240, 250, 255, 0.76)", "#7fbcd0", 0.78)}
+        ${makeFrond(1168, 368, 0.85, -18, "rgba(115, 202, 222, 0.5)", "#408096", 0.68)}
+        <g opacity="0.92">
+          <circle cx="1234" cy="466" r="14" fill="url(#berryGrad)" />
+          <circle cx="1206" cy="456" r="11.5" fill="url(#berryGrad)" />
+          <circle cx="1248" cy="442" r="10.5" fill="url(#berryGrad)" />
+          <circle cx="1229" cy="460" r="3" fill="#fff" opacity="0.65" />
+          <circle cx="1201" cy="450" r="2.5" fill="#fff" opacity="0.65" />
+          <circle cx="1243" cy="437" r="2.3" fill="#fff" opacity="0.65" />
+        </g>
+
+        ${flakesSVG}
+        ${snowDots}
+      </svg>
     </div>
 
-    ${buildFirefliesHTML()}
-
-    <svg class="mc-winter-bg" viewBox="0 0 1280 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <radialGradient id="berryGrad" cx="35%" cy="30%" r="70%">
-          <stop offset="0%" stop-color="#ff8a75" />
-          <stop offset="55%" stop-color="#e53935" />
-          <stop offset="100%" stop-color="#8e1b18" />
-        </radialGradient>
-        <linearGradient id="sfBlue" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#cbeeff" />
-          <stop offset="55%" stop-color="#58b8eb" />
-          <stop offset="100%" stop-color="#2275b8" />
-        </linearGradient>
-        <linearGradient id="sfIce" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#ffffff" />
-          <stop offset="100%" stop-color="#8fd8f5" />
-        </linearGradient>
-        <radialGradient id="sfSilver" cx="35%" cy="35%" r="65%">
-          <stop offset="0%" stop-color="#ffffff" />
-          <stop offset="65%" stop-color="#cbe8f7" />
-          <stop offset="100%" stop-color="#6da9cf" />
-        </radialGradient>
-      </defs>
-
-      <!-- === GÓC TRÊN TRÁI + QUẢ ĐỎ === -->
-      ${makePine(0, 120, 150, 26, 0.58, "#7ad0e6")}
-      ${makePine(18, 20, 175, 58, 0.52, "#5cb8d1")}
-      ${makePine(210, 0, 150, 145, 0.55, "#8dd9ed")}
-      ${makeBigLeaf(68, 12, 1.05, 162, "rgba(235, 248, 255, 0.72)", "#7cb8cc", 0.75)}
-      ${makeBigLeaf(158, 14, 0.95, 142, "rgba(130, 208, 224, 0.55)", "#3b7f96", 0.72)}
-      ${makeFrond(248, 6, 1.02, 134, "rgba(240, 250, 255, 0.76)", "#7fbcd0", 0.78)}
-      ${makeFrond(112, 145, 0.85, 156, "rgba(110, 198, 218, 0.52)", "#408096", 0.7)}
-      <g opacity="0.92">
-        <circle cx="48" cy="28" r="13.5" fill="url(#berryGrad)" />
-        <circle cx="74" cy="40" r="11.5" fill="url(#berryGrad)" />
-        <circle cx="36" cy="54" r="10.5" fill="url(#berryGrad)" />
-        <circle cx="43" cy="23" r="2.9" fill="#fff" opacity="0.65" />
-        <circle cx="70" cy="35" r="2.5" fill="#fff" opacity="0.65" />
-        <circle cx="32" cy="49" r="2.3" fill="#fff" opacity="0.65" />
-      </g>
-
-      <!-- === GÓC TRÊN PHẢI + QUẢ ĐỎ === -->
-      ${makePine(1280, 135, 165, 152, 0.56, "#72c9e0")}
-      ${makePine(1180, 10, 175, 126, 0.52, "#8cd8ed")}
-      ${makePine(1020, 0, 145, 42, 0.48, "#60b8d1")}
-      ${makeBigLeaf(1212, 10, 0.98, 210, "rgba(235, 248, 255, 0.72)", "#7cb8cc", 0.74)}
-      ${makeFrond(1118, 22, 1.08, 222, "rgba(240, 250, 255, 0.78)", "#7fbcd0", 0.78)}
-      ${makeFrond(1018, 14, 0.92, 232, "rgba(115, 202, 222, 0.52)", "#3e8096", 0.7)}
-      ${makeBigLeaf(952, 6, 0.75, 238, "rgba(180, 232, 245, 0.5)", "#4c8fa6", 0.65)}
-      <g opacity="0.92">
-        <circle cx="1224" cy="24" r="14" fill="url(#berryGrad)" />
-        <circle cx="1248" cy="36" r="12" fill="url(#berryGrad)" />
-        <circle cx="1210" cy="48" r="11" fill="url(#berryGrad)" />
-        <circle cx="1219" cy="19" r="3" fill="#fff" opacity="0.65" />
-        <circle cx="1244" cy="31" r="2.6" fill="#fff" opacity="0.65" />
-        <circle cx="1206" cy="43" r="2.4" fill="#fff" opacity="0.65" />
-      </g>
-
-      <!-- === GÓC DƯỚI TRÁI + QUẢ ĐỎ === -->
-      ${makePine(0, 385, 165, -24, 0.56, "#7ad0e6")}
-      ${makePine(26, 490, 185, -52, 0.52, "#5eb8d1")}
-      ${makePine(240, 500, 150, -142, 0.52, "#8ad8ed")}
-      ${makeBigLeaf(64, 490, 1.0, 24, "rgba(235, 248, 255, 0.72)", "#7cb8cc", 0.75)}
-      ${makeFrond(146, 488, 1.08, 28, "rgba(240, 250, 255, 0.78)", "#7fbcd0", 0.78)}
-      ${makeFrond(248, 492, 0.9, 34, "rgba(115, 202, 222, 0.52)", "#3e8096", 0.7)}
-      ${makeBigLeaf(322, 494, 0.78, 40, "rgba(180, 232, 245, 0.52)", "#4c8fa6", 0.66)}
-      <g opacity="0.92">
-        <circle cx="38" cy="466" r="14" fill="url(#berryGrad)" />
-        <circle cx="66" cy="474" r="13" fill="url(#berryGrad)" />
-        <circle cx="52" cy="446" r="11" fill="url(#berryGrad)" />
-        <circle cx="33" cy="460" r="3" fill="#fff" opacity="0.65" />
-        <circle cx="61" cy="468" r="2.8" fill="#fff" opacity="0.65" />
-        <circle cx="48" cy="441" r="2.4" fill="#fff" opacity="0.65" />
-      </g>
-
-      <!-- === GÓC DƯỚI PHẢI + QUẢ ĐỎ === -->
-      ${makePine(1280, 390, 165, -155, 0.56, "#7ad0e6")}
-      ${makePine(1252, 490, 180, -124, 0.52, "#5cb8d1")}
-      ${makePine(1040, 500, 150, -38, 0.52, "#8ad8ed")}
-      ${makeBigLeaf(1216, 488, 1.05, -22, "rgba(235, 248, 255, 0.72)", "#7cb8cc", 0.75)}
-      ${makeBigLeaf(1118, 492, 0.92, -32, "rgba(128, 206, 224, 0.54)", "#3c7f96", 0.72)}
-      ${makeFrond(1018, 494, 1.02, -38, "rgba(240, 250, 255, 0.76)", "#7fbcd0", 0.78)}
-      ${makeFrond(1168, 368, 0.85, -18, "rgba(115, 202, 222, 0.5)", "#408096", 0.68)}
-      <g opacity="0.92">
-        <circle cx="1234" cy="466" r="14" fill="url(#berryGrad)" />
-        <circle cx="1206" cy="456" r="11.5" fill="url(#berryGrad)" />
-        <circle cx="1248" cy="442" r="10.5" fill="url(#berryGrad)" />
-        <circle cx="1229" cy="460" r="3" fill="#fff" opacity="0.65" />
-        <circle cx="1201" cy="450" r="2.5" fill="#fff" opacity="0.65" />
-        <circle cx="1243" cy="437" r="2.3" fill="#fff" opacity="0.65" />
-      </g>
-
-      ${flakesSVG}
-      ${snowDots}
-    </svg>
+    ${buildStarRimHTML()}
+    ${buildCornerSlotsHTML()}
   `;
 }
 
