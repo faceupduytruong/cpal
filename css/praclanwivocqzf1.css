@@ -1758,6 +1758,7 @@ body.dark-mode .hm-ink-adaptive {
 .card.mc-card {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
   width: 1280px;
   max-width: 95vw;
   min-height: 500px;
@@ -1781,81 +1782,105 @@ body.dark-mode .card.mc-card {
   color: #ffffff;
 }
 
-/* Vòng tròn gradient chuyển động qua lại bên trong nền kính mờ */
+/* Vòng tròn gradient trong suốt chuyển động qua lại rõ rệt */
 .mc-gradient-orbs {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 0;
+  z-index: 1;
   overflow: hidden;
 }
 
 .mc-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(26px);
-  opacity: 0.42;
+  filter: blur(10px);
+  opacity: 0.72;
+  border: 1px solid rgba(255, 255, 255, 0.28);
   will-change: transform;
 }
 
 body.dark-mode .mc-orb {
-  opacity: 0.34;
+  opacity: 0.68;
+  border-color: rgba(185, 242, 255, 0.22);
 }
 
 .mc-orb--1 {
-  width: 280px;
-  height: 280px;
-  top: -60px;
-  left: 12%;
-  background: radial-gradient(circle at 35% 35%, rgba(145, 228, 255, 0.85), rgba(56, 152, 214, 0.25) 68%, transparent 75%);
-  animation: mcOrbDriftA 14s ease-in-out infinite alternate;
+  width: 260px;
+  height: 260px;
+  top: 24px;
+  left: 8%;
+  background: radial-gradient(
+    circle at 35% 35%,
+    rgba(255, 255, 255, 0.75) 0%,
+    rgba(116, 218, 255, 0.52) 48%,
+    rgba(32, 136, 206, 0.14) 72%,
+    transparent 82%
+  );
+  animation: mcOrbSlideA 8.5s ease-in-out infinite alternate;
 }
 
 .mc-orb--2 {
-  width: 320px;
-  height: 320px;
-  bottom: -90px;
-  right: 10%;
-  background: radial-gradient(circle at 60% 40%, rgba(186, 240, 255, 0.8), rgba(29, 112, 184, 0.22) 68%, transparent 75%);
-  animation: mcOrbDriftB 17s ease-in-out infinite alternate;
+  width: 300px;
+  height: 300px;
+  bottom: 18px;
+  right: 8%;
+  background: radial-gradient(
+    circle at 60% 40%,
+    rgba(220, 250, 255, 0.72) 0%,
+    rgba(72, 190, 238, 0.48) 50%,
+    rgba(24, 108, 178, 0.14) 74%,
+    transparent 84%
+  );
+  animation: mcOrbSlideB 10.5s ease-in-out infinite alternate;
 }
 
 .mc-orb--3 {
   width: 210px;
   height: 210px;
-  top: 38%;
-  left: 44%;
-  background: radial-gradient(circle at 50% 50%, rgba(235, 250, 255, 0.72), rgba(105, 198, 235, 0.18) 65%, transparent 75%);
-  animation: mcOrbDriftC 12s ease-in-out infinite alternate;
+  top: 34%;
+  left: 42%;
+  background: radial-gradient(
+    circle at 45% 45%,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(155, 232, 255, 0.44) 52%,
+    transparent 78%
+  );
+  animation: mcOrbSlideC 7.5s ease-in-out infinite alternate;
 }
 
 .mc-orb--4 {
-  width: 190px;
-  height: 190px;
-  top: 14%;
+  width: 185px;
+  height: 185px;
+  top: 12%;
   right: 26%;
-  background: radial-gradient(circle at 40% 60%, rgba(130, 212, 245, 0.65), rgba(40, 120, 175, 0.15) 70%, transparent 78%);
-  animation: mcOrbDriftD 19s ease-in-out infinite alternate;
+  background: radial-gradient(
+    circle at 40% 60%,
+    rgba(190, 244, 255, 0.7) 0%,
+    rgba(92, 196, 238, 0.42) 54%,
+    transparent 80%
+  );
+  animation: mcOrbSlideD 11.5s ease-in-out infinite alternate;
 }
 
-@keyframes mcOrbDriftA {
-  0%   { transform: translate3d(-90px, 12px, 0) scale(0.95); }
-  100% { transform: translate3d(130px, -18px, 0) scale(1.08); }
+@keyframes mcOrbSlideA {
+  0%   { transform: translate3d(-140px, -16px, 0) scale(0.92); }
+  100% { transform: translate3d(240px, 24px, 0) scale(1.1); }
 }
 
-@keyframes mcOrbDriftB {
-  0%   { transform: translate3d(110px, -10px, 0) scale(1.05); }
-  100% { transform: translate3d(-140px, 16px, 0) scale(0.92); }
+@keyframes mcOrbSlideB {
+  0%   { transform: translate3d(160px, 18px, 0) scale(1.08); }
+  100% { transform: translate3d(-250px, -22px, 0) scale(0.9); }
 }
 
-@keyframes mcOrbDriftC {
-  0%   { transform: translate3d(-120px, -14px, 0) scale(0.9); }
-  100% { transform: translate3d(120px, 14px, 0) scale(1.1); }
+@keyframes mcOrbSlideC {
+  0%   { transform: translate3d(-210px, 20px, 0) scale(0.88); }
+  100% { transform: translate3d(210px, -24px, 0) scale(1.12); }
 }
 
-@keyframes mcOrbDriftD {
-  0%   { transform: translate3d(70px, 18px, 0) scale(1); }
-  100% { transform: translate3d(-85px, -14px, 0) scale(1.06); }
+@keyframes mcOrbSlideD {
+  0%   { transform: translate3d(140px, -18px, 0) scale(0.95); }
+  100% { transform: translate3d(-190px, 26px, 0) scale(1.08); }
 }
 
 /* Đom đóm gradient mờ bay lượn & nhấp nháy lung linh */
@@ -1863,7 +1888,7 @@ body.dark-mode .mc-orb {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 1;
+  z-index: 3;
   overflow: hidden;
 }
 
@@ -1939,7 +1964,7 @@ body:not(.dark-mode) .mc-firefly {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 0;
+  z-index: 2;
   opacity: 0.92;
   transition: opacity 0.25s ease, filter 0.25s ease;
 }
@@ -1953,12 +1978,12 @@ body.dark-mode .mc-winter-bg {
   filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45));
 }
 
-/* Đưa nội dung lên trên lớp nền và đom đóm */
+/* Đưa nội dung lên trên toàn bộ lớp nền & hiệu ứng */
 .mc-title,
 .mc-subtitle,
 .memory-board {
   position: relative;
-  z-index: 2;
+  z-index: 4;
 }
 
 .mc-title {
