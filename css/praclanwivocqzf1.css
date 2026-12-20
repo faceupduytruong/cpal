@@ -1858,9 +1858,77 @@ body.dark-mode .mc-orb {
   100% { transform: translate3d(-85px, -14px, 0) scale(1.06); }
 }
 
+/* Đom đóm gradient mờ bay lượn & nhấp nháy lung linh */
+.mc-fireflies {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.mc-firefly {
+  position: absolute;
+  left: var(--x, 50%);
+  top: var(--y, 50%);
+  width: var(--size, 16px);
+  height: var(--size, 16px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--core, rgba(255, 255, 255, 0.96)) 0%,
+    var(--mid, rgba(164, 238, 255, 0.65)) 42%,
+    transparent 74%
+  );
+  filter: blur(var(--blur, 2px));
+  box-shadow: 0 0 var(--glow, 12px) var(--mid, rgba(164, 238, 255, 0.7));
+  opacity: 0.15;
+  transform: translate3d(0, 0, 0) scale(0.75);
+  will-change: transform, opacity;
+  animation:
+    mcFireflyDrift var(--drift-dur, 11s) ease-in-out var(--delay, 0s) infinite alternate,
+    mcFireflyTwinkle var(--twinkle-dur, 4.2s) ease-in-out var(--delay, 0s) infinite;
+}
+
+body.dark-mode .mc-firefly {
+  mix-blend-mode: screen;
+}
+
+body:not(.dark-mode) .mc-firefly {
+  filter: blur(var(--blur, 2px)) drop-shadow(0 0 4px rgba(32, 125, 175, 0.25));
+}
+
+@keyframes mcFireflyDrift {
+  0% {
+    transform: translate3d(calc(var(--dx, 32px) * -0.6), calc(var(--dy, -14px) * -0.5), 0) scale(0.8);
+  }
+  50% {
+    transform: translate3d(calc(var(--dx, 32px) * 0.35), calc(var(--dy, -14px) * 0.8), 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(var(--dx, 32px), var(--dy, -14px), 0) scale(0.88);
+  }
+}
+
+@keyframes mcFireflyTwinkle {
+  0%, 100% {
+    opacity: 0.12;
+  }
+  35% {
+    opacity: var(--peak, 0.92);
+  }
+  70% {
+    opacity: 0.32;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .mc-orb {
+  .mc-orb,
+  .mc-firefly {
     animation: none;
+  }
+  .mc-firefly {
+    opacity: 0.55;
   }
 }
 
@@ -1885,12 +1953,12 @@ body.dark-mode .mc-winter-bg {
   filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45));
 }
 
-/* Đưa nội dung lên trên lớp nền */
+/* Đưa nội dung lên trên lớp nền và đom đóm */
 .mc-title,
 .mc-subtitle,
 .memory-board {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 .mc-title {
