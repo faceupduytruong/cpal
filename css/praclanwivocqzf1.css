@@ -1781,8 +1781,8 @@ body.dark-mode .hm-ink-adaptive {
   z-index: 0;
   pointer-events: none;
   border-radius: inherit;
-  opacity: 0.92;
-  filter: drop-shadow(0 2px 6px rgba(10, 42, 68, 0.22));
+  opacity: 0.94;
+  filter: drop-shadow(0 2px 6px rgba(10, 42, 68, 0.24));
   transition: opacity 0.25s ease, filter 0.25s ease;
 }
 
@@ -1790,6 +1790,35 @@ body.dark-mode .hm-ink-adaptive {
   width: 100%;
   height: 100%;
   display: block;
+}
+
+/* Chuyển động "nhịp thở" cho các vòng tròn gradient mờ */
+.mc-glow-orb {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mcOrbBreath var(--dur, 6.5s) ease-in-out var(--delay, 0s) infinite alternate;
+  will-change: transform, opacity;
+}
+
+@keyframes mcOrbBreath {
+  0% {
+    transform: translate3d(0px, 0px, 0) scale(0.84);
+    opacity: 0.42;
+  }
+  50% {
+    transform: translate3d(var(--dx, 5px), var(--dy, -4px), 0) scale(1.16);
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate3d(calc(var(--dx, 5px) * -0.5), calc(var(--dy, -4px) * 0.6), 0) scale(0.95);
+    opacity: 0.62;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-glow-orb {
+    animation: none;
+  }
 }
 
 /* Chế độ kính đen mờ */
@@ -1802,7 +1831,7 @@ body.dark-mode .card.mc-card {
 
 body.dark-mode .mc-frame-decor {
   opacity: 1;
-  filter: drop-shadow(0 0 9px rgba(173, 228, 255, 0.28));
+  filter: drop-shadow(0 0 10px rgba(173, 228, 255, 0.3));
 }
 
 .mc-content {
@@ -1901,7 +1930,7 @@ body.dark-mode .mc-title {
     padding: 18px 14px;
   }
   .mc-frame-decor {
-    opacity: 0.72;
+    opacity: 0.76;
   }
   .mc-title {
     font-size: 28px;
