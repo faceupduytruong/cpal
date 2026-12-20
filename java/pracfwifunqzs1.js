@@ -3469,14 +3469,6 @@ function startSentenceBuilder() {
 // ======================================
 let memoryRound = 1;
 
-// Đổi đường dẫn này thành đường dẫn thật tới ảnh hình 2 bạn đã lưu
-const MEMORY_WINTER_FRAME_URL = "./assets/winter-frame.avif";
-
-function applyMemoryCardFrame(cardEl) {
-  if (!cardEl) return;
-  cardEl.style.setProperty("--mc-winter-img", `url("${MEMORY_WINTER_FRAME_URL}")`);
-}
-
 function scrollMemoryCardsIntoView(targetEl) {
   const el = targetEl || document.getElementById("game");
   if (!el) return;
@@ -3511,13 +3503,13 @@ function startMemoryCards() {
     container.innerHTML = `
       <div class="memory-wrapper">
         <div class="card mc-card">
-          <p class="mc-subtitle">Chưa có từ vựng để chơi Memory Cards.</p>
+          <div class="mc-content">
+            <p class="mc-subtitle">Chưa có từ vựng để chơi Memory Cards.</p>
+          </div>
         </div>
       </div>
     `;
-    const emptyCard = container.querySelector(".mc-card");
-    applyMemoryCardFrame(emptyCard);
-    scrollMemoryCardsIntoView(emptyCard);
+    scrollMemoryCardsIntoView(container.querySelector(".mc-card"));
     return;
   }
 
@@ -3541,17 +3533,17 @@ function startMemoryCards() {
   container.innerHTML = `
     <div class="memory-wrapper">
       <div class="card mc-card">
-        <h2 class="mc-title">Memory Cards</h2>
-        <p class="mc-subtitle">Lượt #${memoryRound} — Ghép ${selectedPairs.length} cặp từ & nghĩa</p>
-        <div id="memory-board" class="memory-board"></div>
+        <div class="mc-content">
+          <h2 class="mc-title">Memory Cards</h2>
+          <p class="mc-subtitle">Lượt #${memoryRound} — Ghép ${selectedPairs.length} cặp từ & nghĩa</p>
+          <div id="memory-board" class="memory-board"></div>
+        </div>
       </div>
     </div>
   `;
 
   const mcCard = container.querySelector(".mc-card");
   const board = document.getElementById("memory-board");
-
-  applyMemoryCardFrame(mcCard);
 
   let flipped = [];
   let lockBoard = false;
