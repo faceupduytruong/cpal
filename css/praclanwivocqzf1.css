@@ -1761,11 +1761,10 @@ body.dark-mode .hm-ink-adaptive {
   isolation: isolate;
   width: 1280px;
   max-width: 95vw;
-  min-height: 550px;
-  top: 20px;
+  min-height: 500px;
   height: auto;
   margin: 34px auto 40px auto;
-  padding: 70px 32px 42px 32px;
+  padding: 46px 32px 42px 32px;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.28);
   backdrop-filter: blur(14px);
@@ -1994,7 +1993,7 @@ body.dark-mode .mc-winter-bg {
     blur(0.4px)
     drop-shadow(0 0 2px var(--sglow, rgba(255, 255, 255, 0.25)));
   transition:
-    opacity 0.55s ease-in-out,
+    opacity 0.55s ease,
     transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
     filter 0.55s ease;
   will-change: transform, opacity, filter;
@@ -2003,24 +2002,24 @@ body.dark-mode .mc-winter-bg {
 .mc-rim-star::before {
   content: "";
   position: absolute;
-  inset: -45%;
+  inset: -55%;
   border-radius: 50%;
   background: radial-gradient(
     circle,
     var(--scolor, #ffffff) 0%,
-    var(--sglow, rgba(255, 255, 255, 0.7)) 34%,
-    transparent 67%
+    var(--sglow, rgba(255, 255, 255, 0.7)) 42%,
+    transparent 74%
   );
-  filter: blur(4px);
+  filter: blur(8px);
   opacity: 0;
-  transition: opacity 0.55s ease-in-out;
+  transition: opacity 0.55s ease;
   pointer-events: none;
   z-index: -1;
 }
 
 .mc-rim-star.is-lit {
   opacity: 1;
-  transform: translate(-50%, -50%) scale(1.1) rotate(16deg);
+  transform: translate(-50%, -50%) scale(1.24) rotate(16deg);
   filter:
     blur(0px)
     drop-shadow(0 0 8px var(--sglow, rgba(255, 255, 255, 0.95)))
@@ -2028,7 +2027,7 @@ body.dark-mode .mc-winter-bg {
 }
 
 .mc-rim-star.is-lit::before {
-  opacity: 0.67;
+  opacity: 0.78;
 }
 
 .mc-rim-star svg {
@@ -2047,8 +2046,8 @@ body.dark-mode .mc-winter-bg {
 
 .mc-corner-slot {
   position: absolute;
-  width: 148px;
-  height: 148px;
+  width: 108px;
+  height: 108px;
   display: flex;
   align-items: center;
   justify-content: center;
