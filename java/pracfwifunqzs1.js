@@ -3593,7 +3593,7 @@ function initStarRimTwinkle(rootEl) {
 
   pulseRandomBatch();
   // Giãn nhịp chớp tắt ra xa hơn để không cạnh tranh GPU khi lật thẻ
-  mcStarTwinkleTimer = setInterval(pulseRandomBatch, 4200);
+  mcStarTwinkleTimer = setInterval(pulseRandomBatch, 8000);
 }
 
 function buildCornerSlotsHTML() {
