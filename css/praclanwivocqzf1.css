@@ -1767,9 +1767,9 @@ body.dark-mode .hm-ink-adaptive {
   margin: 34px auto 40px auto;
   padding: 70px 32px 42px 32px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.28);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(255, 255, 255, 0.36);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
   border: 1.5px solid rgba(255, 255, 255, 0.5);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
   color: #111111;
@@ -1777,7 +1777,7 @@ body.dark-mode .hm-ink-adaptive {
 }
 
 body.dark-mode .card.mc-card {
-  background: rgba(16, 22, 30, 0.58);
+  background: rgba(16, 22, 30, 0.72);
   border-color: rgba(255, 255, 255, 0.2);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
   color: #ffffff;
@@ -1994,9 +1994,9 @@ body.dark-mode .mc-winter-bg {
     blur(0.4px)
     drop-shadow(0 0 2px var(--sglow, rgba(255, 255, 255, 0.25)));
   transition:
-    opacity 0.55s ease,
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.55s ease;
+    opacity 1.1s ease-in-out,
+    transform 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 1.1s ease-in-out;
   will-change: transform, opacity, filter;
 }
 
@@ -2008,12 +2008,12 @@ body.dark-mode .mc-winter-bg {
   background: radial-gradient(
     circle,
     var(--scolor, #ffffff) 0%,
-    var(--sglow, rgba(255, 255, 255, 0.7)) 42%,
-    transparent 74%
+    var(--sglow, rgba(255, 255, 255, 0.7)) 38%,
+    transparent 72%
   );
-  filter: blur(8px);
+  /* Bỏ filter: blur(7px) để giảm tải GPU */
   opacity: 0;
-  transition: opacity 0.55s ease;
+  transition: opacity 1.1s ease-in-out;
   pointer-events: none;
   z-index: -1;
 }
