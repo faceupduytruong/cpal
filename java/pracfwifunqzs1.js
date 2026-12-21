@@ -3468,6 +3468,7 @@ function startSentenceBuilder() {
 // 9. TRÒ CHƠI 9: MEMORY CARDS (LẬT THẺ)
 // ======================================
 let memoryRound = 1;
+let mcStarTwinkleTimer = null;
 
 // Thay 4 link ảnh của bạn vào đây (tl: trên trái, tr: trên phải, bl: dưới trái, br: dưới phải)
 const MEMORY_CORNER_IMAGES = {
@@ -3527,7 +3528,7 @@ function buildStarRimHTML() {
   const starSvg = `
     <svg viewBox="0 0 32 32" aria-hidden="true">
       <path d="M16 1 L19.2 12.8 L31 16 L19.2 19.2 L16 31 L12.8 19.2 L1 16 L12.8 12.8 Z" fill="currentColor"/>
-      <circle cx="16" cy="16" r="2.6" fill="#ffffff" opacity="0.9"/>
+      <circle cx="16" cy="16" r="2.8" fill="#ffffff" opacity="0.95"/>
     </svg>
   `;
 
@@ -3545,17 +3546,44 @@ function buildStarRimHTML() {
 
   const html = points.map((pt, idx) => {
     const c = starColors[idx % starColors.length];
-    const size = (18 + (idx % 4) * 4) + "px";
-    const dur = (2.1 + (idx % 5) * 0.45).toFixed(2) + "s";
-    const delay = (-((idx * 0.37) % 3.2)).toFixed(2) + "s";
+    const size = (20 + (idx % 4) * 3) + "px";
     return `
-      <span class="mc-rim-star" style="--sx:${pt.x};--sy:${pt.y};--ssize:${size};--scolor:${c.color};--sglow:${c.glow};--sdur:${dur};--sdelay:${delay};">
+      <span class="mc-rim-star" style="--sx:${pt.x};--sy:${pt.y};--ssize:${size};--scolor:${c.color};--sglow:${c.glow};">
         ${starSvg}
       </span>
     `;
   });
 
   return `<div class="mc-star-rim" aria-hidden="true">${html.join("")}</div>`;
+}
+
+function initStarRimTwinkle(rootEl) {
+  if (mcStarTwinkleTimer) {
+    clearInterval(mcStarTwinkleTimer);
+    mcStarTwinkleTimer = null;
+  }
+
+  const scope = rootEl || document;
+  const stars = Array.from(scope.querySelectorAll(".mc-rim-star"));
+  if (stars.length === 0) return;
+
+  const batchSize = Math.min(10, stars.length);
+
+  const pulseRandomBatch = () => {
+    const indices = stars.map((_, i) => i);
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+    const chosen = new Set(indices.slice(0, batchSize));
+
+    stars.forEach((star, idx) => {
+      star.classList.toggle("is-lit", chosen.has(idx));
+    });
+  };
+
+  pulseRandomBatch();
+  mcStarTwinkleTimer = setInterval(pulseRandomBatch, 1300);
 }
 
 function buildCornerSlotsHTML() {
@@ -3886,7 +3914,9 @@ function startMemoryCards() {
         </div>
       </div>
     `;
-    scrollMemoryCardsIntoView(container.querySelector(".mc-card"));
+    const emptyCard = container.querySelector(".mc-card");
+    initStarRimTwinkle(emptyCard);
+    scrollMemoryCardsIntoView(emptyCard);
     return;
   }
 
@@ -3919,6 +3949,8 @@ function startMemoryCards() {
   `;
 
   const mcCard = container.querySelector(".mc-card");
+  initStarRimTwinkle(mcCard);
+
   const board = document.getElementById("memory-board");
 
   let flipped = [];
