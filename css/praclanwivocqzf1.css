@@ -1761,10 +1761,11 @@ body.dark-mode .hm-ink-adaptive {
   isolation: isolate;
   width: 1280px;
   max-width: 95vw;
-  min-height: 500px;
+  min-height: 550px;
+  top: 20px;
   height: auto;
   margin: 34px auto 40px auto;
-  padding: 46px 32px 42px 32px;
+  padding: 70px 32px 42px 32px;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.28);
   backdrop-filter: blur(14px);
