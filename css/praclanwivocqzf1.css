@@ -2039,18 +2039,20 @@ body.dark-mode .mc-winter-bg {
 /* 4 hình ảnh 4 góc nhét trực tiếp từ JS */
 .mc-corner-slots {
   position: absolute;
-  inset: -24px;
+  inset: -34px;
   pointer-events: none;
-  z-index: 6;
+  z-index: 12;
 }
 
 .mc-corner-slot {
   position: absolute;
-  width: 184px;
-  height: 184px;
+  width: 148px;
+  height: 148px;
   display: flex;
   align-items: center;
   justify-content: center;
+  opacity: 1;
+  visibility: visible;
 }
 
 .mc-corner-slot img {
@@ -2058,7 +2060,9 @@ body.dark-mode .mc-winter-bg {
   height: 100%;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+  opacity: 1;
+  visibility: visible;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
 }
 
 .mc-corner-slot--tl { top: 0; left: 0; }
@@ -2198,9 +2202,12 @@ body.dark-mode .mc-subtitle {
     height: 112px;
     font-size: 21px;
   }
+  .mc-corner-slots {
+    inset: -22px;
+  }
   .mc-corner-slot {
-    width: 58px;
-    height: 58px;
+    width: 72px;
+    height: 72px;
   }
 }
 
