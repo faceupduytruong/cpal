@@ -1972,7 +1972,7 @@ body.dark-mode .mc-winter-bg {
   filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45));
 }
 
-/* Viền ánh sao trời 4 màu (trắng, xanh dương, xanh lá cây, cam) */
+/* Viền ánh sao trời 4 màu: chớp tắt tuần tự theo từng cụm 10 sao ngẫu nhiên */
 .mc-star-rim {
   position: absolute;
   inset: -14px;
@@ -1984,32 +1984,56 @@ body.dark-mode .mc-winter-bg {
   position: absolute;
   left: var(--sx, 50%);
   top: var(--sy, 0%);
-  width: var(--ssize, 24px);
-  height: var(--ssize, 24px);
-  transform: translate(-50%, -50%) scale(0.85);
+  width: var(--ssize, 26px);
+  height: var(--ssize, 26px);
   color: var(--scolor, #ffffff);
+  opacity: 0.2;
+  transform: translate(-50%, -50%) scale(0.72) rotate(0deg);
   filter:
-    drop-shadow(0 0 6px var(--sglow, rgba(255, 255, 255, 0.9)))
-    drop-shadow(0 0 14px var(--sglow, rgba(255, 255, 255, 0.65)));
-  will-change: transform, opacity;
-  animation: mcRimStarTwinkle var(--sdur, 2.8s) ease-in-out var(--sdelay, 0s) infinite;
+    blur(0.4px)
+    drop-shadow(0 0 2px var(--sglow, rgba(255, 255, 255, 0.25)));
+  transition:
+    opacity 0.55s ease,
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.55s ease;
+  will-change: transform, opacity, filter;
+}
+
+.mc-rim-star::before {
+  content: "";
+  position: absolute;
+  inset: -55%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--scolor, #ffffff) 0%,
+    var(--sglow, rgba(255, 255, 255, 0.7)) 42%,
+    transparent 74%
+  );
+  filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.55s ease;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.mc-rim-star.is-lit {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.24) rotate(16deg);
+  filter:
+    blur(0px)
+    drop-shadow(0 0 8px var(--sglow, rgba(255, 255, 255, 0.95)))
+    drop-shadow(0 0 18px var(--sglow, rgba(255, 255, 255, 0.85)));
+}
+
+.mc-rim-star.is-lit::before {
+  opacity: 0.78;
 }
 
 .mc-rim-star svg {
   width: 100%;
   height: 100%;
   display: block;
-}
-
-@keyframes mcRimStarTwinkle {
-  0%, 100% {
-    opacity: 0.55;
-    transform: translate(-50%, -50%) scale(0.78) rotate(0deg);
-  }
-  50% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1.18) rotate(18deg);
-  }
 }
 
 /* 4 hình ảnh 4 góc nhét trực tiếp từ JS */
@@ -2022,8 +2046,8 @@ body.dark-mode .mc-winter-bg {
 
 .mc-corner-slot {
   position: absolute;
-  width: 84px;
-  height: 84px;
+  width: 184px;
+  height: 184px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2044,13 +2068,15 @@ body.dark-mode .mc-winter-bg {
 
 @media (prefers-reduced-motion: reduce) {
   .mc-orb,
-  .mc-firefly,
-  .mc-rim-star {
+  .mc-firefly {
     animation: none;
   }
-  .mc-firefly,
+  .mc-firefly {
+    opacity: 0.85;
+  }
   .mc-rim-star {
     opacity: 0.85;
+    transition: none;
   }
 }
 
