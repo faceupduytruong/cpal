@@ -2046,8 +2046,8 @@ body.dark-mode .mc-winter-bg {
 
 .mc-corner-slot {
   position: absolute;
-  width: 84px;
-  height: 84px;
+  width: 184px;
+  height: 184px;
   display: flex;
   align-items: center;
   justify-content: center;
