@@ -3469,7 +3469,6 @@ function startSentenceBuilder() {
 // ======================================
 let memoryRound = 1;
 let mcStarTwinkleTimer = null;
-let mcStarPauseUntil = 0;
 
 // Thay 4 link ảnh của bạn vào đây (tl: trên trái, tr: trên phải, bl: dưới trái, br: dưới phải)
 const MEMORY_CORNER_IMAGES = {
@@ -3478,6 +3477,21 @@ const MEMORY_CORNER_IMAGES = {
   bl: "https://www.dropbox.com/scl/fi/y7zz6jza1atko872onbyi/bl.png?rlkey=lvxihxqz9wp7ccym7odltjc39&st=p55p5clp&raw=1",
   br: "https://www.dropbox.com/scl/fi/nwslqkm91jnehfh960sry/br.png?rlkey=0bwdmm0vxa46blk7gpewhuivh&st=x354zs7t&raw=1"
 };
+
+function normalizeDropboxRawUrl(url) {
+  if (!url) return "";
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname.includes("dropbox.com")) {
+      parsed.searchParams.delete("dl");
+      parsed.searchParams.set("raw", "1");
+      return parsed.toString();
+    }
+    return url;
+  } catch (_) {
+    return url.replace(/([?&])dl=1\b/, "$1raw=1");
+  }
+}
 
 function buildFirefliesHTML() {
   const palettes = [
@@ -3558,10 +3572,6 @@ function buildStarRimHTML() {
   return `<div class="mc-star-rim" aria-hidden="true">${html.join("")}</div>`;
 }
 
-function pauseStarRimBriefly(durationMs = 450) {
-  mcStarPauseUntil = Date.now() + durationMs;
-}
-
 function initStarRimTwinkle(rootEl) {
   if (mcStarTwinkleTimer) {
     clearInterval(mcStarTwinkleTimer);
@@ -3575,8 +3585,6 @@ function initStarRimTwinkle(rootEl) {
   const batchSize = Math.min(10, stars.length);
 
   const pulseRandomBatch = () => {
-    if (Date.now() < mcStarPauseUntil) return;
-
     const indices = stars.map((_, i) => i);
     for (let i = indices.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -3584,33 +3592,28 @@ function initStarRimTwinkle(rootEl) {
     }
     const chosen = new Set(indices.slice(0, batchSize));
 
-    requestAnimationFrame(() => {
-      stars.forEach((star, idx) => {
-        star.classList.toggle("is-lit", chosen.has(idx));
-      });
+    stars.forEach((star, idx) => {
+      star.classList.toggle("is-lit", chosen.has(idx));
     });
   };
 
   pulseRandomBatch();
-  // Giãn nhịp chớp tắt ra xa hơn để không cạnh tranh GPU khi lật thẻ
-  mcStarTwinkleTimer = setInterval(pulseRandomBatch, 8000);
+  mcStarTwinkleTimer = setInterval(pulseRandomBatch, 1300);
 }
 
 function buildCornerSlotsHTML() {
+  const renderImg = (src, alt) => {
+    const safeSrc = normalizeDropboxRawUrl(src);
+    if (!safeSrc) return "";
+    return `<img src="${safeSrc}" alt="${alt}" decoding="async" referrerpolicy="no-referrer" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.src.replace(/([?&])raw=1/,'$1dl=1');}else{this.style.display='none';}">`;
+  };
+
   return `
     <div class="mc-corner-slots" aria-hidden="true">
-      <div id="mc-corner-tl" class="mc-corner-slot mc-corner-slot--tl">
-        <img src="${MEMORY_CORNER_IMAGES.tl}" alt="Góc trên trái">
-      </div>
-      <div id="mc-corner-tr" class="mc-corner-slot mc-corner-slot--tr">
-        <img src="${MEMORY_CORNER_IMAGES.tr}" alt="Góc trên phải">
-      </div>
-      <div id="mc-corner-bl" class="mc-corner-slot mc-corner-slot--bl">
-        <img src="${MEMORY_CORNER_IMAGES.bl}" alt="Góc dưới trái">
-      </div>
-      <div id="mc-corner-br" class="mc-corner-slot mc-corner-slot--br">
-        <img src="${MEMORY_CORNER_IMAGES.br}" alt="Góc dưới phải">
-      </div>
+      <div id="mc-corner-tl" class="mc-corner-slot mc-corner-slot--tl">${renderImg(MEMORY_CORNER_IMAGES.tl, "Góc trên trái")}</div>
+      <div id="mc-corner-tr" class="mc-corner-slot mc-corner-slot--tr">${renderImg(MEMORY_CORNER_IMAGES.tr, "Góc trên phải")}</div>
+      <div id="mc-corner-bl" class="mc-corner-slot mc-corner-slot--bl">${renderImg(MEMORY_CORNER_IMAGES.bl, "Góc dưới trái")}</div>
+      <div id="mc-corner-br" class="mc-corner-slot mc-corner-slot--br">${renderImg(MEMORY_CORNER_IMAGES.br, "Góc dưới phải")}</div>
     </div>
   `;
 }
@@ -3989,7 +3992,6 @@ function startMemoryCards() {
   function flipCard(card) {
     if (lockBoard || card.disabled || card.classList.contains("flipped")) return;
 
-    pauseStarRimBriefly(450);
     card.textContent = card.dataset.text;
     card.classList.remove("face-down");
     card.classList.add("flipped");
@@ -4005,7 +4007,6 @@ function startMemoryCards() {
         }
 
         setTimeout(() => {
-          pauseStarRimBriefly(450);
           first.classList.remove("flipped");
           second.classList.remove("flipped");
           first.classList.add("matched");
@@ -4029,7 +4030,6 @@ function startMemoryCards() {
           }
         }, 250);
       } else {
-        pauseStarRimBriefly(450);
         first.classList.add("wrong-shake");
         second.classList.add("wrong-shake");
 
