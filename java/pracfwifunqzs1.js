@@ -3478,6 +3478,21 @@ const MEMORY_CORNER_IMAGES = {
   br: "https://www.dropbox.com/scl/fi/nwslqkm91jnehfh960sry/br.png?rlkey=0bwdmm0vxa46blk7gpewhuivh&st=x354zs7t&raw=1"
 };
 
+function normalizeDropboxRawUrl(url) {
+  if (!url) return "";
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname.includes("dropbox.com")) {
+      parsed.searchParams.delete("dl");
+      parsed.searchParams.set("raw", "1");
+      return parsed.toString();
+    }
+    return url;
+  } catch (_) {
+    return url.replace(/([?&])dl=1\b/, "$1raw=1");
+  }
+}
+
 function buildFirefliesHTML() {
   const palettes = [
     { core: "rgba(255, 255, 255, 0.98)", mid: "rgba(154, 236, 255, 0.72)" },
@@ -3587,15 +3602,18 @@ function initStarRimTwinkle(rootEl) {
 }
 
 function buildCornerSlotsHTML() {
-  const renderImg = (src, alt) =>
-    src ? `<img src="${src}" alt="${alt}" loading="lazy">` : "";
+  const renderImg = (src, alt) => {
+    const safeSrc = normalizeDropboxRawUrl(src);
+    if (!safeSrc) return "";
+    return `<img src="${safeSrc}" alt="${alt}" decoding="async" referrerpolicy="no-referrer" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.src.replace(/([?&])raw=1/,'$1dl=1');}else{this.style.display='none';}">`;
+  };
 
   return `
     <div class="mc-corner-slots" aria-hidden="true">
-      <div id="mc-corner-tl" class="mc-corner-slot mc-corner-slot--tl">${renderImg(MEMORY_CORNER_IMAGES.tl, "")}</div>
-      <div id="mc-corner-tr" class="mc-corner-slot mc-corner-slot--tr">${renderImg(MEMORY_CORNER_IMAGES.tr, "")}</div>
-      <div id="mc-corner-bl" class="mc-corner-slot mc-corner-slot--bl">${renderImg(MEMORY_CORNER_IMAGES.bl, "")}</div>
-      <div id="mc-corner-br" class="mc-corner-slot mc-corner-slot--br">${renderImg(MEMORY_CORNER_IMAGES.br, "")}</div>
+      <div id="mc-corner-tl" class="mc-corner-slot mc-corner-slot--tl">${renderImg(MEMORY_CORNER_IMAGES.tl, "Góc trên trái")}</div>
+      <div id="mc-corner-tr" class="mc-corner-slot mc-corner-slot--tr">${renderImg(MEMORY_CORNER_IMAGES.tr, "Góc trên phải")}</div>
+      <div id="mc-corner-bl" class="mc-corner-slot mc-corner-slot--bl">${renderImg(MEMORY_CORNER_IMAGES.bl, "Góc dưới trái")}</div>
+      <div id="mc-corner-br" class="mc-corner-slot mc-corner-slot--br">${renderImg(MEMORY_CORNER_IMAGES.br, "Góc dưới phải")}</div>
     </div>
   `;
 }
