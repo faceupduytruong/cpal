@@ -3582,7 +3582,7 @@ function initStarRimTwinkle(rootEl) {
   const stars = Array.from(scope.querySelectorAll(".mc-rim-star"));
   if (stars.length === 0) return;
 
-  const batchSize = Math.min(10, stars.length);
+  const batchSize = Math.min(6, stars.length);
 
   const pulseRandomBatch = () => {
     const indices = stars.map((_, i) => i);
@@ -3598,7 +3598,7 @@ function initStarRimTwinkle(rootEl) {
   };
 
   pulseRandomBatch();
-  mcStarTwinkleTimer = setInterval(pulseRandomBatch, 1300);
+  mcStarTwinkleTimer = setInterval(pulseRandomBatch, 5000);
 }
 
 function buildCornerSlotsHTML() {
