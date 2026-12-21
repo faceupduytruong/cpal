@@ -1994,7 +1994,7 @@ body.dark-mode .mc-winter-bg {
     blur(0.4px)
     drop-shadow(0 0 2px var(--sglow, rgba(255, 255, 255, 0.25)));
   transition:
-    opacity 0.55s ease,
+    opacity 0.55s ease-in-out,
     transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
     filter 0.55s ease;
   will-change: transform, opacity, filter;
@@ -2003,24 +2003,24 @@ body.dark-mode .mc-winter-bg {
 .mc-rim-star::before {
   content: "";
   position: absolute;
-  inset: -55%;
+  inset: -45%;
   border-radius: 50%;
   background: radial-gradient(
     circle,
     var(--scolor, #ffffff) 0%,
-    var(--sglow, rgba(255, 255, 255, 0.7)) 42%,
-    transparent 74%
+    var(--sglow, rgba(255, 255, 255, 0.7)) 34%,
+    transparent 67%
   );
-  filter: blur(8px);
+  filter: blur(4px);
   opacity: 0;
-  transition: opacity 0.55s ease;
+  transition: opacity 0.55s ease-in-out;
   pointer-events: none;
   z-index: -1;
 }
 
 .mc-rim-star.is-lit {
   opacity: 1;
-  transform: translate(-50%, -50%) scale(1.24) rotate(16deg);
+  transform: translate(-50%, -50%) scale(1.1) rotate(16deg);
   filter:
     blur(0px)
     drop-shadow(0 0 8px var(--sglow, rgba(255, 255, 255, 0.95)))
@@ -2028,7 +2028,7 @@ body.dark-mode .mc-winter-bg {
 }
 
 .mc-rim-star.is-lit::before {
-  opacity: 0.78;
+  opacity: 0.67;
 }
 
 .mc-rim-star svg {
