@@ -1537,12 +1537,20 @@ function startQuizFillBlank() {
     btn.onclick = () => {
       if (input.value.trim().toLowerCase() === String(item.word).trim().toLowerCase()) {
         const correctContent = `
-          <div style="text-align:center;">
-            <p style="margin:5px 0;color:lime;font-size:1.8em;">✅ Chính xác!</p>
-            <p style="margin:5px 0;">Từ: <b style="font-size:2.4em;">${item.word}</b></p>
-            <p style="margin:5px 0;">Ví dụ: <b>${item.example}</b></p>
-          </div>
-        `;
+         <div style="text-align:center;">
+           <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!</p>
+           <p style="margin:5px 0;">
+             Từ: <b style="font-size:2.5em;">${item.word}</b>
+             <b style="font-size:1.8em;color:cyan;">(${item.pronounce || "chưa có pronounce"})</b>
+           </p>
+           <p style="margin:5px 0;">Nghĩa từ: <b style="color:green;">${item.meaning}</b></p>
+           <p style="margin:5px 0;">
+             Câu ví dụ: <b style="font-size:2.5em;">${item.example || ""}</b><br>
+             <b style="font-size:1.8em;color:cyan;">(${item.examplePronounce || "chưa có pronounce"})</b>
+           </p>
+           <p style="margin:5px 0;">Dịch câu ví dụ: ${item.translation || "(chưa có dịch)"}</p>
+         </div>
+       `;
         qfbShowAlert(correctContent, item);
 
         if (typeof addPoint === "function") addPoint(item.word);
