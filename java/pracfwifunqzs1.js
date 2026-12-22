@@ -8052,7 +8052,6 @@ function attachUsageNoteViSnowLayers(boxEl) {
 // HIỆU ỨNG NỀN TRONG SUỐT + 10 LÁ RƠI LA ĐÀ CHẬM RÃI + CÀNH LÁ 4 CẠNH (EN)
 // ===================================================================
 
-// Tạo cụm lá màu nước kiểu hình 2 (nhiều tầng đậm nhạt, lá thon thuôn nhọn rủ/tỏa rộng)
 function createWatercolorLeafClusterSvg(uid, variant) {
   const gDeep = `wcDeep_${uid}`;
   const gMid = `wcMid_${uid}`;
@@ -8165,7 +8164,6 @@ function createWatercolorLeafClusterSvg(uid, variant) {
   `;
 }
 
-// Tạo SVG một chiếc lá rơi nhỏ (dùng chung 2 mẫu gradient tái sử dụng để nhẹ DOM)
 function createFallingLeafSvg(isWarmGreen) {
   const fill = isWarmGreen ? "#a8dc3c" : "#44bd52";
   return `
@@ -8176,7 +8174,6 @@ function createFallingLeafSvg(isWarmGreen) {
   `;
 }
 
-// Theo dõi các thẻ EN đang hiển thị trên màn hình để tạm dừng lá rơi ở thẻ khuất màn hình
 function observeUsageNoteEnCardVisibility(cardEl) {
   if (!cardEl || typeof IntersectionObserver === "undefined") return;
   if (!window.__usageNoteEnVisibilityObserver) {
@@ -8196,14 +8193,12 @@ function observeUsageNoteEnCardVisibility(cardEl) {
   window.__usageNoteEnVisibilityObserver.observe(cardEl);
 }
 
-// Cập nhật khoảng cách rơi theo chiều cao thật của khung để lá rơi từ trên xuống đáy khung
 function syncFallingLeafDistances(boxEl, leafBg) {
   if (!boxEl || !leafBg) return;
   const heightPx = Math.max(220, boxEl.clientHeight || boxEl.getBoundingClientRect().height || 420);
   leafBg.style.setProperty("--leaf-fall-dist", `${heightPx}px`);
 }
 
-// Gắn lớp nền trong suốt + 10 lá rơi la đà chậm rãi + cành lá 4 cạnh cho EN
 function attachUsageNoteEnBotanicalLayers(boxEl) {
   if (!boxEl) return;
 
@@ -8212,7 +8207,6 @@ function attachUsageNoteEnBotanicalLayers(boxEl) {
   const leafBg = document.createElement("div");
   leafBg.className = "en-leaf-bg";
 
-  // Giảm 1/2 số lượng lá (10 lá) & rơi la đà từ từ (12s - 18s) để nhẹ máy mà vẫn mượt đẹp
   const leafCount = 10;
   for (let i = 0; i < leafCount; i++) {
     const leafEl = document.createElement("span");
@@ -8311,7 +8305,7 @@ function attachUsageNoteEnBotanicalLayers(boxEl) {
 
 function clearAlertBoxThemeLayers(boxEl) {
   if (!boxEl) return;
-  boxEl.classList.remove("vi-snow-alert-box", "en-botanical-alert-box");
+  boxEl.classList.remove("vi-snow-alert-box", "en-botanical-alert-box", "usage-note-alert-no-hscroll");
   boxEl
     .querySelectorAll(
       ".vi-snow-bg, .vi-snow-edge-top, .vi-snow-edge-bottom, .vi-frost-branches, .en-leaf-bg, .en-leaf-branches"
@@ -8322,6 +8316,7 @@ function clearAlertBoxThemeLayers(boxEl) {
 function applyUsageNoteAlertBoxEffect() {
   const gameEl = document.getElementById("game");
   const activeGame = gameEl ? gameEl.dataset.activeGame : "";
+  const isUsageNoteGame = activeGame === "usage-note-vi" || activeGame === "usage-note-en";
 
   const alertBox = document.getElementById("alertBox");
   if (!alertBox) return;
@@ -8329,6 +8324,12 @@ function applyUsageNoteAlertBoxEffect() {
   const innerDialog =
     alertBox.querySelector(".alert-content, .alert-box-content, .modal-content, .popup-content, [role='dialog']") ||
     alertBox;
+
+  if (isUsageNoteGame) {
+    alertBox.classList.add("usage-note-alert-no-hscroll");
+  } else {
+    alertBox.classList.remove("usage-note-alert-no-hscroll");
+  }
 
   if (activeGame === "usage-note-vi") {
     innerDialog.classList.remove("en-botanical-alert-box");
@@ -8343,16 +8344,16 @@ function applyUsageNoteAlertBoxEffect() {
     innerDialog.classList.add("en-botanical-alert-box");
     attachUsageNoteEnBotanicalLayers(innerDialog);
   } else {
+    clearAlertBoxThemeLayers(alertBox);
     clearAlertBoxThemeLayers(innerDialog);
   }
 }
 
-// Giữ tên hàm cũ để tương thích mọi lời gọi trước đó
 function applyUsageNoteViAlertBoxSnowEffect() {
   applyUsageNoteAlertBoxEffect();
 }
 
-// Tự động bắt mọi lần showAlertBox(...) trong game EN hoặc VI (cả đúng lẫn sai)
+// Tự động bắt mọi lần showAlertBox(...) và tự gỡ cờ khi đóng popup
 (function bindUsageNoteAlertBoxHook() {
   if (typeof window.showAlertBox === "function" && !window.showAlertBox.__usageNoteThemedWrapped) {
     const originalShowAlertBox = window.showAlertBox;
@@ -8366,10 +8367,25 @@ function applyUsageNoteViAlertBoxSnowEffect() {
     wrappedShowAlertBox.__usageNoteThemedWrapped = true;
     window.showAlertBox = wrappedShowAlertBox;
   }
+
+  if (!window.__usageNoteCloseCleanupBound) {
+    window.__usageNoteCloseCleanupBound = true;
+    document.addEventListener("click", event => {
+      const btn = event.target && event.target.closest ? event.target.closest("button, button2, [role='button']") : null;
+      if (!btn) return;
+      const txt = (btn.textContent || "").trim().toLowerCase();
+      if (txt === "đóng" || txt === "close") {
+        const alertBox = document.getElementById("alertBox");
+        if (alertBox) {
+          alertBox.classList.remove("usage-note-alert-no-hscroll");
+        }
+      }
+    });
+  }
 })();
 
 // ===================================================================
-// TRÒ CHƠI 2: USAGE NOTE (TIẾNG ANH - "word" & "usageNote")
+// TRÒ CHƠI 1: USAGE NOTE (TIẾNG ANH - "word" & "usageNote")
 // ===================================================================
 
 function startUsageNoteEn() {
@@ -8391,7 +8407,6 @@ function startUsageNoteEn() {
     return;
   }
 
-  // Tắt hiệu ứng bọ của game Nghĩa tiếng Việt trên alertBox nếu đang bật
   const container = document.getElementById("game");
   container.style.paddingTop = "20px";
   container.dataset.activeGame = gameId;
@@ -8514,7 +8529,7 @@ function startUsageNoteEn() {
 window.startUsageNoteEn = startUsageNoteEn;
 
 // ===================================================================
-// TRÒ CHƠI 3: USAGE NOTE (TIẾNG VIỆT - "word" & "usageNoteTranslation")
+// TRÒ CHƠI 2: USAGE NOTE (TIẾNG VIỆT - "word" & "usageNoteTranslation")
 // ===================================================================
 
 function startUsageNoteVi() {
@@ -8536,7 +8551,6 @@ function startUsageNoteVi() {
     return;
   }
 
-  // Tắt hiệu ứng bọ của game Nghĩa tiếng Việt trên alertBox nếu đang bật
   const container = document.getElementById("game");
   container.style.paddingTop = "20px";
   container.dataset.activeGame = gameId;
