@@ -1037,7 +1037,29 @@ function buildTopCornerGroup(ns, id, flipX = false) {
   return g;
 }
 
-function drawPineTree(ns, treeX, treeBaseY, scale = 1) {
+function drawPineTree(nsOrCtx, treeX, treeBaseY, scale = 1) {
+  // Nếu lỡ bị gọi nhầm với Canvas 2D context thì tự chuyển sang nhánh Canvas an toàn
+  if (nsOrCtx && typeof nsOrCtx.save === "function") {
+    const ctx = nsOrCtx;
+    ctx.save();
+    ctx.translate(treeX, treeBaseY);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = "#5c3a21";
+    ctx.fillRect(-4, -12, 8, 14);
+    [[-56, 26], [-38, 34], [-20, 42]].forEach(([ty, tw]) => {
+      ctx.beginPath();
+      ctx.moveTo(0, ty - 22);
+      ctx.lineTo(-tw / 2, ty + 6);
+      ctx.lineTo(tw / 2, ty + 6);
+      ctx.closePath();
+      ctx.fillStyle = "#236b38";
+      ctx.fill();
+    });
+    ctx.restore();
+    return;
+  }
+
+  const ns = nsOrCtx;
   const tg = document.createElementNS(ns, "g");
   tg.setAttribute(
     "transform",
