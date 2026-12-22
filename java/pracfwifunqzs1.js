@@ -1215,7 +1215,8 @@ function buildBottomRightCorner(ns) {
     rg.appendChild(tail);
 
     const rHead = document.createElementNS(ns, "ellipse");
-    rHead.setAttribute("cx", "-15"); rHead.setAttribute("cy", "-7"); rHead.setAttribute("rx", "7.5"); rHead.setAttribute("ry", "6"); rHead.setAttribute("fill", "#8d5b4c");
+    rHead.setAttribute("cx", "-15"); rHead.setAttribute("cy", "-7"); rHead.setAttribute("rx", "7.5"); rHead.setAttribute("ry", "6"); rBody.setAttribute("fill", "#8d5b4c");
+    rHead.setAttribute("fill", "#8d5b4c");
     rg.appendChild(rHead);
 
     const antler1 = document.createElementNS(ns, "path");
@@ -1464,18 +1465,32 @@ function cleanupOtherGamesEffects() {
   if (typeof clearCategoryEffectsFromAlertBox === "function") clearCategoryEffectsFromAlertBox();
   document.querySelectorAll(".cs-drag-ghost").forEach(el => el.remove());
 
+  const overlay = document.getElementById("overlay");
+  if (overlay) overlay.classList.remove("qfb-overlay-active");
+
   ["alertBox", "messageBox"].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
-    el.classList.remove("vi-snow-alert-box", "en-botanical-alert-box", "cs-alert-themed");
+    el.classList.remove(
+      "vi-snow-alert-box",
+      "en-botanical-alert-box",
+      "cs-alert-themed",
+      "has-snow-glass",
+      "qfb-popup-active"
+    );
     el.querySelectorAll(
-      ".cs-alert-fx, .vi-snow-bg, .vi-snow-edge-top, .vi-snow-edge-bottom, .vi-frost-branches, .en-leaf-bg, .en-leaf-branches"
+      ".cs-alert-fx, .vi-snow-bg, .vi-snow-edge-top, .vi-snow-edge-bottom, .vi-frost-branches, .en-leaf-bg, .en-leaf-branches, .snow-glass-overlay"
     ).forEach(fx => fx.remove());
   });
 }
 
 function syncSnowAlertBoxes() {
   const active = isFillBlankActive();
+  const overlay = document.getElementById("overlay");
+  if (!active && overlay) {
+    overlay.classList.remove("qfb-overlay-active");
+  }
+
   ["messageBox", "alertBox"].forEach((id, idx) => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -1515,6 +1530,48 @@ function hookSnowAlertPopups() {
       window[fnName] = wrapped;
     }
   });
+}
+
+function qfbShowPopup(htmlContent, item, isCorrect) {
+  const overlay = document.getElementById("overlay");
+  const alertBox = document.getElementById("alertBox") || document.getElementById("messageBox");
+
+  if (overlay) overlay.classList.add("qfb-overlay-active");
+
+  if (isCorrect) {
+    if (typeof showCustomAlert === "function") showCustomAlert(item);
+    else if (typeof showMessage === "function") showMessage(item);
+    else if (typeof showAlertBox === "function") showAlertBox(htmlContent, item);
+  } else {
+    if (typeof showAlertBox === "function") showAlertBox(htmlContent, item);
+    else if (typeof showMessage === "function") showMessage(htmlContent);
+  }
+
+  if (alertBox) {
+    const computed = window.getComputedStyle(alertBox);
+    if (computed.display === "none" || computed.visibility === "hidden" || Number(computed.opacity) === 0) {
+      alertBox.innerHTML = `
+        ${htmlContent}
+        <div style="margin-top:14px;text-align:center;">
+          <button2 type="button" id="qfb-close-popup-btn" style="padding:8px 18px;cursor:pointer;">Đóng</button2>
+        </div>
+      `;
+      alertBox.style.display = "block";
+      alertBox.style.visibility = "visible";
+      alertBox.style.opacity = "1";
+      const closeBtn = document.getElementById("qfb-close-popup-btn");
+      if (closeBtn) {
+        closeBtn.onclick = () => {
+          alertBox.style.display = "none";
+          alertBox.classList.remove("has-snow-glass", "qfb-popup-active");
+          if (overlay) overlay.classList.remove("qfb-overlay-active");
+        };
+      }
+    }
+  }
+
+  syncSnowAlertBoxes();
+  requestAnimationFrame(() => syncSnowAlertBoxes());
 }
 
 function attachFillBlankGameObserver(container) {
@@ -1579,9 +1636,14 @@ function startQuizFillBlank() {
 
     btn.onclick = () => {
       if (input.value.trim().toLowerCase() === String(item.word).trim().toLowerCase()) {
-        if (typeof showCustomAlert === "function") showCustomAlert(item);
-        else if (typeof showMessage === "function") showMessage(item);
-        syncSnowAlertBoxes();
+        const correctHtml = `
+          <div style="text-align:center;">
+            <p style="margin:5px 0;color:lime;font-size:1.8em;">✅ Chính xác!</p>
+            <p style="margin:5px 0;">Từ: <b style="font-size:2.4em;">${item.word}</b></p>
+            <p style="margin:5px 0;">Ví dụ: <b>${item.example}</b></p>
+          </div>
+        `;
+        qfbShowPopup(correctHtml, item, true);
 
         if (typeof addPoint === "function") addPoint(item.word);
         sentenceEl.textContent = item.example;
@@ -1602,8 +1664,7 @@ function startQuizFillBlank() {
             <p style="margin:5px 0;">Đáp án đúng: <b style="font-size:3em;">${item.word}</b></p>
           </div>
         `;
-        if (typeof showAlertBox === "function") showAlertBox(content, item);
-        syncSnowAlertBoxes();
+        qfbShowPopup(content, item, false);
         if (typeof currentItem !== "undefined") {
           currentItem = { ...item, resultType: "quiz_wrong" };
         }
