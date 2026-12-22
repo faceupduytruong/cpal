@@ -822,6 +822,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // =================================================
 let fillBlankGameObserver = null;
 let snowPopupHooked = false;
+let qfbPopupVisible = false;
 
 const SNOW_STYLE_CONFIGS = [
   { id: "sn0",  stroke: "#ffffff", op: 0.92, sw: 2.1, type: 1,  glow: true  },
@@ -900,10 +901,7 @@ function buildTopCornerGroup(ns, id, flipX = false) {
   ];
   needles.forEach(([nx, ny, rot]) => {
     const leaf = document.createElementNS(ns, "ellipse");
-    leaf.setAttribute("cx", nx);
-    leaf.setAttribute("cy", ny);
-    leaf.setAttribute("rx", "9");
-    leaf.setAttribute("ry", "2.6");
+    leaf.setAttribute("cx", nx); leaf.setAttribute("cy", ny); leaf.setAttribute("rx", "9"); leaf.setAttribute("ry", "2.6");
     leaf.setAttribute("fill", "#2e7d32");
     leaf.setAttribute("transform", `rotate(${rot} ${nx} ${ny})`);
     g.appendChild(leaf);
@@ -911,116 +909,70 @@ function buildTopCornerGroup(ns, id, flipX = false) {
 
   [[14, 14], [25, 16], [19, 23]].forEach(([bx, by]) => {
     const berry = document.createElementNS(ns, "circle");
-    berry.setAttribute("cx", bx);
-    berry.setAttribute("cy", by);
-    berry.setAttribute("r", "4.8");
-    berry.setAttribute("fill", "#d90429");
+    berry.setAttribute("cx", bx); berry.setAttribute("cy", by); berry.setAttribute("r", "4.8"); berry.setAttribute("fill", "#d90429");
     g.appendChild(berry);
 
     const hi = document.createElementNS(ns, "circle");
-    hi.setAttribute("cx", bx - 1.5);
-    hi.setAttribute("cy", by - 1.5);
-    hi.setAttribute("r", "1.4");
-    hi.setAttribute("fill", "#ffccd5");
+    hi.setAttribute("cx", bx - 1.5); hi.setAttribute("cy", by - 1.5); hi.setAttribute("r", "1.4"); hi.setAttribute("fill", "#ffccd5");
     g.appendChild(hi);
   });
 
   const wire = document.createElementNS(ns, "path");
   wire.setAttribute("d", "M 28 16 Q 76 48 134 14");
-  wire.setAttribute("stroke", "#ffd166");
-  wire.setAttribute("stroke-width", "1.6");
-  wire.setAttribute("fill", "none");
+  wire.setAttribute("stroke", "#ffd166"); wire.setAttribute("stroke-width", "1.6"); wire.setAttribute("fill", "none");
   g.appendChild(wire);
 
   [[46, 25], [68, 32], [90, 32], [112, 25]].forEach(([lx, ly]) => {
     const bulbGlow = document.createElementNS(ns, "circle");
-    bulbGlow.setAttribute("cx", lx);
-    bulbGlow.setAttribute("cy", ly);
-    bulbGlow.setAttribute("r", "6.5");
-    bulbGlow.setAttribute("fill", "#ffd166");
-    bulbGlow.setAttribute("opacity", "0.35");
+    bulbGlow.setAttribute("cx", lx); bulbGlow.setAttribute("cy", ly); bulbGlow.setAttribute("r", "6.5");
+    bulbGlow.setAttribute("fill", "#ffd166"); bulbGlow.setAttribute("opacity", "0.35");
     g.appendChild(bulbGlow);
 
     const bulb = document.createElementNS(ns, "circle");
-    bulb.setAttribute("cx", lx);
-    bulb.setAttribute("cy", ly);
-    bulb.setAttribute("r", "3.2");
-    bulb.setAttribute("fill", "#fff3b0");
+    bulb.setAttribute("cx", lx); bulb.setAttribute("cy", ly); bulb.setAttribute("r", "3.2"); bulb.setAttribute("fill", "#fff3b0");
     g.appendChild(bulb);
   });
 
   const ball1X = 44, ball1Y = 52, ball1R = 11;
   const cord1 = document.createElementNS(ns, "line");
-  cord1.setAttribute("x1", ball1X);
-  cord1.setAttribute("y1", 24);
-  cord1.setAttribute("x2", ball1X);
-  cord1.setAttribute("y2", ball1Y - ball1R);
-  cord1.setAttribute("stroke", "#ffd166");
-  cord1.setAttribute("stroke-width", "1.2");
+  cord1.setAttribute("x1", ball1X); cord1.setAttribute("y1", 24); cord1.setAttribute("x2", ball1X); cord1.setAttribute("y2", ball1Y - ball1R);
+  cord1.setAttribute("stroke", "#ffd166"); cord1.setAttribute("stroke-width", "1.2");
   g.appendChild(cord1);
 
   const cap1 = document.createElementNS(ns, "rect");
-  cap1.setAttribute("x", ball1X - 3);
-  cap1.setAttribute("y", ball1Y - ball1R - 2.5);
-  cap1.setAttribute("width", "6");
-  cap1.setAttribute("height", "3.5");
-  cap1.setAttribute("rx", "1");
-  cap1.setAttribute("fill", "#f4a261");
+  cap1.setAttribute("x", ball1X - 3); cap1.setAttribute("y", ball1Y - ball1R - 2.5); cap1.setAttribute("width", "6"); cap1.setAttribute("height", "3.5"); cap1.setAttribute("rx", "1"); cap1.setAttribute("fill", "#f4a261");
   g.appendChild(cap1);
 
   const stripeBall = document.createElementNS(ns, "g");
   stripeBall.setAttribute("transform", `translate(${ball1X}, ${ball1Y}) rotate(-22)`);
   const bBase = document.createElementNS(ns, "circle");
-  bBase.setAttribute("cx", "0");
-  bBase.setAttribute("cy", "0");
-  bBase.setAttribute("r", ball1R);
-  bBase.setAttribute("fill", "#ffffff");
+  bBase.setAttribute("cx", "0"); bBase.setAttribute("cy", "0"); bBase.setAttribute("r", ball1R); bBase.setAttribute("fill", "#ffffff");
   stripeBall.appendChild(bBase);
 
   [-6, 0, 6].forEach(sy => {
     const st = document.createElementNS(ns, "rect");
-    st.setAttribute("x", -ball1R);
-    st.setAttribute("y", sy - 2.2);
-    st.setAttribute("width", ball1R * 2);
-    st.setAttribute("height", "4.4");
-    st.setAttribute("fill", "#d90429");
+    st.setAttribute("x", -ball1R); st.setAttribute("y", sy - 2.2); st.setAttribute("width", ball1R * 2); st.setAttribute("height", "4.4"); st.setAttribute("fill", "#d90429");
     stripeBall.appendChild(st);
   });
   const maskCircle = document.createElementNS(ns, "circle");
-  maskCircle.setAttribute("cx", "0");
-  maskCircle.setAttribute("cy", "0");
-  maskCircle.setAttribute("r", ball1R);
-  maskCircle.setAttribute("fill", "none");
-  maskCircle.setAttribute("stroke", "#d90429");
-  maskCircle.setAttribute("stroke-width", "1.2");
+  maskCircle.setAttribute("cx", "0"); maskCircle.setAttribute("cy", "0"); maskCircle.setAttribute("r", ball1R); maskCircle.setAttribute("fill", "none"); maskCircle.setAttribute("stroke", "#d90429"); maskCircle.setAttribute("stroke-width", "1.2");
   stripeBall.appendChild(maskCircle);
   g.appendChild(stripeBall);
 
   const ball2X = 74, ball2Y = 66, ball2R = 8.5;
   const cord2 = document.createElementNS(ns, "line");
-  cord2.setAttribute("x1", ball2X);
-  cord2.setAttribute("y1", 32);
-  cord2.setAttribute("x2", ball2X);
-  cord2.setAttribute("y2", ball2Y - ball2R);
-  cord2.setAttribute("stroke", "#ffd166");
-  cord2.setAttribute("stroke-width", "1.2");
+  cord2.setAttribute("x1", ball2X); cord2.setAttribute("y1", 32); cord2.setAttribute("x2", ball2X); cord2.setAttribute("y2", ball2Y - ball2R);
+  cord2.setAttribute("stroke", "#ffd166"); cord2.setAttribute("stroke-width", "1.2");
   g.appendChild(cord2);
 
   const goldBall = document.createElementNS(ns, "circle");
-  goldBall.setAttribute("cx", ball2X);
-  goldBall.setAttribute("cy", ball2Y);
-  goldBall.setAttribute("r", ball2R);
-  goldBall.setAttribute("fill", "#ffbe0b");
+  goldBall.setAttribute("cx", ball2X); goldBall.setAttribute("cy", ball2Y); goldBall.setAttribute("r", ball2R); goldBall.setAttribute("fill", "#ffbe0b");
   g.appendChild(goldBall);
 
   const starX = 104, starY = 50;
   const cord3 = document.createElementNS(ns, "line");
-  cord3.setAttribute("x1", starX);
-  cord3.setAttribute("y1", 28);
-  cord3.setAttribute("x2", starX);
-  cord3.setAttribute("y2", starY - 9);
-  cord3.setAttribute("stroke", "#ffd166");
-  cord3.setAttribute("stroke-width", "1.2");
+  cord3.setAttribute("x1", starX); cord3.setAttribute("y1", 28); cord3.setAttribute("x2", starX); cord3.setAttribute("y2", starY - 9);
+  cord3.setAttribute("stroke", "#ffd166"); cord3.setAttribute("stroke-width", "1.2");
   g.appendChild(cord3);
 
   const star = document.createElementNS(ns, "polygon");
@@ -1030,23 +982,18 @@ function buildTopCornerGroup(ns, id, flipX = false) {
     const ang = -Math.PI / 2 + (i * Math.PI) / 5;
     starPts.push(`${(starX + Math.cos(ang) * r).toFixed(1)},${(starY + Math.sin(ang) * r).toFixed(1)}`);
   }
-  star.setAttribute("points", starPts.join(" "));
-  star.setAttribute("fill", "#ffd166");
+  star.setAttribute("points", starPts.join(" ")); star.setAttribute("fill", "#ffd166");
   g.appendChild(star);
 
   return g;
 }
 
-function drawPineTree(ns, treeX, treeBaseY, scale = 1) {
+function qfbDrawPineTree(ns, treeX, treeBaseY, scale = 1) {
   const tg = document.createElementNS(ns, "g");
   tg.setAttribute("transform", `translate(${treeX}, ${treeBaseY}) scale(${scale}) translate(${-treeX}, ${-treeBaseY})`);
 
   const trunk = document.createElementNS(ns, "rect");
-  trunk.setAttribute("x", treeX - 4);
-  trunk.setAttribute("y", treeBaseY - 12);
-  trunk.setAttribute("width", "8");
-  trunk.setAttribute("height", "14");
-  trunk.setAttribute("fill", "#5c3a21");
+  trunk.setAttribute("x", treeX - 4); trunk.setAttribute("y", treeBaseY - 12); trunk.setAttribute("width", "8"); trunk.setAttribute("height", "14"); trunk.setAttribute("fill", "#5c3a21");
   tg.appendChild(trunk);
 
   [[treeBaseY - 56, 26], [treeBaseY - 38, 34], [treeBaseY - 20, 42]].forEach(([ty, tw]) => {
@@ -1057,18 +1004,12 @@ function drawPineTree(ns, treeX, treeBaseY, scale = 1) {
 
     const snowCap = document.createElementNS(ns, "path");
     snowCap.setAttribute("d", `M ${treeX - tw / 2 + 2} ${ty + 5} Q ${treeX} ${ty + 1} ${treeX + tw / 2 - 2} ${ty + 5}`);
-    snowCap.setAttribute("stroke", "#ffffff");
-    snowCap.setAttribute("stroke-width", "2.6");
-    snowCap.setAttribute("stroke-linecap", "round");
-    snowCap.setAttribute("fill", "none");
+    snowCap.setAttribute("stroke", "#ffffff"); snowCap.setAttribute("stroke-width", "2.6"); snowCap.setAttribute("stroke-linecap", "round"); snowCap.setAttribute("fill", "none");
     tg.appendChild(snowCap);
   });
 
   const topStar = document.createElementNS(ns, "circle");
-  topStar.setAttribute("cx", treeX);
-  topStar.setAttribute("cy", treeBaseY - 80);
-  topStar.setAttribute("r", "5.5");
-  topStar.setAttribute("fill", "#ffd166");
+  topStar.setAttribute("cx", treeX); topStar.setAttribute("cy", treeBaseY - 80); topStar.setAttribute("r", "5.5"); topStar.setAttribute("fill", "#ffd166");
   tg.appendChild(topStar);
 
   return tg;
@@ -1077,121 +1018,61 @@ function drawPineTree(ns, treeX, treeBaseY, scale = 1) {
 function buildBottomLeftCorner(ns) {
   const g = document.createElementNS(ns, "g");
   g.setAttribute("id", "noelCornerBottomLeft");
-  g.appendChild(drawPineTree(ns, 36, 236, 1));
+  g.appendChild(qfbDrawPineTree(ns, 36, 236, 1));
 
-  const smX = 64;
-  const smY = 216;
-
+  const smX = 64, smY = 216;
   const body = document.createElementNS(ns, "circle");
-  body.setAttribute("cx", smX);
-  body.setAttribute("cy", smY + 14);
-  body.setAttribute("r", "15.5");
-  body.setAttribute("fill", "#ffffff");
-  body.setAttribute("stroke", "#cfd8dc");
-  body.setAttribute("stroke-width", "1");
+  body.setAttribute("cx", smX); body.setAttribute("cy", smY + 14); body.setAttribute("r", "15.5"); body.setAttribute("fill", "#ffffff"); body.setAttribute("stroke", "#cfd8dc"); body.setAttribute("stroke-width", "1");
   g.appendChild(body);
 
   const head = document.createElementNS(ns, "circle");
-  head.setAttribute("cx", smX);
-  head.setAttribute("cy", smY - 8);
-  head.setAttribute("r", "10.5");
-  head.setAttribute("fill", "#ffffff");
-  head.setAttribute("stroke", "#cfd8dc");
-  head.setAttribute("stroke-width", "1");
+  head.setAttribute("cx", smX); head.setAttribute("cy", smY - 8); head.setAttribute("r", "10.5"); head.setAttribute("fill", "#ffffff"); head.setAttribute("stroke", "#cfd8dc"); head.setAttribute("stroke-width", "1");
   g.appendChild(head);
 
   const hatBrim = document.createElementNS(ns, "rect");
-  hatBrim.setAttribute("x", smX - 12.5);
-  hatBrim.setAttribute("y", smY - 17.5);
-  hatBrim.setAttribute("width", "25");
-  hatBrim.setAttribute("height", "3");
-  hatBrim.setAttribute("rx", "1.5");
-  hatBrim.setAttribute("fill", "#2b2d42");
+  hatBrim.setAttribute("x", smX - 12.5); hatBrim.setAttribute("y", smY - 17.5); hatBrim.setAttribute("width", "25"); hatBrim.setAttribute("height", "3"); hatBrim.setAttribute("rx", "1.5"); hatBrim.setAttribute("fill", "#2b2d42");
   g.appendChild(hatBrim);
 
   const hatTop = document.createElementNS(ns, "rect");
-  hatTop.setAttribute("x", smX - 8);
-  hatTop.setAttribute("y", smY - 28);
-  hatTop.setAttribute("width", "16");
-  hatTop.setAttribute("height", "10.5");
-  hatTop.setAttribute("rx", "2");
-  hatTop.setAttribute("fill", "#2b2d42");
+  hatTop.setAttribute("x", smX - 8); hatTop.setAttribute("y", smY - 28); hatTop.setAttribute("width", "16"); hatTop.setAttribute("height", "10.5"); hatTop.setAttribute("rx", "2"); hatTop.setAttribute("fill", "#2b2d42");
   g.appendChild(hatTop);
 
   const hatBand = document.createElementNS(ns, "rect");
-  hatBand.setAttribute("x", smX - 8);
-  hatBand.setAttribute("y", smY - 21);
-  hatBand.setAttribute("width", "16");
-  hatBand.setAttribute("height", "3");
-  hatBand.setAttribute("fill", "#d90429");
+  hatBand.setAttribute("x", smX - 8); hatBand.setAttribute("y", smY - 21); hatBand.setAttribute("width", "16"); hatBand.setAttribute("height", "3"); hatBand.setAttribute("fill", "#d90429");
   g.appendChild(hatBand);
 
   const scarf = document.createElementNS(ns, "rect");
-  scarf.setAttribute("x", smX - 9.5);
-  scarf.setAttribute("y", smY + 1);
-  scarf.setAttribute("width", "19");
-  scarf.setAttribute("height", "4.2");
-  scarf.setAttribute("rx", "2");
-  scarf.setAttribute("fill", "#d90429");
+  scarf.setAttribute("x", smX - 9.5); scarf.setAttribute("y", smY + 1); scarf.setAttribute("width", "19"); scarf.setAttribute("height", "4.2"); scarf.setAttribute("rx", "2"); scarf.setAttribute("fill", "#d90429");
   g.appendChild(scarf);
 
   [[smX - 3.5, smY - 9], [smX + 3.5, smY - 9]].forEach(([ex, ey]) => {
     const eye = document.createElementNS(ns, "circle");
-    eye.setAttribute("cx", ex);
-    eye.setAttribute("cy", ey);
-    eye.setAttribute("r", "1.35");
-    eye.setAttribute("fill", "#222222");
+    eye.setAttribute("cx", ex); eye.setAttribute("cy", ey); eye.setAttribute("r", "1.35"); eye.setAttribute("fill", "#222222");
     g.appendChild(eye);
   });
+
   const nose = document.createElementNS(ns, "polygon");
-  nose.setAttribute("points", `${smX},${smY - 7} ${smX + 6.5},${smY - 5.5} ${smX},${smY - 4}`);
-  nose.setAttribute("fill", "#f77f00");
+  nose.setAttribute("points", `${smX},${smY - 7} ${smX + 6.5},${smY - 5.5} ${smX},${smY - 4}`); nose.setAttribute("fill", "#f77f00");
   g.appendChild(nose);
 
-  const gift1X = 102;
-  const gift1Y = 224;
   const g1 = document.createElementNS(ns, "rect");
-  g1.setAttribute("x", gift1X);
-  g1.setAttribute("y", gift1Y);
-  g1.setAttribute("width", "23");
-  g1.setAttribute("height", "21");
-  g1.setAttribute("rx", "2");
-  g1.setAttribute("fill", "#d90429");
+  g1.setAttribute("x", 102); g1.setAttribute("y", 224); g1.setAttribute("width", "23"); g1.setAttribute("height", "21"); g1.setAttribute("rx", "2"); g1.setAttribute("fill", "#d90429");
   g.appendChild(g1);
 
   const rib1V = document.createElementNS(ns, "rect");
-  rib1V.setAttribute("x", gift1X + 9.5);
-  rib1V.setAttribute("y", gift1Y);
-  rib1V.setAttribute("width", "4");
-  rib1V.setAttribute("height", "21");
-  rib1V.setAttribute("fill", "#ffd166");
+  rib1V.setAttribute("x", 111.5); rib1V.setAttribute("y", 224); rib1V.setAttribute("width", "4"); rib1V.setAttribute("height", "21"); rib1V.setAttribute("fill", "#ffd166");
   g.appendChild(rib1V);
 
   const rib1H = document.createElementNS(ns, "rect");
-  rib1H.setAttribute("x", gift1X);
-  rib1H.setAttribute("y", gift1Y + 8.5);
-  rib1H.setAttribute("width", "23");
-  rib1H.setAttribute("height", "4");
-  rib1H.setAttribute("fill", "#ffd166");
+  rib1H.setAttribute("x", 102); rib1H.setAttribute("y", 232.5); rib1H.setAttribute("width", "23"); rib1H.setAttribute("height", "4"); rib1H.setAttribute("fill", "#ffd166");
   g.appendChild(rib1H);
 
-  const gift2X = 85;
-  const gift2Y = 232;
   const g2 = document.createElementNS(ns, "rect");
-  g2.setAttribute("x", gift2X);
-  g2.setAttribute("y", gift2Y);
-  g2.setAttribute("width", "17");
-  g2.setAttribute("height", "14");
-  g2.setAttribute("rx", "2");
-  g2.setAttribute("fill", "#2b9348");
+  g2.setAttribute("x", 85); g2.setAttribute("y", 232); g2.setAttribute("width", "17"); g2.setAttribute("height", "14"); g2.setAttribute("rx", "2"); g2.setAttribute("fill", "#2b9348");
   g.appendChild(g2);
 
   const rib2V = document.createElementNS(ns, "rect");
-  rib2V.setAttribute("x", gift2X + 7);
-  rib2V.setAttribute("y", gift2Y);
-  rib2V.setAttribute("width", "3");
-  rib2V.setAttribute("height", "14");
-  rib2V.setAttribute("fill", "#ffd166");
+  rib2V.setAttribute("x", 92); rib2V.setAttribute("y", 232); rib2V.setAttribute("width", "3"); rib2V.setAttribute("height", "14"); rib2V.setAttribute("fill", "#ffd166");
   g.appendChild(rib2V);
 
   return g;
@@ -1200,165 +1081,101 @@ function buildBottomLeftCorner(ns) {
 function buildBottomRightCorner(ns) {
   const g = document.createElementNS(ns, "g");
   g.setAttribute("id", "noelCornerBottomRight");
-  g.appendChild(drawPineTree(ns, 622, 236, 0.92));
+  g.appendChild(qfbDrawPineTree(ns, 622, 236, 0.92));
 
-  const santaX = 590;
-  const santaY = 216;
-
+  const santaX = 590, santaY = 216;
   const coat = document.createElementNS(ns, "path");
-  coat.setAttribute("d", `M ${santaX - 15} ${santaY + 28} L ${santaX - 10} ${santaY + 2} L ${santaX + 10} ${santaY + 2} L ${santaX + 15} ${santaY + 28} Z`);
-  coat.setAttribute("fill", "#d90429");
+  coat.setAttribute("d", `M ${santaX - 15} ${santaY + 28} L ${santaX - 10} ${santaY + 2} L ${santaX + 10} ${santaY + 2} L ${santaX + 15} ${santaY + 28} Z`); coat.setAttribute("fill", "#d90429");
   g.appendChild(coat);
 
   const coatTrim = document.createElementNS(ns, "rect");
-  coatTrim.setAttribute("x", santaX - 15);
-  coatTrim.setAttribute("y", santaY + 24);
-  coatTrim.setAttribute("width", "30");
-  coatTrim.setAttribute("height", "4.5");
-  coatTrim.setAttribute("rx", "2");
-  coatTrim.setAttribute("fill", "#ffffff");
+  coatTrim.setAttribute("x", santaX - 15); coatTrim.setAttribute("y", santaY + 24); coatTrim.setAttribute("width", "30"); coatTrim.setAttribute("height", "4.5"); coatTrim.setAttribute("rx", "2"); coatTrim.setAttribute("fill", "#ffffff");
   g.appendChild(coatTrim);
 
   const belt = document.createElementNS(ns, "rect");
-  belt.setAttribute("x", santaX - 11);
-  belt.setAttribute("y", santaY + 13);
-  belt.setAttribute("width", "22");
-  belt.setAttribute("height", "3.5");
-  belt.setAttribute("fill", "#2b2d42");
+  belt.setAttribute("x", santaX - 11); belt.setAttribute("y", santaY + 13); belt.setAttribute("width", "22"); belt.setAttribute("height", "3.5"); belt.setAttribute("fill", "#2b2d42");
   g.appendChild(belt);
 
   const buckle = document.createElementNS(ns, "rect");
-  buckle.setAttribute("x", santaX - 3);
-  buckle.setAttribute("y", santaY + 12.2);
-  buckle.setAttribute("width", "6");
-  buckle.setAttribute("height", "5");
-  buckle.setAttribute("rx", "1");
-  buckle.setAttribute("fill", "#ffd166");
+  buckle.setAttribute("x", santaX - 3); buckle.setAttribute("y", santaY + 12.2); buckle.setAttribute("width", "6"); buckle.setAttribute("height", "5"); buckle.setAttribute("rx", "1"); buckle.setAttribute("fill", "#ffd166");
   g.appendChild(buckle);
 
   const sHead = document.createElementNS(ns, "circle");
-  sHead.setAttribute("cx", santaX);
-  sHead.setAttribute("cy", santaY - 7);
-  sHead.setAttribute("r", "10");
-  sHead.setAttribute("fill", "#ffd6ba");
+  sHead.setAttribute("cx", santaX); sHead.setAttribute("cy", santaY - 7); sHead.setAttribute("r", "10"); sHead.setAttribute("fill", "#ffd6ba");
   g.appendChild(sHead);
 
   const beard = document.createElementNS(ns, "path");
-  beard.setAttribute("d", `M ${santaX - 9.5} ${santaY - 4} Q ${santaX} ${santaY + 13} ${santaX + 9.5} ${santaY - 4} Q ${santaX} ${santaY + 2} ${santaX - 9.5} ${santaY - 4} Z`);
-  beard.setAttribute("fill", "#ffffff");
+  beard.setAttribute("d", `M ${santaX - 9.5} ${santaY - 4} Q ${santaX} ${santaY + 13} ${santaX + 9.5} ${santaY - 4} Q ${santaX} ${santaY + 2} ${santaX - 9.5} ${santaY - 4} Z`); beard.setAttribute("fill", "#ffffff");
   g.appendChild(beard);
 
   const sHat = document.createElementNS(ns, "path");
-  sHat.setAttribute("d", `M ${santaX - 10} ${santaY - 12} Q ${santaX - 2} ${santaY - 29} ${santaX + 13} ${santaY - 18} L ${santaX + 9} ${santaY - 12} Z`);
-  sHat.setAttribute("fill", "#d90429");
+  sHat.setAttribute("d", `M ${santaX - 10} ${santaY - 12} Q ${santaX - 2} ${santaY - 29} ${santaX + 13} ${santaY - 18} L ${santaX + 9} ${santaY - 12} Z`); sHat.setAttribute("fill", "#d90429");
   g.appendChild(sHat);
 
   const sHatTrim = document.createElementNS(ns, "rect");
-  sHatTrim.setAttribute("x", santaX - 11);
-  sHatTrim.setAttribute("y", santaY - 14);
-  sHatTrim.setAttribute("width", "21");
-  sHatTrim.setAttribute("height", "4");
-  sHatTrim.setAttribute("rx", "2");
-  sHatTrim.setAttribute("fill", "#ffffff");
+  sHatTrim.setAttribute("x", santaX - 11); sHatTrim.setAttribute("y", santaY - 14); sHatTrim.setAttribute("width", "21"); sHatTrim.setAttribute("height", "4"); sHatTrim.setAttribute("rx", "2"); sHatTrim.setAttribute("fill", "#ffffff");
   g.appendChild(sHatTrim);
 
   const pom = document.createElementNS(ns, "circle");
-  pom.setAttribute("cx", santaX + 14);
-  pom.setAttribute("cy", santaY - 18);
-  pom.setAttribute("r", "3.5");
-  pom.setAttribute("fill", "#ffffff");
+  pom.setAttribute("cx", santaX + 14); pom.setAttribute("cy", santaY - 18); pom.setAttribute("r", "3.5"); pom.setAttribute("fill", "#ffffff");
   g.appendChild(pom);
 
   [[santaX - 3.5, santaY - 8.5], [santaX + 3.5, santaY - 8.5]].forEach(([ex, ey]) => {
     const eye = document.createElementNS(ns, "circle");
-    eye.setAttribute("cx", ex);
-    eye.setAttribute("cy", ey);
-    eye.setAttribute("r", "1.3");
-    eye.setAttribute("fill", "#222222");
+    eye.setAttribute("cx", ex); eye.setAttribute("cy", ey); eye.setAttribute("r", "1.3"); eye.setAttribute("fill", "#222222");
     g.appendChild(eye);
   });
+
   const sNose = document.createElementNS(ns, "circle");
-  sNose.setAttribute("cx", santaX);
-  sNose.setAttribute("cy", santaY - 6);
-  sNose.setAttribute("r", "2");
-  sNose.setAttribute("fill", "#f4a261");
+  sNose.setAttribute("cx", santaX); sNose.setAttribute("cy", santaY - 6); sNose.setAttribute("r", "2"); sNose.setAttribute("fill", "#f4a261");
   g.appendChild(sNose);
 
-  function drawReindeer(rx, ry, sc = 1) {
+  function qfbDrawReindeer(rx, ry, sc = 1) {
     const rg = document.createElementNS(ns, "g");
     rg.setAttribute("transform", `translate(${rx}, ${ry}) scale(${sc})`);
 
     [[-10, 6], [-5, 6], [6, 6], [11, 6]].forEach(([lx, ly]) => {
       const leg = document.createElementNS(ns, "line");
-      leg.setAttribute("x1", lx);
-      leg.setAttribute("y1", ly);
-      leg.setAttribute("x2", lx);
-      leg.setAttribute("y2", ly + 11);
-      leg.setAttribute("stroke", "#6d4c41");
-      leg.setAttribute("stroke-width", "2.4");
-      leg.setAttribute("stroke-linecap", "round");
+      leg.setAttribute("x1", lx); leg.setAttribute("y1", ly); leg.setAttribute("x2", lx); leg.setAttribute("y2", ly + 11);
+      leg.setAttribute("stroke", "#6d4c41"); leg.setAttribute("stroke-width", "2.4"); leg.setAttribute("stroke-linecap", "round");
       rg.appendChild(leg);
     });
 
     const rBody = document.createElementNS(ns, "ellipse");
-    rBody.setAttribute("cx", "0");
-    rBody.setAttribute("cy", "2");
-    rBody.setAttribute("rx", "14");
-    rBody.setAttribute("ry", "8.5");
-    rBody.setAttribute("fill", "#8d5b4c");
+    rBody.setAttribute("cx", "0"); rBody.setAttribute("cy", "2"); rBody.setAttribute("rx", "14"); rBody.setAttribute("ry", "8.5"); rBody.setAttribute("fill", "#8d5b4c");
     rg.appendChild(rBody);
 
     const tail = document.createElementNS(ns, "circle");
-    tail.setAttribute("cx", "14.5");
-    tail.setAttribute("cy", "0");
-    tail.setAttribute("r", "2.8");
-    tail.setAttribute("fill", "#ffffff");
+    tail.setAttribute("cx", "14.5"); tail.setAttribute("cy", "0"); tail.setAttribute("r", "2.8"); tail.setAttribute("fill", "#ffffff");
     rg.appendChild(tail);
 
     const rHead = document.createElementNS(ns, "ellipse");
-    rHead.setAttribute("cx", "-15");
-    rHead.setAttribute("cy", "-7");
-    rHead.setAttribute("rx", "7.5");
-    rHead.setAttribute("ry", "6");
-    rHead.setAttribute("fill", "#8d5b4c");
+    rHead.setAttribute("cx", "-15"); rHead.setAttribute("cy", "-7"); rHead.setAttribute("rx", "7.5"); rHead.setAttribute("ry", "6"); rHead.setAttribute("fill", "#8d5b4c");
     rg.appendChild(rHead);
 
     const antler1 = document.createElementNS(ns, "path");
     antler1.setAttribute("d", "M -13 -12 L -16 -20 M -14.5 -16 L -19 -17 M -14 -18 L -12 -21");
-    antler1.setAttribute("stroke", "#5d4037");
-    antler1.setAttribute("stroke-width", "1.8");
-    antler1.setAttribute("stroke-linecap", "round");
-    antler1.setAttribute("fill", "none");
+    antler1.setAttribute("stroke", "#5d4037"); antler1.setAttribute("stroke-width", "1.8"); antler1.setAttribute("stroke-linecap", "round"); antler1.setAttribute("fill", "none");
     rg.appendChild(antler1);
 
     const antler2 = document.createElementNS(ns, "path");
     antler2.setAttribute("d", "M -17 -12 L -20 -19 M -18.5 -16 L -23 -16.5");
-    antler2.setAttribute("stroke", "#5d4037");
-    antler2.setAttribute("stroke-width", "1.6");
-    antler2.setAttribute("stroke-linecap", "round");
-    antler2.setAttribute("fill", "none");
+    antler2.setAttribute("stroke", "#5d4037"); antler2.setAttribute("stroke-width", "1.6"); antler2.setAttribute("stroke-linecap", "round"); antler2.setAttribute("fill", "none");
     rg.appendChild(antler2);
 
     const rNose = document.createElementNS(ns, "circle");
-    rNose.setAttribute("cx", "-22.5");
-    rNose.setAttribute("cy", "-6.5");
-    rNose.setAttribute("r", "2.2");
-    rNose.setAttribute("fill", "#e63946");
+    rNose.setAttribute("cx", "-22.5"); rNose.setAttribute("cy", "-6.5"); rNose.setAttribute("r", "2.2"); rNose.setAttribute("fill", "#e63946");
     rg.appendChild(rNose);
 
     const rEye = document.createElementNS(ns, "circle");
-    rEye.setAttribute("cx", "-16.5");
-    rEye.setAttribute("cy", "-8.5");
-    rEye.setAttribute("r", "1.2");
-    rEye.setAttribute("fill", "#222222");
+    rEye.setAttribute("cx", "-16.5"); rEye.setAttribute("cy", "-8.5"); rEye.setAttribute("r", "1.2"); rEye.setAttribute("fill", "#222222");
     rg.appendChild(rEye);
 
     return rg;
   }
 
-  g.appendChild(drawReindeer(554, 225, 0.96));
-  g.appendChild(drawReindeer(522, 231, 0.82));
-
+  g.appendChild(qfbDrawReindeer(554, 225, 0.96));
+  g.appendChild(qfbDrawReindeer(522, 231, 0.82));
   return g;
 }
 
@@ -1374,52 +1191,30 @@ function ensureSharedSnowDefs() {
 
   SNOW_STYLE_CONFIGS.forEach(cfg => {
     const g = document.createElementNS(ns, "g");
-    g.setAttribute("id", cfg.id);
-    g.setAttribute("stroke", cfg.stroke);
-    g.setAttribute("stroke-opacity", cfg.op);
-    g.setAttribute("stroke-width", cfg.sw);
-    g.setAttribute("stroke-linecap", "round");
-    g.setAttribute("fill", "none");
+    g.setAttribute("id", cfg.id); g.setAttribute("stroke", cfg.stroke); g.setAttribute("stroke-opacity", cfg.op); g.setAttribute("stroke-width", cfg.sw); g.setAttribute("stroke-linecap", "round"); g.setAttribute("fill", "none");
 
     const variant = cfg.type % 4;
     for (let a = 0; a < 3; a++) {
       const ang = (a * 60 * Math.PI) / 180;
-      const cosA = Math.cos(ang);
-      const sinA = Math.sin(ang);
-      const dx = cosA * 12;
-      const dy = sinA * 12;
+      const cosA = Math.cos(ang), sinA = Math.sin(ang);
+      const dx = cosA * 12, dy = sinA * 12;
 
       const line = document.createElementNS(ns, "line");
-      line.setAttribute("x1", (-dx).toFixed(1));
-      line.setAttribute("y1", (-dy).toFixed(1));
-      line.setAttribute("x2", dx.toFixed(1));
-      line.setAttribute("y2", dy.toFixed(1));
+      line.setAttribute("x1", (-dx).toFixed(1)); line.setAttribute("y1", (-dy).toFixed(1)); line.setAttribute("x2", dx.toFixed(1)); line.setAttribute("y2", dy.toFixed(1));
       g.appendChild(line);
 
-      const nx = cosA * 7;
-      const ny = sinA * 7;
-
+      const nx = cosA * 7, ny = sinA * 7;
       const b1 = document.createElementNS(ns, "line");
-      b1.setAttribute("x1", nx.toFixed(1));
-      b1.setAttribute("y1", ny.toFixed(1));
-      b1.setAttribute("x2", (nx + Math.cos(ang - 0.65) * 4.5).toFixed(1));
-      b1.setAttribute("y2", (ny + Math.sin(ang - 0.65) * 4.5).toFixed(1));
+      b1.setAttribute("x1", nx.toFixed(1)); b1.setAttribute("y1", ny.toFixed(1)); b1.setAttribute("x2", (nx + Math.cos(ang - 0.65) * 4.5).toFixed(1)); b1.setAttribute("y2", (ny + Math.sin(ang - 0.65) * 4.5).toFixed(1));
       g.appendChild(b1);
 
       const b2 = document.createElementNS(ns, "line");
-      b2.setAttribute("x1", (-nx).toFixed(1));
-      b2.setAttribute("y1", (-ny).toFixed(1));
-      b2.setAttribute("x2", (-nx - Math.cos(ang - 0.65) * 4.5).toFixed(1));
-      b2.setAttribute("y2", (-ny - Math.sin(ang - 0.65) * 4.5).toFixed(1));
+      b2.setAttribute("x1", (-nx).toFixed(1)); b2.setAttribute("y1", (-ny).toFixed(1)); b2.setAttribute("x2", (-nx - Math.cos(ang - 0.65) * 4.5).toFixed(1)); b2.setAttribute("y2", (-ny - Math.sin(ang - 0.65) * 4.5).toFixed(1));
       g.appendChild(b2);
 
       if (variant === 0 || variant === 2) {
         const dot = document.createElementNS(ns, "circle");
-        dot.setAttribute("cx", dx.toFixed(1));
-        dot.setAttribute("cy", dy.toFixed(1));
-        dot.setAttribute("r", cfg.glow ? "1.7" : "1.2");
-        dot.setAttribute("fill", cfg.stroke);
-        dot.setAttribute("fill-opacity", cfg.op);
+        dot.setAttribute("cx", dx.toFixed(1)); dot.setAttribute("cy", dy.toFixed(1)); dot.setAttribute("r", cfg.glow ? "1.7" : "1.2"); dot.setAttribute("fill", cfg.stroke); dot.setAttribute("fill-opacity", cfg.op);
         g.appendChild(dot);
       }
     }
@@ -1431,111 +1226,43 @@ function ensureSharedSnowDefs() {
         pts.push(`${(Math.cos(ka) * 4.8).toFixed(1)},${(Math.sin(ka) * 4.8).toFixed(1)}`);
       }
       const hex = document.createElementNS(ns, "polygon");
-      hex.setAttribute("points", pts.join(" "));
-      hex.setAttribute("stroke-width", "1.05");
+      hex.setAttribute("points", pts.join(" ")); hex.setAttribute("stroke-width", "1.05");
       g.appendChild(hex);
     }
-
     defs.appendChild(g);
   });
 
   CIRCLE_STYLE_CONFIGS.forEach((cfg, idx) => {
     const gradId = `noelCircleGrad_${idx}`;
     const grad = document.createElementNS(ns, "radialGradient");
-    grad.setAttribute("id", gradId);
-    grad.setAttribute("cx", "32%");
-    grad.setAttribute("cy", "32%");
-    grad.setAttribute("r", "68%");
+    grad.setAttribute("id", gradId); grad.setAttribute("cx", "32%"); grad.setAttribute("cy", "32%"); grad.setAttribute("r", "68%");
 
-    const stop1 = document.createElementNS(ns, "stop");
-    stop1.setAttribute("offset", "0%");
-    stop1.setAttribute("stop-color", cfg.c1);
-    stop1.setAttribute("stop-opacity", "0.62");
-
-    const stop2 = document.createElementNS(ns, "stop");
-    stop2.setAttribute("offset", "65%");
-    stop2.setAttribute("stop-color", cfg.c2);
-    stop2.setAttribute("stop-opacity", "0.22");
-
-    const stop3 = document.createElementNS(ns, "stop");
-    stop3.setAttribute("offset", "100%");
-    stop3.setAttribute("stop-color", cfg.c2);
-    stop3.setAttribute("stop-opacity", "0");
-
-    grad.appendChild(stop1);
-    grad.appendChild(stop2);
-    grad.appendChild(stop3);
+    const s1 = document.createElementNS(ns, "stop"); s1.setAttribute("offset", "0%"); s1.setAttribute("stop-color", cfg.c1); s1.setAttribute("stop-opacity", "0.62");
+    const s2 = document.createElementNS(ns, "stop"); s2.setAttribute("offset", "65%"); s2.setAttribute("stop-color", cfg.c2); s2.setAttribute("stop-opacity", "0.22");
+    const s3 = document.createElementNS(ns, "stop"); s3.setAttribute("offset", "100%"); s3.setAttribute("stop-color", cfg.c2); s3.setAttribute("stop-opacity", "0");
+    grad.append(s1, s2, s3);
     defs.appendChild(grad);
 
     const g = document.createElementNS(ns, "g");
-    g.setAttribute("id", cfg.id);
-    g.setAttribute("opacity", cfg.op);
-
-    if (cfg.mode.startsWith("grad-") || cfg.mode.startsWith("faint-") || cfg.mode.startsWith("mist-") || cfg.mode.startsWith("soft-")) {
-      const c = document.createElementNS(ns, "circle");
-      c.setAttribute("cx", "0");
-      c.setAttribute("cy", "0");
-      c.setAttribute("r", "16");
-      c.setAttribute("fill", `url(#${gradId})`);
-      if (cfg.mode.startsWith("grad-")) {
-        c.setAttribute("stroke", cfg.ring);
-        c.setAttribute("stroke-width", "0.85");
-        c.setAttribute("stroke-opacity", "0.42");
-      }
-      g.appendChild(c);
-    } else if (cfg.mode.startsWith("glossy-") || cfg.mode.startsWith("spark-")) {
-      const base = document.createElementNS(ns, "circle");
-      base.setAttribute("cx", "0");
-      base.setAttribute("cy", "0");
-      base.setAttribute("r", "14.5");
-      base.setAttribute("fill", `url(#${gradId})`);
-      base.setAttribute("stroke", cfg.ring);
-      base.setAttribute("stroke-width", "1.15");
-      base.setAttribute("stroke-opacity", "0.65");
-      g.appendChild(base);
-
-      const hi = document.createElementNS(ns, "circle");
-      hi.setAttribute("cx", "-4.2");
-      hi.setAttribute("cy", "-4.2");
-      hi.setAttribute("r", "3.2");
-      hi.setAttribute("fill", "#ffffff");
-      hi.setAttribute("fill-opacity", "0.72");
-      g.appendChild(hi);
-    } else {
-      const outer = document.createElementNS(ns, "circle");
-      outer.setAttribute("cx", "0");
-      outer.setAttribute("cy", "0");
-      outer.setAttribute("r", "14.5");
-      outer.setAttribute("fill", `url(#${gradId})`);
-      outer.setAttribute("stroke", cfg.ring);
-      outer.setAttribute("stroke-width", "1.3");
-      outer.setAttribute("stroke-opacity", "0.6");
-      g.appendChild(outer);
-
-      const inner = document.createElementNS(ns, "circle");
-      inner.setAttribute("cx", "0");
-      inner.setAttribute("cy", "0");
-      inner.setAttribute("r", "9");
-      inner.setAttribute("fill", "none");
-      inner.setAttribute("stroke", cfg.ring);
-      inner.setAttribute("stroke-width", "0.8");
-      inner.setAttribute("stroke-opacity", "0.45");
-      g.appendChild(inner);
-    }
-
+    g.setAttribute("id", cfg.id); g.setAttribute("opacity", cfg.op);
+    const c = document.createElementNS(ns, "circle");
+    c.setAttribute("cx", "0"); c.setAttribute("cy", "0"); c.setAttribute("r", "15");
+    c.setAttribute("fill", `url(#${gradId})`); c.setAttribute("stroke", cfg.ring); c.setAttribute("stroke-width", "0.9"); c.setAttribute("stroke-opacity", "0.5");
+    g.appendChild(c);
     defs.appendChild(g);
   });
 
-  defs.appendChild(buildTopCornerGroup(ns, "noelCornerTopLeft", false));
-  defs.appendChild(buildTopCornerGroup(ns, "noelCornerTopRight", true));
-  defs.appendChild(buildBottomLeftCorner(ns));
-  defs.appendChild(buildBottomRightCorner(ns));
+  defs.append(
+    buildTopCornerGroup(ns, "noelCornerTopLeft", false),
+    buildTopCornerGroup(ns, "noelCornerTopRight", true),
+    buildBottomLeftCorner(ns),
+    buildBottomRightCorner(ns)
+  );
 
   holder.appendChild(defs);
   (document.body || document.documentElement).appendChild(holder);
 }
 
-// isPopupBox = true: sát mép cạnh trên (tránh đè chữ "Sai...") & tăng dày dải trống phía dưới các nút button
 function createSnowGlassSVG(cardWidth = 650, cardHeight = 260, seed = 101, isPopupBox = false) {
   ensureSharedSnowDefs();
 
@@ -1554,22 +1281,14 @@ function createSnowGlassSVG(cardWidth = 650, cardHeight = 260, seed = 101, isPop
     "d",
     `M 0 ${h} L 0 ${(h - 22).toFixed(1)} Q ${(w * 0.25).toFixed(1)} ${(h - 34).toFixed(1)} ${(w * 0.5).toFixed(1)} ${(h - 18).toFixed(1)} T ${w} ${(h - 26).toFixed(1)} L ${w} ${h} Z`
   );
-  snowBank.setAttribute("fill", "#ffffff");
-  snowBank.setAttribute("fill-opacity", "0.44");
+  snowBank.setAttribute("fill", "#ffffff"); snowBank.setAttribute("fill-opacity", "0.44");
   svg.appendChild(snowBank);
 
-  const scaleX = (w / 650).toFixed(3);
-  const scaleY = (h / 260).toFixed(3);
-
+  const scaleX = (w / 650).toFixed(3), scaleY = (h / 260).toFixed(3);
   const cornersLayer = document.createElementNS(ns, "g");
   cornersLayer.setAttribute("transform", `scale(${scaleX}, ${scaleY})`);
 
-  [
-    "#noelCornerTopLeft",
-    "#noelCornerTopRight",
-    "#noelCornerBottomLeft",
-    "#noelCornerBottomRight"
-  ].forEach(href => {
+  ["#noelCornerTopLeft", "#noelCornerTopRight", "#noelCornerBottomLeft", "#noelCornerBottomRight"].forEach(href => {
     const useEl = document.createElementNS(ns, "use");
     useEl.setAttribute("href", href);
     cornersLayer.appendChild(useEl);
@@ -1579,72 +1298,46 @@ function createSnowGlassSVG(cardWidth = 650, cardHeight = 260, seed = 101, isPop
   const driftGroup = document.createElementNS(ns, "g");
   driftGroup.setAttribute("class", "noel-snow-layer");
 
-  const snowPool = [];
-  SNOW_STYLE_CONFIGS.forEach(cfg => snowPool.push(cfg.id, cfg.id, cfg.id));
-  snowPool.pop();
-
-  const circlePool = [];
-  CIRCLE_STYLE_CONFIGS.forEach(cfg => circlePool.push(cfg.id, cfg.id, cfg.id));
-  circlePool.pop();
+  const snowPool = SNOW_STYLE_CONFIGS.flatMap(c => [c.id, c.id, c.id]).slice(0, -1);
+  const circlePool = CIRCLE_STYLE_CONFIGS.flatMap(c => [c.id, c.id, c.id]).slice(0, -1);
 
   function scatterInZone(xMin, xMax, yMin, yMax, cols, rows, totalCount) {
     const cells = [];
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        cells.push([c, r]);
-      }
-    }
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells.push([c, r]);
     for (let i = cells.length - 1; i > 0; i--) {
       const j = Math.floor(rand() * (i + 1));
       [cells[i], cells[j]] = [cells[j], cells[i]];
     }
-
     const out = [];
-    const cellW = (xMax - xMin) / cols;
-    const cellH = (yMax - yMin) / rows;
+    const cellW = (xMax - xMin) / cols, cellH = (yMax - yMin) / rows;
     for (let i = 0; i < totalCount; i++) {
       const [c, r] = cells[i % cells.length];
-      const jitterX = 0.14 + rand() * 0.72;
-      const jitterY = 0.14 + rand() * 0.72;
-      out.push([xMin + (c + jitterX) * cellW, yMin + (r + jitterY) * cellH]);
+      out.push([xMin + (c + 0.14 + rand() * 0.72) * cellW, yMin + (r + 0.14 + rand() * 0.72) * cellH]);
     }
     return out;
   }
 
   function pickNaturalScale(isCircle) {
     const bucket = rand();
-    if (bucket < 0.34) {
-      return (0.34 + rand() * 0.22).toFixed(2);
-    }
-    if (bucket < 0.78) {
-      return (0.62 + rand() * 0.32).toFixed(2);
-    }
+    if (bucket < 0.34) return (0.34 + rand() * 0.22).toFixed(2);
+    if (bucket < 0.78) return (0.62 + rand() * 0.32).toFixed(2);
     return (isCircle ? 1.02 + rand() * 0.36 : 0.96 + rand() * 0.26).toFixed(2);
   }
 
   function buildPoints(count, yShift) {
-    if (isPopupBox) {
-      const pts = [];
-      pts.push(...scatterInZone(w * 0.22, w * 0.78, h * 0.015, h * 0.065, 5, 1, 10));
-      pts.push(...scatterInZone(w * 0.20, w * 0.80, h * 0.56, h * 0.95, 5, 4, 24));
-      pts.push(...scatterInZone(w * 0.02, w * 0.16, h * 0.22, h * 0.68, 2, 4, 8));
-      pts.push(...scatterInZone(w * 0.84, w * 0.98, h * 0.22, h * 0.68, 2, 4, 8));
-      return pts.slice(0, count).map(([x, y]) => [x, Math.min(h - 6, y + yShift * 0.25)]);
-    }
-
-    const pts = [];
-    const lower = scatterInZone(w * 0.20, w * 0.80, h * 0.71, h * 0.94, 4, 3, 18);
-    lower.forEach(([x, y]) => pts.push([x, Math.min(h - 7, y + yShift * 0.4)]));
-
-    const leftSide = scatterInZone(w * 0.03, w * 0.21, h * 0.36, h * 0.63, 2, 4, 10);
-    leftSide.forEach(([x, y]) => pts.push([x, y + yShift * 0.5]));
-
-    const rightSide = scatterInZone(w * 0.79, w * 0.97, h * 0.36, h * 0.63, 2, 4, 10);
-    rightSide.forEach(([x, y]) => pts.push([x, y + yShift * 0.5]));
-
-    const topMid = scatterInZone(w * 0.23, w * 0.77, h * 0.04, h * 0.17, 4, 2, 12);
-    topMid.forEach(([x, y]) => pts.push([x, Math.max(7, y + yShift * 0.3)]));
-
+    const pts = isPopupBox
+      ? [
+          ...scatterInZone(w * 0.22, w * 0.78, h * 0.015, h * 0.065, 5, 1, 10),
+          ...scatterInZone(w * 0.20, w * 0.80, h * 0.56, h * 0.95, 5, 4, 24),
+          ...scatterInZone(w * 0.02, w * 0.16, h * 0.22, h * 0.68, 2, 4, 8),
+          ...scatterInZone(w * 0.84, w * 0.98, h * 0.22, h * 0.68, 2, 4, 8)
+        ].map(([x, y]) => [x, Math.min(h - 6, y + yShift * 0.25)])
+      : [
+          ...scatterInZone(w * 0.20, w * 0.80, h * 0.71, h * 0.94, 4, 3, 18),
+          ...scatterInZone(w * 0.03, w * 0.21, h * 0.36, h * 0.63, 2, 4, 10),
+          ...scatterInZone(w * 0.79, w * 0.97, h * 0.36, h * 0.63, 2, 4, 10),
+          ...scatterInZone(w * 0.23, w * 0.77, h * 0.04, h * 0.17, 4, 2, 12)
+        ];
     return pts.slice(0, count);
   }
 
@@ -1653,20 +1346,18 @@ function createSnowGlassSVG(cardWidth = 650, cardHeight = 260, seed = 101, isPop
 
   for (let i = 0; i < 50; i++) {
     const [cx, cy] = circlePts[i];
-    const sc = pickNaturalScale(true);
     const cUse = document.createElementNS(ns, "use");
     cUse.setAttribute("href", `#${circlePool[i % circlePool.length]}`);
-    cUse.setAttribute("transform", `translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) scale(${sc})`);
+    cUse.setAttribute("transform", `translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) scale(${pickNaturalScale(true)})`);
     driftGroup.appendChild(cUse);
   }
 
   for (let i = 0; i < 50; i++) {
     const [sx, sy] = snowPts[i];
-    const sc = pickNaturalScale(false);
     const rot = Math.round((rand() - 0.5) * 90);
     const sUse = document.createElementNS(ns, "use");
     sUse.setAttribute("href", `#${snowPool[i % snowPool.length]}`);
-    sUse.setAttribute("transform", `translate(${sx.toFixed(1)}, ${sy.toFixed(1)}) rotate(${rot}) scale(${sc})`);
+    sUse.setAttribute("transform", `translate(${sx.toFixed(1)}, ${sy.toFixed(1)}) rotate(${rot}) scale(${pickNaturalScale(false)})`);
     driftGroup.appendChild(sUse);
   }
 
@@ -1680,26 +1371,52 @@ function isFillBlankActive() {
   return gameEl.dataset.activeGame === "fill-blank" && gameEl.querySelector(".card.has-snow-glass") !== null;
 }
 
-function clearSnowAlertBoxes() {
-  ["messageBox", "alertBox"].forEach(id => {
+function hideFillBlankPopups() {
+  qfbPopupVisible = false;
+  const overlay = document.getElementById("overlay");
+  if (overlay) {
+    overlay.classList.remove("qfb-overlay-open");
+    overlay.style.display = "none";
+  }
+
+  ["alertBox", "messageBox"].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
-    el.classList.remove("has-snow-glass");
+    el.classList.remove("has-snow-glass", "qfb-popup-open");
+    el.style.display = "none";
     el.querySelectorAll(":scope > .snow-glass-overlay").forEach(svg => svg.remove());
   });
 }
 
+function cleanupOtherGamesEffects() {
+  if (typeof destroyWordScrambleSnow === "function") destroyWordScrambleSnow();
+  if (typeof clearCategoryEffectsFromAlertBox === "function") clearCategoryEffectsFromAlertBox();
+  document.querySelectorAll(".cs-drag-ghost").forEach(el => el.remove());
+
+  hideFillBlankPopups();
+
+  ["alertBox", "messageBox"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove("vi-snow-alert-box", "en-botanical-alert-box", "cs-alert-themed");
+    el.querySelectorAll(
+      ".cs-alert-fx, .vi-snow-bg, .vi-snow-edge-top, .vi-snow-edge-bottom, .vi-frost-branches, .en-leaf-bg, .en-leaf-branches"
+    ).forEach(fx => fx.remove());
+  });
+}
+
 function syncSnowAlertBoxes() {
-  if (!isFillBlankActive()) {
-    clearSnowAlertBoxes();
+  if (!isFillBlankActive() || !qfbPopupVisible) {
+    hideFillBlankPopups();
     return;
   }
 
   ["messageBox", "alertBox"].forEach((id, idx) => {
     const el = document.getElementById(id);
     if (!el) return;
+    if (el.style.display === "none") return;
 
-    el.classList.add("has-snow-glass");
+    el.classList.add("has-snow-glass", "qfb-popup-open");
     if (!el.querySelector(":scope > .snow-glass-overlay")) {
       const w = el.clientWidth || (id === "alertBox" ? 1100 : 1250);
       const h = el.clientHeight || (id === "alertBox" ? 600 : 585);
@@ -1717,7 +1434,7 @@ function hookSnowAlertPopups() {
     if (typeof orig === "function" && !orig._snowHooked) {
       const wrapped = function (...args) {
         const res = orig.apply(this, args);
-        if (isFillBlankActive()) {
+        if (isFillBlankActive() && qfbPopupVisible) {
           syncSnowAlertBoxes();
           requestAnimationFrame(() => syncSnowAlertBoxes());
         }
@@ -1727,6 +1444,34 @@ function hookSnowAlertPopups() {
       window[fnName] = wrapped;
     }
   });
+}
+
+function qfbShowAlert(htmlContent, item) {
+  qfbPopupVisible = true;
+  const overlay = document.getElementById("overlay");
+  const alertBox = document.getElementById("alertBox") || document.getElementById("messageBox");
+
+  if (overlay) {
+    overlay.classList.add("qfb-overlay-open");
+    overlay.style.display = "block";
+  }
+
+  if (typeof showAlertBox === "function") {
+    showAlertBox(htmlContent, item);
+  } else if (alertBox) {
+    alertBox.innerHTML = htmlContent;
+    alertBox.style.display = "block";
+  }
+
+  if (alertBox) {
+    alertBox.style.display = "block";
+    alertBox.style.visibility = "visible";
+    alertBox.style.opacity = "1";
+    alertBox.classList.add("has-snow-glass", "qfb-popup-open");
+  }
+
+  syncSnowAlertBoxes();
+  requestAnimationFrame(() => syncSnowAlertBoxes());
 }
 
 function attachFillBlankGameObserver(container) {
@@ -1739,7 +1484,7 @@ function attachFillBlankGameObserver(container) {
   fillBlankGameObserver = new MutationObserver(() => {
     if (!isFillBlankActive()) {
       container.dataset.activeGame = "";
-      clearSnowAlertBoxes();
+      hideFillBlankPopups();
       fillBlankGameObserver.disconnect();
       fillBlankGameObserver = null;
     }
@@ -1748,25 +1493,24 @@ function attachFillBlankGameObserver(container) {
   fillBlankGameObserver.observe(container, { childList: true });
 }
 
-// =====================================================
-// BẮT ĐẦU TRÒ CHƠI 3: QUIZ FILL BLANK (ĐIỀN CHỖ TRỐNG)
-// =====================================================
 function startQuizFillBlank() {
-  const validWords = words.filter(item => item && item.word && item.example);
+  const sourceWords = typeof words !== "undefined" && Array.isArray(words) ? words : [];
+  const validWords = sourceWords.filter(item => item && item.word && item.example);
+
   if (validWords.length === 0) {
     alert("⚠️ Không có từ vựng nào có cả từ và câu ví dụ!");
     return;
   }
 
+  const container = document.getElementById("game");
+  if (!container) return;
+
+  cleanupOtherGamesEffects();
   ensureSharedSnowDefs();
   hookSnowAlertPopups();
-  clearSnowAlertBoxes();
 
   const shuffled = [...validWords].sort(() => 0.5 - Math.random());
   const selected = shuffled.slice(0, Math.min(30, shuffled.length));
-
-  const container = document.getElementById("game");
-  if (!container) return;
 
   container.dataset.activeGame = "fill-blank";
   container.style.setProperty("padding-top", "20px", "important");
@@ -1792,19 +1536,20 @@ function startQuizFillBlank() {
 
     btn.onclick = () => {
       if (input.value.trim().toLowerCase() === String(item.word).trim().toLowerCase()) {
-        if (typeof showCustomAlert === "function") {
-          showCustomAlert(item);
-        } else if (typeof showMessage === "function") {
-          showMessage(item);
-        }
-        syncSnowAlertBoxes();
+        const correctContent = `
+          <div style="text-align:center;">
+            <p style="margin:5px 0;color:lime;font-size:1.8em;">✅ Chính xác!</p>
+            <p style="margin:5px 0;">Từ: <b style="font-size:2.4em;">${item.word}</b></p>
+            <p style="margin:5px 0;">Ví dụ: <b>${item.example}</b></p>
+          </div>
+        `;
+        qfbShowAlert(correctContent, item);
 
-        if (typeof addPoint === "function") {
-          addPoint(item.word);
-        }
-
+        if (typeof addPoint === "function") addPoint(item.word);
         sentenceEl.textContent = item.example;
-        currentItem = { ...item, resultType: "quiz_correct" };
+        if (typeof currentItem !== "undefined") {
+          currentItem = { ...item, resultType: "quiz_correct" };
+        }
 
         if ("speechSynthesis" in window && item.example) {
           speechSynthesis.cancel();
@@ -1813,17 +1558,16 @@ function startQuizFillBlank() {
           speechSynthesis.speak(utterExample);
         }
       } else {
-        const content = `
+        const wrongContent = `
           <div style="text-align:center;">
             <p style="margin:5px 0;font-size:2em;color:red;">❌ Sai! 错误! Cuòwù!, Xo-u-ù!</p>
             <p style="margin:5px 0;">Đáp án đúng: <b style="font-size:3em;">${item.word}</b></p>
           </div>
         `;
-        if (typeof showAlertBox === "function") {
-          showAlertBox(content, item);
+        qfbShowAlert(wrongContent, item);
+        if (typeof currentItem !== "undefined") {
+          currentItem = { ...item, resultType: "quiz_wrong" };
         }
-        syncSnowAlertBoxes();
-        currentItem = { ...item, resultType: "quiz_wrong" };
 
         if ("speechSynthesis" in window) {
           speechSynthesis.cancel();
@@ -1842,28 +1586,27 @@ function startQuizFillBlank() {
     };
 
     input.addEventListener("keydown", e => {
-      if (e.key === "Enter") {
-        btn.click();
-      }
+      if (e.key === "Enter") btn.click();
     });
 
     fragment.appendChild(card);
   });
 
   container.replaceChildren(fragment);
+  hideFillBlankPopups();
   attachFillBlankGameObserver(container);
 
   const rect = container.getBoundingClientRect();
   window.scrollTo({ top: rect.top + window.scrollY, behavior: "smooth" });
 }
 
+window.startQuizFillBlank = startQuizFillBlank;
+
 document.addEventListener("DOMContentLoaded", () => {
   hookSnowAlertPopups();
   const gameEl = document.getElementById("game");
-  if (gameEl && isFillBlankActive()) {
-    attachFillBlankGameObserver(gameEl);
-  }
-  clearSnowAlertBoxes();
+  if (gameEl && isFillBlankActive()) attachFillBlankGameObserver(gameEl);
+  hideFillBlankPopups();
 });
 
 // ====================================
