@@ -1039,7 +1039,10 @@ function buildTopCornerGroup(ns, id, flipX = false) {
 
 function drawPineTree(ns, treeX, treeBaseY, scale = 1) {
   const tg = document.createElementNS(ns, "g");
-  tg.setAttribute("transform", `translate(${treeX}, ${treeBaseY}) scale(${scale}) translate(${-treeX}, ${-treeBaseY})`);
+  tg.setAttribute(
+    "transform",
+    `translate(${treeX}, ${treeBaseY}) scale(${scale}) translate(${-treeX}, ${-treeBaseY})`
+  );
 
   const trunk = document.createElementNS(ns, "rect");
   trunk.setAttribute("x", treeX - 4);
@@ -1051,12 +1054,18 @@ function drawPineTree(ns, treeX, treeBaseY, scale = 1) {
 
   [[treeBaseY - 56, 26], [treeBaseY - 38, 34], [treeBaseY - 20, 42]].forEach(([ty, tw]) => {
     const tier = document.createElementNS(ns, "polygon");
-    tier.setAttribute("points", `${treeX},${ty - 22} ${treeX - tw / 2},${ty + 6} ${treeX + tw / 2},${ty + 6}`);
+    tier.setAttribute(
+      "points",
+      `${treeX},${ty - 22} ${treeX - tw / 2},${ty + 6} ${treeX + tw / 2},${ty + 6}`
+    );
     tier.setAttribute("fill", "#236b38");
     tg.appendChild(tier);
 
     const snowCap = document.createElementNS(ns, "path");
-    snowCap.setAttribute("d", `M ${treeX - tw / 2 + 2} ${ty + 5} Q ${treeX} ${ty + 1} ${treeX + tw / 2 - 2} ${ty + 5}`);
+    snowCap.setAttribute(
+      "d",
+      `M ${treeX - tw / 2 + 2} ${ty + 5} Q ${treeX} ${ty + 1} ${treeX + tw / 2 - 2} ${ty + 5}`
+    );
     snowCap.setAttribute("stroke", "#ffffff");
     snowCap.setAttribute("stroke-width", "2.6");
     snowCap.setAttribute("stroke-linecap", "round");
