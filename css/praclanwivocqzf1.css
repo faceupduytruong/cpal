@@ -5232,38 +5232,3 @@ body.dark-mode .card.sb-bee-card {
 .usage-note-en-prompt {}
 .usage-note-en-choices-group {}
 .usage-note-en-choice-btn {}
-
-/* ==================== CHỈ ẨN SCROLLBAR NGANG CHO ALERT BOX CỦA USAGE NOTE (EN & VI) ==================== */
-#alertBox.usage-note-alert-no-hscroll,
-#alertBox.usage-note-alert-no-hscroll .alert-content,
-#alertBox.usage-note-alert-no-hscroll .alert-box-content,
-#alertBox.usage-note-alert-no-hscroll .modal-content,
-#alertBox.usage-note-alert-no-hscroll .popup-content,
-#alertBox.usage-note-alert-no-hscroll [role="dialog"],
-#alertBox.usage-note-alert-no-hscroll .vi-snow-alert-box,
-#alertBox.usage-note-alert-no-hscroll .en-botanical-alert-box {
-  max-width: min(94vw, 1120px);
-  box-sizing: border-box;
-  overflow-x: hidden !important;
-  overflow-y: auto;
-}
-
-#alertBox.usage-note-alert-no-hscroll *,
-#alertBox.usage-note-alert-no-hscroll *::before,
-#alertBox.usage-note-alert-no-hscroll *::after {
-  max-width: 100%;
-  box-sizing: border-box;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-
-/* Giữ lớp hiệu ứng nền không làm phình chiều ngang của alertBox */
-#alertBox.usage-note-alert-no-hscroll .vi-snow-bg,
-#alertBox.usage-note-alert-no-hscroll .vi-snow-edge-top,
-#alertBox.usage-note-alert-no-hscroll .vi-snow-edge-bottom,
-#alertBox.usage-note-alert-no-hscroll .vi-frost-branches,
-#alertBox.usage-note-alert-no-hscroll .en-leaf-bg,
-#alertBox.usage-note-alert-no-hscroll .en-leaf-branches {
-  max-width: none;
-  overflow: hidden;
-}
