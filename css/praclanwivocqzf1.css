@@ -1032,15 +1032,15 @@ body.dark-mode #alertBox.has-spiral-glass::before {
   z-index: 1;
 }
 
-/* Chỉ bật lớp phủ overlay riêng của Fill Blank khi đang ở trò chơi này */
-#overlay.qfb-overlay-active {
+/* Chỉ bật overlay khi người dùng thật sự bấm Check trong Fill Blank */
+#overlay.qfb-overlay-open {
   display: block !important;
   z-index: 9990 !important;
 }
 
-/* Chỉ giữ cuộn & lớp phủ cho popup khi thật sự đang ở Fill Blank */
-#messageBox.has-snow-glass.qfb-popup-active,
-#alertBox.has-snow-glass.qfb-popup-active {
+/* Chỉ căn giữa/cuộn popup khi đang mở thật sự */
+#messageBox.has-snow-glass.qfb-popup-open,
+#alertBox.has-snow-glass.qfb-popup-open {
   position: fixed !important;
   top: 50%;
   left: 50%;
