@@ -1021,6 +1021,15 @@ body.dark-mode #alertBox.has-spiral-glass::before {
 }
 
 /* ==================== TRÒ CHƠI ĐIỀN CHỖ TRỐNG (QUIZ FILL BLANK) ==================== */
+#game[data-active-game="fill-blank"] {
+  display: block !important;
+  grid-template-columns: none !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  padding-top: 20px !important;
+  box-sizing: border-box;
+}
+
 .card.has-snow-glass,
 #messageBox.has-snow-glass,
 #alertBox.has-snow-glass {
