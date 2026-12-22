@@ -1032,11 +1032,24 @@ body.dark-mode #alertBox.has-spiral-glass::before {
   z-index: 1;
 }
 
-#messageBox.has-snow-glass,
-#alertBox.has-snow-glass {
-  position: fixed;
-  z-index: 999;
-  overflow-x: hidden;
+/* Chỉ bật overlay khi người dùng thật sự bấm Check trong Fill Blank */
+#overlay.qfb-overlay-open {
+  display: block !important;
+  z-index: 9990 !important;
+}
+
+/* Chỉ căn giữa/cuộn popup khi đang mở thật sự */
+#messageBox.has-snow-glass.qfb-popup-open,
+#alertBox.has-snow-glass.qfb-popup-open {
+  position: fixed !important;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 9999 !important;
+  display: block !important;
+  max-width: min(94vw, 1120px);
+  max-height: 88vh;
+  overflow-x: hidden !important;
   overflow-y: auto;
 }
 
@@ -1048,7 +1061,7 @@ body.dark-mode #alertBox.has-spiral-glass::before {
   z-index: 2;
 }
 
-/* Lớp Noel 4 góc + tuyết & vòng tròn mờ ảo: trong suốt mờ để giữ kính mờ */
+/* Lớp Noel 4 góc + tuyết & vòng tròn mờ ảo */
 .card.has-snow-glass .snow-glass-overlay,
 #messageBox.has-snow-glass .snow-glass-overlay,
 #alertBox.has-snow-glass .snow-glass-overlay {
@@ -1062,7 +1075,6 @@ body.dark-mode #alertBox.has-spiral-glass::before {
   will-change: opacity;
 }
 
-/* Khi bật chế độ tối / đen kính mờ: tăng nhẹ độ rõ nét của đèn vàng, tuyết và vòng tròn */
 body.dark-mode .card.has-snow-glass .snow-glass-overlay,
 body.dark-mode #messageBox.has-snow-glass .snow-glass-overlay,
 body.dark-mode #alertBox.has-snow-glass .snow-glass-overlay {
