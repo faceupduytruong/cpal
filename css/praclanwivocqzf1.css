@@ -1032,9 +1032,9 @@ body.dark-mode #alertBox.has-spiral-glass::before {
   z-index: 1;
 }
 
-#messageBox.has-snow-glass,
-#alertBox.has-snow-glass {
-  position: fixed;
+/* Chỉ giữ cuộn & lớp phủ cho popup khi thật sự đang ở Fill Blank */
+#messageBox.has-snow-glass.qfb-popup-active,
+#alertBox.has-snow-glass.qfb-popup-active {
   z-index: 999;
   overflow-x: hidden;
   overflow-y: auto;
@@ -1048,7 +1048,7 @@ body.dark-mode #alertBox.has-spiral-glass::before {
   z-index: 2;
 }
 
-/* Lớp Noel 4 góc + tuyết & vòng tròn mờ ảo: trong suốt mờ để giữ kính mờ */
+/* Lớp Noel 4 góc + tuyết & vòng tròn mờ ảo */
 .card.has-snow-glass .snow-glass-overlay,
 #messageBox.has-snow-glass .snow-glass-overlay,
 #alertBox.has-snow-glass .snow-glass-overlay {
@@ -1062,7 +1062,6 @@ body.dark-mode #alertBox.has-spiral-glass::before {
   will-change: opacity;
 }
 
-/* Khi bật chế độ tối / đen kính mờ: tăng nhẹ độ rõ nét của đèn vàng, tuyết và vòng tròn */
 body.dark-mode .card.has-snow-glass .snow-glass-overlay,
 body.dark-mode #messageBox.has-snow-glass .snow-glass-overlay,
 body.dark-mode #alertBox.has-snow-glass .snow-glass-overlay {
