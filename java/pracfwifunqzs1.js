@@ -1687,38 +1687,74 @@ function escapeRegExp(str) {
   return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+function buildWordVariants(rawWord) {
+  const cleaned = String(rawWord || "").trim();
+  if (!cleaned) return [];
+
+  // Tách các biến thể nếu word chứa dấu phân cách (vd: "glasses, spectacles")
+  const parts = cleaned.split(/[,;/|]+/).map(s => s.trim()).filter(Boolean);
+  const variants = new Set();
+
+  parts.forEach(part => {
+    variants.add(part);
+
+    // Biến thể số nhiều / động từ chia phổ biến cho tiếng Anh
+    if (/^[a-zA-Z'-]+$/.test(part)) {
+      if (part.endsWith("ies") && part.length > 4) {
+        variants.add(part.slice(0, -3) + "y");
+      }
+      if (/(ches|shes|xes|zes|sses)$/i.test(part)) {
+        variants.add(part.slice(0, -2));
+      }
+      if (part.endsWith("s") && !part.endsWith("ss") && part.length > 3) {
+        variants.add(part.slice(0, -1));
+      }
+      if (part.endsWith("ed") && part.length > 4) {
+        variants.add(part.slice(0, -2));
+        variants.add(part.slice(0, -1));
+      }
+      if (part.endsWith("ing") && part.length > 5) {
+        variants.add(part.slice(0, -3));
+        variants.add(part.slice(0, -3) + "e");
+      }
+      variants.add(part + "s");
+      variants.add(part + "es");
+      variants.add(part + "ed");
+      variants.add(part + "ing");
+    }
+  });
+
+  // Sắp xếp từ dài nhất trước để ưu tiên khớp cụm/từ đầy đủ
+  return [...variants].sort((a, b) => b.length - a.length);
+}
+
 function createBlankedSentence(example, word) {
   const sentence = String(example || "");
-  const target = String(word || "").trim();
-  if (!target) return sentence;
+  const variants = buildWordVariants(word);
+  if (variants.length === 0) return sentence;
 
-  const escaped = escapeRegExp(target);
-
-  // 1. Khớp theo ranh giới từ (không phân biệt hoa/thường) cho từ Latin/ASCII
-  if (/^[a-zA-Z0-9\s'-]+$/.test(target)) {
-    const boundaryRegex = new RegExp(`\\b${escaped}\\b`, "i");
-    if (boundaryRegex.test(sentence)) {
-      return sentence.replace(boundaryRegex, "_____");
-    }
-
-    // 2. Khớp biến thể số nhiều/chia phổ biến (vd: glass -> glasses, watch -> watches)
-    const stem = target.replace(/(es|s|ed|ing)$/i, "");
-    if (stem.length >= 3) {
-      const stemRegex = new RegExp(`\\b${escapeRegExp(stem)}[a-zA-Z']*\\b`, "i");
-      if (stemRegex.test(sentence)) {
-        return sentence.replace(stemRegex, "_____");
+  // 1. Khớp theo ranh giới từ (không phân biệt hoa/thường)
+  for (const variant of variants) {
+    const escaped = escapeRegExp(variant);
+    if (/^[a-zA-Z0-9\s'-]+$/.test(variant)) {
+      const boundaryRegex = new RegExp(`\\b${escaped}\\b`, "i");
+      if (boundaryRegex.test(sentence)) {
+        return sentence.replace(boundaryRegex, "_____");
       }
     }
   }
 
-  // 3. Khớp trực tiếp không phân biệt hoa/thường (phù hợp tiếng Trung / cụm từ)
-  const plainRegex = new RegExp(escaped, "i");
-  if (plainRegex.test(sentence)) {
-    return sentence.replace(plainRegex, "_____");
+  // 2. Khớp trực tiếp (phù hợp tiếng Trung / cụm có ký tự đặc biệt)
+  for (const variant of variants) {
+    const escaped = escapeRegExp(variant);
+    const plainRegex = new RegExp(escaped, "i");
+    if (plainRegex.test(sentence)) {
+      return sentence.replace(plainRegex, "_____");
+    }
   }
 
-  // 4. Fallback nếu câu ví dụ không chứa từ gốc: chèn chỗ trống rõ ràng để không lộ đáp án
-  return `${sentence} (_____)`;
+  // 3. Nếu không khớp được từ nào thì giữ nguyên câu sạch (không gắn thêm (_____))
+  return sentence;
 }
 
 function isFillBlankActive() {
@@ -1905,12 +1941,16 @@ function startQuizFillBlank() {
 
   container.replaceChildren(fragment);
 
-  // Dọn value nếu trình duyệt/extension autofill ngay sau khi mount
-  requestAnimationFrame(() => {
+  // Xóa mọi giá trị bị tự điền (kể cả sau khi autofill/script khác chạy)
+  const clearPrefilledInputs = () => {
     container.querySelectorAll("input.quiz-input").forEach(inp => {
-      inp.value = "";
+      if (inp.value && document.activeElement !== inp) {
+        inp.value = "";
+      }
     });
-  });
+  };
+  requestAnimationFrame(clearPrefilledInputs);
+  setTimeout(clearPrefilledInputs, 150);
 
   syncSnowAlertBoxes();
   attachFillBlankGameObserver(container);
