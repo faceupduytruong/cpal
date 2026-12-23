@@ -1687,44 +1687,74 @@ function escapeRegExp(str) {
   return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+function normalizeText(str) {
+  return String(str || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[‐‑‒–—−]/g, "-");
+}
+
 function buildWordVariants(rawWord) {
   const cleaned = String(rawWord || "").trim();
   if (!cleaned) return [];
 
-  // Tách các biến thể nếu word chứa dấu phân cách (vd: "glasses, spectacles")
-  const parts = cleaned.split(/[,;/|]+/).map(s => s.trim()).filter(Boolean);
+  const parts = cleaned
+    .split(/[,;/|]+/)
+    .map(s => s.trim())
+    .filter(Boolean);
+
   const variants = new Set();
 
-  parts.forEach(part => {
-    variants.add(part);
+  const addForms = token => {
+    if (!token) return;
+    variants.add(token);
+    variants.add(normalizeText(token));
+
+    // Dạng bỏ/thêm gạch nối (first-hand <-> firsthand)
+    const noHyphen = token.replace(/[-‐‑‒–—−]+/g, "");
+    if (noHyphen && noHyphen !== token) {
+      variants.add(noHyphen);
+      variants.add(normalizeText(noHyphen));
+    }
 
     // Biến thể số nhiều / động từ chia phổ biến cho tiếng Anh
-    if (/^[a-zA-Z'-]+$/.test(part)) {
-      if (part.endsWith("ies") && part.length > 4) {
-        variants.add(part.slice(0, -3) + "y");
+    if (/^[a-zA-Z'-]+$/.test(token)) {
+      if (token.endsWith("ies") && token.length > 4) {
+        variants.add(token.slice(0, -3) + "y");
       }
-      if (/(ches|shes|xes|zes|sses)$/i.test(part)) {
-        variants.add(part.slice(0, -2));
+      if (/(ches|shes|xes|zes|sses)$/i.test(token)) {
+        variants.add(token.slice(0, -2));
       }
-      if (part.endsWith("s") && !part.endsWith("ss") && part.length > 3) {
-        variants.add(part.slice(0, -1));
+      if (token.endsWith("s") && !token.endsWith("ss") && token.length > 3) {
+        variants.add(token.slice(0, -1));
       }
-      if (part.endsWith("ed") && part.length > 4) {
-        variants.add(part.slice(0, -2));
-        variants.add(part.slice(0, -1));
+      if (token.endsWith("ed") && token.length > 4) {
+        variants.add(token.slice(0, -2));
+        variants.add(token.slice(0, -1));
       }
-      if (part.endsWith("ing") && part.length > 5) {
-        variants.add(part.slice(0, -3));
-        variants.add(part.slice(0, -3) + "e");
+      if (token.endsWith("ing") && token.length > 5) {
+        variants.add(token.slice(0, -3));
+        variants.add(token.slice(0, -3) + "e");
       }
-      variants.add(part + "s");
-      variants.add(part + "es");
-      variants.add(part + "ed");
-      variants.add(part + "ing");
+      variants.add(token + "s");
+      variants.add(token + "es");
+      variants.add(token + "ed");
+      variants.add(token + "ing");
     }
+  };
+
+  parts.forEach(part => {
+    addForms(part);
+    // Nếu là cụm từ, thử thêm từng từ dài >= 4 ký tự (bỏ qua từ nối phổ biến)
+    const stopWords = new Set(["a", "an", "the", "to", "of", "in", "on", "at", "for", "with", "and", "or"]);
+    part.split(/\s+/).forEach(w => {
+      const bare = w.replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$/g, "");
+      if (bare.length >= 4 && !stopWords.has(bare.toLowerCase())) {
+        addForms(bare);
+      }
+    });
   });
 
-  // Sắp xếp từ dài nhất trước để ưu tiên khớp cụm/từ đầy đủ
   return [...variants].sort((a, b) => b.length - a.length);
 }
 
@@ -1753,7 +1783,18 @@ function createBlankedSentence(example, word) {
     }
   }
 
-  // 3. Nếu không khớp được từ nào thì giữ nguyên câu sạch (không gắn thêm (_____))
+  // 3. Khớp sau khi chuẩn hóa dấu/gạch nối (giữ nguyên vị trí ký tự bằng cách tìm index gần đúng)
+  const normSentence = normalizeText(sentence);
+  for (const variant of variants) {
+    const normVariant = normalizeText(variant);
+    const idx = normSentence.toLowerCase().indexOf(normVariant.toLowerCase());
+    if (idx !== -1) {
+      return sentence.slice(0, idx) + "_____" + sentence.slice(idx + normVariant.length);
+    }
+  }
+
+  // Log để kiểm tra nhanh item nào trong JSON không khớp
+  console.warn("[QuizFillBlank] Không khớp được chỗ trống:", { word, example });
   return sentence;
 }
 
@@ -1872,6 +1913,15 @@ function startQuizFillBlank() {
     input.setAttribute("data-form-type", "other");
     input.value = "";
 
+    // Nếu script khác/autofill bơm đáp án vào ô khi chưa focus thì dọn ngay
+    let userTouched = false;
+    input.addEventListener("focus", () => { userTouched = true; }, { once: true });
+    input.addEventListener("input", () => {
+      if (!userTouched && input.value.trim().toLowerCase() === String(item.word).trim().toLowerCase()) {
+        input.value = "";
+      }
+    });
+
     const btn = document.createElement("button2");
     btn.type = "button";
     btn.textContent = "Check";
@@ -1941,7 +1991,6 @@ function startQuizFillBlank() {
 
   container.replaceChildren(fragment);
 
-  // Xóa mọi giá trị bị tự điền (kể cả sau khi autofill/script khác chạy)
   const clearPrefilledInputs = () => {
     container.querySelectorAll("input.quiz-input").forEach(inp => {
       if (inp.value && document.activeElement !== inp) {
@@ -1950,7 +1999,8 @@ function startQuizFillBlank() {
     });
   };
   requestAnimationFrame(clearPrefilledInputs);
-  setTimeout(clearPrefilledInputs, 150);
+  setTimeout(clearPrefilledInputs, 200);
+  setTimeout(clearPrefilledInputs, 800);
 
   syncSnowAlertBoxes();
   attachFillBlankGameObserver(container);
