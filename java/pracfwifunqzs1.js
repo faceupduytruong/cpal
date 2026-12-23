@@ -1633,9 +1633,6 @@ function createSnowGlassSVG(cardWidth = 650, cardHeight = 260, seed = 101, isPop
 
   function buildPoints(count, yShift) {
     if (isPopupBox) {
-      // 1. Sát mép cạnh trên (y: 1.5%..6.5%) để không che chữ "Sai..." / đáp án
-      // 2. Dày & rải đều ở vùng trống phía dưới các nút button (x: 20%..80%, y: 56%..95%)
-      // 3. Mép trái/phải ngoài vùng chữ giữa
       const pts = [];
       pts.push(...scatterInZone(w * 0.22, w * 0.78, h * 0.015, h * 0.065, 5, 1, 10));
       pts.push(...scatterInZone(w * 0.20, w * 0.80, h * 0.56, h * 0.95, 5, 4, 24));
@@ -1684,6 +1681,44 @@ function createSnowGlassSVG(cardWidth = 650, cardHeight = 260, seed = 101, isPop
 
   svg.appendChild(driftGroup);
   return svg;
+}
+
+function escapeRegExp(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function createBlankedSentence(example, word) {
+  const sentence = String(example || "");
+  const target = String(word || "").trim();
+  if (!target) return sentence;
+
+  const escaped = escapeRegExp(target);
+
+  // 1. Khớp theo ranh giới từ (không phân biệt hoa/thường) cho từ Latin/ASCII
+  if (/^[a-zA-Z0-9\s'-]+$/.test(target)) {
+    const boundaryRegex = new RegExp(`\\b${escaped}\\b`, "i");
+    if (boundaryRegex.test(sentence)) {
+      return sentence.replace(boundaryRegex, "_____");
+    }
+
+    // 2. Khớp biến thể số nhiều/chia phổ biến (vd: glass -> glasses, watch -> watches)
+    const stem = target.replace(/(es|s|ed|ing)$/i, "");
+    if (stem.length >= 3) {
+      const stemRegex = new RegExp(`\\b${escapeRegExp(stem)}[a-zA-Z']*\\b`, "i");
+      if (stemRegex.test(sentence)) {
+        return sentence.replace(stemRegex, "_____");
+      }
+    }
+  }
+
+  // 3. Khớp trực tiếp không phân biệt hoa/thường (phù hợp tiếng Trung / cụm từ)
+  const plainRegex = new RegExp(escaped, "i");
+  if (plainRegex.test(sentence)) {
+    return sentence.replace(plainRegex, "_____");
+  }
+
+  // 4. Fallback nếu câu ví dụ không chứa từ gốc: chèn chỗ trống rõ ràng để không lộ đáp án
+  return `${sentence} (_____)`;
 }
 
 function isFillBlankActive() {
@@ -1780,20 +1815,33 @@ function startQuizFillBlank() {
   const fragment = document.createDocumentFragment();
 
   selected.forEach((item, idx) => {
-    const sentenceWithBlank = item.example.replace(item.word, "_____");
+    const sentenceWithBlank = createBlankedSentence(item.example, item.word);
     const card = document.createElement("div");
     card.className = "card has-snow-glass";
-    card.innerHTML = `
-      <p class="sentence">${sentenceWithBlank}</p>
-      <input type="text" class="quiz-input" placeholder="Điền từ tiếng Trung">
-      <button2 type="button">Check</button2>
-    `;
 
+    const sentenceEl = document.createElement("p");
+    sentenceEl.className = "sentence";
+    sentenceEl.textContent = sentenceWithBlank;
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "quiz-input";
+    input.name = `qfb_answer_${idx}_${Date.now()}`;
+    input.placeholder = "Điền từ tiếng Trung";
+    input.autocomplete = "off";
+    input.autocapitalize = "off";
+    input.spellcheck = false;
+    input.setAttribute("autocomplete", "new-password");
+    input.setAttribute("data-lpignore", "true");
+    input.setAttribute("data-form-type", "other");
+    input.value = "";
+
+    const btn = document.createElement("button2");
+    btn.type = "button";
+    btn.textContent = "Check";
+
+    card.append(sentenceEl, input, btn);
     card.prepend(createSnowGlassSVG(650, 260, 200 + idx * 19, false));
-
-    const input = card.querySelector("input");
-    const btn = card.querySelector("button2");
-    const sentenceEl = card.querySelector(".sentence");
 
     btn.onclick = () => {
       if (input.value.trim().toLowerCase() === String(item.word).trim().toLowerCase()) {
@@ -1856,6 +1904,14 @@ function startQuizFillBlank() {
   });
 
   container.replaceChildren(fragment);
+
+  // Dọn value nếu trình duyệt/extension autofill ngay sau khi mount
+  requestAnimationFrame(() => {
+    container.querySelectorAll("input.quiz-input").forEach(inp => {
+      inp.value = "";
+    });
+  });
+
   syncSnowAlertBoxes();
   attachFillBlankGameObserver(container);
 
