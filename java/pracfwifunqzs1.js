@@ -8619,6 +8619,7 @@ function startUsageNoteEn() {
           const content = `
             <div style="text-align:center;">
               <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!</p>
+              <hr style="opacity:0.3; margin:10px 0;">
               <p style="margin:5px 0;">
                 Từ: <b style="font-size:2.4em;">${escapeHtmlText(item.word)}</b>
                 <b style="font-size:1.6em;color:cyan;">(${escapeHtmlText(item.pronounce || "chưa có pronounce")})</b>
@@ -8636,6 +8637,7 @@ function startUsageNoteEn() {
                 Ví dụ: <b style="font-size:1.6em;">${escapeHtmlText(item.example || "")}</b>
               </p>
               <p style="margin:5px 0;">Dịch ví dụ: ${escapeHtmlText(item.translation || "(chưa có dịch)")}</p>
+              <hr style="opacity:0.3; margin:10px 0;">
             </div>
           `;
 
@@ -8654,7 +8656,8 @@ function startUsageNoteEn() {
 
           const content = `
             <div style="text-align:center;">
-              <p style="margin:5px 0;color:red;font-size:2em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
+              <p style="margin:5px 0;color:red;font-size:1.5em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
+              <hr style="opacity:0.3; margin:10px 0;">
               <p style="margin:5px 0;">Bạn chọn: <b style="font-size:2.2em;color:orange;">${escapeHtmlText(pickedWord)}</b></p>
               <p style="margin:5px 0;">Đáp án đúng: <b style="font-size:2.2em;color:limegreen;">${escapeHtmlText(item.word)}</b>
                 <span style="color:cyan;">(${escapeHtmlText(item.pronounce || "")})</span>
@@ -8664,7 +8667,9 @@ function startUsageNoteEn() {
               <p style="margin:5px 0; font-size:1.1em; text-align:left;">
                 <b>Usage Note:</b> ${escapeHtmlText(item[fieldKey])}
               </p>
+              <hr style="opacity:0.3; margin:10px 0;">
               <p style="margin:8px 0;font-size:1.3em;color:orange;">(Hãy bấm lại vào từ đúng trên thẻ nhé!)</p>
+              <hr style="opacity:0.3; margin:10px 0;">
             </div>
           `;
 
@@ -8763,6 +8768,7 @@ function startUsageNoteVi() {
           const content = `
             <div style="text-align:center;">
               <p style="margin:5px 0;color:lime;font-size:1.5em;">✅ Chính xác! 正确! Zhèngquè!, Châng-chuyê!, Châng-chuyè!</p>
+              <hr style="opacity:0.3; margin:10px 0;">
               <p style="margin:5px 0;">
                 Từ: <b style="font-size:2.4em;">${escapeHtmlText(item.word)}</b>
                 <b style="font-size:1.6em;color:cyan;">(${escapeHtmlText(item.pronounce || "chưa có pronounce")})</b>
@@ -8780,6 +8786,7 @@ function startUsageNoteVi() {
                 Ví dụ: <b style="font-size:1.6em;">${escapeHtmlText(item.example || "")}</b>
               </p>
               <p style="margin:5px 0;">Dịch ví dụ: ${escapeHtmlText(item.translation || "(chưa có dịch)")}</p>
+              <hr style="opacity:0.3; margin:10px 0;">
             </div>
           `;
 
@@ -8798,7 +8805,8 @@ function startUsageNoteVi() {
 
           const content = `
             <div style="text-align:center;">
-              <p style="margin:5px 0;color:red;font-size:2em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
+              <p style="margin:5px 0;color:red;font-size:1.2em;">❌ Chưa đúng! 不太对! Bù tài duì!, Put-thài-tuỳ!, Bù-tài-tuỳ!</p>
+              <hr style="opacity:0.3; margin:10px 0;">
               <p style="margin:5px 0;">Bạn chọn: <b style="font-size:2.2em;color:orange;">${escapeHtmlText(pickedWord)}</b></p>
               <p style="margin:5px 0;">Đáp án đúng: <b style="font-size:2.2em;color:limegreen;">${escapeHtmlText(item.word)}</b>
                 <span style="color:cyan;">(${escapeHtmlText(item.pronounce || "")})</span>
@@ -8808,7 +8816,9 @@ function startUsageNoteVi() {
               <p style="margin:5px 0; font-size:1.1em; text-align:left;">
                 <b>Usage Note:</b> ${escapeHtmlText(item[fieldKey])}
               </p>
+              <hr style="opacity:0.3; margin:10px 0;">
               <p style="margin:8px 0;font-size:1.3em;color:orange;">(Hãy bấm lại vào từ đúng trên thẻ nhé!)</p>
+              <hr style="opacity:0.3; margin:10px 0;">
             </div>
           `;
 
