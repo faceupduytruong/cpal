@@ -94,5 +94,9 @@ const folderLinks = {
     url: 'https://hoangclub.vn/',
     thumbnail: 'https://www.dropbox.com/scl/fi/v48x0af8xr78df69rd2hn/hoangclub.vn.jpg?rlkey=v0tzt89q0qr4td9ky9cpac5em&st=s76g1gxj&raw=1'
   },
+  'Văn Học Đa Vũ Trụ': {
+    url: 'https://www.facebook.com/vanhocdavutru',
+    thumbnail: 'https://www.dropbox.com/scl/fi/0bzb2qb9bwle2tlqp8ypd/V-n-H-c-a-V-Tr.jpg?rlkey=yedobg1wta14bu9wat27jw5ez&st=ebn1b2oy&raw=1'
+  },
   // thêm các mục khác nếu cần
 };
