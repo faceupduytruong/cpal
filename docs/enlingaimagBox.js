@@ -699,6 +699,13 @@ container.innerHTML = `
 </div>
         <div class="caption">Game bắn tank</div>
       </div>
+
+     <div class="image-box">
+       <div onclick="openRightHalfPopup('https://santatracker.google.com/glider.html', 'SmartApp Popup', window.innerWidth*2+45, 745)">
+       <img src="https://www.dropbox.com/scl/fi/c0gy4g2fj2iof0f3gga1b/Santa-ph-t-qu.jpg?rlkey=t99ccx5av9nk7liqeexjkyveu&st=l05f96up&raw=1" alt="Ảnh 1">
+</div>
+        <div class="caption">Santa phát quà</div>
+      </div>
       
  </div>
 
