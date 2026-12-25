@@ -50,6 +50,10 @@ const folderLinks = {
     url: 'https://storylineonline.net/library/',
     thumbnail: 'https://www.dropbox.com/scl/fi/m85j5yqc3gscxhnxrv6pc/Storyline-Online.gif?rlkey=nq9czxadrq4rv00z3hbds7ofe&st=uj8t33xn&raw=1'
   },
+  'English Mug (Study Smart)': {
+    url: 'https://www.facebook.com/profile.php?id=61597079195748',
+    thumbnail: 'https://www.dropbox.com/scl/fi/5v435hxl45250klxqmmrr/English-Mug-Study-Smart.gif?rlkey=tbfqg0040pbymtjmtmm0c43ta&st=nc3vj9hk&raw=1'
+  },
   'BetterSpeak': {
     url: 'https://www.facebook.com/profile.php?id=61578857345477&sk=reels_tab',
     thumbnail: 'https://www.dropbox.com/scl/fi/s5avswgfnnvn7ac1546vj/BetterSpeak.jpg?rlkey=7ncveoi6zrz7e6ti7ml91oqhi&st=on3hmm9f&raw=1'
