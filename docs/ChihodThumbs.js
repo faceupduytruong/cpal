@@ -110,6 +110,10 @@ const folderLinks = {
     url: 'https://www.facebook.com/lethinh.dt',
     thumbnail: 'https://www.dropbox.com/scl/fi/vqws00bhmrw9xy4fwe8h5/L-V-n-Th-nh.gif?rlkey=h446897vmd093jafa6qpcliuy&st=9g8riner&raw=1',
   },
+  'ChillDino (Đồng hành cùng con)': {
+    url: 'https://www.facebook.com/chilldino.vn/',
+    thumbnail: 'https://www.dropbox.com/scl/fi/0z7fuf2dgh4h6jb2e2uzy/ChillDino-ng-h-nh-c-ng-con.webp?rlkey=gbsjlngaj5p5hhte7fig35kmw&st=2obi0jh2&raw=1',
+  },
  'Future Me': {
     url: 'https://www.facebook.com/futuremeV/reels/',
     thumbnail: 'https://www.dropbox.com/scl/fi/bv2eqs9zbuo49fx1giu6k/Future-Me.png?rlkey=xjyb7413oa4vbfj7wkp6t4qgt&st=1w20jca3&raw=1'
