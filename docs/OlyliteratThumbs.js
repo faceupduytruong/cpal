@@ -50,10 +50,6 @@ const folderLinks = {
     url: 'https://www.facebook.com/tramvan.thcs',
     thumbnail: 'https://www.dropbox.com/scl/fi/lfz20t38dke6k2auajohy/Tr-m-v-n.jpg?rlkey=h89xxykwa4a7kyp4o5htb68ox&st=07mo9i4f&raw=1'
   },
- 'VietJack THPT Official': {
-    url: 'https://www.youtube.com/@vietjackthptofficial5597/playlists',
-    thumbnail: 'https://www.dropbox.com/scl/fi/t6it61b6fujtsgz7ix1t3/VietJack-THPT-Official.gif?rlkey=an1il9lgnsmxrz7mfhw169ydx&st=gbqgfm0t&raw=1'
-  },
   'Văn Vở': {
     url: 'https://www.youtube.com/@xinchaotoilavanvo/videos',
     thumbnail: 'https://www.dropbox.com/scl/fi/q7a3wldzx0m6frsna4w3g/V-n-V.jpg?rlkey=73fh1zj42vdpd9rzxt2jfhrl3&st=xrel0i5h&raw=1'
