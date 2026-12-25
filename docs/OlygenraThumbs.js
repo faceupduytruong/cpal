@@ -54,6 +54,10 @@ const folderLinks = {
     url: 'https://www.facebook.com/danghuyeducation',
     thumbnail: 'https://www.dropbox.com/scl/fi/6vyup848judvxu569wxav/ng-Huy-Education.png?rlkey=8tq5mhwnzb1wdlj23y7c40b92&st=dcoab3mi&raw=1',
   },
+  'VietJack THPT Official': {
+    url: 'https://www.youtube.com/@vietjackthptofficial5597/playlists',
+    thumbnail: 'https://www.dropbox.com/scl/fi/t6it61b6fujtsgz7ix1t3/VietJack-THPT-Official.gif?rlkey=an1il9lgnsmxrz7mfhw169ydx&st=gbqgfm0t&raw=1'
+  },
   'Ôn luyện': {
     url: 'https://www.facebook.com/onluyen.vn',
     thumbnail: 'https://www.dropbox.com/scl/fi/ibicltd5uis166uvdium1/n-luy-n.jpg?rlkey=5n2qe5fef10hr5vvz86zmjxea&st=9sbphx55&raw=1',
