@@ -342,3 +342,5 @@ const folderLinks = {
     url: 'https://www.youtube.com/@TheDreamWeaver-m6o/videos',
     thumbnail: 'https://www.dropbox.com/scl/fi/j13ghhk924gane1i550sj/The-Dream-Weaver.jpg?rlkey=g9338w00x9y7y4udieeo5p40l&st=m15ciz32&raw=1',
   },
+  // thêm các mục khác nếu cần
+};
