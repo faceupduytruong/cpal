@@ -82,9 +82,13 @@ const folderLinks = {
     url: 'https://www.facebook.com/tienganhCapu/reels/',
     thumbnail: 'https://www.dropbox.com/scl/fi/bvw8wa2jtkbblekyz6sxq/H-c-Ti-ng-Anh-c-ng-Capu.jpg?rlkey=k6z6wwucs9oml3bd8rhc35f6j&st=34pdphdt&raw=1'
   },
-  'Thế Giới Anh Ngữ Của Bé': {
+  'Thế Giới Anh Ngữ Của Bé 1': {
     url: 'https://www.facebook.com/profile.php?id=61578459320975&sk=reels_tab',
     thumbnail: 'https://www.dropbox.com/scl/fi/5r4zlpthidq20xv7d4l26/Th-Gi-i-Anh-Ng-C-a-B.jpg?rlkey=28wfy14l7rycbaekr82m6bxab&st=m7hzih3w&raw=1'
+  },
+  'Thế Giới Anh Ngữ Của Bé 2': {
+    url: 'https://www.facebook.com/profile.php?id=61588053111535&sk=reels_tab',
+    thumbnail: 'https://www.dropbox.com/scl/fi/5r4zlpthidq20xv7d4l26/Th-Gi-i-Anh-Ng-C-a-B.jpg?rlkey=28wfy14l7rycbaekr82m6bxab&st=gqgrzswn&raw=1'
   },
   'Bố Cùng Con Học Tiếng Anh': {
     url: 'https://www.facebook.com/profile.php?id=61590263083967&sk=reels_tab',
@@ -93,10 +97,6 @@ const folderLinks = {
   'Trạm Tiếng Anh Nhí': {
     url: 'https://www.facebook.com/profile.php?id=61591279779526&sk=reels_tab',
     thumbnail: 'https://www.dropbox.com/scl/fi/j1c7x7koutbwi3vg7db3w/Tr-m-Ti-ng-Anh-Nh.jpg?rlkey=iho6cavdxxc62dfu9k95cegbm&st=cy64qm3h&raw=1'
-  },
-  'Thế Giới Anh Ngữ Của Bé': {
-    url: 'https://www.facebook.com/profile.php?id=61588053111535&sk=reels_tab',
-    thumbnail: 'https://www.dropbox.com/scl/fi/5r4zlpthidq20xv7d4l26/Th-Gi-i-Anh-Ng-C-a-B.jpg?rlkey=28wfy14l7rycbaekr82m6bxab&st=gqgrzswn&raw=1'
   },
   'Trung tâm ngoại ngữ Thần Tốc': {
     url: 'https://www.facebook.com/profile.php?id=100091225930364&sk=reels_tab',
