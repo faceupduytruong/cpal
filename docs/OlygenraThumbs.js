@@ -42,6 +42,14 @@ const folderLinks = {
     url: 'https://gamem.baitap365.com/',
     thumbnail: 'https://www.dropbox.com/scl/fi/f296brmypve1yyr7andqq/Gamem-b-i-t-p-365.jpg?rlkey=4gb47t28dnnd5j8vhked951kz&st=pk2ksybj&raw=1',
   },
+  'Bamedonghanh (Web)': {
+    url: 'https://bamedonghanh.pro.vn/',
+    thumbnail: 'https://www.dropbox.com/scl/fi/nhh7lwr919qxl4w34hm9j/Bamedonghanh-Web.jpg?rlkey=0vtmksfrqv9bhcv7ydvt06m7a&st=or7tpqyd&raw=1',
+  },
+  'Ba mẹ đồng hành (Facebook)': {
+    url: 'https://www.facebook.com/profile.php?id=61596719128095',
+    thumbnail: 'https://www.dropbox.com/scl/fi/8ntwwn6uj11tmnhk0uvt2/Ba-m-ng-h-nh-Facebook.jpg?rlkey=2hkhhmv0dd6jey83xvkyxna2c&st=manrmbn6&raw=1',
+  },
   'Ôn luyện': {
     url: 'https://www.facebook.com/onluyen.vn',
     thumbnail: 'https://www.dropbox.com/scl/fi/ibicltd5uis166uvdium1/n-luy-n.jpg?rlkey=5n2qe5fef10hr5vvz86zmjxea&st=9sbphx55&raw=1',
