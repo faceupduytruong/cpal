@@ -104,5 +104,9 @@ const folderLinks = {
     url: 'https://www.facebook.com/profile.php?id=100094622246217',
     thumbnail: 'https://www.dropbox.com/scl/fi/olv6d0maziflur24euo6g/ChemVanAn-i-tuy-n-H-a-QG.gif?rlkey=ugp03kf2ncb5gdr96ri8o6lha&st=7u15vd7t&raw=1',
   },
+  'Ôn Thi Đại Học Cấp Tốc': {
+    url: 'https://www.youtube.com/@%C3%94nThi%C4%90%E1%BA%A1iH%E1%BB%8DcC%E1%BA%A5pT%E1%BB%91c/shorts',
+    thumbnail: 'https://www.dropbox.com/scl/fi/meigx7xabrhgfzkg6fgbx/n-Thi-i-H-c-C-p-T-c.gif?rlkey=hfwuwiuzoyqg8v8alkceioau3&st=0rkrcdbc&raw=1',
+  },
   // thêm các mục khác nếu cần
 };
