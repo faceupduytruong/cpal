@@ -34,7 +34,11 @@ const folderLinks = {
     url: 'https://translate.google.com.vn/?lfhs=2&sl=en&tl=vi&op=translate',
     thumbnail: 'https://www.dropbox.com/scl/fi/6686b8zwwloagxpcjanql/Google-Translate.jpg?rlkey=62s6qak72385hqbiod8414f1b&st=suqz7c3v&raw=1',
   },
-  'Cổng luyện thi tiểu học': {
+  'Ôn luyện': {
+    url: 'https://www.facebook.com/onluyen.vn',
+    thumbnail: 'https://www.dropbox.com/scl/fi/ibicltd5uis166uvdium1/n-luy-n.jpg?rlkey=5n2qe5fef10hr5vvz86zmjxea&st=9sbphx55&raw=1',
+  },
+  'Cổng luyện thi tiểu học (Toán - Anh)': {
     url: 'https://thitong.io.vn/',
     thumbnail: 'https://www.dropbox.com/scl/fi/pnyvke7f43frjakumsbku/C-ng-luy-n-thi-ti-u-h-c.jpg?rlkey=b1bmj98rblj5zxl4iexsulk0c&st=til9dga5&raw=1',
   },
