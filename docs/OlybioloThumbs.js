@@ -58,5 +58,9 @@ const folderLinks = {
     url: 'https://www.youtube.com/@tridangfamily301/playlists',
     thumbnail: 'https://www.dropbox.com/scl/fi/yrpkrkxlx47v8febthhqy/Tri-Dang-family.webp?rlkey=qb09kj9wgn0vx9n9vwfmvkzfq&st=orja3vb3&raw=1',
   },
+  'KianaOSCE (Giải phẫu)': {
+    url: 'https://arkparado.github.io/KianaOSCE/',
+    thumbnail: 'https://www.dropbox.com/scl/fi/hx728cn48bkb83t8kqfxp/KianaOSCE-Gi-i-ph-u.webp?rlkey=qwfg1a3me8oeiefm9ppi7e42c&st=hn2yrvt0&raw=1',
+  },
   // thêm các mục khác nếu cần
 };
