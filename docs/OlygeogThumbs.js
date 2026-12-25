@@ -50,5 +50,9 @@ const folderLinks = {
     url: 'https://www.youtube.com/@nguyenbadungl478/videos',
     thumbnail: 'https://www.dropbox.com/scl/fi/raetv5cem98dla1d0cyl8/Nguy-n-B-D-ng-L.jpg?rlkey=o2phlg9yj7y2enesex63wbbhf&st=h1cos40s&raw=1',
   },
+  'Nạp Kiến Thức': {
+    url: 'https://www.facebook.com/profile.php?id=61597609769444',
+    thumbnail: 'https://www.dropbox.com/scl/fi/ngh65n61bzxm49cv0ryli/N-p-Ki-n-Th-c.jpg?rlkey=h39thzmjjeixk30a9qjef14hp&st=l07yzdj3&raw=1',
+  },
   // thêm các mục khác nếu cần
 };
