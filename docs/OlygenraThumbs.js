@@ -50,6 +50,10 @@ const folderLinks = {
     url: 'https://www.facebook.com/profile.php?id=61596719128095',
     thumbnail: 'https://www.dropbox.com/scl/fi/8ntwwn6uj11tmnhk0uvt2/Ba-m-ng-h-nh-Facebook.jpg?rlkey=2hkhhmv0dd6jey83xvkyxna2c&st=manrmbn6&raw=1',
   },
+  'Đăng Huy Education': {
+    url: 'https://www.facebook.com/danghuyeducation',
+    thumbnail: 'https://www.dropbox.com/scl/fi/6vyup848judvxu569wxav/ng-Huy-Education.png?rlkey=8tq5mhwnzb1wdlj23y7c40b92&st=dcoab3mi&raw=1',
+  },
   'Ôn luyện': {
     url: 'https://www.facebook.com/onluyen.vn',
     thumbnail: 'https://www.dropbox.com/scl/fi/ibicltd5uis166uvdium1/n-luy-n.jpg?rlkey=5n2qe5fef10hr5vvz86zmjxea&st=9sbphx55&raw=1',
