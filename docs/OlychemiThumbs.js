@@ -96,5 +96,13 @@ const folderLinks = {
     url: 'https://www.facebook.com/chemistry.khhh',
     thumbnail: 'https://www.dropbox.com/scl/fi/73ickutf69r7h3q2r141u/CHEMUS-Khoa-h-c-Ho-h-c.png?rlkey=xwzpmqgrkfd3tfioaf6mkql3u&st=nyt54fqf&raw=1',
   },
+  'ChemVanAn (Đề thi HSG Hóa)': {
+    url: 'https://chemvanan.com/kho-tai-lieu',
+    thumbnail: 'https://www.dropbox.com/scl/fi/08z5e53ecvook5bgjz483/Chemvanan-thi-HSG-H-a.gif?rlkey=3ecyvj0nr9538sotszk0tefxi&st=wrnnfq6a&raw=1',
+  },
+  'ChemVanAn - Đội tuyển Hóa QG': {
+    url: 'https://www.facebook.com/profile.php?id=100094622246217',
+    thumbnail: 'https://www.dropbox.com/scl/fi/olv6d0maziflur24euo6g/ChemVanAn-i-tuy-n-H-a-QG.gif?rlkey=ugp03kf2ncb5gdr96ri8o6lha&st=7u15vd7t&raw=1',
+  },
   // thêm các mục khác nếu cần
 };
