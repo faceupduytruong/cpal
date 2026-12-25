@@ -182,10 +182,6 @@ const folderLinks = {
     url: 'https://www.facebook.com/profile.php?id=61579642148739',
     thumbnail: 'https://www.dropbox.com/scl/fi/f9aw5bp3sjuwbvy0ka3y5/Nu-i-con-thi-n-t-i.png?rlkey=rru2ndgtm7s7sdueow28ol8iv&st=oiecr8y9&raw=1',
   },
-  'Đăng Huy Education': {
-    url: 'https://www.facebook.com/danghuyeducation/photos',
-    thumbnail: 'https://www.dropbox.com/scl/fi/6vyup848judvxu569wxav/ng-Huy-Education.png?rlkey=8tq5mhwnzb1wdlj23y7c40b92&st=dcoab3mi&raw=1',
-  },
   'Tài liệu môn Toán': {
     url: 'https://tailieumontoan.com/',
     thumbnail: 'https://www.dropbox.com/scl/fi/0ddtzpt8x6vr5vhthhi0y/T-i-li-u-m-n-to-n.avif?rlkey=h7t58hkejai8yic3aqrbgv7qc&st=yi5c79q5&raw=1',
@@ -221,14 +217,6 @@ const folderLinks = {
    'NAVI Math (Facebook)': {
     url: 'https://www.facebook.com/profile.php?id=61595122867577',
     thumbnail: 'https://www.dropbox.com/scl/fi/krpgbsoxhaahpgzo50pjr/NAVI-Math-Facebook.png?rlkey=h3vzy5o5v165e69zxdp58szs5&st=zomo69qx&raw=1',
-  },
-   'Bamedonghanh (Web)': {
-    url: 'https://bamedonghanh.pro.vn/',
-    thumbnail: 'https://www.dropbox.com/scl/fi/nhh7lwr919qxl4w34hm9j/Bamedonghanh-Web.jpg?rlkey=0vtmksfrqv9bhcv7ydvt06m7a&st=or7tpqyd&raw=1',
-  },
-   'Ba mẹ đồng hành (Facebook)': {
-    url: 'https://www.facebook.com/profile.php?id=61596719128095',
-    thumbnail: 'https://www.dropbox.com/scl/fi/8ntwwn6uj11tmnhk0uvt2/Ba-m-ng-h-nh-Facebook.jpg?rlkey=2hkhhmv0dd6jey83xvkyxna2c&st=manrmbn6&raw=1',
   },
   // thêm các mục khác nếu cần
 };
