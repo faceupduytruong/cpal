@@ -182,6 +182,10 @@ const folderLinks = {
     url: 'https://www.youtube.com/@khamphamoithu88/shorts/',
     thumbnail: 'https://www.dropbox.com/scl/fi/gw989s4a77jo67j5eikz8/Kh-m-Ph-M-i-Th.avif?rlkey=2hx2u35tsuf85rvobdwwzptcl&st=gip1pyuv&raw=1',
   },
+  'Tech hôm nay': {
+    url: 'https://www.youtube.com/@TechH%C3%B4mNay',
+    thumbnail: 'https://www.dropbox.com/scl/fi/xs6rewjhn59iun6q30og2/Tech-H-m-Nay.webp?rlkey=8tzrbdok9z7dzbqezlizu94yu&st=mypbjky6&raw=1',
+  },
   'Ve Chai': {
     url: 'https://www.facebook.com/AiBanVeChaiHon/reels/',
     thumbnail: 'https://www.dropbox.com/scl/fi/ep3fa0756i7vjbtfziq3h/Ve-Chai.gif?rlkey=3ow81tyhzsmklux9exo6fl4yd&st=8iupwapp&raw=1',
