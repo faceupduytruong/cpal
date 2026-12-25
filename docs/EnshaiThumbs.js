@@ -42,6 +42,10 @@ const folderLinks = {
     url: 'https://www.facebook.com/bookandaudio',
     thumbnail: 'https://www.dropbox.com/scl/fi/oz4octczfrmx684n79w2c/Book-Audio-Language-Club.png?rlkey=te8bzs57r25k0hv83gojtu8jj&st=53n44sv&raw=1'
   },
+  'Storyline Online': {
+    url: 'https://storylineonline.net/library/',
+    thumbnail: 'https://www.dropbox.com/scl/fi/m85j5yqc3gscxhnxrv6pc/Storyline-Online.gif?rlkey=nq9czxadrq4rv00z3hbds7ofe&st=uj8t33xn&raw=1'
+  },
   'BetterSpeak': {
     url: 'https://www.facebook.com/profile.php?id=61578857345477&sk=reels_tab',
     thumbnail: 'https://www.dropbox.com/scl/fi/s5avswgfnnvn7ac1546vj/BetterSpeak.jpg?rlkey=7ncveoi6zrz7e6ti7ml91oqhi&st=on3hmm9f&raw=1'
