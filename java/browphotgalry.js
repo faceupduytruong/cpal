@@ -2,6 +2,10 @@ let currentFolder = '';
 let currentIndex = 0;
 let panzoomInstance = null;
 
+// Biến lưu trạng thái tìm kiếm theo tên ảnh
+let lastSearchQuery = '';
+let searchResults = [];
+let searchCursor = 0;
 
 // 👉 Đường dẫn gốc tới Netlify
 const baseURL = document.getElementById('base-url').value;
@@ -32,20 +36,39 @@ for (const folderName in folders) {
   });
 }
 
-// 👉 Mở popup hiển thị toàn bộ ảnh trong folder
+// 👉 Mở popup hiển thị toàn bộ ảnh trong folder (kèm tên ảnh)
 function openFolderPopup(folderName) {
   gallery.innerHTML = '';
   currentFolder = folderName;
 
+  // Reset trạng thái tìm kiếm mỗi khi mở folder mới
+  lastSearchQuery = '';
+  searchResults = [];
+  searchCursor = 0;
+
   folders[folderName].forEach((filename, index) => {
+    // Khung bọc ảnh + tên ảnh
+    const card = document.createElement('div');
+    card.classList.add('gallery-item');
+    card.dataset.index = index;
+
     const img = document.createElement('img');
     img.src = `${baseURL}${folderName}/${filename}`;
     img.alt = filename;
     img.classList.add('thumbnail');
     img.dataset.index = index;
-    gallery.appendChild(img);
 
-    // Zoom ảnh khi click (giữ nguyên)
+    // Thẻ hiển thị tên ảnh
+    const caption = document.createElement('div');
+    caption.classList.add('photo-name');
+    caption.textContent = `${index + 1}. ${filename}`;
+    caption.title = filename; // Rê chuột vào sẽ thấy đầy đủ tên nếu bị cắt
+
+    card.appendChild(img);
+    card.appendChild(caption);
+    gallery.appendChild(card);
+
+    // Zoom ảnh khi click
     img.addEventListener('click', (e) => {
       e.stopPropagation();
       currentIndex = index;
@@ -55,6 +78,7 @@ function openFolderPopup(folderName) {
       zoomCloseBtn.style.display = 'block';
     });
   });
+
   popup.style.display = 'block';
 }
 
@@ -77,53 +101,23 @@ zoomPopup.addEventListener('click', (e) => {
     zoomImg.classList.remove('rainbow-glow');
     zoomImg.classList.remove('zoomed');
     if (panzoomInstance) panzoomInstance.destroy();
-    panzoomInstance = Panzoom(zoomImg, {
-    maxScale: 5,
-    contain: 'outside'
-});
-
-// 👉 Reset zoom và vị trí về gốc mỗi khi ảnh mới được hiển thị
-panzoomInstance.setTransform({ scale: 1, x: 0, y: 0 });
-
-// ✅ Hiện nút đóng ngay khi ảnh được hiển thị
-zoomCloseBtn.style.display = 'block';
-
-// 👉 Cho phép cuộn chuột để zoom
-panzoomContainer.parentElement.addEventListener('wheel', panzoomInstance.zoomWithWheel);
-
-// Cho phép kéo bằng chuột
-panzoomContainer.addEventListener('mousedown', panzoomInstance.pan);
-
-    currentFolder = '';
-    currentIndex = 0;
+    panzoomInstance = null;
   }
 });
 
 // 👉 Double click vào hình thì Zoom hình
 zoomImg.addEventListener('dblclick', () => {
+  if (!panzoomInstance) return;
   zoomImg.classList.toggle('zoomed');
   panzoomInstance.zoomIn();
-  panzoomInstance.setTransform({ scale: 1, x: 0, y: 0 });
 });
 
 // 👉 Click vào hình thì nút Zoom Close hiện ra
 zoomImg.addEventListener('click', () => {
   zoomCloseBtn.style.display = 'block';
-  panzoomInstance.setTransform({ scale: 1, x: 0, y: 0 });
 });
 
-// 👉 Nút Zoom Close luôn luôn hiện ra
-zoomCloseBtn.addEventListener('click', () => {
-  zoomPopup.style.display = 'block';
-  zoomImg.classList.remove('rainbow-glow');
-  zoomImg.classList.remove('zoomed');
-  zoomCloseBtn.style.display = 'none';
-  if (panzoomInstance) panzoomInstance.destroy();
-  panzoomInstance.setTransform({ scale: 1, x: 0, y: 0 });
-});
-
-
-// 👉 Hàm để Zoom Image
+// 👉 Hàm để Zoom Image (hiển thị kèm tên ảnh ở counter)
 function updateZoomImage() {
   const filename = folders[currentFolder][currentIndex];
   const newSrc = `${baseURL}${currentFolder}/${filename}`;
@@ -134,96 +128,125 @@ function updateZoomImage() {
     zoomImg.classList.remove('zoomed');
     zoomImg.classList.remove('rainbow-glow');
     zoomImg.classList.add('rainbow-glow');
-    document.getElementById('image-counter').textContent = `Photo ${currentIndex + 1} / ${folders[currentFolder].length}`;
+    document.getElementById('image-counter').textContent =
+      `Photo ${currentIndex + 1} / ${folders[currentFolder].length} — ${filename}`;
     if (panzoomInstance) panzoomInstance.destroy();
     panzoomInstance = Panzoom(zoomImg, {
       maxScale: 5,
       contain: 'outside'
     });
-
-    // ✅ Hiện nút đóng ngay khi ảnh được hiển thị
     panzoomInstance.setTransform({ scale: 1, x: 0, y: 0 });
     zoomCloseBtn.style.display = 'block';
-
-    // (Không cần gán lại sự kiện click nữa)
   }, 200);
 }
 
 // 👉 Hàm xử lý cuộn đến hình có index nhập vào
 function scrollToPhotoByIndex(index) {
-  const target = gallery.querySelector(`img[data-index="${index}"]`);
+  const target = gallery.querySelector(`.gallery-item[data-index="${index}"]`);
   if (target) {
     target.scrollIntoView({
       behavior: 'smooth',
       block: 'center'
     });
 
-    // Tuỳ chọn: highlight ảnh vừa cuộn tới
+    // Highlight thẻ ảnh vừa cuộn tới
     target.classList.add('highlighted');
     setTimeout(() => {
       target.classList.remove('highlighted');
-    }, 1000);
+    }, 1500);
   }
 }
 
-// 👉 Click nút Next để di chuyển ảnh trước
+// 👉 Click nút Next để di chuyển ảnh kế tiếp
 document.getElementById('next-btn').addEventListener('click', () => {
   if (currentFolder) {
     currentIndex = (currentIndex + 1) % folders[currentFolder].length;
     updateZoomImage();
-    panzoomInstance.setTransform({ scale: 1, x: 0, y: 0 });
   }
 });
 
-// 👉 Click nút Prev để di chuyển ảnh sau
+// 👉 Click nút Prev để di chuyển ảnh trước
 document.getElementById('prev-btn').addEventListener('click', () => {
   if (currentFolder) {
     currentIndex = (currentIndex - 1 + folders[currentFolder].length) % folders[currentFolder].length;
     updateZoomImage();
-    panzoomInstance.setTransform({ scale: 1, x: 0, y: 0 });
   }
 });
 
-// 👉 Hiện nút Close khi Zoom ảnh
-document.getElementById('zoom-close').addEventListener('click', () => {
+// 👉 Đóng khi nhấn nút Zoom Close
+zoomCloseBtn.addEventListener('click', () => {
   zoomPopup.style.display = 'none';
   zoomImg.classList.remove('rainbow-glow');
   zoomImg.classList.remove('zoomed');
-  document.getElementById('zoom-close').style.display = 'none';
+  zoomCloseBtn.style.display = 'none';
   if (panzoomInstance) panzoomInstance.destroy();
-  panzoomInstance.setTransform({ scale: 1, x: 0, y: 0 });
+  panzoomInstance = null;
 });
 
 // 👉 Ấn Esc để thoát Zoom ảnh
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    // Nếu đang mở zoom ảnh thì đóng lại
     if (zoomPopup.style.display === 'flex') {
       zoomPopup.style.display = 'none';
       zoomImg.classList.remove('rainbow-glow');
       zoomImg.classList.remove('zoomed');
       zoomCloseBtn.style.display = 'none';
       if (panzoomInstance) panzoomInstance.destroy();
-      panzoomInstance.setTransform({ scale: 1, x: 0, y: 0 });
+      panzoomInstance = null;
     }
-
-    // Nếu đang mở gallery popup thì đóng lại
     if (popup.style.display === 'block') {
       popup.style.display = 'none';
     }
   }
 });
 
-// 👉 Cuộn đến ảnh có index nhập vào
+// 👉 Nút "See Photo": tìm theo SỐ THỨ TỰ hoặc TÊN ẢNH (bấm lần lượt để nhảy qua các kết quả)
 document.getElementById('scroll-to-photo-btn').addEventListener('click', () => {
-  const input = document.getElementById('photo-index-input').value.trim();
-  const index = parseInt(input, 10) - 1;
+  if (!currentFolder) return;
+  const inputEl = document.getElementById('photo-index-input');
+  const query = inputEl.value.trim();
 
-  if (!isNaN(index) && currentFolder && index >= 0 && index < folders[currentFolder].length) {
-    scrollToPhotoByIndex(index);
-  } else {
-    alert(`Số thứ tự không hợp lệ. Folder "${currentFolder}" có ${folders[currentFolder].length} ảnh.`);
+  if (!query) {
+    alert('Vui lòng nhập số thứ tự hoặc tên ảnh cần tìm.');
+    return;
   }
+
+  // Trường hợp 1: Nhập toàn số -> nhảy tới đúng số thứ tự
+  if (/^\d+$/.test(query)) {
+    const index = parseInt(query, 10) - 1;
+    if (index >= 0 && index < folders[currentFolder].length) {
+      scrollToPhotoByIndex(index);
+    } else {
+      alert(`Số thứ tự không hợp lệ. Folder "${currentFolder}" có ${folders[currentFolder].length} ảnh.`);
+    }
+    return;
+  }
+
+  // Trường hợp 2: Nhập tên ảnh / từ khóa -> duyệt tuần tự từng kết quả khớp
+  const normalizedQuery = query.toLowerCase();
+
+  // Nếu đổi từ khóa mới thì lọc lại danh sách kết quả
+  if (normalizedQuery !== lastSearchQuery) {
+    lastSearchQuery = normalizedQuery;
+    searchResults = [];
+    searchCursor = 0;
+
+    folders[currentFolder].forEach((filename, idx) => {
+      if (filename.toLowerCase().includes(normalizedQuery)) {
+        searchResults.push(idx);
+      }
+    });
+  }
+
+  if (searchResults.length === 0) {
+    alert(`Không tìm thấy ảnh nào chứa "${query}" trong folder "${currentFolder}".`);
+    return;
+  }
+
+  // Cuộn tới kết quả hiện tại và tăng con trỏ cho lần bấm tiếp theo
+  const targetIndex = searchResults[searchCursor];
+  scrollToPhotoByIndex(targetIndex);
+  searchCursor = (searchCursor + 1) % searchResults.length;
 });
 
 // 👉 Xử lý các folderLinks, click vào sẽ mở Popup
