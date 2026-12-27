@@ -292,5 +292,17 @@ const folderLinks = {
     url: 'https://wovia.net/',
     thumbnail: 'https://www.dropbox.com/scl/fi/3kyzxkwagskzkevzbcqzn/Wovia.net-Web.jpg?rlkey=l6u5hk69gr7gt934yi39do6no&st=k3xp17yc&raw=1'
   },
+  'Du Hoa Ký (Web)': {
+    url: 'https://duhoaky.itiengtrung.com/play',
+    thumbnail: 'https://www.dropbox.com/scl/fi/s4gagxm8osicns9svm386/Du-Hoa-K-Web.jpg?rlkey=lko25joot4cjnn2wnqxzle7m3&st=em563ugm&raw=1'
+  },
+  'Cô Tuyết Tiếng Trung (Web)': {
+    url: 'https://cotuyet.itiengtrung.com/',
+    thumbnail: 'https://www.dropbox.com/scl/fi/yry2zqi5urq01xx76xqjn/C-Tuy-t-Ti-ng-Trung-Web.webp?rlkey=kkehs2tv3zexfdcqbu5f5cf2l&st=z1jyn2x9&raw=1'
+  },
+  'Cô Tuyết 映雪老师 (Facebook)': {
+    url: 'https://www.facebook.com/profile.php?id=61596256052670',
+    thumbnail: 'https://www.dropbox.com/scl/fi/nhbuoyrz1ybewzpmzu1mx/C-Tuy-t-Facebook.jpg?rlkey=1hojn9gj6ce5lvory5k6w3j5j&st=jlxa71n1&raw=1'
+  },
   // thêm các mục khác nếu cần
 };
