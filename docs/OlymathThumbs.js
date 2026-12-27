@@ -214,5 +214,9 @@ const folderLinks = {
     url: 'https://www.facebook.com/profile.php?id=61595122867577',
     thumbnail: 'https://www.dropbox.com/scl/fi/krpgbsoxhaahpgzo50pjr/NAVI-Math-Facebook.png?rlkey=h3vzy5o5v165e69zxdp58szs5&st=zomo69qx&raw=1',
   },
+   'Lỗi hay sai Toán 12 (Web)': {
+    url: 'https://moonlit-hotteok-edfe87.netlify.app/',
+    thumbnail: 'https://www.dropbox.com/scl/fi/9knf9dq84iflcvb1ykhkk/L-i-hay-sai-To-n-12-Web.jpg?rlkey=25u475dt9bnqvr213oreptlkp&st=3d33dn7o&raw=1',
+  },
   // thêm các mục khác nếu cần
 };
