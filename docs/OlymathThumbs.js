@@ -190,7 +190,7 @@ const folderLinks = {
     url: 'https://www.facebook.com/profile.php?id=100093079451170',
     thumbnail: 'https://www.dropbox.com/scl/fi/j81u84fjxmlzxjkssakvp/DPAD-Luy-n-Thi-i-H-c-M-n-TO-N.jpg?rlkey=58i1ehzope0024m5of64xbuoq&st=6gf50lmr&raw=1',
   },
-  'RubyMath - Toán chuyên & HSG THCS': {
+  'RubyMath - Chuyên & HSG THCS': {
     url: 'https://www.facebook.com/profile.php?id=61597013853149',
     thumbnail: 'https://www.dropbox.com/scl/fi/svvdmyhv4iged3me94yzy/RubyMath-To-n-chuy-n-HSG-THCS.jpg?rlkey=f5h0l2tfa9k3hroclnv8f64f9&st=ltnpkqow&raw=1',
   },
