@@ -169,5 +169,9 @@ const folderLinks = {
     url: 'https://www.facebook.com/profile.php?id=61558217604993&sk=photos',
     thumbnail: 'https://www.dropbox.com/scl/fi/tq518w86buhwvlgqv75pw/Truy-n-Tu-i-Th.webp?rlkey=f8p0d0vvbdzrem9eu2gz8eyey&st=06z20jpo&raw=1'
   },
+ 'Tủ Truyện': {
+    url: 'https://tutruyens.netlify.app/',
+    thumbnail: 'https://www.dropbox.com/scl/fi/vgtp58wz1szt51uy6ypy6/T-Truy-n.jpg?rlkey=4n3vbbufacwstfs5nyugfb4bz&st=8zvg3z33&raw=1'
+  },
   // thêm các mục khác nếu cần
 };
