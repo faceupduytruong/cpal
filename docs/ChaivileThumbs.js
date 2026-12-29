@@ -256,6 +256,10 @@ const folderLinks = {
     url: 'https://www.facebook.com/hacknao3000chuhan/reels/',
     thumbnail: 'https://www.dropbox.com/scl/fi/a6yh7vm9dg9ykcc0owc1i/Hack-N-o-3000-Ch-H-n.jpg?rlkey=hg9p24nxribgona365cqtl5yj&st=ptdf6so5&raw=1'
   },
+  'Diamondhsk - Luyện thi HSK 3.0': {
+    url: 'https://www.facebook.com/profile.php?id=61596681609420',
+    thumbnail: 'https://www.dropbox.com/scl/fi/w4mj6s7wde7h0zp1cvuwv/Diamondhsk-Luy-n-thi-HSK-3.0.png?rlkey=g3hsn7vh31neqa84kae8k25s5&st=5za7wjzq&raw=1'
+  },
   'Tâm HSK (Web)': {
     url: 'https://hsk.kassertam.com/',
     thumbnail: 'https://www.dropbox.com/scl/fi/aufzlexpaksts4bn7c7xv/T-m-HSK-Web.jpg?rlkey=gc0xjcou53hptugc8v56hczqx&st=bxn7iezb&raw=1'
