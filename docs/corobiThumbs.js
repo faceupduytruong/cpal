@@ -1,11 +1,13 @@
 const customThumbnails = {
-   Programmer: 'https://www.dropbox.com/scl/fi/ao1l48i0vw6gh0n3tf6fx/Programmer.jpg?rlkey=tgaphhxrsezmra0518iy9bo5g&st=qgbckq2e&raw=1',
+   'Github': 'https://www.dropbox.com/scl/fi/o74z3neujfjtohu0bnrgv/Github.png?rlkey=5dugjdcfa8xbcz0pdulraheh1&st=mvzm254v&raw=1', 
+   'Other Programmer': 'https://www.dropbox.com/scl/fi/ao1l48i0vw6gh0n3tf6fx/Other-Programmer.jpg?rlkey=tgaphhxrsezmra0518iy9bo5g&st=qjj6f16j&raw=1',
    // thêm các mục khác nếu cần
 };
 
 // Danh sách thư mục và số lượng ảnh trong mỗi thư mục
 const folders = {
-  'Programmer': ['Cẩm nang Git & Github.jpg', 'Type of Programmer.jpg'],
+   'Github': ['Cẩm nang Git & Github.jpg'],
+   'Other Programmer': ['Type of Programmer.jpg'],
   // thêm các mục khác nếu cần
 };
 
