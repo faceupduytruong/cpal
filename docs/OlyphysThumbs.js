@@ -84,6 +84,10 @@ const folderLinks = {
     url: 'https://www.youtube.com/@thayletungung/videos',
     thumbnail: 'https://www.dropbox.com/scl/fi/d1l3dlfptfqmfxr3jpzp6/Th-y-L-T-ng-ng.jpg?rlkey=ggnyunb7xlkwzbx9tc1r70a6b&st=9xx08kwj&raw=1',
   },
+  'Thầy Vũ Tuấn Anh': {
+    url: 'https://www.facebook.com/vatlythayVuTuanAnh',
+    thumbnail: 'https://www.dropbox.com/scl/fi/rsi1s9sfa504j1620uxok/Th-y-V-Tu-n-Anh.jpg?rlkey=06ebcfxvi5x4znie9qbm5kt6g&st=hrq5w33x&raw=1',
+  },
   'Your Faith': {
     url: 'https://www.youtube.com/@yourfaith35/playlists',
     thumbnail: 'https://www.dropbox.com/scl/fi/rob70uwdghmx9gnfi3fcm/Your-Faith.jpg?rlkey=dd6zops3srnzqc8a59y3cfmj7&st=fdgvoa57&raw=1',
