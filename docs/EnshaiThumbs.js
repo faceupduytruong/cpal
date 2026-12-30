@@ -182,9 +182,5 @@ const folderLinks = {
     url: 'https://www.facebook.com/profile.php?id=100083016807146',
     thumbnail: 'https://www.dropbox.com/scl/fi/8o1i87gprviaj9ulsbe6z/88Talk.jpg?rlkey=mbbuq3s1eaug6lsuu7grojk6f&st=3ynqliv0&raw=1',
   },
-  'Kids - Alphabet, Numbers & More': {
-    url: 'https://www.facebook.com/profile.php?id=100094537200262&sk=photos',
-    thumbnail: 'https://www.dropbox.com/scl/fi/vtfhtqx897sd8if9ggc8j/Kids-Education-Alphabet-Numbers-More.png?rlkey=r24n87hjp7nti14oqtq5mwnln&st=lw4ql4wf&raw=1',
-  },
   // thêm các mục khác nếu cần
 };
