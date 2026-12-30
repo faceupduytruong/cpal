@@ -70,6 +70,18 @@ const folderLinks = {
     url: 'https://www.facebook.com/qinmoon.tm/',
     thumbnail: 'https://www.dropbox.com/scl/fi/ynxxrcbef0dge6wjuy463/Thi-n-Minh-C-ng-luy-n-thi-ti-u-h-c.jpg?rlkey=x1ml2z4w8hghuqfxid8rfbldz&st=jv8aifmn&raw=1',
   },
+  'Yoobook.vn (Web)': {
+    url: 'https://yoobook.vn/kho-hoc-lieu',
+    thumbnail: 'https://www.dropbox.com/scl/fi/kbw3l2kietugzwa2h84r6/Yoobook.vn.png?rlkey=f77uq8fielx05jrkqc71t8n9u&st=8s0mvcyi&raw=1',
+  },
+  'Siêu Nhân Học Tập (web)': {
+    url: 'https://sieunhandayhoc.pages.dev/',
+    thumbnail: 'https://www.dropbox.com/scl/fi/1ul2ix4rhbrgx4e5awre7/Si-u-Nh-n-H-c-T-p-web.png?rlkey=0zdag3s2xko8xymdu8x7hz9ko&st=1gyz2k27&raw=1',
+  },
+  'Accounting Thanh (Facebook)': {
+    url: 'https://www.facebook.com/people/Accounting-Thanh/61593183331540/',
+    thumbnail: 'https://www.dropbox.com/scl/fi/yvyquzax5c3zjkixzwswt/Accounting-Thanh-Facebook.webp?rlkey=lu77yezf1u6bl1any7br4opyf&st=kgcww2b4&raw=1',
+  },
   'Đường lên đỉnh Olympia (Wiki)': {
     url: 'https://duong-len-dinh-olympia.fandom.com/vi/wiki/%C4%90%C6%B0%E1%BB%9Dng_l%C3%AAn_%C4%91%E1%BB%89nh_Olympia_Wiki',
     thumbnail: 'https://www.dropbox.com/scl/fi/33dcezjrsckbnmpth96ga/ng-l-n-nh-Olympia-Wiki.webp?rlkey=8o85bd1178gkflfg61qlxowdm&st=htral0v2&raw=1',
@@ -77,10 +89,6 @@ const folderLinks = {
   'Đường lên đỉnh Olympia (Dup)': {
     url: 'https://duong-len-dinh-olympia.fandom.com/vi/wiki/Danh_s%C3%A1ch_c%C3%A2u_h%E1%BB%8Fi_tr%C3%B9ng_l%E1%BA%B7p_trong_%C4%90%C6%B0%E1%BB%9Dng_l%C3%AAn_%C4%91%E1%BB%89nh_Olympia',
     thumbnail: 'https://www.dropbox.com/scl/fi/l8c4v8bf16l49moly232l/ng-l-n-nh-Olympia-Duplicate.png?rlkey=aopzyw7qdb9tp8st3h9dzha8e&st=uuoa1jci&raw=1',
-  },
-  'Yoobook.vn': {
-    url: 'https://yoobook.vn/kho-hoc-lieu',
-    thumbnail: 'https://www.dropbox.com/scl/fi/kbw3l2kietugzwa2h84r6/Yoobook.vn.png?rlkey=f77uq8fielx05jrkqc71t8n9u&st=8s0mvcyi&raw=1',
   },
   // thêm các mục khác nếu cần
 };
