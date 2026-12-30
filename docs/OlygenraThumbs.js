@@ -78,5 +78,9 @@ const folderLinks = {
     url: 'https://duong-len-dinh-olympia.fandom.com/vi/wiki/Danh_s%C3%A1ch_c%C3%A2u_h%E1%BB%8Fi_tr%C3%B9ng_l%E1%BA%B7p_trong_%C4%90%C6%B0%E1%BB%9Dng_l%C3%AAn_%C4%91%E1%BB%89nh_Olympia',
     thumbnail: 'https://www.dropbox.com/scl/fi/l8c4v8bf16l49moly232l/ng-l-n-nh-Olympia-Duplicate.png?rlkey=aopzyw7qdb9tp8st3h9dzha8e&st=uuoa1jci&raw=1',
   },
+  'Yoobook.vn': {
+    url: 'https://yoobook.vn/kho-hoc-lieu',
+    thumbnail: 'https://www.dropbox.com/scl/fi/kbw3l2kietugzwa2h84r6/Yoobook.vn.png?rlkey=f77uq8fielx05jrkqc71t8n9u&st=8s0mvcyi&raw=1',
+  },
   // thêm các mục khác nếu cần
 };
