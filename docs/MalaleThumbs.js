@@ -22,9 +22,9 @@ const folderLinks = {
     url: 'https://translate.google.com.vn/?lfhs=2&sl=en&tl=vi&op=translate',
     thumbnail: 'https://www.dropbox.com/scl/fi/yzybwmr1evaef8uicfj6f/Google-Translate.jpg?rlkey=9llm5qj0yvyaxyksqzpuvs2f8&st=t4e090lj&raw=1'
   },
-  '': {
-    url: '',
-    thumbnail: '&raw=1'
+  'Voca Vietsub': {
+    url: 'https://app.voca.study/',
+    thumbnail: 'https://www.dropbox.com/scl/fi/t31bqljb2k217a8p81rhw/Voca-Vietsub.jpg?rlkey=dzliysr08nyudg0iwnyry95x0&st=il2vw16f&raw=1'
   },
   // thêm các mục khác nếu cần
 };
