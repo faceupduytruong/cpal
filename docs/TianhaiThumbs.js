@@ -30,10 +30,6 @@ const folderLinks = {
     url: 'https://translate.google.com.vn/?lfhs=2&sl=en&tl=vi&op=translate',
     thumbnail: 'https://www.dropbox.com/scl/fi/kqarpm1i747hascfai04b/Google-Translate.gif?rlkey=3u0ltssyd1lvji9irzhxjnf57&st=6kilxk0&raw=1'
   },
-  'Voca Vietsub': {
-    url: 'https://app.voca.study/',
-    thumbnail: 'https://www.dropbox.com/scl/fi/t31bqljb2k217a8p81rhw/Voca-Vietsub.jpg?rlkey=dzliysr08nyudg0iwnyry95x0&st=il2vw16f&raw=1'
-  },
   'Video Vì Tôi Thích': {
     url: 'https://video.vitoithich.com/',
     thumbnail: 'https://www.dropbox.com/scl/fi/r0u2zq32xml1dvel4ruq2/Video-V-T-i-Th-ch.jpg?rlkey=7noty4ozjgeimix9k63s3rfhc&st=unphoco9&raw=1'
