@@ -62,6 +62,10 @@ const folderLinks = {
     url: 'https://www.facebook.com/profile.php?id=61595586188881',
     thumbnail: 'https://www.dropbox.com/scl/fi/tfdqy6i7nuo0lc47rku84/S-K-Ho-t-H-nh.jpg?rlkey=245cbmh3n2z64j894brtjp0cz&st=n9exmr41&raw=1',
   },
+  'Nam Quốc Sơn Hà (Map)': {
+    url: 'https://namquocsonha.thanhtran.vn/',
+    thumbnail: 'https://www.dropbox.com/scl/fi/627nlzekhh0ueu25ijydp/Nam-Qu-c-S-n-H-Map.png?rlkey=5kapad37c3jb56c8fjqy4nh60&st=1ia0yf58&raw=1',
+  },
   'Ôn tập Triết học (App)': {
     url: 'https://quiz.qtitpc.dev/',
     thumbnail: 'https://www.dropbox.com/scl/fi/uelcbkl50ekc6ajffwvqw/n-t-p-Tri-t-h-c-App.jpg?rlkey=1cr0fxhqwg05f5owehc7pj6gd&st=9bmf0y7q&raw=1',
