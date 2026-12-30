@@ -1,10 +1,10 @@
-    body {
-      font-family: Arial, sans-serif;
-      margin: 20px;
-      background: rgba(0, 0, 0, 0.4); /* đen nhạt trong suốt */
-      overflow: auto; /* OK */
-      /* Không nên có thuộc tính như scrollbar-color hoặc ::-webkit-scrollbar nếu muốn extension kiểm soát */
-      }
+body {
+  font-family: Arial, sans-serif;
+  margin: 20px;
+  background: rgba(0, 0, 0, 0.4); /* đen nhạt trong suốt */
+  overflow: auto; /* OK */
+  /* Không nên có thuộc tính như scrollbar-color hoặc ::-webkit-scrollbar nếu muốn extension kiểm soát */
+}
 /* Chrome, Edge */
 body::-webkit-scrollbar {
   width: 5px;
@@ -133,7 +133,7 @@ h2 {
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.3); /* bóng tối nhẹ */
   justify-content: center;     /* ✅ Căn giữa ảnh */
   overflow-x: visible;         /* bật cuộn ngang */
-  max-width: 900px;               /* ✅ Giới hạn chiều rộng để ảnh không tràn */
+  max-width: 1300px;               /* ✅ Giới hạn chiều rộng để ảnh không tràn */
   margin: 0 auto 24px auto;        /* ✅ Căn giữa khối ảnh */
   transition: background-color 0.5s ease;
 }
