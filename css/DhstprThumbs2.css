@@ -1,178 +1,342 @@
 body {
-  font-family: Arial, sans-serif;
-  margin: 20px;
-  background: rgba(0, 0, 0, 0.4); /* đen nhạt trong suốt */
-  overflow: auto; /* OK */
-  /* Không nên có thuộc tính như scrollbar-color hoặc ::-webkit-scrollbar nếu muốn extension kiểm soát */
-}
-/* Chrome, Edge */
-body::-webkit-scrollbar {
-  width: 5px;
-}
-body::-webkit-scrollbar-track {
-background: rgba(30, 30, 30, 0.3);
-backdrop-filter: blur(10px);
-}
-body::-webkit-scrollbar-thumb {
-  box-shadow: 0 4px 30px rgba(0, 128, 0, 0.3);
-  background: linear-gradient(
-    to bottom right,
-    rgba(255, 255, 255, 0.4),
-    rgba(173, 255, 47, 0.6),
-    rgba(60, 179, 113, 0.8),
-    rgba(0, 128, 0, 1)
-  );
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(12px); /* thêm vào đây */
-}
-    h1 {
-      display: relative;
-      width: 100%;
-      text-align: center;
-      font-size: 125px;
-      margin-bottom: 55px;
-      margin-top: 0px;
-    }
-@keyframes glowPulse {
-  0% {
-    text-shadow: 0 0 5px #ff0000, 0 0 10px #ff0000, 0 0 20px #ff0000;
-    opacity: 1;
-  }
-  50% {
-    text-shadow: 0 0 2px #660000, 0 0 4px #660000;
-    opacity: 0.5;
-  }
-  100% {
-    text-shadow: 0 0 5px #ff0000, 0 0 10px #ff0000, 0 0 20px #ff0000;
-    opacity: 1;
-  }
-}
-
-@font-face {
-  font-family: 'FC Coldwell Bridges Regular';
-  src: url('https://raw.githubusercontent.com/faceupduytruong/cpal/main/fonts/FCColdwellBridges-Regular.woff2') format('woff2');
-  font-weight: normal;
-  font-style: normal;
-}
-
-.glowing-text {
-  font-family: 'FC Coldwell Bridges Regular', sans-serif;
-  font-weight: bold;
-  font-size: 2.7rem;
-  animation: glowPulse 7s infinite;
-  color: white;
-  text-shadow: 2px 2px 0 white, -2px -2px 0 white;
-}
-
-h2 {
-  margin: -60 auto -30px auto; /* căn giữa và tạo khoảng cách dưới */
-  margin-top: 20px;
-}
-
-.section {
-  margin-bottom: 0px;
-}
-
-.section h2 {
-  margin-bottom: 20px;
-  /* color: #333; ← xóa hoặc thay bằng dòng dưới */
-  color: white;
-}
-
-.image-box {
-      width: 109px; /* nhỏ hơn để vừa nhiều ảnh hơn */
-      flex-shrink: 0; /* không bị co lại khi cuộn ngang */
-      text-align: center;
-      align-items: center;
-      margin-bottom: -15px;  /* Khoảng cách của các ảnh */
-    }
-.image-box img {
-  width: 108px;
-  height: auto;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: transform 0.4s ease, box-shadow 0.4s ease;
-  box-shadow: 0 0 25px rgba(255, 255, 255, 0.3); /* ánh sáng trắng mờ */
-  filter: drop-shadow(0 0 12px rgba(0, 0, 0, 0.8));
-  filter: brightness(1.2);
-}
-
-.image-box img:hover {
-  transform: scale(1.2);
-  filter: brightness(1.4);
-  box-shadow: 0 0 35px rgba(255, 255, 255, 0.6); /* ánh sáng trắng rõ hơn */
-  transition: transform 0.3s ease;
-}
-
-.caption {
-  margin-top: 8px;
-  font-size: 17px;
-  font-family: 'Quicksand', cursive;
-  color: white;
-}
-
-.image-row-wrapper {
-  width: 100%;
   display: flex;
-  justify-content: center; /* căn giữa hàng ảnh */
-  margin-bottom: -40px; /* tạo khoảng cách giữa các khối */
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  overflow: auto; /* ẩn scrollbar và chặn cuộn */
 }
 
-.image-row {
-  display: flex;
-  flex-wrap: wrap;               /* giữ ảnh trên một hàng */
-  gap:40px;
-  background: rgba(255, 255, 255, 0.08); /* nền trắng mờ */
-  backdrop-filter: blur(12px);          /* làm mờ nền phía sau */
-  -webkit-backdrop-filter: blur(12px);  /* hỗ trợ Safari */
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.3); /* ✅ viền trắng mờ */
-  padding: 16px;    /* Thu gọn phần nhô ra 2 bên của background mờ phía sau */
-  padding-bottom: 50px;    /* Chỉnh phần dưới của background trong mờ phía dưới ảnh */
-  box-shadow: 0 0 20px rgba(0, 0, 0, 0.3); /* bóng tối nhẹ */
-  justify-content: center;     /* ✅ Căn giữa ảnh */
-  overflow-x: visible;         /* bật cuộn ngang */
-  max-width: 1300px;               /* ✅ Giới hạn chiều rộng để ảnh không tràn */
-  margin: 0 auto 24px auto;        /* ✅ Căn giữa khối ảnh */
-  transition: background-color 0.5s ease;
-}
-@media (max-width: 600px) {
-  .image-row {
-    gap: 0px;
-    padding: 36px;
-  }
-  .image-row-wrapper {
-    margin-bottom: 8px;
-  }
-  .image-box img {
-    width: 100px;
-  }
-}
-.row-title {
-  font-size: 34px;   /* Chỉnh font chữ của Structual System ... */
-  font-weight: bold;
-  text-shadow: 0 0 8px rgba(255, 255, 255, 0.2);
-  white-space: normal;       /* Cho phép ngắt dòng */
-  word-break: break-word;    /* Ngắt từ nếu quá dài */
-  text-align: center;        /* Căn giữa nếu cần */
+h1 {
+  font-family: 'Pacifico', cursive;
+  text-align: center;
+  color: #ffffff;
+  text-shadow: 15px 0px 25px rgba(128, 0, 128, 1);    /* màu cam thuần, không trong suốt */
+  margin-top: -2.0vh;
+  margin-bottom: 1.9vh;
 }
 
-.glass-bg {
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  transition: background-color 0.5s ease, backdrop-filter 0.5s ease;
-  border-radius: 12px;
+.glow-red {
+  color: #ff0000;
+  animation: redGlow 2s infinite;
 }
 
 .bg-video {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
   object-fit: cover;
   z-index: -1;
-  opacity: 1;
-  transition: opacity 1s ease;
+  transition: opacity 0.5s ease;
+}
+
+.folder-container {
+  padding: 40px;
+  text-align: center;
+  align-items: center;
+  justify-content: center;
+  width: 97.5%;
+  margin: 0;
+  padding: 18px 0 10px 0; /* top right bottom left */
+}
+
+.folder-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: minmax(180px, auto);   /* Chiều cao mỗi dòng */
+
+/* Hiển thị các ô nhỏ:  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+
+  Hiển thị 3 cột bự ra luôn:  grid-template-columns: repeat(3, 1fr);  */
+
+  gap: 15px;
+  padding: 15px;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.008);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(1px) brightness(1.2);
+  -webkit-backdrop-filter: blur(1px) brightness(1.2);
+  border-radius: 20px;
+  box-shadow: 0 0 30px rgba(0,0,0,0.3);
+  overflow-y: auto; /* Cho phép cuộn dọc */
+  height: 86.7vh;
+  max-height: 100vh; /* Giới hạn chiều cao bằng chiều cao màn hình */
+}
+
+.folder-item {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: rgba(255,255,255,0.8);s
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.folder-item:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 20px 8px rgba(255, 255, 255, 0.3); /* ánh sáng trắng mờ */
+  transition: all 0.3s ease;
+  animation: redbackgroundGlow 2s infinite;
+}
+
+.folder-item img {
+  width: 100%;
+  height: 138px; /* hoặc 160px tùy bạn muốn cao bao nhiêu */
+  object-fit: cover;
+  aspect-ratio: 4 / 3; /* giữ tỷ lệ khung ảnh ổn định */
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  display: block;
+}
+
+.folder-name {
+  padding: 15px;
+  font-weight: bold;
+  background-color: rgba(0,0,0,0.05);
+  font-size: 14px;
+  text-align: center;
+  color: #333;
+}
+
+.popup {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 999; /* Đảm bảo cao hơn mọi thứ */
+  background-color: rgba(0, 0, 0, 0.7);
+}
+
+.popupli {
+  display: none;
+  position: fixed;
+  top: 2.9%;
+  left: 50%;
+  bottom: 2.8%;
+  transform: translateX(-50%);
+  width: 90%;
+  max-width: 600px;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 25px;
+  padding: 20px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.3);
+  z-index: 1000;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 13px;
+}
+
+.popup-inner {
+  margin: 15px auto;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.01);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(16px) brightness(1.2);
+  width: 91%;
+  height: 90%;
+  max-width: 95%;
+  max-height: 95%;
+  overflow-y: auto;
+  box-shadow: 0 0 30px rgba(0,0,0,0.5);
+  border-top-left-radius: 20px;
+  border-bottom-left-radius: 20px;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.close {
+  position: fixed;
+  top: 20px;
+  right: 35px;
+  font-size: 40px;
+  color: #ff0000; /* đỏ tươi */
+  text-shadow:
+     0 0 5px #ff0000,
+     0 0 10px #ff3333,
+     0 0 20px #ff6666,
+     0 0 40px #ff9999;
+  cursor: pointer;
+  z-index: 999;
+}
+
+.photo-scroll-controls {
+  display: flex;
+  flex-direction: row; /* 👉 nằm ngang */
+  white-space: nowrap; /* ✅ giữ chữ trên một dòng */
+  align-items: center;
+  justify-content: center;
+  position: sticky;
+  z-index: 10;
+  transform: translateX(0%);
+  gap: 12px;
+  margin: 0px auto;
+  padding: 0px;
+  width: 80%;
+  max-width: 400px;
+  height: 36px;
+}
+
+#photo-index-input {
+  padding: 10px 14px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: none;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  outline: none;
+  backdrop-filter: blur(4px);
+}
+
+#photo-index-input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Hiệu ứng phát sáng khi focus */
+#photo-index-input:focus {
+  animation: rainbowGlow 12s infinite;
+  outline: none;
+  border: none;
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+#scroll-to-photo-btn {
+  padding: 10px 18px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: none;
+  background: linear-gradient(135deg, #00c6ff, #0072ff);
+  color: white;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#scroll-to-photo-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 12px rgba(0, 198, 255, 0.6);
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.thumbnail {
+  width: 100%;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.thumbnail:hover {
+  transform: scale(1.05);
+}
+
+.zoom-popup {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background-color: rgba(0,0,0,0.8);
+  align-items: center;
+  justify-content: center;
+}
+
+.zoom-close-btn {
+  position: fixed;
+  top: 20px;
+  right: 30px;
+  font-size: 32px;
+  background: rgba(0,0,0,0.5);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  z-index: 1002;
+  transition: background 0.3s;
+  animation: redbackgroundGlow 2s infinite;
+}
+
+.zoom-close-btn:hover {
+  background: rgba(0,0,0,0.8);
+}
+
+.image-counter {
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-family: sans-serif;
+  pointer-events: none; /* không ảnh hưởng đến kéo ảnh */
+  z-index: 10;
+}
+
+.panzoom-container {
+  width: auto;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: auto;
+}
+
+.panzoom-container.zoomed {
+  transform: scale(1.8);
+}
+
+.panzoom-containe.fade-out {
+  opacity: 0;
+}
+
+.rainbow-glow {
+  animation: rainbowengGlow 10s infinite;
+  border-radius: 15px;
+}
+
+.nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 40px;
+  color: white;
+  background: rgba(0,0,0,0.4);
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  z-index: 1001;
+  border-radius: 10px;
+  transition: background 0.3s;
+}
+
+.nav-btn:hover {
+  background: rgba(0,0,0,0.7);
+}
+
+#prev-btn {
+  left: 20px;
+}
+
+#next-btn {
+  right: 20px;
+}
+
+.highlighted {
+  box-shadow: 0 0 20px rgba(0, 255, 255, 0.6);
+  transition: box-shadow 0.3s ease;
 }
