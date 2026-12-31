@@ -26,6 +26,14 @@ const folderLinks = {
     url: 'https://app.voca.study/',
     thumbnail: 'https://www.dropbox.com/scl/fi/t31bqljb2k217a8p81rhw/Voca-Vietsub.jpg?rlkey=dzliysr08nyudg0iwnyry95x0&st=il2vw16f&raw=1'
   },
+  'Vocapy (Tiếng Trung-Nhật-Hàn)': {
+    url: 'https://vocapy.com/home',
+    thumbnail: 'https://www.dropbox.com/scl/fi/qw1lg41dtaeoxdqb8iwnq/Vocapy.com.png?rlkey=nlfd9bz67obq259qg7nyekkdq&st=lqa50ual&raw=1'
+  },
+  'Wovia.net (Web)': {
+    url: 'https://wovia.net/',
+    thumbnail: 'https://www.dropbox.com/scl/fi/3kyzxkwagskzkevzbcqzn/Wovia.net-Web.jpg?rlkey=l6u5hk69gr7gt934yi39do6no&st=k3xp17yc&raw=1'
+  },
   'Flashcards.gg (App)': {
     url: 'https://flashcards.gg/app/',
     thumbnail: 'https://www.dropbox.com/scl/fi/267qerbu4mtqu5yxqn2x8/Flashcards.gg-App.jpg?rlkey=l82s91kmk7fsnkp2oszcawwst&st=bfdkuzs0&raw=1'
