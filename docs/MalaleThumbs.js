@@ -26,5 +26,13 @@ const folderLinks = {
     url: 'https://app.voca.study/',
     thumbnail: 'https://www.dropbox.com/scl/fi/t31bqljb2k217a8p81rhw/Voca-Vietsub.jpg?rlkey=dzliysr08nyudg0iwnyry95x0&st=il2vw16f&raw=1'
   },
+  'Flashcards.gg (App)': {
+    url: 'https://flashcards.gg/app/',
+    thumbnail: 'https://www.dropbox.com/scl/fi/267qerbu4mtqu5yxqn2x8/Flashcards.gg-App.jpg?rlkey=l82s91kmk7fsnkp2oszcawwst&st=bfdkuzs0&raw=1'
+  },
+  'Flashcards.gg (Facebook)': {
+    url: 'https://www.facebook.com/flashcards.gg',
+    thumbnail: 'https://www.dropbox.com/scl/fi/5ripffhjtfolc9ahjw0jh/Flashcards.gg-Facebook.webp?rlkey=1d7yz12qgjgqzw0kexe950ihc&st=okyv5vzd&raw=1'
+  },
   // thêm các mục khác nếu cần
 };
