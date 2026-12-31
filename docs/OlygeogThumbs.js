@@ -54,5 +54,9 @@ const folderLinks = {
     url: 'https://www.facebook.com/profile.php?id=61597609769444',
     thumbnail: 'https://www.dropbox.com/scl/fi/ngh65n61bzxm49cv0ryli/N-p-Ki-n-Th-c.jpg?rlkey=h39thzmjjeixk30a9qjef14hp&st=l07yzdj3&raw=1',
   },
+  'Dự Án Cửu Long (App)': {
+    url: 'https://duancuulong.com/',
+    thumbnail: 'https://www.dropbox.com/scl/fi/zw7rhgv5egdtbhpyb8s37/D-n-C-u-Long-App.jpg?rlkey=zpls4rgsblwybwhjltflbl069&st=g5cnxtad&raw=1',
+  },
   // thêm các mục khác nếu cần
 };
