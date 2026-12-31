@@ -103,6 +103,8 @@ sample_playlists = {
         "https://soundcloud.com/trending-music-de/sets/techno"
     ],
     "africa": [
+        "https://soundcloud.com/nhanhlaxanh/sets/asdam2",
+        "https://soundcloud.com/nhanhlaxanh/sets/asdam1",
         "https://soundcloud.com/nhanhlaxanh/sets/td1",
         "https://soundcloud.com/nhanhlaxanh/sets/se2",
         "https://soundcloud.com/nhanhlaxanh/sets/se1"
@@ -118,6 +120,7 @@ sample_playlists = {
         "https://soundcloud.com/nhanhlaxanh/sets/poc"
     ],
     "world": [
+        "https://soundcloud.com/nhanhlaxanh/sets/lima",
         "https://soundcloud.com/nhanhlaxanh/sets/lit",
         "https://soundcloud.com/nhanhlaxanh/sets/lip",
         "https://soundcloud.com/nhanhlaxanh/sets/lif2",
@@ -156,6 +159,8 @@ sample_playlists = {
         "https://soundcloud.com/buzzing-playlists/sets/buzzing-metal"
     ],
     "soul": [
+        "https://soundcloud.com/nhanhlaxanh/sets/smdrr",
+        "https://soundcloud.com/nhanhlaxanh/sets/dncp",
         "https://soundcloud.com/nhanhlaxanh/sets/ncdnkrrts3",
         "https://soundcloud.com/nhanhlaxanh/sets/ncdnkrrts2",
         "https://soundcloud.com/nhanhlaxanh/sets/ncdnkrrts1"
@@ -245,6 +250,9 @@ sample_playlists = {
         "https://soundcloud.com/nguy-n-c-b-c-675906594/sets/nhac-xuan-bat-hu"
     ],
     "love": [
+        "https://soundcloud.com/nhanhlaxanh/sets/kgdlm3",
+        "https://soundcloud.com/nhanhlaxanh/sets/kgdlm2",
+        "https://soundcloud.com/nhanhlaxanh/sets/kgdlm1",
         "https://soundcloud.com/nhanhlaxanh/sets/vtby",
         "https://soundcloud.com/nhanhlaxanh/sets/ecdd",
         "https://soundcloud.com/nhanhlaxanh/sets/mtkotc4",
@@ -305,6 +313,10 @@ sample_playlists = {
     ],
     "mj": [
         "https://soundcloud.com/nhanhlaxanh/sets/mj1"
+    ],
+    "st": [
+        "https://soundcloud.com/nhanhlaxanh/sets/mostm2",
+        "https://soundcloud.com/nhanhlaxanh/sets/mostm1"
     ],
     "cnkk": [
         "https://soundcloud.com/hi-n-okyo/sets/daily-stoic-am-m-v-c-m-x-c"
@@ -380,6 +392,7 @@ aliases = {
     "stories": ["stories", "Stories", "soundcloud", "Soundcloud", "souncloud stories", "Souncloud stories", "Souncloud Stories", "playlist of soundcloud", "soundcloud playlist", "Soundcloud playlist", "Soundcloud Playlist"],
     "bs": ["bs", "Britney Spears", "công chúa nhạc pop", "britney spears", "britney"],
     "mj": ["mj", "michael jackson", "Michael Jackson", "Michael", "Jackson", "ông vua nhạc pop"],
+    "st": ["st", "sơn tùng", "SƠN TÙNG", "Sơn Tùng", "mtp", "MTP", "m-tp", "M-TP", "Sơn Tùng M-TP", "sơn tùng mtp", "sơn tùng m-tp", "SƠN TÙNG MTP", "Hoàng từ V-Pop", "hoàng từ vpop", "hoàng tử v-pop"],
     "cnkk": ["cnkk", "chủ nghĩa khắc kỷ", "Chủ Nghĩa Khắc Kỷ", "Chủ nghĩa khắc kỷ", "CHỦ NGHĨA KHẮC KỶ"],
     "tkcx": ["tkcx", "tri kỷ", "Tri Kỷ", "tri Kỷ", "Tri kỷ", "tri kỷ cảm xúc", "Tri kỷ cảm xúc", "Tri Kỷ Cảm Xúc", "TRI KỶ CẢM XÚC"],
     "xd": ["xd", "xây dựng", "Xây dựng", "xây Dựng", "XÂY DỰNG", "nghề xây dựng"],
