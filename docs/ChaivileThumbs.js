@@ -292,14 +292,6 @@ const folderLinks = {
     url: 'https://mandarintemple.com/learn',
     thumbnail: 'https://www.dropbox.com/scl/fi/pl3w17vawo7st4wbcj2o6/Mandarintemple-Web.jpg?rlkey=t5gj3hcelcquwadhg8kqp9obv&st=8wno3nck&raw=1'
   },
-  'Vocapy (Tiếng Trung-Nhật-Hàn)': {
-    url: 'https://vocapy.com/home',
-    thumbnail: 'https://www.dropbox.com/scl/fi/qw1lg41dtaeoxdqb8iwnq/Vocapy.com.png?rlkey=nlfd9bz67obq259qg7nyekkdq&st=lqa50ual&raw=1'
-  },
-  'Wovia.net (Web)': {
-    url: 'https://wovia.net/',
-    thumbnail: 'https://www.dropbox.com/scl/fi/3kyzxkwagskzkevzbcqzn/Wovia.net-Web.jpg?rlkey=l6u5hk69gr7gt934yi39do6no&st=k3xp17yc&raw=1'
-  },
   'Du Hoa Ký (Web)': {
     url: 'https://duhoaky.itiengtrung.com/play',
     thumbnail: 'https://www.dropbox.com/scl/fi/s4gagxm8osicns9svm386/Du-Hoa-K-Web.jpg?rlkey=lko25joot4cjnn2wnqxzle7m3&st=em563ugm&raw=1'
