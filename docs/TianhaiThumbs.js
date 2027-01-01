@@ -238,7 +238,7 @@ const folderLinks = {
     url: 'https://www.facebook.com/academy.uca/photos',
     thumbnail: 'https://www.dropbox.com/scl/fi/tjevdzjw17m3jtcm2yyun/UCA-Academy.png?rlkey=j1iotv8chg2mz0kw7sg8xbdhg&st=ymlrqw38&raw=1'
   },
-  'Học Online Tiếng Anh (Sang Nguyễn Online)': {
+  'Sang Nguyễn Online': {
     url: 'https://www.facebook.com/tasaonline/reels/',
     thumbnail: 'https://www.dropbox.com/scl/fi/w58ufqhkp8kqfpmlcel2t/H-c-Online-Ti-ng-Anh-Sang-Nguy-n-Online.png?rlkey=dz3a1cos2fxsb3ovy4n10fk74&st=vquze7we&raw=1',
   },
