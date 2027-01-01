@@ -46,5 +46,13 @@ const folderLinks = {
     url: 'https://www.facebook.com/profile.php?id=61597079195748',
     thumbnail: 'https://www.dropbox.com/scl/fi/3kneafe3j5e0b5zeyy0yv/English-Mug-Study-smart.jpg?rlkey=fjvkvc9ak7vokd0njpenv0jyf&st=mhw57bjp&raw=1'
   },
+  'Learn My Words (App)': {
+    url: 'https://learnmywords.com/home',
+    thumbnail: 'https://www.dropbox.com/scl/fi/o2myl62n0ouz5tfhdj8di/Learn-My-Words-App.webp?rlkey=mkc1ey25k6c255tsqrol4ooum&st=md5u67xh&raw=1'
+  },
+  'Learn My Words (Facebook)': {
+    url: 'https://www.facebook.com/profile.php?id=61585454649657',
+    thumbnail: 'https://www.dropbox.com/scl/fi/o4r4g4hmn4v4768agng6v/Learn-My-Words-Facebook.png?rlkey=5pluji7i2o8rktewu2a9lxcuo&st=3faai8jr&raw=1'
+  },
   // thêm các mục khác nếu cần
 };
