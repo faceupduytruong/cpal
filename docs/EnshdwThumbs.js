@@ -42,6 +42,10 @@ const folderLinks = {
     url: 'https://translate.google.com.vn/?lfhs=2&sl=en&tl=vi&op=translate',
     thumbnail: 'https://www.dropbox.com/scl/fi/vsdtfowuya104x8nojqnw/Google-Translate.gif?rlkey=l97fdx41s83ld0v8ul6383u8n&st=7rgce54l&raw=1'
   },
+  'Một ngày một từ vựng mới': {
+    url: 'https://www.facebook.com/messages/t/24023058223959054',
+    thumbnail: 'https://www.dropbox.com/scl/fi/6ssjqe1qrceqfri480boq/M-t-ng-y-m-t-t-v-ng-m-i.jpeg?rlkey=afdupa62zduj77dlo67gj0tsm&st=7jtlc8yx&raw=1'
+  },
   'English Mug - Study smart': {
     url: 'https://www.facebook.com/profile.php?id=61597079195748',
     thumbnail: 'https://www.dropbox.com/scl/fi/3kneafe3j5e0b5zeyy0yv/English-Mug-Study-smart.jpg?rlkey=fjvkvc9ak7vokd0njpenv0jyf&st=mhw57bjp&raw=1'
