@@ -274,10 +274,6 @@ const folderLinks = {
     url: 'https://www.facebook.com/maihongvu1810',
     thumbnail: 'https://www.dropbox.com/scl/fi/7ep1gaj1y33dbrmjf1zct/Mai-H-ng.webp?rlkey=jn2zafn0uhl6y23gqsma1m7dl&st=81qqrfdo&raw=1'
   },
-  'Một ngày một từ vựng mới': {
-    url: 'https://www.facebook.com/messages/t/24023058223959054',
-    thumbnail: 'https://www.dropbox.com/scl/fi/6ssjqe1qrceqfri480boq/M-t-ng-y-m-t-t-v-ng-m-i.jpeg?rlkey=afdupa62zduj77dlo67gj0tsm&st=7jtlc8yx&raw=1'
-  },
   'Lộ Trình Học Tiếng Anh': {
     url: 'https://www.facebook.com/lotrinhtuhoctienganh/photos',
     thumbnail: 'https://www.dropbox.com/scl/fi/kqqgqsti8jia3nv16qhhz/L-Tr-nh-H-c-Ti-ng-Anh.jpg?rlkey=bmqlq62jf1q7h3n4k71hi2a29&st=cw5lgc6v&raw=1'
