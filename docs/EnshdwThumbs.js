@@ -50,6 +50,10 @@ const folderLinks = {
     url: 'https://www.facebook.com/profile.php?id=61597079195748',
     thumbnail: 'https://www.dropbox.com/scl/fi/3kneafe3j5e0b5zeyy0yv/English-Mug-Study-smart.jpg?rlkey=fjvkvc9ak7vokd0njpenv0jyf&st=mhw57bjp&raw=1'
   },
+  'Anki Support Vietnam': {
+    url: 'https://www.facebook.com/AnkiSupportVietnam',
+    thumbnail: 'https://www.dropbox.com/scl/fi/yssc5t5x7c8agcpsb4bwg/Anki-Support-Vietnam.avif?rlkey=v2ukkbqo18l15n4tzew8ptpyp&st=8c9xs7cj&raw=1'
+  },
   'Learn My Words (App)': {
     url: 'https://learnmywords.com/home',
     thumbnail: 'https://www.dropbox.com/scl/fi/o2myl62n0ouz5tfhdj8di/Learn-My-Words-App.webp?rlkey=mkc1ey25k6c255tsqrol4ooum&st=md5u67xh&raw=1'
