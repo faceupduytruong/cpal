@@ -294,14 +294,6 @@ const folderLinks = {
     url: 'https://www.facebook.com/AnkiSupportVietnam',
     thumbnail: 'https://www.dropbox.com/scl/fi/yssc5t5x7c8agcpsb4bwg/Anki-Support-Vietnam.avif?rlkey=v2ukkbqo18l15n4tzew8ptpyp&st=8c9xs7cj&raw=1'
   },
-  'Learn My Words (App)': {
-    url: 'https://learnmywords.com/home',
-    thumbnail: 'https://www.dropbox.com/scl/fi/o2myl62n0ouz5tfhdj8di/Learn-My-Words-App.webp?rlkey=mkc1ey25k6c255tsqrol4ooum&st=md5u67xh&raw=1'
-  },
-  'Learn My Words (Facebook)': {
-    url: 'https://www.facebook.com/profile.php?id=61585454649657',
-    thumbnail: 'https://www.dropbox.com/scl/fi/o4r4g4hmn4v4768agng6v/Learn-My-Words-Facebook.png?rlkey=5pluji7i2o8rktewu2a9lxcuo&st=3faai8jr&raw=1'
-  },
   'Nest English (App)': {
     url: 'https://nestenglish.io.vn/',
     thumbnail: 'https://www.dropbox.com/scl/fi/7b40o69n8ob9hgj4wgas5/Nest-English.jpg?rlkey=x1r1drwkxs7s8zkmmm4mkooy7&st=yepsznv5&raw=1'
