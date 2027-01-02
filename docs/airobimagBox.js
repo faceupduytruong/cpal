@@ -488,6 +488,13 @@ container.innerHTML = `
       </div>
 
         <div class="image-box">
+  <div onclick="openRightHalfPopup('https://ai-hay.vn/', 'SmartApp Popup', window.innerWidth, 745)">
+          <img src="https://www.dropbox.com/scl/fi/78u21k4tk9p7q9996ftu4/AI-Hay.svg?rlkey=znuv1q97lasyhgml7pwwfz2jr&st=ujixgqae&raw=1">
+</div>
+        <div class="caption">AI Hay</div>
+      </div>
+
+        <div class="image-box">
   <div onclick="openRightHalfPopup('https://www.facebook.com/messages/t/156025504001094', 'SmartApp Popup', window.innerWidth*2+45, 745)">
           <img src="https://www.dropbox.com/scl/fi/170ja0j667cl8txltqb9c/Meta-AI.png?rlkey=ig8si09c7ha1cjd0x516roh7z&st=oof97kgr&raw=1">
 </div>
