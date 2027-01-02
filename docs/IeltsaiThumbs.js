@@ -200,18 +200,6 @@ const folderLinks = {
     url: 'https://theforumcenter.itch.io/trapwords-forum?fbclid=IwY2xjawVYJQBleHRuA2FlbQIxMABwZG9mBWJyaWQRMWVLZkFHekRIQU9SWm90Um5zcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfiAZOeCKjl0HcM0dAqiYOLz6q1GGgn_CLgCXJXNrN8mX22Qeg6xV__yslUMQ_aem_ZgcSVIYAm50L05yXaVaz_g',
     thumbnail: 'https://www.dropbox.com/scl/fi/5ly72rnuui3pqm27994df/The-forum-center-Game.webp?rlkey=xx3gboetdz1jum0x3mdh6ltqh&st=ycjlnkzd&raw=1'
   },
-  'Learn my words (Web)': {
-    url: 'https://learnmywords.com/helps/tag/vocabulary',
-    thumbnail: 'https://www.dropbox.com/scl/fi/eqbfkdwv418cuha6gyf14/Learn-my-words-Web.gif?rlkey=3mvxp3t6ut0u0g0ojmr9bx7mj&st=thrkdlk5&raw=1'
-  },
-  'Learn my words (Facebook)': {
-    url: 'https://www.facebook.com/profile.php?id=61585454649657',
-    thumbnail: 'https://www.dropbox.com/scl/fi/45fmzjyiil68nhe8oiyzd/Learn-my-words-Facebook.png?rlkey=h7la5jhimwt79kyj7is2z3mjc&st=7e7n80r4&raw=1'
-  },
-  'Learn my words (App)': {
-    url: 'https://learnmywords.com/onboard',
-    thumbnail: 'https://www.dropbox.com/scl/fi/zs7ambbat4z17wahn7ru5/Learn-my-words.png?rlkey=5izqb5x7axy3g900xzw7p2pae&st=azrluv8p&raw=1'
-  },
   'Thanh Vi (Vspeak)': {
     url: 'https://www.facebook.com/thanhviphatam',
     thumbnail: 'https://www.dropbox.com/scl/fi/8u20lwq8pkwtn0vvb57a3/Thanh-Vi-Vspeak.jpg?rlkey=rex417suh56ixnwhwa992ppan&st=en059gpa&raw=1'
