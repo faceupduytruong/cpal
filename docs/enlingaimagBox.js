@@ -706,6 +706,13 @@ container.innerHTML = `
 </div>
         <div class="caption">Santa phát quà</div>
       </div>
+
+     <div class="image-box">
+       <div onclick="openRightHalfPopup('https://kimducbk.itch.io/rexy-run', 'SmartApp Popup', window.innerWidth*2+45, 745)">
+       <img src="https://www.dropbox.com/scl/fi/xffsraqa38keohbtj8ftj/Game-kh-ng-long.png?rlkey=9hc3unomxben7wrxa5zinbdtx&st=j6hsb2x7&raw=1" alt="Ảnh 1">
+</div>
+        <div class="caption">Game khủng long</div>
+      </div>
       
  </div>
 
