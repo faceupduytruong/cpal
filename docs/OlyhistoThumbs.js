@@ -12,9 +12,9 @@ const folders = {
 };
 
 const folderLinks = {
-  'Sách Kể Chuyện': {
-    url: 'https://lighthearted-mediafire-ebook-d0d92e.netlify.app/Story/index.htm',
-    thumbnail: 'https://www.dropbox.com/scl/fi/mzn88e97lpg5o4wgqw3cx/S-ch-K-Chuy-n.webp?rlkey=71udzkkrr0jw2plf77s72ebxg&st=zbnf1h9g&raw=1',
+  'Sách Lịch Sử': {
+    url: 'https://lighthearted-mediafire-ebook-d0d92e.netlify.app/History/index.htm',
+    thumbnail: 'https://www.dropbox.com/scl/fi/ybgtg02gxchlop3d1rand/S-ch-L-ch-S.jpg?rlkey=4r9nh42kl2dlcbken1b01th5u&st=2ewx2xp4&raw=1',
   },
   'Google Translate': {
     url: 'https://translate.google.com.vn/?lfhs=2&sl=en&tl=vi&op=translate',
