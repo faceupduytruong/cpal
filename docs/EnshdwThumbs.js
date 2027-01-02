@@ -62,5 +62,17 @@ const folderLinks = {
     url: 'https://www.facebook.com/profile.php?id=61585454649657',
     thumbnail: 'https://www.dropbox.com/scl/fi/o4r4g4hmn4v4768agng6v/Learn-My-Words-Facebook.png?rlkey=5pluji7i2o8rktewu2a9lxcuo&st=3faai8jr&raw=1'
   },
+  'Learn my words (App)': {
+    url: 'https://learnmywords.com/onboard',
+    thumbnail: 'https://www.dropbox.com/scl/fi/zs7ambbat4z17wahn7ru5/Learn-my-words.png?rlkey=5izqb5x7axy3g900xzw7p2pae&st=azrluv8p&raw=1'
+  },  
+  'Learn my words (Web)': {
+    url: 'https://learnmywords.com/helps/tag/vocabulary',
+    thumbnail: 'https://www.dropbox.com/scl/fi/eqbfkdwv418cuha6gyf14/Learn-my-words-Web.gif?rlkey=3mvxp3t6ut0u0g0ojmr9bx7mj&st=thrkdlk5&raw=1'
+  },
+  'Learn my words (Facebook)': {
+    url: 'https://www.facebook.com/profile.php?id=61585454649657',
+    thumbnail: 'https://www.dropbox.com/scl/fi/45fmzjyiil68nhe8oiyzd/Learn-my-words-Facebook.png?rlkey=h7la5jhimwt79kyj7is2z3mjc&st=7e7n80r4&raw=1'
+  },
   // thêm các mục khác nếu cần
 };
