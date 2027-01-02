@@ -192,6 +192,10 @@ const folderLinks = {
     url: 'https://www.facebook.com/minhkhuuacademy',
     thumbnail: 'https://www.dropbox.com/scl/fi/qgfedyirovjeidm4x7dv5/Minh-Khuu-Academy.jpg?rlkey=su5rinf21zvbdhi9i308b2qwq&st=92qok15b&raw=1'
   },
+  'Dũng English Speaking': {
+    url: 'https://www.facebook.com/dungenglishspeaking',
+    thumbnail: 'https://www.dropbox.com/scl/fi/oz8hp47vo1ob2cyfv9ivy/D-ng-English-Speaking.webp?rlkey=yzvabxida2elkajnykm2il5qh&st=eb633vjh&raw=1'
+  },
   'Nexusvocab': {
     url: 'https://nexusvocab.com/',
     thumbnail: 'https://www.dropbox.com/scl/fi/vrtq1gsfwhi2e7at6g0qm/5.webp?rlkey=55iqa1apiqhizk6io35wi5mv6&st=5t3fvyll&raw=1'
