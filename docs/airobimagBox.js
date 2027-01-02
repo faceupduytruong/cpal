@@ -468,21 +468,21 @@ container.innerHTML = `
     <h2 class="row-title">Comprehensive Assistant</h2>
   <div class="image-box">
   <div onclick="openRightHalfPopup('https://quantrimang.com/ai/', 'SmartApp Popup', window.innerWidth, 745)">
-          <img src="https://www.dropbox.com/scl/fi/w8bl7qimmmm2f2nbbc596/Qu-n-Tr-M-ng-AI.png?rlkey=es7ccelurk6avhmmx4mingd08&st=uc3lhjfg&raw=1">
+          <img src="https://www.dropbox.com/scl/fi/w8bl7qimmmm2f2nbbc596/Qu-n-Tr-M-ng-AI.png?rlkey=es7ccelurk6avhmmx4mingd08&st=u3ruf1o7&raw=1">
 </div>
         <div class="caption">Quản trị mạng (AI)</div>
       </div>
       
   <div class="image-box">
   <div onclick="openRightHalfPopup('https://copilot.microsoft.com/chats/9QSK7k2MZHo9v7yYHhCeg', 'SmartApp Popup', window.innerWidth, 745)">
-          <img src="https://studiostaticassetsprod.azureedge.net/bundle-cmc/favicon.svg">
+          <img src="https://www.dropbox.com/scl/fi/x4oo3muz98q4pmi0tpavm/Microsoft-Copilot.svg?rlkey=axjffp2phv61a2iw326v6oogh&st=cpobf99m&raw=1">
 </div>
         <div class="caption">Microsoft Copilot</div>
       </div>
 
         <div class="image-box">
   <div onclick="openRightHalfPopup('https://poe.com/', 'SmartApp Popup', window.innerWidth, 745)">
-          <img src="https://play-lh.googleusercontent.com/A9D18P0Sm7s9T4LMjmuL8YWsYSGQrPABiLNh9LNvRrJlQ80HVI4hxe-GaCyi-180Cg=w256">
+          <img src="https://www.dropbox.com/scl/fi/b49z8mafekq02i1m4febl/Poe.png?rlkey=4ggzmdvl6y260etwh4n6hslhr&st=q12aqheo&raw=1">
 </div>
         <div class="caption">Poe</div>
       </div>
@@ -503,21 +503,21 @@ container.innerHTML = `
 
         <div class="image-box">
         <div onclick="openRightHalfPopup('https://www.toolify.ai/', 'SmartApp Popup', window.innerWidth, 745)">
-          <img src="https://ph-files.imgix.net/ec89dc60-a341-4b1f-bbb3-450783916aa9.png">
+          <img src="https://www.dropbox.com/scl/fi/km191f3v639q2h33p7pg0/Toolify.ai.png?rlkey=f56wdavfx5j0g7c3drak4px4u&st=bkq436a1&raw=1">
 </div>
         <div class="caption">Toolify.ai</div>
       </div>
 
         <div class="image-box">
   <div onclick="openRightHalfPopup('https://openrouter.ai/models', 'SmartApp Popup', window.innerWidth, 745)">
-          <img src="https://avatars.githubusercontent.com/u/139423088?v=4">
+          <img src="https://www.dropbox.com/scl/fi/la2j0miwwoliioa9pdaw1/OpenRouter.jpg?rlkey=tjtykbmcx6nvl0qcwtwjpano0&st=uy8pd9su&raw=1">
 </div>
         <div class="caption">OpenRouter</div>
       </div>
 
   <div class="image-box">
   <div onclick="openRightHalfPopup('https://gemini.google.com/app?hl=vi', 'SmartApp Popup', window.innerWidth, 745)">
-          <img src="https://embed.zenn.studio/api/optimize-og-image/8ab1b6a021cf8837f99e/https%3A%2F%2Fwww.gstatic.com%2Fimages%2Fbranding%2Fproductlogos%2Fgemini_2025%2Fv1%2F192px.svg">
+          <img src="https://www.dropbox.com/scl/fi/7hqsk0f7vpu1226din40d/Gemini.png?rlkey=231hdjg4w1nm2d0uxq4e7x65e&st=d040ckxe&raw=1">
 </div>
         <div class="caption">Gemini</div>
       </div>
@@ -566,14 +566,14 @@ container.innerHTML = `
 
   <div class="image-box">
   <div onclick="openRightHalfPopup('https://www.facebook.com/messages/t/156025504001094/', 'SmartApp Popup', window.innerWidth, 745)">
-          <img src="https://ph-files.imgix.net/fa5b8594-10f7-4131-b8be-dc9259a0161e.gif?auto=format">
+          <img src="https://www.dropbox.com/scl/fi/us15jydcl0rue1evqrwkl/Meta-AI-Llama-4.avif?rlkey=g6yo5tytuc88ve9zfhekuhnu0&st=yll1ov5h&raw=1">
 </div>
         <div class="caption">Meta AI (Llama 4)</div>
       </div>
 
   <div class="image-box">
   <div onclick="openRightHalfPopup('https://gist.github.com/coolaj86/6f4f7b30129b0251f61fa7baaa881516', 'SmartApp Popup', window.innerWidth, 745)">
-          <img src="https://www.dropbox.com/scl/fi/g272yhx54o30t2n44dbp0/ChatGPT-Dan-Jailbreak.jpg?rlkey=skdduk6d93j6xq8op6k5wodjr&st=s2trzxr0&raw=1">
+          <img src="https://www.dropbox.com/scl/fi/g272yhx54o30t2n44dbp0/ChatGPT-Dan-Jailbreak.jpg?rlkey=skdduk6d93j6xq8op6k5wodjr&st=ydfhyept&raw=1">
 </div>
         <div class="caption">ChatGPT-Dan-Jailbreak</div>
       </div>
@@ -587,21 +587,21 @@ container.innerHTML = `
 
   <div class="image-box">
   <div onclick="openRightHalfPopup('https://aistudy.baidu.com/site/wjzsorv8/8cd47d9a-7797-42f3-9306-b902ded71161?showpageinpc=1&timestamp=1755347759210&wid=5504a756eca84c448bdecaadc5ee55e4_0_0&queryPathKey=/aibot&eduRoleInfo=1_5165_7', 'SmartApp Popup', window.innerWidth, 745)">
-          <img src="https://jianzhan-fe.cdn.bcebos.com/edu/role_xiaozhi_welcome_msg.png@f_png,q_80,d_progressive">
+          <img src="https://www.dropbox.com/scl/fi/k1nwnqtbawicoybf91t4v/Kochi-N-tr-l-to-n-di-n.png?rlkey=viwjq8t3pipvm8qg50v6g4shf&st=kphkf6uo&raw=1">
 </div>
         <div class="caption">Kochi - Nữ trợ lý toàn diện</div>
       </div>
 
   <div class="image-box">
   <div onclick="openRightHalfPopup('https://aistudy.baidu.com/site/wjzsorv8/8cd47d9a-7797-42f3-9306-b902ded71161?showpageinpc=1&timestamp=1755347616662&wid=5504a756eca84c448bdecaadc5ee55e4_0_0&queryPathKey=%2Faibot&eduRoleInfo=2_4133_7', 'SmartApp Popup', window.innerWidth, 745)">
-          <img src="https://jianzhan-fe.cdn.bcebos.com/edu/role_xueer_welcome_msg.png@f_png,q_80,d_progressive">
+          <img src="https://www.dropbox.com/scl/fi/sx7mview6w2ryztyxwjzc/Xueer-N-tr-l-to-n-di-n.png?rlkey=j8krqj6vmocpq5d3sscnpmtmk&st=14zln6xv&raw=1">
 </div>
         <div class="caption">Xueer - Nữ trợ lý toàn diện</div>
       </div>
 
   <div class="image-box">
   <div onclick="openRightHalfPopup('https://aistudy.baidu.com/site/wjzsorv8/8cd47d9a-7797-42f3-9306-b902ded71161?showpageinpc=1&timestamp=1755347759210&wid=5504a756eca84c448bdecaadc5ee55e4_0_0&queryPathKey=/aibot&eduRoleInfo=3_5131_7', 'SmartApp Popup', window.innerWidth, 745)">
-          <img src="https://jianzhan-fe.cdn.bcebos.com/edu/role_alex_welcome_msg.png@f_png,q_80,d_progressive">
+          <img src="https://www.dropbox.com/scl/fi/h9b1lnfos074ml7d0d0ix/Alex-Nam-tr-l-to-n-di-n.png?rlkey=fq1eiocaalsc65otbwwksna8f&st=4vt53cnn&raw=1">
 </div>
         <div class="caption">Alex - Nam trợ lý toàn diện</div>
       </div>
