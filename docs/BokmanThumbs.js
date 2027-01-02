@@ -50,6 +50,10 @@ const folderLinks = {
     url: 'https://www.youtube.com/@growon_channel/videos',
     thumbnail: 'https://www.dropbox.com/scl/fi/yi0caivi0539rtj4ukz6n/Grow-On-c-M-i-Ng-y.jpg?rlkey=6p37dkeagxnbmkhis1fz12wct&st=gg16hn2u&raw=1',
   },
+  'THẾ GIỚI ĐỌC': {
+    url: 'https://www.facebook.com/thegioidoc',
+    thumbnail: 'https://www.dropbox.com/scl/fi/9mk5nprhwg2elsfeik705/TH-GI-I-C.jpg?rlkey=0kkm8c9m3k1acshxpe89c8vjq&st=u2y6veuv&raw=1',
+  },
   'Bizbooks cho doanh nhân': {
     url: 'https://www.youtube.com/@Bizbooks-sachdanhchodoanhnhan/videos',
     thumbnail: 'https://www.dropbox.com/scl/fi/ulx4jbit2nra1tjne7pn7/Bizbooks-cho-doanh-nh-n.avif?rlkey=s7nwgjbwq0utn4oau1gx8j2rl&st=qaaclb4e&raw=1',
