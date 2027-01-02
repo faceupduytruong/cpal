@@ -78,6 +78,10 @@ const folderLinks = {
     url: 'https://www.youtube.com/@thaygiaotoan1980/playlists',
     thumbnail: 'https://www.dropbox.com/scl/fi/06iszz0scs5hzele9dmir/Th-y-Gi-o-To-n.webp?rlkey=29h9rm7qg1uiyd4dnra9kn483&st=k7dk62uf&raw=1',
   },
+  'Thầy Phát Dạy Toán': {
+    url: 'https://www.facebook.com/profile.php?id=61597468463829',
+    thumbnail: 'https://www.dropbox.com/scl/fi/cwvw5s1jkugz562bki93o/Th-y-Ph-t-D-y-To-n.avif?rlkey=1wsfnswo7g6fgh6j93zft2xi8&st=82511ujg&raw=1',
+  },
   'Phạm Trường Giang': {
     url: 'https://www.youtube.com/@Pham-Truong-Giang/videos',
     thumbnail: 'https://www.dropbox.com/scl/fi/v59qm89570dl6ygl9olg5/Ph-m-Tr-ng-Giang.jpg?rlkey=8vaoouimgtaowes4tgwr1jyun&st=gradosyi&raw=1',
